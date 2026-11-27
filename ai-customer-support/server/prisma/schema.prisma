@@ -1,0 +1,198 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("CUSTOMER") // CUSTOMER | AGENT | ADMIN
+  status       String   @default("ACTIVE")   // ACTIVE | INACTIVE | SUSPENDED
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tickets                  SupportTicket[]      @relation("CustomerTickets")
+  assignedTickets          SupportTicket[]      @relation("AssignedTickets")
+  messages                 TicketMessage[]
+  statusHistory            TicketStatusHistory[]
+  assignmentsMade          TicketAssignment[]   @relation("AssignedBy")
+  agentAssignments         TicketAssignment[]   @relation("AssignedAgent")
+  knowledgeArticlesCreated KnowledgeArticle[]   @relation("ArticleCreator")
+  knowledgeArticlesUpdated KnowledgeArticle[]   @relation("ArticleUpdater")
+  conversations            Conversation[]
+  aiInteractions           AIInteraction[]
+  activityLogs             ActivityLog[]
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tickets           SupportTicket[]
+  knowledgeArticles KnowledgeArticle[]
+}
+
+model SupportTicket {
+  id              String    @id @default(uuid())
+  ticketNumber    String    @unique
+  customerId      String
+  customer        User      @relation("CustomerTickets", fields: [customerId], references: [id], onDelete: Cascade)
+  assignedAgentId String?
+  assignedAgent   User?     @relation("AssignedTickets", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  subject         String
+  description     String
+  categoryId      String
+  category        Category  @relation(fields: [categoryId], references: [id])
+  priority        String    @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
+  status          String    @default("OPEN")   // OPEN | IN_PROGRESS | WAITING_FOR_CUSTOMER | RESOLVED | CLOSED | ESCALATED
+  source          String    @default("WEB")
+  resolvedAt      DateTime?
+  closedAt        DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  messages       TicketMessage[]
+  statusHistory  TicketStatusHistory[]
+  assignments    TicketAssignment[]
+  aiInteractions AIInteraction[]
+  conversations  Conversation[]
+
+  @@index([ticketNumber])
+  @@index([customerId])
+  @@index([assignedAgentId])
+  @@index([status])
+  @@index([priority])
+  @@index([categoryId])
+  @@index([createdAt])
+}
+
+model TicketMessage {
+  id          String        @id @default(uuid())
+  ticketId    String
+  ticket      SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId    String?
+  sender      User?         @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  senderType  String                      // CUSTOMER | AGENT | AI | SYSTEM
+  content     String
+  messageType String        @default("TEXT") // TEXT | AI_RESPONSE | SYSTEM_EVENT | INTERNAL_NOTE
+  isInternal  Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+
+  @@index([ticketId])
+  @@index([senderId])
+  @@index([createdAt])
+}
+
+model TicketStatusHistory {
+  id             String        @id @default(uuid())
+  ticketId       String
+  ticket         SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  previousStatus String
+  newStatus      String
+  changedById    String?
+  changedBy      User?         @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  reason         String?
+  createdAt      DateTime      @default(now())
+
+  @@index([ticketId])
+}
+
+model TicketAssignment {
+  id           String        @id @default(uuid())
+  ticketId     String
+  ticket       SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  agentId      String
+  agent        User          @relation("AssignedAgent", fields: [agentId], references: [id], onDelete: Cascade)
+  assignedById String?
+  assignedBy   User?         @relation("AssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+  status       String        @default("ACTIVE")
+  assignedAt   DateTime      @default(now())
+  unassignedAt DateTime?
+
+  @@index([ticketId])
+  @@index([agentId])
+}
+
+model KnowledgeArticle {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  content     String
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  status      String   @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  tags        String   @default("")
+  createdById String
+  createdBy   User     @relation("ArticleCreator", fields: [createdById], references: [id])
+  updatedById String?
+  updatedBy   User?    @relation("ArticleUpdater", fields: [updatedById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([slug])
+  @@index([status])
+  @@index([categoryId])
+}
+
+model Conversation {
+  id         String         @id @default(uuid())
+  customerId String
+  customer   User           @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  ticketId   String?
+  ticket     SupportTicket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  status     String         @default("ACTIVE") // ACTIVE | RESOLVED | ESCALATED
+  startedAt  DateTime       @default(now())
+  endedAt    DateTime?
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model AIInteraction {
+  id                  String         @id @default(uuid())
+  conversationId      String?
+  ticketId            String?
+  ticket              SupportTicket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  userId              String?
+  user                User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  provider            String
+  model               String
+  promptTokens        Int            @default(0)
+  responseTokens      Int            @default(0)
+  latencyMs           Int            @default(0)
+  success             Boolean        @default(true)
+  escalationTriggered Boolean        @default(false)
+  errorMessage        String?
+  createdAt           DateTime       @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+  @@index([ticketId])
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  details    String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+}

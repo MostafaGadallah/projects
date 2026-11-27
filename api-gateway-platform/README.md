@@ -1,0 +1,173 @@
+# Developer API Gateway Platform
+
+A production-grade **Developer API Gateway Platform** built with **React, TypeScript, Vite, Express, Prisma ORM, and SQLite**.
+
+The platform provides a modern developer portal dashboard, multi-tenant API project management, one-time secret API key generation, interactive gateway testing console, customizable sliding-window rate limiting, request log inspection, analytics visualization, and administrative controls.
+
+---
+
+## Key Features
+
+### Backend Gateway & Security Core
+- 🔐 **Authentication & RBAC**: JWT session management with `DEVELOPER` and `ADMIN` roles. Account status checks reject suspended accounts.
+- 📁 **Multi-Tenant Isolation**: Complete isolation between developers enforced at the service & database repository layers.
+- 🔑 **API Key Management**:
+  - Cryptographically secure API keys (`sk_live_...`).
+  - **One-time secret reveal** upon key creation.
+  - SHA-256 key hashing (plaintext secrets are never stored in the database or exposed in list endpoints).
+  - Instant key revocation & expiration checks.
+- ⚡ **API Gateway Core**:
+  - Unified gateway endpoint: `/gateway/:projectId/*`.
+  - Header-based authentication via `X-API-Key`.
+  - Upstream demo proxy routing (`/demo-api/products`, `/demo-api/users`, `/demo-api/orders`).
+  - Automatic `X-Request-ID` generation for every request.
+- ⏱️ **Sliding-Window Rate Limiting**:
+  - Per-project policy configuration (`requestsPerWindow`, `windowSeconds`).
+  - Extensible `RateLimitStore` interface (`MemoryRateLimitStore` included, Redis-ready).
+  - Injecting standard headers: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`.
+  - Structured `429 Too Many Requests` error response.
+- 📊 **Usage Logging & Analytics**:
+  - Asynchronous logging of method, path, status, latency (ms), timestamp, IP, User-Agent, and error code.
+  - Real analytics calculations: Total requests, success rate (%), failure count, rate-limited events, average latency, and method breakdowns.
+
+### Developer Portal Frontend
+- 💻 **Modern Technical UI**: Built with React, TypeScript, Vite, Lucide React, and custom dark-theme CSS design system.
+- 📊 **Developer Dashboard**: Overview metric cards, active project listings, quick action banners, and live traffic activity feed.
+- 🗂️ **Project Workspace**:
+  - **Overview**: Gateway base URL, integration cURL guide, high-level metrics.
+  - **API Keys**: One-time secret key generation modal with instant copy button and security warnings. Masked key listing with instant revocation button.
+  - **Usage Analytics**: Breakdown metrics across methods, status codes, and top endpoints.
+  - **Request Logs**: Filterable request table, timestamp sorting, and log detail drawer.
+  - **Testing Console**: Interactive HTTP client inside the workspace to execute live gateway requests against `/gateway/:projectId/*`.
+  - **Settings**: Rate limit policy configuration form and project status controls.
+- 🧪 **Interactive Testing Console**: Issue real HTTP requests to the API Gateway and inspect headers, status, response body, `X-Request-ID`, and `X-RateLimit-*` headers in real time.
+- 📖 **API Documentation**: Interactive documentation page with copyable cURL code snippets and error code guides.
+- 🛡️ **Admin Portal**: System-wide user list with suspend/reactivate toggles, global project oversight, and system gateway analytics.
+
+---
+
+## Stack & Architecture
+
+```text
+api-gateway-platform/
+├── server/                     # Express & Prisma Backend
+│   ├── prisma/
+│   │   ├── schema.prisma       # Relational database schema
+│   │   └── seed.ts             # Database seed script
+│   ├── src/
+│   │   ├── config/             # Environment variables
+│   │   ├── controllers/        # Express controllers
+│   │   ├── db/                 # Prisma singleton
+│   │   ├── middleware/         # Auth, RBAC, Zod validation, Error handler
+│   │   ├── repositories/       # Prisma DB access layer
+│   │   ├── routes/             # API & Gateway router
+│   │   ├── services/           # Business logic & Rate limiter
+│   │   ├── utils/              # Crypto, hashing, response formatters
+│   │   └── server.ts           # Server entry point
+│   └── tests/
+│       └── gateway.test.ts     # 32 Supertest integration test scenarios
+├── client/                     # React + TypeScript + Vite Frontend
+│   ├── src/
+│   │   ├── api/                # Axios API client modules & Gateway tester
+│   │   ├── components/         # Reusable UI design system (StatCard, Badge, Modal, CodeBlock)
+│   │   ├── contexts/           # AuthContext (JWT session state)
+│   │   ├── layouts/            # DashboardLayout (Sidebar, Topbar, Profile menu)
+│   │   ├── pages/              # Auth, Dashboard, Projects, TestingConsole, ApiDocs, Admin
+│   │   ├── types/              # TypeScript model interfaces
+│   │   └── App.tsx             # React Router with ProtectedRoute
+│   └── vite.config.ts          # Vite proxy configuration
+├── docs/
+│   └── architecture.md         # System architecture document
+├── package.json                # Root package orchestration
+└── README.md
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+ and `npm`
+
+### Installation
+
+1. **Install Root & Subproject Dependencies**:
+   ```bash
+   cd server && npm install
+   cd ../client && npm install
+   ```
+
+2. **Initialize Database & Seed Initial Data**:
+   ```bash
+   cd server
+   npx prisma db push
+   npx prisma db seed
+   ```
+
+   *Seed Output Credentials:*
+   - **Developer**: `alex@developer.local` / `Password123!`
+   - **Admin**: `admin@gateway.local` / `Password123!`
+
+3. **Start Development Environment**:
+   - Backend Server (Port 5000):
+     ```bash
+     cd server && npm run dev
+     ```
+   - Developer Portal Frontend (Port 3000):
+     ```bash
+     cd client && npm run dev
+     ```
+
+4. Open `http://localhost:3000` in your browser.
+
+---
+
+## Testing & Verification
+
+Run backend integration test suite (32/32 tests pass):
+
+```bash
+cd server
+npm test
+```
+
+Run TypeScript typechecks:
+
+```bash
+# Server
+cd server && npm run typecheck
+
+# Client
+cd client && npm run typecheck
+```
+
+Build production bundles:
+
+```bash
+# Server
+cd server && npm run build
+
+# Client
+cd client && npm run build
+```
+
+---
+
+## Example Gateway Request via cURL
+
+```bash
+curl -X GET http://localhost:5000/gateway/YOUR_PROJECT_ID/demo-api/products \
+  -H "X-API-Key: sk_live_your_api_key_here"
+```
+
+### Response Headers
+
+```http
+HTTP/1.1 200 OK
+X-Request-ID: req_a1b2c3d4e5f67890
+X-RateLimit-Limit: 100
+X-RateLimit-Remaining: 99
+X-RateLimit-Reset: 1774276000
+Content-Type: application/json
+```

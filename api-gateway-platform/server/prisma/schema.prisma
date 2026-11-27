@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(uuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  role         String       @default("DEVELOPER") // DEVELOPER, ADMIN
+  status       String       @default("ACTIVE")    // ACTIVE, SUSPENDED
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  projects     ApiProject[]
+}
+
+model ApiProject {
+  id              String           @id @default(uuid())
+  name            String
+  description     String?
+  ownerId         String
+  owner           User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  status          String           @default("ACTIVE") // ACTIVE, DISABLED
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  apiKeys         ApiKey[]
+  rateLimitPolicy RateLimitPolicy?
+  requestLogs     ApiRequestLog[]
+
+  @@index([ownerId])
+}
+
+model RateLimitPolicy {
+  id                String     @id @default(uuid())
+  projectId         String     @unique
+  project           ApiProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requestsPerWindow Int        @default(100)
+  windowSeconds     Int        @default(60)
+  enabled           Boolean    @default(true)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+}
+
+model ApiKey {
+  id          String          @id @default(uuid())
+  projectId   String
+  project     ApiProject      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  keyPrefix   String
+  keyHash     String          @unique
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  status      String          @default("ACTIVE") // ACTIVE, REVOKED, EXPIRED
+  createdAt   DateTime        @default(now())
+  revokedAt   DateTime?
+  requestLogs ApiRequestLog[]
+
+  @@index([projectId])
+  @@index([keyPrefix])
+}
+
+model ApiRequestLog {
+  id               String      @id @default(uuid())
+  requestId        String      @unique
+  projectId        String
+  project          ApiProject  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  apiKeyId         String?
+  apiKey           ApiKey?     @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+  method           String
+  path             String
+  statusCode       Int
+  responseTimeMs   Int
+  requestTimestamp DateTime    @default(now())
+  userAgent        String?
+  ipAddress        String?
+  errorCode        String?
+
+  @@index([projectId, requestTimestamp])
+  @@index([apiKeyId])
+  @@index([statusCode])
+}
+
+model DemoProduct {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  price       Float
+  category    String
+  stock       Int
+  createdAt   DateTime @default(now())
+}
+
+model DemoUser {
+  id         String   @id @default(uuid())
+  name       String
+  email      String
+  department String
+  createdAt  DateTime @default(now())
+}
+
+model DemoOrder {
+  id          String   @id @default(uuid())
+  userId      String
+  totalAmount Float
+  status      String   @default("COMPLETED")
+  createdAt   DateTime @default(now())
+}

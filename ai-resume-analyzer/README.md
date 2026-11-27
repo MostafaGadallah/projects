@@ -1,0 +1,251 @@
+# AI Resume Analyzer
+
+A production-oriented, modular, type-safe, and secure full-stack application that parses PDF resumes, validates target job descriptions, and leverages AI to provide detailed skill alignment feedback, missing skill gap analysis, resume enhancement suggestions, and interview preparation guidance.
+
+---
+
+## 🌟 Features
+
+- **In-Memory PDF Text Extraction**: Safe, buffer-based PDF text parsing using `pdf-parse` with automatic whitespace normalization and image-only PDF detection.
+- **AI Service Abstraction**: Provider-independent AI abstraction layer (`AIService`) interfacing with LLMs (Google Gemini API / OpenAI) via server-side configuration.
+- **Strict Zod Schema Validation**: Complete runtime validation of user inputs, file upload metadata, and raw AI responses to ensure type safety.
+- **AI-Generated Heuristic Match Score**: Transparent match score clearly labeled as an AI heuristic (not an objective hiring decision).
+- **Polished Results Dashboard**: Modular React UI rendering Executive Summaries, Extracted Skills, Relevant Experience, Matching Areas, Missing Skill Gaps, Resume Improvements, Interview Prep Topics, and Learning Suggestions.
+- **Security & Privacy**: Strict server-side file type and size validation (5 MB limit), in-memory handling without permanent file storage, Helmet security headers, CORS protection, rate limiting, and zero credential exposure.
+
+---
+
+## 🏗️ Architecture & Data Flow
+
+```text
+React 19 Frontend
+  └─ Drag & Drop / File Picker (PDF Validation & Max 5 MB check)
+  └─ Axios Client (services/api.ts & services/analysis.service.ts)
+        │ (multipart/form-data)
+        ▼
+Express 5 API Server
+  ├─ Helmet & CORS Origin Restrictions
+  ├─ Rate Limiter Middleware (10 requests / 15 mins per IP)
+  ├─ Multer In-Memory Storage (fileSize: 5MB, application/pdf filter)
+  └─ Analysis Controller & Service Pipeline
+        │
+        ├─► PDF Service (Buffer extraction & text normalization)
+        ├─► Job Description Zod Validation
+        ├─► AI Service Abstraction (Gemini Provider / LLM SDK)
+        └─► AI Response Zod Schema Validator
+        │
+        ▼
+JSON Analysis Response
+  └─ React Results Dashboard (Modular Section Components & Reset Flow)
+```
+
+---
+
+## 📂 Repository Structure
+
+```text
+ai-resume-analyzer/
+├── client/                      # React 19 Frontend (Vite + TypeScript)
+│   ├── src/
+│   │   ├── components/
+│   │   │   └── analysis/        # Modular Dashboard Cards & Visualizations
+│   │   ├── constants/           # File size & MIME constants
+│   │   ├── pages/               # AnalyzePage (Upload & Dashboard Shell)
+│   │   ├── schemas/             # Client Zod upload form schemas
+│   │   ├── services/            # Axios instance & upload services
+│   │   ├── types/               # TypeScript interfaces (ResumeAnalysis, etc.)
+│   │   ├── utils/               # File formatters & client validation
+│   │   ├── App.tsx              # React Router setup
+│   │   └── main.tsx
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── server/                      # Node.js Express API Server
+│   ├── src/
+│   │   ├── config/              # Zod environment variable parser (env.ts)
+│   │   ├── controllers/         # Thin controllers (health, analysis)
+│   │   ├── middleware/          # Multer upload, rate limiter, errors, 404
+│   │   ├── routes/              # Express router endpoints
+│   │   ├── services/            # pdf.service.ts, analysis.service.ts
+│   │   │   └── ai/              # ai.service.ts, ai.types.ts, prompt.builder.ts
+│   │   ├── types/               # Server-side TypeScript interfaces
+│   │   ├── utils/               # ApiError class
+│   │   ├── validators/          # Zod input & AI output validators
+│   │   ├── app.ts               # Express application entry
+│   │   └── server.ts            # Server listener
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── .env.example                 # Environment configuration template
+├── .gitignore
+├── README.md                    # Project documentation
+└── package.json                 # Workspace root scripts
+```
+
+---
+
+## ⚡ Quick Start & Local Setup
+
+### 1. Prerequisites
+- Node.js 18+ installed on your machine.
+- An AI API key (e.g., Google Gemini API Key).
+
+### 2. Environment Setup
+Copy `.env.example` to `server/.env` (or root `.env`):
+```bash
+cp .env.example server/.env
+```
+
+Fill in your configuration:
+```env
+PORT=5000
+NODE_ENV=development
+CLIENT_URL=http://localhost:5173
+
+AI_API_KEY=your_google_gemini_api_key_here
+AI_MODEL=gemini-2.5-flash
+```
+
+### 3. Install Dependencies & Build
+From the workspace root:
+```bash
+# Install server dependencies
+cd server && npm install
+
+# Install client dependencies
+cd ../client && npm install
+```
+
+### 4. Run Locally
+Start backend server:
+```bash
+cd server
+npm run dev
+```
+
+In a second terminal, start frontend client:
+```bash
+cd client
+npm run dev
+```
+Open `http://localhost:5173` in your browser to start analyzing resumes!
+
+---
+
+## 🔌 API Documentation
+
+### 1. Health Check
+- **Endpoint**: `GET /api/health`
+- **Response**:
+```json
+{
+  "success": true,
+  "message": "API is healthy"
+}
+```
+
+### 2. Resume & Job Description Analysis
+- **Endpoint**: `POST /api/analysis`
+- **Content-Type**: `multipart/form-data`
+- **Fields**:
+  - `resume`: PDF file (max 5 MB)
+  - `jobDescription`: Target job description text (min 10 chars, max 10,000 chars)
+- **Success Response (200 OK)**:
+```json
+{
+  "success": true,
+  "message": "Resume analysis completed successfully.",
+  "data": {
+    "fileName": "resume.pdf",
+    "fileSize": 363929,
+    "mimeType": "application/pdf",
+    "analysis": {
+      "summary": "Candidate shows strong experience in full-stack web development...",
+      "skills": [
+        {
+          "name": "React",
+          "category": "Frontend",
+          "evidence": "Built responsive dashboards using React and Vite"
+        }
+      ],
+      "relevantExperience": [
+        {
+          "title": "Senior Software Engineer",
+          "company": "Tech Corp",
+          "relevance": "Direct alignment with required Node.js & React stack",
+          "evidence": "Architected microservices handling high traffic"
+        }
+      ],
+      "jobRequirements": [
+        {
+          "requirement": "5+ years of TypeScript experience",
+          "importance": "high"
+        }
+      ],
+      "matchingAreas": [
+        {
+          "area": "Full Stack Web Architecture",
+          "explanation": "Resume demonstrates extensive work with Express and React."
+        }
+      ],
+      "missingSkills": [
+        {
+          "skill": "AWS Serverless / Lambda",
+          "importance": "medium",
+          "explanation": "Role requires cloud deployment experience not explicitly listed in resume."
+        }
+      ],
+      "resumeImprovements": [
+        {
+          "section": "Experience",
+          "suggestion": "Quantify backend performance metrics (e.g. latency reductions)."
+        }
+      ],
+      "interviewTopics": [
+        "Explain strategies for optimizing React component rendering and state management."
+      ],
+      "learningAreas": [
+        {
+          "topic": "AWS Cloud Practitioner / Serverless",
+          "reason": "Bridging this cloud gap will make your profile ideal for senior roles."
+        }
+      ],
+      "heuristicMatchScore": 82
+    }
+  }
+}
+```
+
+- **Error Response (400 / 429 / 500)**:
+```json
+{
+  "success": false,
+  "error": {
+    "code": "INVALID_FILE_TYPE",
+    "message": "Only PDF files are supported."
+  }
+}
+```
+
+---
+
+## 🔒 Security & Privacy Considerations
+
+1. **In-Memory Buffer Processing**: Uploaded PDF resumes are processed exclusively in memory buffers (`multer.memoryStorage()`). Resumes are never saved to disk or written to a database.
+2. **Untrusted Input Handling**: Rigorous MIME type and extension validation preventing malicious file uploads.
+3. **No Credential Exposure**: AI API keys reside strictly on the backend server in environment variables.
+4. **Rate Limiting**: Rate-limiting middleware protects expensive AI processing endpoints against automated spam.
+5. **Sanitized Errors**: Public error responses present clean domain error messages without revealing internal stack traces.
+
+---
+
+## ⚖️ AI Disclaimer & Limitations
+
+- The analysis produced by this application is **AI-generated output intended strictly for resume enhancement and candidate self-preparation**.
+- The `heuristicMatchScore` is an **AI-calculated heuristic** based on keyword overlap and requirement alignment. It is **NOT an objective hiring score or prediction of hiring probability**.
+- The AI does not invent experience or credentials not present in the uploaded document.
+
+---
+
+## 📄 License
+ISC License

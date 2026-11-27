@@ -1,0 +1,82 @@
+import { z } from "zod";
+
+// Interview Validators
+export const interviewTypeEnum = z.enum(["PHONE", "VIDEO", "ONSITE", "TECHNICAL", "HR", "OTHER"]);
+export const interviewStatusEnum = z.enum(["SCHEDULED", "COMPLETED", "CANCELLED", "RESCHEDULED"]);
+
+export const createInterviewSchema = z.object({
+  applicationId: z.string().min(1, "Application ID is required"),
+  type: interviewTypeEnum.optional().default("VIDEO"),
+  scheduledAt: z.string().min(1, "Scheduled date/time is required"),
+  duration: z.number().int().positive().optional(),
+  location: z.string().optional(),
+  meetingUrl: z.string().url("Invalid URL format").optional().or(z.literal("")),
+  notesText: z.string().optional(),
+  status: interviewStatusEnum.optional().default("SCHEDULED"),
+});
+
+export const updateInterviewSchema = createInterviewSchema.partial().omit({ applicationId: true });
+
+// Contact Validators
+export const createContactSchema = z.object({
+  companyId: z.string().optional(),
+  applicationId: z.string().optional(),
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Invalid email format").optional().or(z.literal("")),
+  phone: z.string().optional(),
+  jobTitle: z.string().optional(),
+  linkedinUrl: z.string().url("Invalid URL format").optional().or(z.literal("")),
+  notes: z.string().optional(),
+});
+
+export const updateContactSchema = createContactSchema.partial();
+
+// Note Validators
+export const createNoteSchema = z.object({
+  applicationId: z.string().optional(),
+  companyId: z.string().optional(),
+  interviewId: z.string().optional(),
+  content: z.string().min(1, "Note content cannot be empty"),
+});
+
+export const updateNoteSchema = z.object({
+  content: z.string().min(1, "Note content cannot be empty"),
+});
+
+// Task Validators
+export const taskPriorityEnum = z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]);
+export const taskStatusEnum = z.enum(["PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"]);
+
+export const createTaskSchema = z.object({
+  applicationId: z.string().optional(),
+  title: z.string().min(1, "Task title is required"),
+  description: z.string().optional(),
+  dueDate: z.string().optional(),
+  priority: taskPriorityEnum.optional().default("MEDIUM"),
+  status: taskStatusEnum.optional().default("PENDING"),
+});
+
+export const updateTaskSchema = createTaskSchema.partial();
+
+// Reminder Validators
+export const reminderStatusEnum = z.enum(["PENDING", "DISMISSED", "COMPLETED"]);
+
+export const createReminderSchema = z.object({
+  applicationId: z.string().optional(),
+  title: z.string().min(1, "Reminder title is required"),
+  remindAt: z.string().min(1, "Reminder date/time is required"),
+  status: reminderStatusEnum.optional().default("PENDING"),
+});
+
+export const updateReminderSchema = createReminderSchema.partial();
+
+export type CreateInterviewInput = z.infer<typeof createInterviewSchema>;
+export type UpdateInterviewInput = z.infer<typeof updateInterviewSchema>;
+export type CreateContactInput = z.infer<typeof createContactSchema>;
+export type UpdateContactInput = z.infer<typeof updateContactSchema>;
+export type CreateNoteInput = z.infer<typeof createNoteSchema>;
+export type UpdateNoteInput = z.infer<typeof updateNoteSchema>;
+export type CreateTaskInput = z.infer<typeof createTaskSchema>;
+export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
+export type CreateReminderInput = z.infer<typeof createReminderSchema>;
+export type UpdateReminderInput = z.infer<typeof updateReminderSchema>;

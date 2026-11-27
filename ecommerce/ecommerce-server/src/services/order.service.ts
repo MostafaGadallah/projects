@@ -1,0 +1,195 @@
+import { prisma } from '../config/prisma.js';
+import { ApiError } from '../utils/apiError.js';
+import { OrderStatus, Role } from '../types/index.js';
+import { notificationService } from './notification.service.js';
+
+export interface CreateOrderParams {
+  shippingAddress: string;
+  city: string;
+  phone: string;
+  notes?: string;
+}
+
+export class OrderService {
+  static async checkout(userId: string, data: CreateOrderParams) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { name: true, email: true },
+    });
+
+    if (!user) {
+      throw ApiError.notFound('User account not found');
+    }
+
+    const cart = await prisma.cart.findUnique({
+      where: { userId },
+      include: {
+        items: {
+          include: { product: true },
+        },
+      },
+    });
+
+    if (!cart || cart.items.length === 0) {
+      throw ApiError.badRequest('Your shopping cart is empty');
+    }
+
+    for (const item of cart.items) {
+      if (item.product.stock < item.quantity) {
+        throw ApiError.badRequest(
+          `Insufficient stock for "${item.product.name}". Available: ${item.product.stock}, requested: ${item.quantity}`
+        );
+      }
+    }
+
+    const totalAmount = Number(
+      cart.items
+        .reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+        .toFixed(2)
+    );
+
+    const fullAddress = `${data.shippingAddress}, ${data.city} (Phone: ${data.phone})${
+      data.notes ? ` [Notes: ${data.notes}]` : ''
+    }`;
+
+    const order = await prisma.$transaction(async (tx) => {
+      const createdOrder = await tx.order.create({
+        data: {
+          userId,
+          status: 'CONFIRMED' as OrderStatus,
+          totalAmount,
+          shippingAddress: fullAddress,
+          items: {
+            create: cart.items.map((item) => ({
+              productId: item.productId,
+              quantity: item.quantity,
+              unitPrice: item.product.price,
+            })),
+          },
+        },
+        include: {
+          items: {
+            include: {
+              product: {
+                select: { id: true, name: true, imageUrl: true, slug: true },
+              },
+            },
+          },
+        },
+      });
+
+      for (const item of cart.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: {
+            stock: {
+              decrement: item.quantity,
+            },
+          },
+        });
+      }
+
+      await tx.cartItem.deleteMany({
+        where: { cartId: cart.id },
+      });
+
+      return createdOrder;
+    });
+
+    // Fire non-blocking order confirmation notification
+    notificationService.sendOrderConfirmation({
+      orderId: order.id,
+      customerName: user.name,
+      customerEmail: user.email,
+      totalAmount: order.totalAmount,
+      shippingAddress: order.shippingAddress,
+      itemCount: order.items.reduce((sum, i) => sum + i.quantity, 0),
+      placedAt: order.createdAt,
+    }).catch((err) => {
+      console.error('[NotificationService Error]:', err);
+    });
+
+    return order;
+  }
+
+  static async getUserOrders(userId: string) {
+    return prisma.order.findMany({
+      where: { userId },
+      include: {
+        items: {
+          include: {
+            product: {
+              select: { id: true, name: true, imageUrl: true, slug: true },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  static async getOrderById(orderId: string, userId: string, role: Role) {
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: {
+        user: {
+          select: { id: true, name: true, email: true },
+        },
+        items: {
+          include: {
+            product: {
+              select: { id: true, name: true, imageUrl: true, slug: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!order) {
+      throw ApiError.notFound('Order not found');
+    }
+
+    if (role !== 'ADMIN' && order.userId !== userId) {
+      throw ApiError.forbidden('You do not have permission to view this order');
+    }
+
+    return order;
+  }
+
+  static async getAllOrdersAdmin() {
+    return prisma.order.findMany({
+      include: {
+        user: {
+          select: { id: true, name: true, email: true },
+        },
+        items: {
+          include: {
+            product: {
+              select: { id: true, name: true },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  static async updateOrderStatusAdmin(orderId: string, status: OrderStatus) {
+    const order = await prisma.order.findUnique({ where: { id: orderId } });
+    if (!order) {
+      throw ApiError.notFound('Order not found');
+    }
+
+    return prisma.order.update({
+      where: { id: orderId },
+      data: { status },
+      include: {
+        items: {
+          include: {
+            product: { select: { id: true, name: true } },
+          },
+        },
+      },
+    });
+  }
+}

@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AlertType {
+  FAILURE
+  RECOVERY
+}
+
+model MonitoredEndpoint {
+  id        String            @id @default(uuid())
+  name      String
+  url       String
+  interval  Int               @default(60)
+  isActive  Boolean           @default(true)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  checks    MonitoringCheck[]
+  alerts    AlertEvent[]
+
+  @@map("monitored_endpoints")
+}
+
+model MonitoringCheck {
+  id           String            @id @default(uuid())
+  endpointId   String            @map("endpoint_id")
+  checkedAt    DateTime          @default(now()) @map("checked_at")
+  responseTime Int               @map("response_time")
+  statusCode   Int?              @map("status_code")
+  isSuccess    Boolean           @map("is_success")
+  errorMessage String?           @map("error_message")
+  endpoint     MonitoredEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+
+  @@index([endpointId, checkedAt])
+  @@index([checkedAt])
+  @@map("monitoring_checks")
+}
+
+model AlertEvent {
+  id         String            @id @default(uuid())
+  endpointId String            @map("endpoint_id")
+  type       AlertType
+  message    String
+  metadata   Json?
+  createdAt  DateTime          @default(now()) @map("created_at")
+  endpoint   MonitoredEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+
+  @@index([endpointId, createdAt])
+  @@index([createdAt])
+  @@map("alert_events")
+}

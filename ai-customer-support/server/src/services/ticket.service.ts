@@ -1,0 +1,258 @@
+import { ticketRepository, TicketFilterOptions } from "../repositories/ticket.repository";
+import { categoryRepository } from "../repositories/category.repository";
+import { generateTicketNumber } from "../utils/ticketNumber";
+import { CreateTicketInput, UpdateTicketInput, UpdateTicketStatusInput, EscalateTicketInput } from "../validators/ticket.validator";
+import { AuthenticatedUser, TicketPriority, TicketStatus, UserRole, SenderType, MessageType } from "../types";
+import { NotFoundError, ForbiddenError, BadRequestError } from "../utils/errors";
+import { messageRepository } from "../repositories/message.repository";
+import { aiService } from "../ai/ai.service";
+
+// Valid status transitions map
+const VALID_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
+  [TicketStatus.OPEN]: [
+    TicketStatus.IN_PROGRESS,
+    TicketStatus.WAITING_FOR_CUSTOMER,
+    TicketStatus.ESCALATED,
+    TicketStatus.RESOLVED,
+    TicketStatus.CLOSED,
+  ],
+  [TicketStatus.IN_PROGRESS]: [
+    TicketStatus.WAITING_FOR_CUSTOMER,
+    TicketStatus.ESCALATED,
+    TicketStatus.RESOLVED,
+    TicketStatus.CLOSED,
+  ],
+  [TicketStatus.WAITING_FOR_CUSTOMER]: [
+    TicketStatus.IN_PROGRESS,
+    TicketStatus.RESOLVED,
+    TicketStatus.CLOSED,
+  ],
+  [TicketStatus.ESCALATED]: [
+    TicketStatus.IN_PROGRESS,
+    TicketStatus.WAITING_FOR_CUSTOMER,
+    TicketStatus.RESOLVED,
+    TicketStatus.CLOSED,
+  ],
+  [TicketStatus.RESOLVED]: [
+    TicketStatus.CLOSED,
+    TicketStatus.OPEN, // Re-open
+  ],
+  [TicketStatus.CLOSED]: [
+    // CLOSED tickets are immutable unless explicitly reopened by Admin/Agent
+    TicketStatus.OPEN,
+  ],
+};
+
+export class TicketService {
+  public async createTicket(user: AuthenticatedUser, input: CreateTicketInput) {
+    const category = await categoryRepository.findById(input.categoryId);
+    if (!category || !category.active) {
+      throw new BadRequestError("Invalid or inactive category selected");
+    }
+
+    const ticketNumber = await generateTicketNumber();
+
+    const ticket = await ticketRepository.createTicket({
+      ticketNumber,
+      customerId: user.id,
+      subject: input.subject,
+      description: input.description,
+      categoryId: input.categoryId,
+      priority: input.priority || TicketPriority.MEDIUM,
+      status: TicketStatus.OPEN,
+    });
+
+    // Record initial message
+    await messageRepository.createMessage({
+      ticketId: ticket.id,
+      senderId: user.id,
+      senderType: SenderType.CUSTOMER,
+      content: input.description,
+      messageType: MessageType.TEXT,
+    });
+
+    // Record status history
+    await ticketRepository.recordStatusHistory({
+      ticketId: ticket.id,
+      previousStatus: TicketStatus.OPEN,
+      newStatus: TicketStatus.OPEN,
+      changedById: user.id,
+      reason: "Ticket created",
+    });
+
+    // Automatically trigger AI assistance foundation for initial response if helpful
+    try {
+      const aiResponse = await aiService.processCustomerMessage({
+        userId: user.id,
+        userName: user.name,
+        message: `${input.subject}\n\n${input.description}`,
+        ticketId: ticket.id,
+        categoryId: input.categoryId,
+      });
+
+      if (aiResponse && aiResponse.response) {
+        await messageRepository.createMessage({
+          ticketId: ticket.id,
+          senderType: SenderType.AI,
+          content: aiResponse.response,
+          messageType: MessageType.AI_RESPONSE,
+        });
+
+        if (aiResponse.shouldEscalate) {
+          await this.escalateTicket(user, ticket.id, {
+            reason: aiResponse.escalationReason || "Automated AI confidence check triggered escalation.",
+          });
+        }
+      }
+    } catch (aiErr) {
+      // Non-blocking AI error handling
+    }
+
+    return this.getTicketById(user, ticket.id);
+  }
+
+  public async getTicketById(user: AuthenticatedUser, ticketId: string) {
+    const ticket = await ticketRepository.findById(ticketId);
+    if (!ticket) {
+      throw new NotFoundError("Support ticket not found");
+    }
+
+    // Role-based access control check
+    if (user.role === UserRole.CUSTOMER && ticket.customerId !== user.id) {
+      throw new ForbiddenError("You do not have permission to view this ticket");
+    }
+
+    return ticket;
+  }
+
+  public async getTickets(user: AuthenticatedUser, options: TicketFilterOptions) {
+    const filters: TicketFilterOptions = { ...options };
+
+    // Enforce Customer Isolation
+    if (user.role === UserRole.CUSTOMER) {
+      filters.customerId = user.id;
+    } else if (user.role === UserRole.AGENT && options.assignedAgentId === "me") {
+      filters.assignedAgentId = user.id;
+    }
+
+    return ticketRepository.findAll(filters);
+  }
+
+  public async updateTicketStatus(
+    user: AuthenticatedUser,
+    ticketId: string,
+    input: UpdateTicketStatusInput
+  ) {
+    const ticket = await ticketRepository.findById(ticketId);
+    if (!ticket) {
+      throw new NotFoundError("Support ticket not found");
+    }
+
+    // Access control: Customers can only resolve/close their own tickets
+    if (user.role === UserRole.CUSTOMER) {
+      if (ticket.customerId !== user.id) {
+        throw new ForbiddenError("You do not have permission to modify this ticket");
+      }
+      if (input.status !== TicketStatus.RESOLVED && input.status !== TicketStatus.CLOSED) {
+        throw new ForbiddenError("Customers can only resolve or close their own tickets");
+      }
+    }
+
+    const currentStatus = ticket.status as TicketStatus;
+    const newStatus = input.status;
+
+    if (currentStatus === newStatus) {
+      return ticket;
+    }
+
+    // Validate Status Transitions
+    const allowed = VALID_TRANSITIONS[currentStatus] || [];
+    if (!allowed.includes(newStatus)) {
+      throw new BadRequestError(`Invalid status transition from ${currentStatus} to ${newStatus}`);
+    }
+
+    const updateData: any = {
+      status: newStatus,
+    };
+
+    if (newStatus === TicketStatus.RESOLVED) {
+      updateData.resolvedAt = new Date();
+    } else if (newStatus === TicketStatus.CLOSED) {
+      updateData.closedAt = new Date();
+    }
+
+    const updated = await ticketRepository.updateTicket(ticketId, updateData);
+
+    // Record Status History
+    await ticketRepository.recordStatusHistory({
+      ticketId,
+      previousStatus: currentStatus,
+      newStatus,
+      changedById: user.id,
+      reason: input.reason || `Status updated to ${newStatus}`,
+    });
+
+    // Record System Message
+    await messageRepository.createMessage({
+      ticketId,
+      senderId: user.id,
+      senderType: SenderType.SYSTEM,
+      content: `Ticket status changed from ${currentStatus} to ${newStatus}${input.reason ? `: ${input.reason}` : ""}`,
+      messageType: MessageType.SYSTEM_EVENT,
+    });
+
+    return updated;
+  }
+
+  public async escalateTicket(user: AuthenticatedUser, ticketId: string, input: EscalateTicketInput) {
+    const ticket = await ticketRepository.findById(ticketId);
+    if (!ticket) {
+      throw new NotFoundError("Support ticket not found");
+    }
+
+    const previousStatus = ticket.status as TicketStatus;
+    const updated = await ticketRepository.updateTicket(ticketId, {
+      status: TicketStatus.ESCALATED,
+      priority: TicketPriority.HIGH,
+    });
+
+    await ticketRepository.recordStatusHistory({
+      ticketId,
+      previousStatus,
+      newStatus: TicketStatus.ESCALATED,
+      changedById: user.id,
+      reason: input.reason,
+    });
+
+    await messageRepository.createMessage({
+      ticketId,
+      senderId: user.id,
+      senderType: SenderType.SYSTEM,
+      content: `Ticket escalated to senior support: ${input.reason}`,
+      messageType: MessageType.SYSTEM_EVENT,
+    });
+
+    return updated;
+  }
+
+  public async updateTicket(user: AuthenticatedUser, ticketId: string, input: UpdateTicketInput) {
+    const ticket = await ticketRepository.findById(ticketId);
+    if (!ticket) {
+      throw new NotFoundError("Support ticket not found");
+    }
+
+    if (user.role === UserRole.CUSTOMER && ticket.customerId !== user.id) {
+      throw new ForbiddenError("You do not have permission to modify this ticket");
+    }
+
+    // Customers cannot modify assignment or status arbitrarily
+    if (user.role === UserRole.CUSTOMER) {
+      delete input.assignedAgentId;
+      delete input.status;
+    }
+
+    return ticketRepository.updateTicket(ticketId, input);
+  }
+}
+
+export const ticketService = new TicketService();

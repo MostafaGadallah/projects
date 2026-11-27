@@ -1,0 +1,106 @@
+# Delivery Tracking Platform (Project 13)
+
+A full-stack, production-grade logistics and delivery tracking platform built with **Node.js, Express, TypeScript, Prisma ORM, PostgreSQL/SQLite, Zod validation, JWT authentication**, and an **Expo React Native** mobile application.
+
+---
+
+## Architecture Overview
+
+```text
+Mobile Client (Expo React Native)
+             │
+             ▼ REST API (Express + TypeScript)
+             │
+   ┌─────────┴─────────┐
+   │  Services Layer   │ (Auth, Delivery, Driver, Tracking, Admin)
+   └─────────┬─────────┘
+             │
+   ┌─────────┴─────────┐
+   │    Prisma ORM     │ (Schema Models & Transactions)
+   └─────────┬─────────┘
+             │
+             ▼ Database (PostgreSQL / SQLite)
+```
+
+---
+
+## Core Roles & Domain Capabilities
+
+### 1. Customer
+- Account registration & JWT login.
+- Delivery request creation with automatic unique tracking code generation (`DEL-2026-XXXXXX`).
+- Real-time delivery list filtering (`ALL`, `PENDING`, `IN_TRANSIT`, `DELIVERED`, `CANCELLED`).
+- Detailed delivery view with step-by-step visual status timeline.
+- Delivery cancellation for eligible initial states (`PENDING`, `CONFIRMED`).
+- Public tracking code lookup tool.
+
+### 2. Driver
+- Driver portal with real-time Availability Toggle (`AVAILABLE`, `BUSY`, `OFFLINE`).
+- Assigned delivery list with inline `Accept` & `Decline` actions.
+- Controlled driver workflow state machine (`ASSIGNED` $\rightarrow$ `PICKED_UP` $\rightarrow$ `IN_TRANSIT` $\rightarrow$ `OUT_FOR_DELIVERY` $\rightarrow$ `DELIVERED`).
+- Live GPS location checkpoint submission (`POST /api/driver/deliveries/:id/tracking`).
+
+### 3. Admin
+- Platform metrics dashboard (total users, active deliveries, completed count, active drivers).
+- Driver fleet management with status toggle (`ACTIVE` / `INACTIVE`) and vehicle metadata.
+- System-wide delivery overview with interactive driver assignment & reassignment picker modal.
+
+---
+
+## Controlled State Machine
+
+Delivery status transitions strictly follow business rules validated by `DeliveryService`:
+
+$$\text{PENDING} \longrightarrow \text{CONFIRMED} \longrightarrow \text{ASSIGNED} \longrightarrow \text{PICKED\_UP} \longrightarrow \text{IN\_TRANSIT} \longrightarrow \text{OUT\_FOR\_DELIVERY} \longrightarrow \text{DELIVERED}$$
+
+- **Alternative paths**: `CANCELLED` (by Customer/Admin) or `FAILED` (by Driver/Admin).
+- Arbitrary jumps (e.g. `PENDING` directly to `DELIVERED`) are rejected with `400 Bad Request`.
+- Status changes run inside atomic Prisma `$transaction` blocks updating delivery status, status audit history, active driver counters, and activity logs.
+
+---
+
+## Project Setup & Running Locally
+
+### 1. Server Setup
+
+```bash
+cd server
+npm install
+npx prisma generate
+npx prisma db push
+npm run dev
+```
+
+The REST API will run on `http://localhost:5000`.
+
+### 2. Mobile Setup
+
+```bash
+cd mobile
+npm install
+npm run start
+```
+
+For Android Emulator or Web execution:
+- Android: `npm run android`
+- Web: `npm run web`
+
+---
+
+## Testing & Verification
+
+### Backend Verification
+
+```bash
+cd server
+npm run typecheck  # TypeScript compile check (0 errors)
+npm run build      # Build dist/ outputs
+npm test           # Execute 10/10 automated integration tests
+```
+
+### Mobile Verification
+
+```bash
+cd mobile
+npx tsc --noEmit   # TypeScript compile check (0 errors)
+```

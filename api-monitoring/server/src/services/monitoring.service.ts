@@ -1,0 +1,96 @@
+import axios, { AxiosError } from 'axios';
+import { MonitoredEndpoint, MonitoringCheck } from '@prisma/client';
+import { monitoringRepository, MonitoringRepository } from '../repositories/monitoring.repository';
+import { alertService, AlertService } from './alert.service';
+import { env } from '../config/env';
+
+export class MonitoringService {
+  constructor(
+    private repository: MonitoringRepository = monitoringRepository,
+    private alertSvc: AlertService = alertService
+  ) {}
+
+  private async executeHttpRequest(url: string) {
+    return axios.get(url, {
+      timeout: env.MONITOR_REQUEST_TIMEOUT_MS,
+      validateStatus: () => true,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; API-Monitoring-Platform/1.0)',
+        Accept: '*/*',
+      },
+    });
+  }
+
+  async checkEndpoint(endpoint: MonitoredEndpoint): Promise<MonitoringCheck> {
+    const startTime = performance.now();
+    let statusCode: number | null = null;
+    let isSuccess = false;
+    let errorMessage: string | null = null;
+    let attempts = 0;
+    const maxAttempts = 1 + env.MONITOR_RETRY_COUNT;
+
+    while (attempts < maxAttempts) {
+      attempts++;
+      try {
+        const response = await this.executeHttpRequest(endpoint.url);
+        statusCode = response.status;
+        isSuccess = statusCode >= 200 && statusCode < 400;
+
+        if (isSuccess) {
+          errorMessage = null;
+          break; // Stop retrying on success
+        } else {
+          errorMessage = `HTTP ${statusCode} response`;
+          // If 4xx or 5xx response returned from server, retrying immediately is unlikely to help, but we respect retry loop if attempts remain
+        }
+      } catch (error) {
+        isSuccess = false;
+        if (axios.isAxiosError(error)) {
+          const axiosErr = error as AxiosError;
+          if (axiosErr.code === 'ECONNABORTED' || axiosErr.message.includes('timeout')) {
+            errorMessage = 'Request timed out';
+          } else if (axiosErr.code === 'ENOTFOUND') {
+            errorMessage = 'DNS lookup failed';
+          } else if (axiosErr.code === 'ECONNREFUSED') {
+            errorMessage = 'Connection refused';
+          } else {
+            errorMessage = axiosErr.message || 'Network error';
+          }
+        } else if (error instanceof Error) {
+          errorMessage = error.message;
+        } else {
+          errorMessage = 'An unexpected error occurred';
+        }
+      }
+
+      // If attempt failed and retries remain, wait 500ms before retry
+      if (!isSuccess && attempts < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+    }
+
+    const endTime = performance.now();
+    const responseTime = Math.round(endTime - startTime);
+
+    if (errorMessage && errorMessage.length > 255) {
+      errorMessage = errorMessage.substring(0, 255);
+    }
+
+    const check = await this.repository.createCheck({
+      endpointId: endpoint.id,
+      responseTime,
+      statusCode: isSuccess || statusCode !== null ? statusCode : null,
+      isSuccess,
+      errorMessage: isSuccess ? null : errorMessage,
+    });
+
+    // Process status transition & trigger alert events if HEALTHY <-> FAILED
+    await this.alertSvc.processCheckTransition(endpoint, check).catch((err) => {
+      console.error(`Error processing alert transition for ${endpoint.name}:`, err);
+    });
+
+    return check;
+  }
+}
+
+export const monitoringService = new MonitoringService();

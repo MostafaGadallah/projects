@@ -1,0 +1,126 @@
+# PlanPulse — Enterprise Project Management & Kanban Application
+
+PlanPulse is a production-oriented, modern web application designed for engineering and product teams to manage projects, track tasks, and collaborate seamlessly across interactive Kanban boards. Inspired by Linear and Trello UX standards.
+
+---
+
+## 📌 Current Status
+
+**Active Milestones:** Milestones 1 through 5 Complete & Verified ✅  
+**Current Phase:** Frontend Architecture & Interactive Kanban Matrix Ready
+
+- [x] **Milestone 1:** Architecture setup, Vite + React + TypeScript, Tailwind CSS v4, Theme engine, Responsive Shell, Router foundation, Axios API abstraction.
+- [x] **Milestone 2:** Authentication State Architecture (`AuthContext`, `useAuth`, `storageService`, `ProtectedRoute`, `PublicRoute`).
+- [x] **Milestone 3:** Project Management (`projectMockService`, `ProjectsPage`, `ProjectModal`, Zod `projectSchema`, Edit/Delete confirmations).
+- [x] **Milestone 4:** Board Foundation (`boardMockService`, `BoardHeader`, `ColumnHeader`, `ColumnModal`, dynamic column creation & renaming).
+- [x] **Milestone 5:** Task Management (`taskMockService`, `TaskCard`, `TaskModal`, `TaskDetailsModal`, stage column assignments, priority tags, due date tracking).
+- [ ] **Milestone 6:** Drag and drop with `@dnd-kit`.
+- [ ] **Milestone 7:** Advanced task details & activity stream.
+- [ ] **Milestone 8:** Global search & multi-field filter matrix.
+
+---
+
+## 🛠 Tech Stack
+
+- **Frontend Core:** React 19, TypeScript, Vite
+- **Routing:** React Router v7 (with `ProtectedRoute` & `PublicRoute` guards)
+- **State & Storage:** React Context (`AuthContext`, `ThemeContext`), `storageService` abstraction
+- **Styling & UI:** Tailwind CSS v4, Lucide Icons, clsx, tailwind-merge
+- **Forms & Validation:** React Hook Form, Zod (`loginSchema`, `registerSchema`, `projectSchema`, `columnSchema`, `taskSchema`)
+- **Drag & Drop:** `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`
+- **HTTP Client:** Axios API abstraction (`src/services/api.ts`)
+- **Code Quality:** TypeScript (Strict), ESLint / Oxlint
+
+---
+
+## 📂 Project Structure
+
+```text
+src/
+├── assets/         # Static assets and media
+├── components/     # Reusable UI elements
+│   ├── board/      # BoardHeader, ColumnHeader, Column, TaskCard, ColumnModal, TaskModal, TaskDetailsModal
+│   ├── common/     # LoadingState, EmptyState, ErrorState
+│   ├── layout/     # Header, Sidebar, AppLayout
+│   ├── projects/   # ProjectModal
+│   └── ui/         # Button, Input, Card, Avatar, Badge, Modal, ConfirmDialog, ThemeToggle, PageContainer
+├── constants/      # App constants & typed mock data
+├── context/        # AuthContext, ThemeContext
+├── hooks/          # useAuth, useTheme, useSidebar
+├── lib/            # Zod validation schemas
+├── pages/          # Application views
+│   ├── auth/       # LoginPage, RegisterPage
+│   ├── dashboard/  # DashboardPage
+│   ├── errors/     # NotFoundPage
+│   └── projects/   # ProjectsPage, ProjectDetailPage
+├── routes/         # AppRoutes, ProtectedRoute, PublicRoute
+├── services/       # Axios API client & mock services
+│   ├── mock/       # authMockService, projectMockService, boardMockService, taskMockService
+│   ├── api.ts      # Production Axios API client with token interceptor
+│   └── storageService.ts # Browser storage abstraction
+├── types/          # Centralized TypeScript domain interfaces
+├── utils/          # cn utility & formatting helpers
+├── App.tsx         # Root component with providers
+├── main.tsx        # React DOM entrypoint
+└── index.css       # Tailwind directives & CSS variable tokens
+```
+
+---
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+- Node.js (v18+ recommended)
+- npm or yarn
+
+### Installation
+
+1. Navigate to project directory:
+   ```bash
+   cd project-management-app
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Configure environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+
+4. Run the development server:
+   ```bash
+   npm run dev
+   ```
+
+5. Build for production:
+   ```bash
+   npm run build
+   ```
+
+---
+
+## 🔑 Environment Variables
+
+| Variable | Description | Default Value |
+| :--- | :--- | :--- |
+| `VITE_API_BASE_URL` | Base URL for backend REST API endpoints | `http://localhost:5000/api` |
+
+---
+
+## 🧪 Verification & Development Commands
+
+- `npm run dev`: Launch Vite HMR development server
+- `npm run build`: Type-check (`tsc -b`) and build production bundle
+- `npm run lint`: Run code linter (`oxlint`)
+- `npm run preview`: Preview production build locally
+
+---
+
+## ⚠️ Current Backend Limitations
+
+> [!NOTE]
+> The application uses a decoupled service abstraction layer (`authMockService`, `projectMockService`, `boardMockService`, `taskMockService`) with local browser storage persistence. Backend REST/GraphQL API integration will occur in **Milestone 10**.

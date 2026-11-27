@@ -1,0 +1,231 @@
+import React, { useState, useCallback } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  RefreshControl,
+} from 'react-native';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { useAuth } from '../../context/AuthContext';
+import { deliveriesApi } from '../../api/deliveries';
+import { StatCard } from '../../components/ui/StatCard';
+import { DeliveryCard } from '../../components/ui/DeliveryCard';
+import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
+import { LoadingState } from '../../components/ui/Placeholders';
+
+export default function CustomerDashboard() {
+  const router = useRouter();
+  const { user, logout } = useAuth();
+
+  const [deliveries, setDeliveries] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchDashboardData = async () => {
+    try {
+      const response = await deliveriesApi.getCustomerDeliveries({ limit: 10 });
+      if (response.success && response.data) {
+        setDeliveries(response.data);
+      }
+    } catch (error) {
+      console.error('Failed to load dashboard data:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchDashboardData();
+    }, [])
+  );
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchDashboardData();
+  };
+
+  const activeCount = deliveries.filter((d) =>
+    ['PENDING', 'CONFIRMED', 'ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY'].includes(
+      d.status
+    )
+  ).length;
+
+  const deliveredCount = deliveries.filter((d) => d.status === 'DELIVERED').length;
+  const cancelledCount = deliveries.filter((d) => d.status === 'CANCELLED').length;
+
+  if (loading) {
+    return <LoadingState message="Loading dashboard..." />;
+  }
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+    >
+      <View style={styles.topHeader}>
+        <View>
+          <Text style={styles.greetingText}>Welcome back 👋</Text>
+          <Text style={styles.userName}>{user?.name}</Text>
+        </View>
+        <TouchableOpacity style={styles.profileBadge} onPress={() => router.push('/(customer)/profile')}>
+          <Text style={styles.profileBadgeText}>{user?.name?.charAt(0).toUpperCase() || 'U'}</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.statsGrid}>
+        <StatCard title="Active" value={activeCount} icon="🚚" accentColor="#2563EB" />
+        <StatCard title="Delivered" value={deliveredCount} icon="✅" accentColor="#10B981" />
+        <StatCard title="Cancelled" value={cancelledCount} icon="🚫" accentColor="#EF4444" />
+      </View>
+
+      <View style={styles.actionSection}>
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
+        <View style={styles.actionButtonsRow}>
+          <PrimaryButton
+            title="+ New Delivery"
+            onPress={() => router.push('/(customer)/create')}
+            style={styles.actionBtn}
+          />
+          <SecondaryButton
+            title="Track Code"
+            onPress={() => router.push('/(customer)/tracking')}
+            style={styles.actionBtn}
+          />
+        </View>
+      </View>
+
+      <View style={styles.recentSection}>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle}>Recent Deliveries</Text>
+          <TouchableOpacity onPress={() => router.push('/(customer)/deliveries')}>
+            <Text style={styles.seeAllText}>See All</Text>
+          </TouchableOpacity>
+        </View>
+
+        {deliveries.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyIcon}>📦</Text>
+            <Text style={styles.emptyTitle}>No Deliveries Yet</Text>
+            <Text style={styles.emptySub}>Create your first delivery request now!</Text>
+            <PrimaryButton
+              title="Create Delivery Request"
+              onPress={() => router.push('/(customer)/create')}
+              style={{ marginTop: 12 }}
+            />
+          </View>
+        ) : (
+          deliveries.slice(0, 3).map((item) => (
+            <DeliveryCard
+              key={item.id}
+              delivery={item}
+              onPress={() => router.push(`/(customer)/delivery/${item.id}`)}
+            />
+          ))
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
+  content: {
+    padding: 16,
+    paddingTop: 24,
+  },
+  topHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  greetingText: {
+    fontSize: 14,
+    color: '#6B7280',
+    fontWeight: '500',
+  },
+  userName: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#1F2937',
+  },
+  profileBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#2563EB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileBadgeText: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+    fontSize: 18,
+  },
+  statsGrid: {
+    flexDirection: 'row',
+    marginHorizontal: -6,
+    marginBottom: 20,
+  },
+  actionSection: {
+    marginBottom: 24,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1F2937',
+    marginBottom: 12,
+  },
+  actionButtonsRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  actionBtn: {
+    flex: 1,
+  },
+  recentSection: {
+    marginBottom: 24,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  seeAllText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#2563EB',
+  },
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  emptyIcon: {
+    fontSize: 40,
+    marginBottom: 8,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1F2937',
+  },
+  emptySub: {
+    fontSize: 13,
+    color: '#6B7280',
+    marginTop: 4,
+    marginBottom: 12,
+  },
+});

@@ -1,0 +1,95 @@
+# AI Customer Support Platform (Project 14)
+
+A production-grade, enterprise-ready AI Customer Support Platform combining traditional support ticket management, an intelligent RAG (Retrieval-Augmented Generation) AI Assistant, Knowledge Base / FAQ content, agent assignment & workspace, zero-trust internal note privacy, role-based access control (RBAC), AI telemetry, and support analytics.
+
+---
+
+## 🌟 Application Architecture
+
+```text
+React Client (Vite + TS)
+      ↓
+Axios API Client (`/api/...`)
+      ↓
+Express API Server (JWT Auth & RBAC Guards)
+      ↓
+Controllers & Services Layer
+      ↓
+RAG AI Engine (RAG KB Context, Prompt Sanitizer & AI Provider Abstraction)
+      ↓
+Prisma ORM (SQLite / PostgreSQL Database)
+```
+
+---
+
+## 👥 Role Capabilities & User Flows
+
+### 1. CUSTOMER ROLE
+- **Dashboard:** Overview of active, waiting, resolved, and escalated support tickets.
+- **Support Ticket Creation:** Validated ticket submission form with categories and priority options. Generates unique ticket number (`TKT-2026-XXXXXX`).
+- **Ticket Thread:** Chronological message history. **Internal notes are 100% hidden from customers**.
+- **AI Support Assistant:** Instant 24/7 AI chat using RAG Knowledge Base context with confidence indicators and automatic human escalation prompts.
+- **Knowledge Base:** Public search for published articles, category filters, and tags.
+
+### 2. SUPPORT AGENT ROLE
+- **Agent Dashboard:** Operational metrics, assigned queue, urgent tickets, and priority escalation alerts.
+- **Agent Ticket Workspace:** 
+  - Change ticket status (`OPEN`, `IN_PROGRESS`, `WAITING_FOR_CUSTOMER`, `RESOLVED`, `CLOSED`, `ESCALATED`).
+  - Assign/reassign tickets to agents.
+  - Write **Internal Notes** (visually highlighted in amber, strictly hidden from customers).
+  - **AI Reply Helper:** Generate AI suggested responses based on ticket context to speed up support handling.
+- **Knowledge Base Management:** Full CRUD for creating, editing, publishing, and archiving knowledge articles.
+
+### 3. ADMIN ROLE
+- **System Support Analytics:** Overview metrics for total tickets, status distribution, user role distribution, and category breakdowns.
+- **AI Telemetry Analytics:** Monitor AI interaction counts, prompt/response token usage, average latency (ms), escalation rates %, and telemetry logs.
+- **User Management:** Search users, suspend/activate accounts, and update user permission roles (`CUSTOMER`, `AGENT`, `ADMIN`).
+- **Category Management:** Create, edit, and deactivate support ticket categories.
+
+---
+
+## 🚀 Getting Started
+
+### 1. Backend Setup (`server/`)
+```bash
+cd server
+npm install
+npm run db:push
+npm run db:seed
+npm run dev
+```
+Backend runs on `http://localhost:5000`.
+
+### 2. Frontend Setup (`client/`)
+```bash
+cd client
+npm install
+npm run dev
+```
+Frontend runs on `http://localhost:5173`.
+
+---
+
+## 🧪 Verification Commands
+
+### Backend Verification
+```bash
+cd server
+npm run typecheck   # 0 errors
+npm run build       # Successful dist compilation
+npm test            # 24/24 PASS
+```
+
+### Frontend Verification
+```bash
+cd client
+npm run typecheck   # 0 errors
+npm run build       # Successful production build
+```
+
+---
+
+## 🔐 Security & Safety Review
+- **Zero-Trust Customer Isolation:** Internal notes are enforced server-side and excluded from customer endpoints.
+- **Server-Side Key Protection:** `AI_API_KEY` and JWT secrets remain strictly server-side.
+- **Input Validation:** Zod schema validation enforced on all HTTP request bodies.

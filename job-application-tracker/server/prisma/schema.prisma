@@ -1,0 +1,270 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ApplicationStatus {
+  SAVED
+  APPLIED
+  SCREENING
+  INTERVIEW
+  TECHNICAL
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
+
+enum InterviewType {
+  PHONE
+  VIDEO
+  ONSITE
+  TECHNICAL
+  HR
+  OTHER
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ReminderStatus {
+  PENDING
+  DISMISSED
+  COMPLETED
+}
+
+enum ActivityAction {
+  APPLICATION_CREATED
+  STATUS_CHANGED
+  INTERVIEW_CREATED
+  INTERVIEW_UPDATED
+  TASK_CREATED
+  TASK_COMPLETED
+  NOTE_CREATED
+  APPLICATION_DELETED
+  COMPANY_CREATED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  companies       Company[]
+  jobApplications JobApplication[]
+  contacts        Contact[]
+  notes           Note[]
+  tasks           Task[]
+  reminders       Reminder[]
+  attachments     AttachmentMetadata[]
+  activityLogs    ActivityLog[]
+
+  @@map("users")
+}
+
+model Company {
+  id          String   @id @default(uuid())
+  userId      String
+  name        String
+  website     String?
+  industry    String?
+  location    String?
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobApplications JobApplication[]
+  contacts        Contact[]
+  notes           Note[]
+
+  @@index([userId, name])
+  @@map("companies")
+}
+
+model JobApplication {
+  id             String            @id @default(uuid())
+  userId         String
+  companyId      String
+  positionTitle  String
+  jobUrl         String?
+  status         ApplicationStatus @default(SAVED)
+  location       String?
+  employmentType String?
+  salary         String?
+  appliedAt      DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company      Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  interviews   Interview[]
+  contacts     Contact[]
+  notes        Note[]
+  tasks        Task[]
+  reminders    Reminder[]
+  attachments  AttachmentMetadata[]
+  activityLogs ActivityLog[]
+
+  @@index([userId, status])
+  @@index([userId, createdAt])
+  @@index([userId, companyId])
+  @@map("job_applications")
+}
+
+model Interview {
+  id            String          @id @default(uuid())
+  applicationId String
+  type          InterviewType   @default(VIDEO)
+  scheduledAt   DateTime
+  duration      Int?
+  location      String?
+  meetingUrl    String?
+  notesText     String?
+  status        InterviewStatus @default(SCHEDULED)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  application JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  notes       Note[]
+
+  @@index([applicationId, scheduledAt])
+  @@map("interviews")
+}
+
+model Contact {
+  id            String   @id @default(uuid())
+  userId        String
+  companyId     String?
+  applicationId String?
+  name          String
+  email         String?
+  phone         String?
+  jobTitle      String?
+  linkedinUrl   String?
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company     Company?        @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  application JobApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@map("contacts")
+}
+
+model Note {
+  id            String   @id @default(uuid())
+  userId        String
+  applicationId String?
+  companyId     String?
+  interviewId   String?
+  content       String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application JobApplication? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  company     Company?        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  interview   Interview?      @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("notes")
+}
+
+model Task {
+  id            String       @id @default(uuid())
+  userId        String
+  applicationId String?
+  title         String
+  description   String?
+  dueDate       DateTime?
+  completedAt   DateTime?
+  priority      TaskPriority @default(MEDIUM)
+  status        TaskStatus   @default(PENDING)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application JobApplication? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("tasks")
+}
+
+model Reminder {
+  id            String         @id @default(uuid())
+  userId        String
+  applicationId String?
+  title         String
+  remindAt      DateTime
+  status        ReminderStatus @default(PENDING)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application JobApplication? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, remindAt])
+  @@map("reminders")
+}
+
+model AttachmentMetadata {
+  id            String   @id @default(uuid())
+  userId        String
+  applicationId String?
+  filename      String
+  mimeType      String
+  size          Int
+  storageKey    String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application JobApplication? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("attachments_metadata")
+}
+
+model ActivityLog {
+  id            String         @id @default(uuid())
+  userId        String
+  applicationId String?
+  action        ActivityAction
+  entityType    String
+  entityId      String
+  metadata      Json?
+  createdAt     DateTime       @default(now())
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application JobApplication? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("activity_logs")
+}

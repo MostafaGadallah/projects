@@ -1,0 +1,21 @@
+import app from './app';
+import { env } from './config/env';
+import { prisma } from './config/database';
+
+const PORT = env.PORT || 5000;
+
+const server = app.listen(PORT, () => {
+  console.log(`🚀 Delivery Tracking Server running on port ${PORT} [${env.NODE_ENV}]`);
+});
+
+const gracefulShutdown = async () => {
+  console.log('Shutting down server gracefully...');
+  server.close(async () => {
+    await prisma.$disconnect();
+    console.log('Database disconnected. Process exited.');
+    process.exit(0);
+  });
+};
+
+process.on('SIGTERM', gracefulShutdown);
+process.on('SIGINT', gracefulShutdown);

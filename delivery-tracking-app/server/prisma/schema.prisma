@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         String   @default("CUSTOMER") // CUSTOMER, DRIVER, ADMIN
+  status       String   @default("ACTIVE")   // ACTIVE, INACTIVE
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  addresses             Address[]
+  customerDeliveries    Delivery[]           @relation("CustomerDeliveries")
+  driverDeliveries      Delivery[]           @relation("DriverDeliveries")
+  driverProfile         DriverProfile?
+  statusChanges         DeliveryStatusHistory[]
+  assignedByAssignments DeliveryAssignment[] @relation("AssignedBy")
+  driverAssignments     DeliveryAssignment[] @relation("DriverAssigned")
+  notifications         Notification[]
+  activityLogs          ActivityLog[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Address {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label         String?
+  recipientName String
+  phone         String
+  addressLine   String
+  city          String
+  state         String?
+  postalCode    String?
+  latitude      Float?
+  longitude     Float?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  pickupDeliveries      Delivery[] @relation("PickupAddress")
+  destinationDeliveries Delivery[] @relation("DeliveryAddress")
+
+  @@index([userId])
+}
+
+model Delivery {
+  id                    String    @id @default(uuid())
+  trackingNumber        String    @unique
+  customerId            String
+  customer              User      @relation("CustomerDeliveries", fields: [customerId], references: [id])
+  driverId              String?
+  driver                User?     @relation("DriverDeliveries", fields: [driverId], references: [id])
+  pickupAddressId       String?
+  pickupAddress         Address?  @relation("PickupAddress", fields: [pickupAddressId], references: [id])
+  deliveryAddressId     String?
+  deliveryAddress       Address?  @relation("DeliveryAddress", fields: [deliveryAddressId], references: [id])
+  pickupAddressText     String
+  deliveryAddressText   String
+  recipientName         String
+  recipientPhone        String
+  packageDescription    String
+  packageWeight         Float?
+  deliveryFee           Float     @default(0.0)
+  status                String    @default("PENDING") // PENDING, CONFIRMED, ASSIGNED, PICKED_UP, IN_TRANSIT, OUT_FOR_DELIVERY, DELIVERED, CANCELLED, FAILED
+  estimatedDeliveryTime DateTime?
+  actualDeliveredTime   DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  statusHistory  DeliveryStatusHistory[]
+  assignments    DeliveryAssignment[]
+  trackingEvents TrackingEvent[]
+
+  @@index([customerId])
+  @@index([driverId])
+  @@index([status])
+  @@index([trackingNumber])
+  @@index([createdAt])
+}
+
+model DeliveryStatusHistory {
+  id             String   @id @default(uuid())
+  deliveryId     String
+  delivery       Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  previousStatus String?
+  newStatus      String
+  changedById    String?
+  changedBy      User?    @relation(fields: [changedById], references: [id])
+  note           String?
+  createdAt      DateTime @default(now())
+
+  @@index([deliveryId])
+  @@index([createdAt])
+}
+
+model DriverProfile {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicleType         String?
+  vehiclePlate        String?
+  availabilityStatus  String   @default("OFFLINE") // AVAILABLE, BUSY, OFFLINE
+  activeDeliveryCount Int      @default(0)
+  currentLat          Float?
+  currentLng          Float?
+  updatedAt           DateTime @updatedAt
+
+  @@index([availabilityStatus])
+}
+
+model DeliveryAssignment {
+  id           String    @id @default(uuid())
+  deliveryId   String
+  delivery     Delivery  @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  driverId     String
+  driver       User      @relation("DriverAssigned", fields: [driverId], references: [id])
+  assignedById String
+  assignedBy   User      @relation("AssignedBy", fields: [assignedById], references: [id])
+  status       String    @default("PENDING") // PENDING, ACCEPTED, REJECTED, CANCELLED
+  note         String?
+  assignedAt   DateTime  @default(now())
+  respondedAt  DateTime?
+
+  @@index([deliveryId])
+  @@index([driverId])
+  @@index([status])
+}
+
+model TrackingEvent {
+  id         String   @id @default(uuid())
+  deliveryId String
+  delivery   Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  status     String?
+  latitude   Float
+  longitude  Float
+  note       String?
+  recordedAt DateTime @default(now())
+
+  @@index([deliveryId])
+  @@index([recordedAt])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([read])
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  details   String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}

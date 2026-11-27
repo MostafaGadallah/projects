@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ATTENDEE
+  ORGANIZER
+  ADMIN
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum RegistrationStatus {
+  ACTIVE
+  CANCELLED
+}
+
+enum TicketStatus {
+  VALID
+  USED
+  CANCELLED
+}
+
+enum StaffRole {
+  CHECK_IN_STAFF
+  MANAGER
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("ATTENDEE")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  organizedEvents Event[]        @relation("OrganizerEvents")
+  registrations   Registration[]
+  checkIns        CheckIn[]
+  staffRoles      EventStaff[]
+  activityLogs    ActivityLog[]
+
+  @@map("users")
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  events Event[]
+
+  @@map("categories")
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  location    String
+  startDate   DateTime
+  endDate     DateTime
+  capacity    Int
+  status      String   @default("DRAFT")
+  organizerId String
+  categoryId  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organizer User     @relation("OrganizerEvents", fields: [organizerId], references: [id], onDelete: Cascade)
+  category  Category @relation(fields: [categoryId], references: [id])
+
+  registrations Registration[]
+  staffMembers  EventStaff[]
+  activityLogs  ActivityLog[]
+
+  @@index([organizerId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([startDate])
+  @@map("events")
+}
+
+model Registration {
+  id           String    @id @default(uuid())
+  userId       String
+  eventId      String
+  status       String    @default("ACTIVE")
+  registeredAt DateTime  @default(now())
+  cancelledAt  DateTime?
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  ticket Ticket?
+
+  @@index([userId])
+  @@index([eventId])
+  @@index([status])
+  @@map("registrations")
+}
+
+model Ticket {
+  id             String   @id @default(uuid())
+  registrationId String   @unique
+  ticketCode     String   @unique
+  status         String   @default("VALID")
+  issuedAt       DateTime @default(now())
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  checkIn      CheckIn?
+
+  @@index([ticketCode])
+  @@index([status])
+  @@map("tickets")
+}
+
+model CheckIn {
+  id          String   @id @default(uuid())
+  ticketId    String   @unique
+  checkedInAt DateTime @default(now())
+  checkedInBy String
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [checkedInBy], references: [id])
+
+  @@map("check_ins")
+}
+
+model EventStaff {
+  id        String   @id @default(uuid())
+  eventId   String
+  userId    String
+  role      String   @default("CHECK_IN_STAFF")
+  createdAt DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@map("event_staff")
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  eventId   String?
+  userId    String?
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+
+  event Event? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  user  User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([eventId])
+  @@index([userId])
+  @@map("activity_logs")
+}

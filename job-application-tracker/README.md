@@ -1,0 +1,135 @@
+# Job Application Tracker
+
+A production-oriented full-stack application for tracking and managing the complete job-search lifecycle, built with Node.js, Express, TypeScript, Prisma ORM, PostgreSQL, React, and Vite.
+
+---
+
+## Features
+
+- **Auth & Data Ownership**: Private user registration & login via JWT and bcryptjs. All application data, companies, interviews, and contacts are strictly isolated per user on the backend.
+- **Kanban Application Pipeline**: Drag-and-drop visual pipeline managing 8 application stages: `SAVED`, `APPLIED`, `SCREENING`, `INTERVIEW`, `TECHNICAL`, `OFFER`, `REJECTED`, `WITHDRAWN`.
+- **Company Management**: Company directory linking applications, locations, websites, and recruiter contacts.
+- **Interview Scheduling**: Scheduler tracking interview types (`PHONE`, `VIDEO`, `ONSITE`, `TECHNICAL`, `HR`, `OTHER`), dates, durations, and meeting links.
+- **Task & Reminder Manager**: Actionable task manager with priority badges (`LOW`, `MEDIUM`, `HIGH`, `URGENT`), due dates, and completion status.
+- **Contacts & Notes**: Dedicated recruiter & referral contact directory and note-taking per application.
+- **Audit Activity Log**: Automated real-time event stream logging application creations, status changes, interview scheduling, and task completions.
+- **Job Search Analytics**: Metrics dashboard reporting response rates, offer conversion rates, and pipeline stage distribution funnel charts.
+
+---
+
+## Technology Stack
+
+### Backend
+- **Core**: Node.js & Express with TypeScript
+- **Database**: PostgreSQL / SQLite with Prisma ORM
+- **Authentication**: JSON Web Tokens (JWT) & `bcryptjs`
+- **Validation**: Zod schema validation
+- **Security**: Helmet & CORS
+
+### Frontend
+- **Framework**: React 19, TypeScript & Vite
+- **Routing**: React Router v7
+- **HTTP Client**: Axios with Bearer token interceptor
+- **Icons & Styling**: Lucide React & Modern Vanilla CSS (Glassmorphism Dark Theme)
+
+---
+
+## Project Architecture
+
+```text
+job-application-tracker/
+├── server/
+│   ├── prisma/
+│   │   └── schema.prisma         # Prisma ORM Domain Models
+│   ├── src/
+│   │   ├── config/               # Prisma singleton & environment config
+│   │   ├── controllers/          # Express route controllers
+│   │   ├── middlewares/          # Auth, error, and Zod validation middlewares
+│   │   ├── routes/               # API route definitions
+│   │   ├── services/             # Business logic & data ownership enforcement
+│   │   ├── utils/                # JWT, hashing, pagination utilities
+│   │   ├── validators/           # Zod schemas
+│   │   ├── app.ts                # Express app initialization
+│   │   └── server.ts             # Server entry point & graceful shutdown
+│   └── package.json
+└── client/
+    ├── src/
+    │   ├── api/                  # Axios API services
+    │   ├── components/           # Common UI primitives & AppLayout shell
+    │   ├── context/              # AuthContext & token management
+    │   ├── pages/                # Dashboard, Kanban, Applications, Companies, etc.
+    │   ├── types/                # TypeScript domain interfaces
+    │   ├── App.tsx               # App routing setup
+    │   └── index.css             # Glassmorphism dark design system
+    └── package.json
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+- Node.js (v18+)
+- npm
+
+### 1. Backend Setup
+```bash
+cd server
+npm install
+npx prisma generate
+npx prisma db push
+npm run build
+npm start
+```
+The server will start listening on `http://localhost:5000`.
+
+### 2. Frontend Setup
+```bash
+cd client
+npm install
+npm run build
+npm run dev
+```
+The client app will be accessible at `http://localhost:5173`.
+
+---
+
+## Environment Variables
+
+### Backend (`server/.env`)
+```env
+PORT=5000
+NODE_ENV=development
+DATABASE_URL="file:./dev.db" # or postgresql://postgres:postgres@localhost:5432/job_tracker?schema=public
+JWT_SECRET="dev_super_secret_jwt_key_job_tracker_2026_change_in_prod"
+JWT_EXPIRES_IN="7d"
+```
+
+### Frontend (`client/.env`)
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+---
+
+## API Documentation Summary
+
+- `POST /api/auth/register` - Register a new user
+- `POST /api/auth/login` - Authenticate user & return JWT
+- `GET /api/auth/me` - Get current user profile
+- `GET /api/applications` - List applications (supports `search`, `status`, `page`, `limit`, `sortBy`, `sortOrder`)
+- `POST /api/applications` - Create job application
+- `GET /api/applications/:id` - Application details with sub-records
+- `PATCH /api/applications/:id/status` - Transition application hiring stage
+- `GET /api/companies` - List user companies
+- `GET /api/interviews` - List scheduled interviews
+- `GET /api/tasks` - List tasks (`PATCH /api/tasks/:id/complete` to complete)
+- `GET /api/activity` - Fetch audit log stream
+
+---
+
+## Production Deployment Considerations
+
+1. **Environment Variables**: Update `JWT_SECRET` to a strong random key and point `DATABASE_URL` to a production PostgreSQL database instance.
+2. **HTTPS & Security**: Enable HTTPS reverse proxy (e.g. Nginx or Cloudflare) with Helmet HSTS enabled.
+3. **CORS Configuration**: Restrict allowed CORS origins to the deployed frontend domain.

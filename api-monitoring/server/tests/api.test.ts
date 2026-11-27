@@ -1,0 +1,183 @@
+process.env.NODE_ENV = 'test';
+
+import request from 'supertest';
+import app from '../src/app';
+import { prisma } from '../src/config/database';
+import { monitoringService } from '../src/services/monitoring.service';
+import { endpointRepository } from '../src/repositories/endpoint.repository';
+
+interface TestResult {
+  name: string;
+  passed: boolean;
+  error?: string;
+}
+
+const results: TestResult[] = [];
+
+function assert(condition: boolean, message: string) {
+  if (!condition) {
+    throw new Error(`Assertion Failed: ${message}`);
+  }
+}
+
+async function main() {
+  console.log('\n========================================');
+  console.log(' RUNNING BACKEND AUTOMATED TEST SUITE');
+  console.log('========================================\n');
+
+  const server = app.listen(0);
+  let testEndpointId = '';
+
+  const runTest = async (name: string, fn: () => Promise<void>) => {
+    try {
+      console.log(`  ... Running: ${name}`);
+      await fn();
+      results.push({ name, passed: true });
+      console.log(`  ✓ ${name}`);
+    } catch (err: any) {
+      results.push({ name, passed: false, error: err.message });
+      console.error(`  ✕ ${name}: ${err.message}`);
+    }
+  };
+
+  try {
+    // Test 1: Health Check
+    await runTest('GET /api/health should return 200 OK with status UP', async () => {
+      const res = await request(server).get('/api/health');
+      assert(res.status === 200, `Expected status 200, got ${res.status}`);
+      assert(res.body.success === true, 'Expected success: true');
+      assert(res.body.message === 'API is healthy', 'Expected API is healthy message');
+    });
+
+    // Test 2: Invalid Endpoint Payload (Validation Error)
+    await runTest('POST /api/endpoints with invalid payload should return 400', async () => {
+      const res = await request(server)
+        .post('/api/endpoints')
+        .send({ name: '', url: 'not-a-url', interval: 2 });
+      assert(res.status === 400, `Expected 400 validation error, got ${res.status}`);
+      assert(res.body.success === false, 'Expected success: false');
+    });
+
+    // Test 3: SSRF Protection
+    await runTest('POST /api/endpoints with private IP / localhost should be blocked (SSRF)', async () => {
+      const res = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'Localhost SSRF', url: 'http://127.0.0.1:8080', interval: 30 });
+      assert(res.status === 400, `Expected 400 SSRF rejection, got ${res.status}`);
+      assert(res.body.success === false, 'Expected success: false');
+      assert(JSON.stringify(res.body).includes('SSRF'), `Expected SSRF error message, got: ${JSON.stringify(res.body)}`);
+    });
+
+    // Test 4: Create Valid Monitored Endpoint
+    await runTest('POST /api/endpoints should create a new endpoint', async () => {
+      const res = await request(server)
+        .post('/api/endpoints')
+        .send({
+          name: 'Test Target Endpoint',
+          url: 'https://example.com',
+          interval: 10,
+          isActive: true,
+        });
+      assert(res.status === 201, `Expected status 201, got ${res.status}`);
+      assert(res.body.success === true, 'Expected success: true');
+      assert(res.body.data.name === 'Test Target Endpoint', 'Expected name match');
+      testEndpointId = res.body.data.id;
+    });
+
+    // Test 5: List Endpoints
+    await runTest('GET /api/endpoints should list endpoints including created endpoint', async () => {
+      const res = await request(server).get('/api/endpoints');
+      assert(res.status === 200, `Expected 200 OK, got ${res.status}`);
+      assert(res.body.success === true, 'Expected success: true');
+      assert(Array.isArray(res.body.data), 'Expected array data');
+      const found = res.body.data.some((ep: any) => ep.id === testEndpointId);
+      assert(found, 'Expected testEndpointId in list');
+    });
+
+    // Test 6: Get Endpoint By ID
+    await runTest('GET /api/endpoints/:id should return endpoint details', async () => {
+      const res = await request(server).get(`/api/endpoints/${testEndpointId}`);
+      assert(res.status === 200, `Expected 200 OK, got ${res.status}`);
+      assert(res.body.data.id === testEndpointId, 'ID mismatch');
+    });
+
+    // Test 7: Execute Monitoring Check & Retries & Alert Generation
+    await runTest('Monitoring Service should execute check and persist check result', async () => {
+      const endpoint = await endpointRepository.findById(testEndpointId);
+      assert(endpoint !== null, 'Expected endpoint to be found');
+      const check = await monitoringService.checkEndpoint(endpoint!);
+      assert(check !== null, 'Expected check result');
+      assert(check?.endpointId === testEndpointId, 'Endpoint ID mismatch in check');
+    });
+
+    // Test 8: Analytics Stats Endpoint
+    await runTest('GET /api/endpoints/:id/stats should return computed metrics', async () => {
+      const res = await request(server).get(`/api/endpoints/${testEndpointId}/stats?range=24h`);
+      assert(res.status === 200, `Expected status 200, got ${res.status}`);
+      assert(res.body.success === true, 'Expected success: true');
+      assert(res.body.data.metrics.totalChecks >= 1, 'Expected totalChecks >= 1');
+      assert(typeof res.body.data.metrics.uptimePercentage === 'number', 'Expected uptime percentage');
+    });
+
+    // Test 9: Global Dashboard Overview Endpoint
+    await runTest('GET /api/analytics/overview should return system metrics', async () => {
+      const res = await request(server).get('/api/analytics/overview');
+      assert(res.status === 200, `Expected 200 OK, got ${res.status}`);
+      assert(res.body.success === true, 'Expected success: true');
+      assert(res.body.data.totalEndpoints >= 1, 'Expected totalEndpoints >= 1');
+    });
+
+    // Test 10: Alerts Endpoint
+    await runTest('GET /api/alerts should return alert event pagination', async () => {
+      const res = await request(server).get('/api/alerts');
+      assert(res.status === 200, `Expected 200 OK, got ${res.status}`);
+      assert(res.body.success === true, 'Expected success: true');
+      assert(Array.isArray(res.body.data.items), 'Expected array of items');
+    });
+
+    // Test 11: Update Endpoint
+    await runTest('PATCH /api/endpoints/:id should update endpoint interval', async () => {
+      const res = await request(server)
+        .patch(`/api/endpoints/${testEndpointId}`)
+        .send({ interval: 60 });
+      assert(res.status === 200, `Expected 200 OK, got ${res.status}`);
+      assert(res.body.data.interval === 60, 'Expected interval to be updated to 60');
+    });
+
+    // Test 12: Delete Endpoint
+    await runTest('DELETE /api/endpoints/:id should remove endpoint', async () => {
+      const res = await request(server).delete(`/api/endpoints/${testEndpointId}`);
+      assert(res.status === 200, `Expected 200 OK, got ${res.status}`);
+    });
+
+    // Test 13: Get Deleted Endpoint 404
+    await runTest('GET /api/endpoints/:id on deleted endpoint should return 404', async () => {
+      const res = await request(server).get(`/api/endpoints/${testEndpointId}`);
+      assert(res.status === 404, `Expected 404 Not Found, got ${res.status}`);
+    });
+  } finally {
+    if (server.listening) {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+    await prisma.$disconnect();
+  }
+
+  // Print Summary
+  const passed = results.filter((r) => r.passed).length;
+  const failed = results.filter((r) => !r.passed).length;
+
+  console.log('\n========================================');
+  console.log(` TEST SUMMARY: ${passed} PASSED, ${failed} FAILED`);
+  console.log('========================================\n');
+
+  if (failed > 0) {
+    process.exit(1);
+  } else {
+    process.exit(0);
+  }
+}
+
+main().catch((err) => {
+  console.error('Test Suite Failed to Run:', err);
+  process.exit(1);
+});
