@@ -46,7 +46,7 @@ npm install
 npm run dev
 ```
 
-`api-gateway-platform` wraps all of those steps in two root scripts: `npm run setup` then `npm run dev:all`.
+`api-gateway-platform` and `ecommerce` wrap all of those steps in two root scripts: `npm run setup` then `npm run dev:all`.
 
 The seed scripts print the demo accounts they create. No real credentials or `.env` files are committed anywhere in this repository; only `.env.example` templates are.
 

@@ -11,6 +11,24 @@ This project is a full-featured, enterprise-ready E-commerce application featuri
 
 ---
 
+## Quick start
+
+```bash
+npm run setup     # installs both apps, creates the server .env, pushes the schema, seeds 15 products
+npm run dev:all   # API on :5000 and storefront on :5173, one terminal
+```
+
+Seeded accounts:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@ecommerce.com` | `Admin123!` |
+| Customer | `customer@ecommerce.com` | `Customer123!` |
+
+The database is SQLite by default (`ecommerce-server/prisma/dev.db`), so no database server is needed. Point `DATABASE_URL` at Postgres in `ecommerce-server/.env` to use Postgres instead.
+
+---
+
 ## 2. Architecture & Design Principles
 
 ```
