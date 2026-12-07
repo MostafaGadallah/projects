@@ -106,8 +106,8 @@ export const AdminDashboardPage: React.FC = () => {
       {/* Header & Date Range Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-gray-900">Admin Analytics Dashboard</h1>
-          <p className="text-sm text-gray-500">Real-time revenue metrics, order trends, and top performers</p>
+          <h1 className="text-2xl font-extrabold" style={{ color: 'var(--color-text)' }}>Admin Analytics Dashboard</h1>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Real-time revenue metrics, order trends, and top performers</p>
         </div>
 
         <div className="flex items-center bg-gray-100 p-1 rounded-lg border border-gray-200 self-start sm:self-auto">
