@@ -90,36 +90,29 @@ api-gateway-platform/
 
 - Node.js 18+ and `npm`
 
-### Installation
+### One command
 
-1. **Install Root & Subproject Dependencies**:
-   ```bash
-   cd server && npm install
-   cd ../client && npm install
-   ```
+```bash
+npm run setup     # installs server + client, creates server/.env, applies the schema, seeds demo data
+npm run dev:all   # runs the API on :5000 and the portal on :3000 together
+```
 
-2. **Initialize Database & Seed Initial Data**:
-   ```bash
-   cd server
-   npx prisma db push
-   npx prisma db seed
-   ```
+Open `http://localhost:3000` and sign in with a seeded account:
 
-   *Seed Output Credentials:*
-   - **Developer**: `alex@developer.local` / `Password123!`
-   - **Admin**: `admin@gateway.local` / `Password123!`
+| Role | Email | Password |
+| --- | --- | --- |
+| Developer | `alex@developer.local` | `Password123!` |
+| Admin | `admin@gateway.local` | `Password123!` |
 
-3. **Start Development Environment**:
-   - Backend Server (Port 5000):
-     ```bash
-     cd server && npm run dev
-     ```
-   - Developer Portal Frontend (Port 3000):
-     ```bash
-     cd client && npm run dev
-     ```
+### Manual steps
 
-4. Open `http://localhost:3000` in your browser.
+If you would rather run each piece yourself:
+
+1. `cd server && npm install`, then `cd ../client && npm install`
+2. Copy `server/.env.example` to `server/.env`
+3. `cd server && npx prisma generate && npx prisma db push && npm run seed`
+4. `cd server && npm run dev`, and in a second terminal `cd client && npm run dev`
+5. Open `http://localhost:3000` in your browser.
 
 ---
 
