@@ -6,10 +6,13 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
 
   // Database
-  DATABASE_URL: z.string().url().startsWith('postgresql://'),
+  // SQLite by default: no database server to install or run.
+  DATABASE_URL: z.string().min(1).default('file:./dev.db'),
 
   // Redis
-  REDIS_URL: z.string().url().startsWith('redis://').default('redis://localhost:6379'),
+  // Optional. When it is unset the app runs without Redis and the health
+  // check reports it as not_configured instead of failing.
+  REDIS_URL: z.string().url().startsWith('redis://').optional(),
 
   // JWT
   JWT_ACCESS_SECRET: z.string().min(16),
@@ -43,7 +46,7 @@ const envSchema = z.object({
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(100),
 
   // Logging
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
 export type Env = z.infer<typeof envSchema>;

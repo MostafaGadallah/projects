@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { testDatabaseConnection } from '../../infrastructure/database/prisma.js';
-import { testRedisConnection } from '../../infrastructure/redis/client.js';
+import { isRedisConfigured, testRedisConnection } from '../../infrastructure/redis/client.js';
 import { logger } from '../../infrastructure/logger/index.js';
 
 const healthRouter = Router();
@@ -18,8 +18,6 @@ interface HealthCheckResult {
 }
 
 healthRouter.get('/', async (_req: Request, res: Response) => {
-  const start = Date.now();
-
   // Check database
   const dbStart = Date.now();
   let dbHealthy = false;
@@ -30,17 +28,21 @@ healthRouter.get('/', async (_req: Request, res: Response) => {
   }
   const dbLatency = Date.now() - dbStart;
 
-  // Check Redis
+  // Check Redis. It is optional: an unconfigured Redis is reported as such and
+  // does not make the service unhealthy.
+  const redisConfigured = isRedisConfigured();
   const redisStart = Date.now();
   let redisHealthy = false;
-  try {
-    redisHealthy = await testRedisConnection();
-  } catch {
-    redisHealthy = false;
+  if (redisConfigured) {
+    try {
+      redisHealthy = await testRedisConnection();
+    } catch {
+      redisHealthy = false;
+    }
   }
   const redisLatency = Date.now() - redisStart;
 
-  const allHealthy = dbHealthy && redisHealthy;
+  const allHealthy = dbHealthy && (!redisConfigured || redisHealthy);
   const anyHealthy = dbHealthy || redisHealthy;
 
   const result: HealthCheckResult = {
@@ -53,10 +55,9 @@ healthRouter.get('/', async (_req: Request, res: Response) => {
         status: dbHealthy ? 'up' : 'down',
         latencyMs: dbLatency,
       },
-      redis: {
-        status: redisHealthy ? 'up' : 'down',
-        latencyMs: redisLatency,
-      },
+      redis: redisConfigured
+        ? { status: redisHealthy ? 'up' : 'down', latencyMs: redisLatency }
+        : { status: 'not_configured' },
     },
   };
 

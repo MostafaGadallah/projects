@@ -8,10 +8,18 @@ let redis: Redis | undefined;
  * Returns the Redis client singleton.
  * Lazily initializes on first call.
  */
+/** True when REDIS_URL is set. Redis is optional: nothing here needs it. */
+export function isRedisConfigured(): boolean {
+  return Boolean(getEnv().REDIS_URL);
+}
+
 export function getRedisClient(): Redis {
   if (redis) return redis;
 
   const env = getEnv();
+  if (!env.REDIS_URL) {
+    throw new Error('REDIS_URL is not configured');
+  }
 
   redis = new Redis(env.REDIS_URL, {
     maxRetriesPerRequest: 3,
@@ -55,6 +63,7 @@ export async function disconnectRedis(): Promise<void> {
  * Returns true if the connection is healthy.
  */
 export async function testRedisConnection(): Promise<boolean> {
+  if (!isRedisConfigured()) return false;
   try {
     const client = getRedisClient();
     const pong = await client.ping();

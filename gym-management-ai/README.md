@@ -23,7 +23,7 @@ A production-grade full-stack gym management platform with AI-powered coaching, 
 | Frontend | React, TypeScript, Vite, Tailwind CSS, React Router, Recharts |
 | Backend | Node.js, TypeScript, Express 5 |
 | Database | PostgreSQL 17, Prisma ORM |
-| Cache/Queue | Redis 7, BullMQ |
+| Cache/Queue | Redis 7 (optional), BullMQ |
 | Realtime | Socket.IO |
 | Auth | JWT, Argon2 |
 | AI | OpenAI / Anthropic (provider-abstracted) |
@@ -41,8 +41,8 @@ A production-grade full-stack gym management platform with AI-powered coaching, 
 ### Setup
 
 ```bash
-# 1. Start PostgreSQL and Redis
-docker compose up -d
+# 1. Create the SQLite database (no server, no Docker)
+cd server && npm run prisma:generate && npx prisma db push
 
 # 2. Install backend dependencies
 cd server
@@ -83,7 +83,6 @@ gym-management-ai/
 │   │   ├── modules/     # Domain modules (auth, members, subscriptions, etc.)
 │   │   └── jobs/        # Background job processors
 │   └── tests/           # Integration tests
-├── docker-compose.yml   # Local development services
 └── docs/                # Documentation
 ```
 
