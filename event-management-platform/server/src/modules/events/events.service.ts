@@ -111,7 +111,7 @@ export class EventsService {
   }
 
   static async listMyEvents(organizerId: string): Promise<any[]> {
-    return prisma.event.findMany({
+    const events = await prisma.event.findMany({
       where: { organizerId },
       orderBy: { createdAt: 'desc' },
       include: {
@@ -125,6 +125,13 @@ export class EventsService {
         },
       },
     });
+
+    // Same shape as the public listing: the dashboard reads these two fields.
+    return events.map((event) => ({
+      ...event,
+      activeRegistrationsCount: event._count.registrations,
+      availableCapacity: Math.max(0, event.capacity - event._count.registrations),
+    }));
   }
 
   static async getById(id: string, user?: { id: string; role: string }) {
