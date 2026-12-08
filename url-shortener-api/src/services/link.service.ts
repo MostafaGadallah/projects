@@ -1,0 +1,62 @@
+import { randomBytes } from 'crypto';
+import { ShortLink } from '@prisma/client';
+import { linkRepository, LinkRepository } from '../repositories/link.repository';
+import { ApiError } from '../utils/apiError';
+
+const ALPHABET = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const CODE_LENGTH = 7;
+
+/** A short code from the unambiguous alphabet (no 0/O/1/l/I). */
+function generateCode(): string {
+  return Array.from(randomBytes(CODE_LENGTH), (byte) => ALPHABET.charAt(byte % ALPHABET.length)).join('');
+}
+
+export class LinkService {
+  constructor(private repo: LinkRepository = linkRepository) {}
+
+  async createLink(targetUrl: string): Promise<ShortLink> {
+    let parsed: URL;
+    try {
+      parsed = new URL(targetUrl);
+    } catch {
+      throw new ApiError(400, 'INVALID_URL', 'targetUrl must be an absolute http or https URL');
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new ApiError(400, 'INVALID_URL', 'targetUrl must be an absolute http or https URL');
+    }
+
+    // Collisions are unlikely but possible, so try a few times before giving up.
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const code = generateCode();
+      const existing = await this.repo.findByCode(code);
+      if (existing) continue;
+      return this.repo.create(code, parsed.toString());
+    }
+
+    throw new ApiError(500, 'CODE_GENERATION_FAILED', 'Could not allocate a unique short code');
+  }
+
+  /** Returns the link and records the visit. */
+  async resolve(code: string): Promise<ShortLink> {
+    const link = await this.repo.findByCode(code);
+    if (!link) {
+      throw new ApiError(404, 'LINK_NOT_FOUND', `No short link with code '${code}'`);
+    }
+    return this.repo.registerVisit(link.id);
+  }
+
+  async getLink(code: string): Promise<ShortLink> {
+    const link = await this.repo.findByCode(code);
+    if (!link) {
+      throw new ApiError(404, 'LINK_NOT_FOUND', `No short link with code '${code}'`);
+    }
+    return link;
+  }
+
+  async listLinks(limit = 20) {
+    const [items, total] = await Promise.all([this.repo.list(limit), this.repo.count()]);
+    return { items, total };
+  }
+}
+
+export const linkService = new LinkService();

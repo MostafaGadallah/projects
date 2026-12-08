@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import routes from './routes';
+import { redirectRouter } from './routes/link.routes';
 import { notFoundHandler } from './middleware/notFound.middleware';
 import { errorHandler } from './middleware/error.middleware';
 import { env } from './config/env';
@@ -21,6 +22,8 @@ if (env.NODE_ENV !== 'test') {
 
 // Routes
 app.use('/api', routes);
+// Short links live at the root so a code is the whole path: /<code>
+app.use('/', redirectRouter);
 
 // Centralized 404 & Error Handling
 app.use(notFoundHandler);
