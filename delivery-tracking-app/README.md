@@ -66,6 +66,7 @@ $$\text{PENDING} \longrightarrow \text{CONFIRMED} \longrightarrow \text{ASSIGNED
 ```bash
 cd server
 npm install
+cp .env.example .env   # sqlite by default; the schema ships with the sqlite provider
 npx prisma generate
 npx prisma db push
 npm run dev
@@ -93,10 +94,18 @@ For Android Emulator or Web execution:
 
 ```bash
 cd server
-npm run typecheck  # TypeScript compile check (0 errors)
+npm run typecheck  # TypeScript compile check
 npm run build      # Build dist/ outputs
-npm test           # Execute 10/10 automated integration tests
+npm test           # 23 jest integration tests (supertest against the Express app)
 ```
+
+`npm test` runs jest with a `globalSetup` that pushes the Prisma schema into a
+throwaway `prisma/test.db` (loaded through `.env.test`), so a run never touches
+the development database or its data. The suite covers registration and login
+for the three roles, the delivery lifecycle from `PENDING` to `DELIVERED`, the
+rejected illegal status jump, driver assignment and acceptance, GPS checkpoints,
+the public tracking lookup, cancellation rules, cross-customer access (403) and
+the admin statistics.
 
 ### Mobile Verification
 
