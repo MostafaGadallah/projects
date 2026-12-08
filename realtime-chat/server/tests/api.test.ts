@@ -1,0 +1,146 @@
+import { describe, it, expect, afterAll } from 'vitest';
+import request from 'supertest';
+import app from '../src/app';
+import { prisma } from '../src/config/prisma';
+
+let tokenA = '';
+let tokenB = '';
+let tokenC = '';
+let userIdA = '';
+let userIdB = '';
+let userIdC = '';
+let conversationId = '';
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+const register = (name: string, email: string) =>
+  request(app).post('/api/auth/register').send({ name, email, password: 'secret123' });
+
+describe('health', () => {
+  it('answers on /api/health', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.status).toBe(200);
+  });
+});
+
+describe('authentication', () => {
+  it('registers three users with tokens', async () => {
+    const a = await register('Nour Hassan', 'nour@example.com');
+    expect(a.status).toBe(201);
+    tokenA = a.body.data.token ?? a.body.token;
+    userIdA = (a.body.data?.user ?? a.body.user).id;
+
+    const b = await register('Karim Fouad', 'karim@example.com');
+    expect(b.status).toBe(201);
+    tokenB = b.body.data.token ?? b.body.token;
+    userIdB = (b.body.data?.user ?? b.body.user).id;
+
+    const c = await register('Salma Adel', 'salma@example.com');
+    expect(c.status).toBe(201);
+    tokenC = c.body.data.token ?? c.body.token;
+    userIdC = (c.body.data?.user ?? c.body.user).id;
+  });
+
+  it('refuses a duplicate email', async () => {
+    const res = await register('Nour Again', 'nour@example.com');
+    expect([400, 409]).toContain(res.status);
+  });
+
+  it('logs in and rejects a wrong password', async () => {
+    const ok = await request(app).post('/api/auth/login').send({ email: 'nour@example.com', password: 'secret123' });
+    expect(ok.status).toBe(200);
+
+    const bad = await request(app).post('/api/auth/login').send({ email: 'nour@example.com', password: 'nope' });
+    expect(bad.status).toBe(401);
+  });
+
+  it('returns the caller from /auth/me and refuses without a token', async () => {
+    const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${tokenA}`);
+    expect(me.status).toBe(200);
+
+    const anonymous = await request(app).get('/api/auth/me');
+    expect(anonymous.status).toBe(401);
+  });
+});
+
+describe('conversations and messages', () => {
+  it('creates a conversation with another user', async () => {
+    const res = await request(app)
+      .post('/api/conversations')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ recipientUserId: userIdB });
+
+    expect([200, 201]).toContain(res.status);
+    conversationId = res.body.data.id;
+    expect(conversationId).toEqual(expect.any(String));
+  });
+
+  it('reuses the same conversation instead of duplicating it', async () => {
+    const again = await request(app)
+      .post('/api/conversations')
+      .set('Authorization', `Bearer ${tokenB}`)
+      .send({ recipientUserId: userIdA });
+
+    expect(again.body.data.id).toBe(conversationId);
+  });
+
+  it('lists the conversation for both members', async () => {
+    const mine = await request(app).get('/api/conversations').set('Authorization', `Bearer ${tokenA}`);
+    expect(mine.status).toBe(200);
+    const ids = (mine.body.data ?? []).map((c: { id: string }) => c.id);
+    expect(ids).toContain(conversationId);
+
+    const theirs = await request(app).get('/api/conversations').set('Authorization', `Bearer ${tokenB}`);
+    expect((theirs.body.data ?? []).map((c: { id: string }) => c.id)).toContain(conversationId);
+  });
+
+  it('sends a message', async () => {
+    const res = await request(app)
+      .post(`/api/conversations/${conversationId}/messages`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ content: 'شغل النهاردة خلص' });
+
+    expect([200, 201]).toContain(res.status);
+    expect(res.body.data.content).toBe('شغل النهاردة خلص');
+  });
+
+  it('rejects an empty message', async () => {
+    const res = await request(app)
+      .post(`/api/conversations/${conversationId}/messages`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ content: '   ' });
+    expect(res.status).toBe(400);
+  });
+
+  it('lists the messages of the conversation', async () => {
+    const res = await request(app)
+      .get(`/api/conversations/${conversationId}/messages`)
+      .set('Authorization', `Bearer ${tokenB}`);
+
+    expect(res.status).toBe(200);
+    const payload = res.body.data;
+    const list = Array.isArray(payload) ? payload : (payload?.messages ?? payload?.items ?? []);
+    const contents = list.map((m: { content: string }) => m.content);
+    expect(contents).toContain('شغل النهاردة خلص');
+  });
+
+  it('keeps a third user out of the conversation', async () => {
+    const read = await request(app)
+      .get(`/api/conversations/${conversationId}`)
+      .set('Authorization', `Bearer ${tokenC}`);
+    expect([403, 404]).toContain(read.status);
+
+    const write = await request(app)
+      .post(`/api/conversations/${conversationId}/messages`)
+      .set('Authorization', `Bearer ${tokenC}`)
+      .send({ content: 'دخول مش مسموح' });
+    expect([403, 404]).toContain(write.status);
+  });
+
+  it('answers 404 for an unknown route', async () => {
+    const res = await request(app).get('/api/nothing-here').set('Authorization', `Bearer ${tokenA}`);
+    expect(res.status).toBe(404);
+  });
+});
