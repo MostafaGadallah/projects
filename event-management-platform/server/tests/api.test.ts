@@ -1,8 +1,22 @@
 import http from 'http';
-import app from '../app';
-import { prisma } from '../config/prisma';
+import path from 'path';
+import { execSync } from 'child_process';
+import dotenv from 'dotenv';
+
+// The suite gets its own SQLite file, so running it never deletes the
+// development database or the demo data created by `npm run seed`.
+dotenv.config({ path: path.resolve(__dirname, '../.env.test'), override: true });
 
 async function runTests() {
+  execSync('npx prisma db push --skip-generate --force-reset', {
+    cwd: path.resolve(__dirname, '..'),
+    stdio: 'inherit',
+    env: { ...process.env },
+  });
+
+  const { default: app } = await import('../src/app');
+  const { prisma } = await import('../src/config/prisma');
+
   console.log('🧪 Starting End-to-End API & Business Logic Verification...');
 
   // Start temporary test server
