@@ -1,0 +1,152 @@
+import { describe, it, expect, afterAll } from 'vitest';
+import request from 'supertest';
+import { app } from '../src/app';
+import { prisma } from '../src/config/prisma';
+
+let token = '';
+let otherToken = '';
+let companyId = '';
+let applicationId = '';
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+describe('health', () => {
+  it('answers on /api/health', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('healthy');
+    expect(res.body.service).toBe('Job Application Tracker API');
+  });
+});
+
+describe('authentication', () => {
+  it('registers a user and returns a token', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Yara Adel', email: 'yara@example.com', password: 'secret123' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.token).toEqual(expect.any(String));
+    expect(res.body.data.user.email).toBe('yara@example.com');
+    token = res.body.data.token;
+
+    const other = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Hazem Nabil', email: 'hazem@example.com', password: 'secret123' });
+    expect(other.status).toBe(201);
+    otherToken = other.body.data.token;
+  });
+
+  it('rejects a short password', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Short Pass', email: 'short@example.com', password: '123' });
+    expect(res.status).toBe(400);
+  });
+
+  it('logs in and rejects a wrong password', async () => {
+    const ok = await request(app).post('/api/auth/login').send({ email: 'yara@example.com', password: 'secret123' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.data.token).toEqual(expect.any(String));
+
+    const bad = await request(app).post('/api/auth/login').send({ email: 'yara@example.com', password: 'wrongpass' });
+    expect(bad.status).toBe(401);
+  });
+
+  it('returns the current user and refuses without a token', async () => {
+    const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
+    expect(me.status).toBe(200);
+    expect(me.body.data.user.email).toBe('yara@example.com');
+
+    const anonymous = await request(app).get('/api/auth/me');
+    expect(anonymous.status).toBe(401);
+  });
+});
+
+describe('companies and applications', () => {
+  it('creates a company for the signed-in user', async () => {
+    const res = await request(app)
+      .post('/api/companies')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'FlyRank', website: 'https://flyrank.example', industry: 'Marketing' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.name).toBe('FlyRank');
+    companyId = res.body.data.id;
+  });
+
+  it('lists only the companies of the caller', async () => {
+    const mine = await request(app).get('/api/companies').set('Authorization', `Bearer ${token}`);
+    expect(mine.status).toBe(200);
+    const names = (mine.body.data ?? []).map((c: { name: string }) => c.name);
+    expect(names).toContain('FlyRank');
+
+    const theirs = await request(app).get('/api/companies').set('Authorization', `Bearer ${otherToken}`);
+    const theirNames = (theirs.body.data ?? []).map((c: { name: string }) => c.name);
+    expect(theirNames).not.toContain('FlyRank');
+  });
+
+  it('creates an application in SAVED', async () => {
+    const res = await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ companyId, positionTitle: 'Backend Engineer', location: 'Remote', salary: '30000 EGP' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.status).toBe('SAVED');
+    expect(res.body.data.positionTitle).toBe('Backend Engineer');
+    applicationId = res.body.data.id;
+  });
+
+  it('rejects an application without a company', async () => {
+    const res = await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ positionTitle: 'No company' });
+    expect(res.status).toBe(400);
+  });
+
+  it('moves the application through a status change', async () => {
+    const res = await request(app)
+      .patch(`/api/applications/${applicationId}/status`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'INTERVIEW' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('INTERVIEW');
+
+    const detail = await request(app).get(`/api/applications/${applicationId}`).set('Authorization', `Bearer ${token}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.data.status).toBe('INTERVIEW');
+  });
+
+  it('rejects a status outside the allowed values', async () => {
+    const res = await request(app)
+      .patch(`/api/applications/${applicationId}/status`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'HIRED' });
+    expect(res.status).toBe(400);
+  });
+
+  it('hides another user application', async () => {
+    const res = await request(app).get(`/api/applications/${applicationId}`).set('Authorization', `Bearer ${otherToken}`);
+    expect([403, 404]).toContain(res.status);
+  });
+
+  it('deletes the application and then answers 404', async () => {
+    const del = await request(app).delete(`/api/applications/${applicationId}`).set('Authorization', `Bearer ${token}`);
+    expect([200, 204]).toContain(del.status);
+
+    const after = await request(app).get(`/api/applications/${applicationId}`).set('Authorization', `Bearer ${token}`);
+    expect(after.status).toBe(404);
+  });
+
+  it('answers 404 with the shared shape for an unknown route', async () => {
+    const res = await request(app).get('/api/definitely-not-here').set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(404);
+    expect(res.body.success).toBe(false);
+  });
+});

@@ -128,6 +128,22 @@ VITE_API_URL=http://localhost:5000/api
 
 ---
 
+## Testing
+
+```bash
+cd server
+npm test        # vitest + supertest, 14 tests
+```
+
+The suite runs against `prisma/test.db`, which a vitest global setup recreates
+from `.env.test` before every run, so the development database is never opened.
+It covers the health endpoint, registration and login (including the rejected
+short password and the wrong password), `/auth/me` with and without a token,
+company creation and per-user isolation of the company list, application
+creation with its default `SAVED` status, the status transition to `INTERVIEW`,
+a rejected status outside the allowed values, another user being unable to read
+the application, deletion followed by a 404, and the shared 404 shape.
+
 ## Production Deployment Considerations
 
 1. **Environment Variables**: Update `JWT_SECRET` to a strong random key and point `DATABASE_URL` to a production PostgreSQL database instance.
