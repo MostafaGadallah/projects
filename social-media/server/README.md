@@ -1,6 +1,6 @@
 # Production Social Media Backend API
 
-A high-performance, modular, and realistic social media backend built with Node.js, Express.js, TypeScript, PostgreSQL, Prisma ORM, JWT authentication, and Socket.IO real-time capabilities.
+A high-performance, modular, and realistic social media backend built with Node.js, Express.js, TypeScript, SQLite, Prisma ORM, JWT authentication, and Socket.IO real-time capabilities.
 
 ---
 

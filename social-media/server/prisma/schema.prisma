@@ -1,16 +1,10 @@
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
 generator client {
   provider = "prisma-client-js"
-}
-
-enum NotificationType {
-  FOLLOW
-  LIKE
-  COMMENT
 }
 
 model User {
@@ -103,7 +97,10 @@ model Notification {
   id          String           @id @default(uuid())
   recipientId String
   actorId     String?
-  type        NotificationType
+  // Stored as a plain string ("FOLLOW" | "LIKE" | "COMMENT") and validated in
+  // src/domain/notification.ts, so the schema stays portable between SQLite and
+  // PostgreSQL.
+  type        String           @default("FOLLOW")
   postId      String?
   commentId   String?
   readAt      DateTime?

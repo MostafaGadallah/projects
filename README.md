@@ -11,7 +11,7 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`api-gateway-platform`](api-gateway-platform) | Developer API gateway: multi-tenant projects, one-time-reveal API keys, sliding-window rate limiting, request logs, usage analytics, admin portal | Express, Prisma, SQLite, React | yes | 1 (32 tests) |
 | [`ecommerce`](ecommerce) | E-commerce backend with cart, orders and stock handling, plus a React storefront | Express, Prisma, SQLite, React | yes | 1 (17 tests) |
 | [`event-management-platform`](event-management-platform) | Event lifecycle: creation, registration, tickets, check-in, role-based access | Express, Prisma, SQLite, React | yes | 1 (16 tests) |
-| [`social-media`](social-media) | Social API: users, posts, comments, likes, follow graph, realtime feed | Express, Prisma, PostgreSQL, Socket.IO, React | yes | 7 (29 tests) |
+| [`social-media`](social-media) | Social API: users, posts, comments, likes, follow graph, realtime feed | Express, Prisma, SQLite, Socket.IO, React | yes | 8 (35 tests) |
 | [`ai-customer-support`](ai-customer-support) | Support platform backend with realtime conversations and AI-assisted replies | Express, Prisma, SQLite, Socket.IO, React | yes | 1 |
 | [`ai-resume-analyzer`](ai-resume-analyzer) | Resume upload and analysis service with a React client | Express, Prisma, React | yes | 1 |
 | [`api-monitoring`](api-monitoring) | Uptime and request monitoring for APIs, with a dashboard | Express, Prisma, PostgreSQL, React, Docker | yes | 1 |

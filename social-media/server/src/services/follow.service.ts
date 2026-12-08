@@ -2,7 +2,7 @@ import { followRepository, FollowRepository } from '../repositories/follow.repos
 import { userRepository, UserRepository } from '../repositories/user.repository';
 import { notificationRepository, NotificationRepository } from '../repositories/notification.repository';
 import { NotFoundError, BadRequestError } from '../utils/errors';
-import { NotificationType } from '@prisma/client';
+import { NOTIFICATION_TYPE } from '../domain/notification';
 
 export class FollowService {
   constructor(
@@ -27,7 +27,7 @@ export class FollowService {
       await this.notificationRepo.createNotification({
         recipientId: followingId,
         actorId: followerId,
-        type: NotificationType.FOLLOW,
+        type: NOTIFICATION_TYPE.FOLLOW,
       });
     }
 

@@ -2,7 +2,7 @@ import { likeRepository, LikeRepository } from '../repositories/like.repository'
 import { postRepository, PostRepository } from '../repositories/post.repository';
 import { notificationRepository, NotificationRepository } from '../repositories/notification.repository';
 import { NotFoundError } from '../utils/errors';
-import { NotificationType } from '@prisma/client';
+import { NOTIFICATION_TYPE } from '../domain/notification';
 
 export class LikeService {
   constructor(
@@ -26,7 +26,7 @@ export class LikeService {
         await this.notificationRepo.createNotification({
           recipientId: post.authorId,
           actorId: userId,
-          type: NotificationType.LIKE,
+          type: NOTIFICATION_TYPE.LIKE,
           postId: post.id,
         });
       }

@@ -6,7 +6,7 @@ channel.
 
 | | |
 |---|---|
-| `server/` | Express 5 + TypeScript + Prisma + PostgreSQL + Socket.IO |
+| `server/` | Express 5 + TypeScript + Prisma + SQLite + Socket.IO |
 | `client/` | React 19 + Vite + TypeScript + Tailwind CSS 4 + React Router |
 
 ## How the server is organised
@@ -79,14 +79,13 @@ updates its bell without polling.
 ```bash
 cd server
 npm install
-cp .env.example .env          # point DATABASE_URL at a PostgreSQL database
-npx prisma generate
-npx prisma db push            # or: npx prisma migrate dev
+npx prisma db push            # creates prisma/dev.db, no database server needed
 npm run dev                   # http://localhost:5000
 ```
 
-`.env` needs `DATABASE_URL`, `JWT_SECRET` (at least 32 characters), `PORT` and
-`CLIENT_URL` for the CORS origin in production.
+No database server, Docker or hosted service is required: the schema ships with
+SQLite. `.env` is optional; copy `.env.example` to set `JWT_SECRET`, the port or
+the CORS origin (`CLIENT_URL`).
 
 ### Client
 
@@ -103,22 +102,33 @@ protected routes redirect to `/login` when it is missing.
 
 ```bash
 cd server
-npm test        # vitest run, 29 tests in 7 files
+npm test        # vitest run, 35 tests in 8 files
 ```
 
 Coverage: auth (8 tests), posts and feed (6), comments (4), follow graph (4),
-likes (3), notifications (3), health (1).
+likes (3), notifications (3), user search (6), health (1).
 
-Two things to know before running them:
+The suite is an integration suite over the real database. It gets its own: a
+vitest global setup pushes the schema into `prisma/test.db` and every run starts
+from an empty file, configured in `.env.test`. `tests/setup.ts` also refuses to
+start unless `DATABASE_URL` points at `test.db`, because it empties every table
+before and after the run. Your development database is never opened.
 
-- The suite needs a live PostgreSQL database; it is an integration suite, not a
-  unit suite with mocks.
-- `tests/setup.ts` calls `deleteMany()` on every table before and after the run,
-  so point `DATABASE_URL` at a dedicated test database. Running it against your
-  development database empties it.
+## Switching to PostgreSQL later
 
-The server has not been converted to a test database of its own yet; that is
-the next piece of work here.
+Two small pieces carry the provider:
+
+- `src/domain/notification.ts`: the notification type is a plain string column,
+  and the allowed values live in that one module (`NOTIFICATION_TYPES`,
+  `NOTIFICATION_TYPE`, `notificationTypeSchema`). To go back to the native type,
+  replace it with a Prisma enum and set the column back to it.
+- `src/utils/search.ts`: SQLite has no `mode: 'insensitive'` filter, so the
+  case-insensitive user search is built in that one function. Add
+  `mode: 'insensitive'` there for PostgreSQL.
+
+Then change `provider` in `prisma/schema.prisma` to `postgresql` and point
+`DATABASE_URL` at your database. Nothing else in the codebase knows how either
+is stored.
 
 ## What is not built yet
 
