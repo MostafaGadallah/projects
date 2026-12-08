@@ -229,6 +229,24 @@ Open `http://localhost:5173` in your browser to start analyzing resumes!
 
 ---
 
+## 🧪 Tests
+
+```bash
+cd server
+npm test        # vitest + supertest, 8 tests in 2 files
+```
+
+`tests/pdf.test.ts` exercises the PDF extraction directly: a text-based PDF
+yields its text, a scanned PDF with no text layer is refused with `PDF_NO_TEXT`,
+and a file that is not a PDF raises the controlled error rather than a crash.
+`tests/api.test.ts` drives the HTTP surface: the health route, a request with no
+file, a `.txt` upload refused with `INVALID_FILE_TYPE`, a real PDF accepted up
+to the AI call (without `AI_API_KEY` the API answers 500 `AI_CONFIG_ERROR`
+instead of pretending success), and the shared 404 shape.
+
+No database, Docker or hosted service is involved; the suite needs nothing but
+`npm install`.
+
 ## 🔒 Security & Privacy Considerations
 
 1. **In-Memory Buffer Processing**: Uploaded PDF resumes are processed exclusively in memory buffers (`multer.memoryStorage()`). Resumes are never saved to disk or written to a database.

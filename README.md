@@ -13,7 +13,7 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`event-management-platform`](event-management-platform) | Event lifecycle: creation, registration, tickets, check-in, role-based access | Express, Prisma, SQLite, React | yes | 1 (16 tests) |
 | [`social-media`](social-media) | Social API: users, posts, comments, likes, follow graph, realtime feed | Express, Prisma, SQLite, Socket.IO, React | yes | 8 (35 tests) |
 | [`ai-customer-support`](ai-customer-support) | Support platform backend with realtime conversations and AI-assisted replies | Express, Prisma, SQLite, Socket.IO, React | yes | 1 |
-| [`ai-resume-analyzer`](ai-resume-analyzer) | Resume upload and analysis service with a React client | Express, Prisma, React | yes | 1 |
+| [`ai-resume-analyzer`](ai-resume-analyzer) | Resume upload and analysis service with a React client | Express, Prisma, React | yes | 2 (8 tests) |
 | [`api-monitoring`](api-monitoring) | Uptime and request monitoring for APIs, with a dashboard | Express, Prisma, PostgreSQL, React, Docker | yes | 1 |
 | [`delivery-tracking-app`](delivery-tracking-app) | Delivery orders with live courier location over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 1 (23 tests) |
 | [`gym-management-ai`](gym-management-ai) | Gym management: memberships, sessions, AI coaching plans | Express, Prisma, SQLite, Socket.IO, React, Docker | yes | 1 (3 tests) |
