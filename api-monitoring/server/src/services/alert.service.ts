@@ -1,4 +1,5 @@
-import { MonitoredEndpoint, MonitoringCheck, AlertType } from '@prisma/client';
+import { MonitoredEndpoint, MonitoringCheck } from '@prisma/client';
+import { ALERT_TYPE, toAlertResponse } from '../domain/alert';
 import { alertRepository, AlertRepository } from '../repositories/alert.repository';
 import { notificationService, NotificationService } from './notification.service';
 import { endpointRepository, EndpointRepository } from '../repositories/endpoint.repository';
@@ -28,7 +29,7 @@ export class AlertService {
         }`;
         const alert = await this.alertRepo.createAlert({
           endpointId: endpoint.id,
-          type: AlertType.FAILURE,
+          type: ALERT_TYPE.FAILURE,
           message,
           metadata: {
             statusCode: newCheck.statusCode,
@@ -48,7 +49,7 @@ export class AlertService {
       }`;
       const alert = await this.alertRepo.createAlert({
         endpointId: endpoint.id,
-        type: AlertType.FAILURE,
+        type: ALERT_TYPE.FAILURE,
         message,
         metadata: {
           statusCode: newCheck.statusCode,
@@ -64,7 +65,7 @@ export class AlertService {
       const message = `Endpoint '${endpoint.name}' has RECOVERED and is back ONLINE (HTTP ${newCheck.statusCode})`;
       const alert = await this.alertRepo.createAlert({
         endpointId: endpoint.id,
-        type: AlertType.RECOVERY,
+        type: ALERT_TYPE.RECOVERY,
         message,
         metadata: {
           statusCode: newCheck.statusCode,
@@ -85,7 +86,7 @@ export class AlertService {
     const totalPages = Math.ceil(total / limit) || 0;
 
     return {
-      items,
+      items: items.map(toAlertResponse),
       pagination: {
         page,
         limit,
@@ -110,7 +111,7 @@ export class AlertService {
     const totalPages = Math.ceil(total / limit) || 0;
 
     return {
-      items,
+      items: items.map(toAlertResponse),
       pagination: {
         page,
         limit,

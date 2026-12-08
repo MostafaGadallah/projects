@@ -11,7 +11,9 @@ const envSchema = z.object({
     .transform((val) => parseInt(val, 10))
     .pipe(z.number().positive().max(65535)),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  // Defaults to a local SQLite file so `npm install && npm run db:setup && npm run dev`
+  // works with no database server to install. Set it to a postgres:// URL to move.
+  DATABASE_URL: z.string().min(1).default('file:./dev.db'),
   MONITOR_REQUEST_TIMEOUT_MS: z
     .string()
     .default('10000')

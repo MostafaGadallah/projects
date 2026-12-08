@@ -3,13 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
-}
-
-enum AlertType {
-  FAILURE
-  RECOVERY
 }
 
 model MonitoredEndpoint {
@@ -44,9 +39,12 @@ model MonitoringCheck {
 model AlertEvent {
   id         String            @id @default(uuid())
   endpointId String            @map("endpoint_id")
-  type       AlertType
+  // Stored as a plain string ("FAILURE" | "RECOVERY") and validated in
+  // src/domain/alert.ts, so the schema stays portable between SQLite and
+  // PostgreSQL. metadata holds the same JSON document as a string.
+  type       String   @default("FAILURE")
   message    String
-  metadata   Json?
+  metadata   String?
   createdAt  DateTime          @default(now()) @map("created_at")
   endpoint   MonitoredEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
 

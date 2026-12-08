@@ -1,10 +1,11 @@
-process.env.NODE_ENV = 'test';
+import './load-test-env';
 
 import request from 'supertest';
 import app from '../src/app';
 import { prisma } from '../src/config/database';
 import { monitoringService } from '../src/services/monitoring.service';
 import { endpointRepository } from '../src/repositories/endpoint.repository';
+import { alertService } from '../src/services/alert.service';
 
 interface TestResult {
   name: string;
@@ -27,6 +28,12 @@ async function main() {
 
   const server = app.listen(0);
   let testEndpointId = '';
+
+  // The suite owns prisma/test.db (see .env.test); clear it so repeated runs
+  // start from the same state and the development database is never touched.
+  await prisma.alertEvent.deleteMany();
+  await prisma.monitoringCheck.deleteMany();
+  await prisma.monitoredEndpoint.deleteMany();
 
   const runTest = async (name: string, fn: () => Promise<void>) => {
     try {
@@ -133,6 +140,38 @@ async function main() {
       assert(res.status === 200, `Expected 200 OK, got ${res.status}`);
       assert(res.body.success === true, 'Expected success: true');
       assert(Array.isArray(res.body.data.items), 'Expected array of items');
+    });
+
+    // Test 10b: Alert transitions keep a validated type and JSON metadata
+    await runTest('alert transitions persist a validated type and object metadata', async () => {
+      const endpoint = await prisma.monitoredEndpoint.create({
+        data: { name: 'Alert Probe', url: 'https://example.com/health', interval: 60 },
+      });
+      const failed = await prisma.monitoringCheck.create({
+        data: { endpointId: endpoint.id, responseTime: 120, statusCode: 500, isSuccess: false, errorMessage: 'boom' },
+      });
+      await alertService.processCheckTransition(endpoint, failed);
+      const healthy = await prisma.monitoringCheck.create({
+        data: { endpointId: endpoint.id, responseTime: 80, statusCode: 200, isSuccess: true },
+      });
+      await alertService.processCheckTransition(endpoint, healthy);
+
+      const res = await request(server).get('/api/alerts');
+      assert(res.status === 200, `Expected 200 OK, got ${res.status}`);
+      const items = res.body.data.items;
+      const failure = items.find((a: any) => a.type === 'FAILURE');
+      const recovery = items.find((a: any) => a.type === 'RECOVERY');
+      assert(Boolean(failure), 'Expected a FAILURE alert');
+      assert(Boolean(recovery), 'Expected a RECOVERY alert');
+      assert(typeof failure.metadata === 'object' && failure.metadata !== null, 'Expected metadata as an object in the API');
+      assert(failure.metadata.statusCode === 500, `Expected metadata.statusCode 500, got ${failure.metadata.statusCode}`);
+      assert(failure.metadata.errorMessage === 'boom', 'Expected the error message in the metadata');
+      assert(recovery.metadata.statusCode === 200, 'Expected recovery metadata.statusCode 200');
+
+      // The column itself holds a JSON string, which is what keeps it portable.
+      const raw = await prisma.alertEvent.findFirst({ where: { endpointId: endpoint.id, type: 'FAILURE' } });
+      assert(typeof raw?.metadata === 'string', 'Expected the column to hold a JSON string');
+      assert(JSON.parse(raw!.metadata!).statusCode === 500, 'Expected parseable JSON in the column');
     });
 
     // Test 11: Update Endpoint

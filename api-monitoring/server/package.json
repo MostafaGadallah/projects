@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx tests/api.test.ts",
     "prisma:generate": "prisma generate",
-    "prisma:push": "prisma db push"
+    "prisma:push": "prisma db push",
+    "db:setup": "prisma generate && prisma db push"
   },
   "keywords": [],
   "author": "",

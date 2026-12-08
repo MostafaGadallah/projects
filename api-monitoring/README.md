@@ -60,10 +60,10 @@ A production-grade, full-stack **API Health & Latency Monitoring System** featur
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Backend** | Node.js, Express, TypeScript, Prisma ORM, PostgreSQL, Axios, Zod, Helmet, Cors |
+| **Backend** | Node.js, Express, TypeScript, Prisma ORM, SQLite, Axios, Zod, Helmet, Cors |
 | **Frontend** | React, TypeScript, Vite, Axios, React Router, Custom SVG Visualization |
-| **Testing** | Supertest, Custom Automated TS Test Suite (`tsx tests/api.test.ts`) |
-| **DevOps** | Docker, Docker Compose, PostgreSQL Alpine |
+| **Testing** | Supertest, Automated TS Test Suite (`tsx tests/api.test.ts`) |
+| **DevOps** | None required: the database is a local SQLite file. A `server/Dockerfile` is included for deployment |
 
 ---
 
@@ -71,7 +71,9 @@ A production-grade, full-stack **API Health & Latency Monitoring System** featur
 
 ### Prerequisites
 - **Node.js**: v18.0.0 or higher
-- **PostgreSQL**: v14.0 or higher (or running via Docker Compose)
+
+No database server and no Docker: the schema ships with SQLite and the data
+file is created on setup.
 
 ---
 
@@ -89,23 +91,24 @@ Copy the environment configuration:
 cp .env.example .env
 ```
 
-Configure environment variables in `.env`:
+`.env` is optional. Without it the server uses `file:./dev.db` and the default
+monitoring settings; copy the example to change the port, the timeouts, the
+retry count or the database URL:
 
 ```env
-PORT=3000
+PORT=5000
 NODE_ENV=development
-DATABASE_URL="postgresql://postgres:postgrespassword@localhost:5432/api_monitoring?schema=public"
+DATABASE_URL="file:./dev.db"
 MONITOR_RETRY_COUNT=1
-MONITOR_REQUEST_TIMEOUT_MS=5000
+MONITOR_REQUEST_TIMEOUT_MS=10000
 ALLOW_PRIVATE_IPS=false
 ```
 
-Install dependencies and setup Prisma:
+Install dependencies and create the database:
 
 ```bash
 npm install
-npm run prisma:generate
-npm run prisma:push
+npm run db:setup     # prisma generate + prisma db push, creates prisma/dev.db
 ```
 
 Start the backend development server (starts API + background worker):
@@ -132,7 +135,10 @@ Open your browser at `http://localhost:5173`.
 
 ## 🧪 Automated Testing
 
-The backend includes a comprehensive automated integration test suite testing Health, Endpoint CRUD, SSRF Security, Monitoring Checks, Analytics, and Alerts:
+The suite covers health, endpoint validation and CRUD, SSRF protection, a
+persisted monitoring check, computed analytics, alert pagination and the alert
+state machine. It runs against its own `prisma/test.db` (configured in
+`.env.test`), so your development database is never opened or cleared:
 
 ```bash
 cd server
@@ -156,12 +162,13 @@ Expected output:
   ✓ GET /api/endpoints/:id/stats should return computed metrics
   ✓ GET /api/analytics/overview should return system metrics
   ✓ GET /api/alerts should return alert event pagination
+  ✓ alert transitions persist a validated type and object metadata
   ✓ PATCH /api/endpoints/:id should update endpoint interval
   ✓ DELETE /api/endpoints/:id should remove endpoint
   ✓ GET /api/endpoints/:id on deleted endpoint should return 404
 
 ========================================
- TEST SUMMARY: 13 PASSED, 0 FAILED
+ TEST SUMMARY: 14 PASSED, 0 FAILED
 ========================================
 ```
 
@@ -186,19 +193,25 @@ Expected output:
 
 ---
 
-## 🐳 Docker Deployment
+## Switching to PostgreSQL later
 
-To spin up the PostgreSQL database and backend using Docker Compose:
+The provider is carried by two files, and each keeps its own knowledge:
 
-```bash
-docker-compose up --build -d
-```
+1. `server/prisma/schema.prisma`: change `provider = "sqlite"` to `"postgresql"`.
+2. `server/src/domain/alert.ts`: the alert type is a `String` and the metadata a
+   JSON document in a text column, validated and encoded in that one module,
+   rather than a PostgreSQL enum and a `Json` column. For the native types,
+   replace `ALERT_TYPES` with a Prisma enum, change those two columns, and drop
+   `serializeMetadata` / `parseMetadata` from the repository. No other file
+   knows about the encoding.
 
-Check logs:
+Then point `DATABASE_URL` at a `postgresql://` URL and run `npm run db:setup`.
 
-```bash
-docker-compose logs -f backend
-```
+## Deployment
+
+There is no compose file: the database is a SQLite file next to the schema, so
+nothing has to run beside the API. `server/Dockerfile` builds a production image
+if you need one; give it a `DATABASE_URL` and a volume for the `.db` file.
 
 ---
 

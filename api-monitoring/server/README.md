@@ -1,6 +1,6 @@
 # API Monitoring Platform — Backend Services
 
-Backend API server and automated monitoring engine built with Node.js, Express, TypeScript, PostgreSQL, and Prisma.
+Backend API server and automated monitoring engine built with Node.js, Express, TypeScript, SQLite, and Prisma.
 
 ## Current Architecture & Status
 - **Milestone 1 — Backend Foundation**: Express App/Server separation, Zod env validation, centralized error handling.
@@ -18,11 +18,10 @@ Backend API server and automated monitoring engine built with Node.js, Express, 
 # Install dependencies
 npm install
 
-# Run database setup
-npm run prisma:generate
-npm run prisma:push
+# Create the SQLite database (prisma generate + prisma db push)
+npm run db:setup
 
-# Run automated tests
+# Run automated tests (uses prisma/test.db, see .env.test)
 npm run test
 
 # Run typecheck & build
@@ -32,3 +31,6 @@ npm run build
 # Start development mode
 npm run dev
 ```
+
+No database server, Docker or hosted service is needed: the schema ships with
+SQLite and `.env` is optional (`file:./dev.db` is the default).
