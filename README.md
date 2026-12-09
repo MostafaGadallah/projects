@@ -20,7 +20,7 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`learning-management-system`](learning-management-system) | Courses, lessons, enrolment and progress tracking | Express, Prisma, SQLite, React | yes | 1 (21 tests) |
 | [`job-application-tracker`](job-application-tracker) | Job applications, stages and reminders | Express, Prisma, SQLite, React | yes | 1 (14 tests) |
 | [`realtime-chat`](realtime-chat) | Chat with rooms, presence and message history over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 1 (13 tests) |
-| [`campus-companion`](campus-companion) | Campus services API with an Expo mobile client | Express, Prisma, Expo | no | 0 |
+| [`campus-companion`](campus-companion) | Campus services API with an Expo mobile client | Express, Prisma, Expo | yes | 1 (16 tests) |
 | [`url-shortener-api`](url-shortener-api) | URL shortener API: slug generation, redirects, click counts | Express, Prisma, SQLite | yes | 1 (11 tests) |
 | [`project-management-app`](project-management-app) | Kanban-style project board (frontend only) | React, Vite, Tailwind | yes | 3 (17 tests) |
 | [`expense-manager`](expense-manager) | Expense tracking mobile app (frontend only) | React Native, Expo | yes | 2 (16 tests) |
