@@ -117,6 +117,13 @@ src/
 - `npm run build`: Type-check (`tsc -b`) and build production bundle
 - `npm run lint`: Run code linter (`oxlint`)
 - `npm run preview`: Preview production build locally
+- `npm test`: Run the vitest suite (17 tests in 3 files)
+
+The suite needs nothing but `npm install`: it covers the zod schemas
+(`src/lib/__tests__/schemas.test.ts`), the formatters
+(`src/utils/__tests__/formatters.test.ts`) and the mock services behind the
+service abstraction (`src/services/__tests__/mockServices.test.ts`). There is no
+server to start and no database.
 
 ---
 
