@@ -12,9 +12,9 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`ecommerce`](ecommerce) | E-commerce backend with cart, orders and stock handling, plus a React storefront | Express, Prisma, SQLite, React | yes | 1 (17 tests) |
 | [`event-management-platform`](event-management-platform) | Event lifecycle: creation, registration, tickets, check-in, role-based access | Express, Prisma, SQLite, React | yes | 1 (16 tests) |
 | [`social-media`](social-media) | Social API: users, posts, comments, likes, follow graph, realtime feed | Express, Prisma, SQLite, Socket.IO, React | yes | 8 (35 tests) |
-| [`ai-customer-support`](ai-customer-support) | Support platform backend with realtime conversations and AI-assisted replies | Express, Prisma, SQLite, Socket.IO, React | yes | 1 |
+| [`ai-customer-support`](ai-customer-support) | Support platform backend with realtime conversations and AI-assisted replies | Express, Prisma, SQLite, Socket.IO, React | yes | 1 (24 tests) |
 | [`ai-resume-analyzer`](ai-resume-analyzer) | Resume upload and analysis service with a React client | Express, Prisma, React | yes | 2 (8 tests) |
-| [`api-monitoring`](api-monitoring) | Uptime and request monitoring for APIs, with a dashboard | Express, Prisma, PostgreSQL, React, Docker | yes | 1 |
+| [`api-monitoring`](api-monitoring) | Uptime and request monitoring for APIs, with a dashboard | Express, Prisma, SQLite, React, Docker | yes | 1 (14 tests) |
 | [`delivery-tracking-app`](delivery-tracking-app) | Delivery orders with live courier location over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 1 (23 tests) |
 | [`gym-management-ai`](gym-management-ai) | Gym management: memberships, sessions, AI coaching plans | Express, Prisma, SQLite, Socket.IO, React, Docker | yes | 1 (3 tests) |
 | [`learning-management-system`](learning-management-system) | Courses, lessons, enrolment and progress tracking | Express, Prisma, SQLite, React | yes | 1 (21 tests) |
@@ -37,6 +37,11 @@ npx prisma db push            # creates the SQLite file, or applies the schema t
 npx prisma db seed            # where the project ships a seed script
 npm run dev
 ```
+
+The one exception is `campus-companion`: its server is on the Prisma ORM 8
+early-access packages and needs a PostgreSQL 15+ database you host yourself, so
+it uses `npx prisma db init --db "$DATABASE_URL"` and `npx prisma db sign`
+instead of `db push`. Its README has the details.
 
 Web clients run separately:
 
