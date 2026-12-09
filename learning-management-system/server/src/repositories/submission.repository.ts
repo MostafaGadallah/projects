@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma';
-import { Submission, SubmissionStatus } from '@prisma/client';
+import { Submission } from '@prisma/client';
+import { SubmissionStatus } from '../domain/enums';
 
 export class SubmissionRepository {
   async findUnique(assignmentId: string, studentId: string): Promise<Submission | null> {

@@ -1,5 +1,7 @@
 import { prisma } from '../config/prisma';
-import { Role, Prisma } from '@prisma/client';
+import { containsInsensitive } from '../utils/search';
+import { Prisma } from '@prisma/client';
+import { Role } from '../domain/enums';
 import { NotFoundError } from '../utils/appError';
 
 export class AdminService {
@@ -43,8 +45,8 @@ export class AdminService {
     }
     if (search) {
       where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { email: { contains: search, mode: 'insensitive' } },
+        { name: containsInsensitive(search) },
+        { email: containsInsensitive(search) },
       ];
     }
 

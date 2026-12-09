@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { markLessonProgress, getCourseProgress } from '../controllers/progress.controller';
 import { authenticate } from '../middlewares/auth.middleware';
 import { requireRole } from '../middlewares/role.middleware';
-import { Role } from '@prisma/client';
+import { Role } from '../domain/enums';
 
 export const lessonProgressRouter = Router({ mergeParams: true });
 export const courseProgressRouter = Router({ mergeParams: true });

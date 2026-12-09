@@ -10,7 +10,7 @@ import { authenticate } from '../middlewares/auth.middleware';
 import { requireRole } from '../middlewares/role.middleware';
 import { validateBody } from '../middlewares/validate.middleware';
 import { createLessonSchema, updateLessonSchema } from '../validators/lesson.validator';
-import { Role } from '@prisma/client';
+import { Role } from '../domain/enums';
 
 export const courseLessonRouter = Router({ mergeParams: true });
 export const lessonRouter = Router();

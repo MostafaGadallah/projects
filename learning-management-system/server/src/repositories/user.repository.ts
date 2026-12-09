@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma';
-import { Role, User } from '@prisma/client';
+import { User } from '@prisma/client';
+import { Role } from '../domain/enums';
 
 export class UserRepository {
   async findByEmail(email: string): Promise<User | null> {

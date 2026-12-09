@@ -18,7 +18,7 @@ import {
   createQuestionSchema,
   submitQuizAttemptSchema,
 } from '../validators/quiz.validator';
-import { Role } from '@prisma/client';
+import { Role } from '../domain/enums';
 
 export const courseQuizRouter = Router({ mergeParams: true });
 export const quizRouter = Router();

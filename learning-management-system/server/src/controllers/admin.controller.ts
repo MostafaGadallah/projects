@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { AdminService } from '../services/admin.service';
 import { sendSuccess } from '../utils/response';
 import { catchAsync } from '../utils/catchAsync';
-import { Role } from '@prisma/client';
+import { Role } from '../domain/enums';
 
 const adminService = new AdminService();
 

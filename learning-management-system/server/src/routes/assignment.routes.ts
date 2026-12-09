@@ -17,7 +17,7 @@ import {
   submitAssignmentSchema,
   gradeSubmissionSchema,
 } from '../validators/assignment.validator';
-import { Role } from '@prisma/client';
+import { Role } from '../domain/enums';
 
 export const courseAssignmentRouter = Router({ mergeParams: true });
 export const assignmentRouter = Router();

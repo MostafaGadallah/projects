@@ -23,7 +23,14 @@ export const validateBody = (schema: ZodSchema) => {
 export const validateQuery = (schema: ZodSchema) => {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
-      req.query = schema.parse(req.query) as any;
+      // Express 5 exposes req.query as a getter, so assigning to it throws.
+      // Redefine the property with the parsed value instead.
+      Object.defineProperty(req, 'query', {
+        value: schema.parse(req.query),
+        writable: true,
+        configurable: true,
+        enumerable: true,
+      });
       next();
     } catch (error) {
       if (error instanceof ZodError) {

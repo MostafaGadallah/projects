@@ -3,20 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
-}
-
-enum Role {
-  STUDENT
-  INSTRUCTOR
-  ADMIN
-}
-
-enum SubmissionStatus {
-  PENDING
-  SUBMITTED
-  GRADED
 }
 
 model User {
@@ -24,7 +12,9 @@ model User {
   email        String   @unique
   name         String
   passwordHash String
-  role         Role     @default(STUDENT)
+  // Plain strings, validated in src/domain/enums.ts, so the schema runs on
+  // SQLite and moves to PostgreSQL unchanged.
+  role         String   @default("STUDENT")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -156,7 +146,8 @@ model Submission {
   content      String
   score        Int?
   feedback     String?
-  status       SubmissionStatus @default(SUBMITTED)
+  // Plain string, validated in src/domain/enums.ts
+  status       String           @default("SUBMITTED")
   submittedAt  DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 
@@ -187,7 +178,8 @@ model Question {
   quizId        String
   quiz          Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
   questionText  String
-  options       Json
+  // JSON document in a text column (see src/domain/json.ts)
+  options       String
   correctAnswer String
   points        Int      @default(10)
   createdAt     DateTime @default(now())
@@ -206,7 +198,8 @@ model QuizAttempt {
   maxScore         Int
   percentage       Float
   isPassed         Boolean
-  submittedAnswers Json
+  // JSON document in a text column (see src/domain/json.ts)
+  submittedAnswers String
   submittedAt      DateTime @default(now())
 
   @@map("quiz_attempts")

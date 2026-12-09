@@ -11,7 +11,7 @@ import { authenticate, optionalAuthenticate } from '../middlewares/auth.middlewa
 import { requireRole } from '../middlewares/role.middleware';
 import { validateBody, validateQuery } from '../middlewares/validate.middleware';
 import { createCourseSchema, updateCourseSchema, courseQuerySchema } from '../validators/course.validator';
-import { Role } from '@prisma/client';
+import { Role } from '../domain/enums';
 
 const router = Router();
 

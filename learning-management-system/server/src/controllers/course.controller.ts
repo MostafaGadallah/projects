@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { CourseService } from '../services/course.service';
 import { sendSuccess } from '../utils/response';
 import { catchAsync } from '../utils/catchAsync';
+import { ValidationError } from '../utils/appError';
 
 const courseService = new CourseService();
 
@@ -47,7 +48,13 @@ export const deleteCourse = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const togglePublish = catchAsync(async (req: Request, res: Response) => {
-  const { isPublished } = req.body;
+  const isPublished = (req.body ?? {}).isPublished;
+  if (typeof isPublished !== 'boolean') {
+    // A PATCH without a body used to crash the handler; say what is wrong instead.
+    throw new ValidationError('isPublished: a boolean is required', [
+      { path: ['isPublished'], message: 'a boolean is required' },
+    ]);
+  }
   const course = await courseService.togglePublishStatus(req.params.id as string, isPublished, req.user!);
   return sendSuccess(res, course, `Course ${isPublished ? 'published' : 'unpublished'} successfully`, 200);
 });

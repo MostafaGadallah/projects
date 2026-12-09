@@ -4,7 +4,7 @@ import { authenticate } from '../middlewares/auth.middleware';
 import { requireRole } from '../middlewares/role.middleware';
 import { validateBody } from '../middlewares/validate.middleware';
 import { z } from 'zod';
-import { Role } from '@prisma/client';
+import { Role } from '../domain/enums';
 
 const router = Router();
 
