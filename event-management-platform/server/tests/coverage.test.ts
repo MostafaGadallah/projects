@@ -289,3 +289,41 @@ describe('capacity, tickets and summaries', () => {
     expect(res.body.data.items.some((e: { id: string }) => e.id === smallEventId)).toBe(true);
   });
 });
+
+describe('registration cancellation', () => {
+  test('cancelling a registration frees the seat and the ticket stops validating', async () => {
+    const created = await createEvent(organizerToken, { title: 'Coverage Cancel Seat', capacity: 1 });
+    const cancelEventId = created.body.data.id;
+    await request(app).post(`/api/events/${cancelEventId}/publish`).set(auth(organizerToken));
+
+    const reg = await request(app).post(`/api/events/${cancelEventId}/register`).set(auth(attendeeToken));
+    expect([200, 201]).toContain(reg.status);
+
+    const tickets = await request(app).get('/api/tickets/me').set(auth(attendeeToken));
+    const list = Array.isArray(tickets.body.data) ? tickets.body.data : tickets.body.data.items;
+    const ticket = list.find((t: { registration: { event: { id: string } } }) => t.registration.event.id === cancelEventId);
+    const code = ticket.ticketCode;
+
+    const cancelled = await request(app)
+      .post(`/api/events/${cancelEventId}/cancel-registration`)
+      .set(auth(attendeeToken));
+    expect(cancelled.status).toBe(200);
+
+    const validate = await request(app)
+      .post('/api/tickets/validate')
+      .set(auth(organizerToken))
+      .send({ ticketCode: code });
+    expect([400, 404]).toContain(validate.status);
+
+    const second = await request(app).post(`/api/events/${cancelEventId}/register`).set(auth(secondAttendeeToken));
+    expect([200, 201]).toContain(second.status);
+  });
+
+  test('cancelling a registration that does not exist answers 404', async () => {
+    const created = await createEvent(organizerToken, { title: 'Coverage No Registration' });
+    const res = await request(app)
+      .post(`/api/events/${created.body.data.id}/cancel-registration`)
+      .set(auth(attendeeToken));
+    expect(res.status).toBe(404);
+  });
+});
