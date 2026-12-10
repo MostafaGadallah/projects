@@ -4,7 +4,7 @@
   "description": "Production-oriented E-Commerce Platform Backend",
   "main": "dist/server.js",
   "scripts": {
-    "dev": "prisma db push --skip-generate && tsx watch src/server.ts",
+    "dev": "tsx scripts/prepare-db.ts && tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
