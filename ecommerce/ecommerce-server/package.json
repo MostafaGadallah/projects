@@ -9,7 +9,7 @@
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
-    "seed": "tsx prisma/seed.ts",
+    "seed": "tsx scripts/prepare-db.ts && tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand",
     "postinstall": "prisma generate"

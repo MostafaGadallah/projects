@@ -2,6 +2,15 @@ import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 
+import dotenv from 'dotenv';
+
+// `npm run seed` has to work on a fresh clone with no .env, so it takes the same
+// local SQLite fallback as the dev server before the client is created.
+dotenv.config();
+if (!process.env.DATABASE_URL && process.env.NODE_ENV !== 'production') {
+  process.env.DATABASE_URL = 'file:./dev.db';
+}
+
 const prisma = new PrismaClient();
 
 async function main() {

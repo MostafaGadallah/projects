@@ -11,7 +11,7 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "test": "jest --runInBand",
-    "seed": "tsx prisma/seed.ts",
+    "seed": "tsx scripts/prepare-db.ts && tsx prisma/seed.ts",
     "postinstall": "prisma generate"
   },
   "keywords": [],
