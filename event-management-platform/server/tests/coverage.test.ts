@@ -350,3 +350,68 @@ describe('visibility and listing metadata', () => {
     expect(res.body.data.items.length).toBeLessThanOrEqual(2);
   });
 });
+
+describe('assigned check-in staff', () => {
+  test('a staff member assigned to the event can validate a ticket', async () => {
+    const staffToken = await register('Cov Staff', 'cov-staff@test.local', 'ATTENDEE');
+    const created = await createEvent(organizerToken, { title: 'Coverage Staffed Event' });
+    const staffedEventId = created.body.data.id;
+    await request(app).post(`/api/events/${staffedEventId}/publish`).set(auth(organizerToken));
+
+    await request(app).post(`/api/events/${staffedEventId}/register`).set(auth(attendeeToken));
+    const tickets = await request(app).get('/api/tickets/me').set(auth(attendeeToken));
+    const list = Array.isArray(tickets.body.data) ? tickets.body.data : tickets.body.data.items;
+    const ticket = list.find((t: { registration: { event: { id: string } } }) => t.registration.event.id === staffedEventId);
+
+    const beforeAssignment = await request(app)
+      .post('/api/tickets/validate')
+      .set(auth(staffToken))
+      .send({ ticketCode: ticket.ticketCode });
+    expect(beforeAssignment.status).toBe(403);
+
+    const staffUser = await prisma.user.findFirst({ where: { email: 'cov-staff@test.local' } });
+    await prisma.eventStaff.create({ data: { eventId: staffedEventId, userId: staffUser!.id, role: 'CHECK_IN_STAFF' } });
+
+    const afterAssignment = await request(app)
+      .post('/api/tickets/validate')
+      .set(auth(staffToken))
+      .send({ ticketCode: ticket.ticketCode });
+    expect(afterAssignment.status).toBe(200);
+    expect(afterAssignment.body.data.valid).toBe(true);
+  });
+});
+
+describe('category deletion safety', () => {
+  test('deleting a category that still has events is refused with 409', async () => {
+    const category = await request(app)
+      .post('/api/categories')
+      .set(auth(organizerToken))
+      .send({ name: 'Coverage Busy Category', slug: 'coverage-busy-category' });
+    expect(category.status).toBe(201);
+    const busyId = category.body.data.id;
+
+    const created = await request(app)
+      .post('/api/events')
+      .set(auth(organizerToken))
+      .send({
+        title: 'Coverage Busy Event',
+        description: 'An event that keeps its category from being deleted.',
+        location: 'Cairo',
+        startDate: future(20),
+        endDate: future(21),
+        capacity: 10,
+        categoryId: busyId,
+      });
+    expect(created.status).toBe(201);
+
+    const user = await prisma.user.findFirst({ where: { email: 'cov-org@test.local' } });
+    await prisma.user.update({ where: { id: user!.id }, data: { role: 'ADMIN' } });
+    const adminToken = await (await request(app).post('/api/auth/login').send({ email: 'cov-org@test.local', password: 'password123' })).body.data.token;
+
+    const res = await request(app).delete(`/api/categories/${busyId}`).set(auth(adminToken));
+    expect(res.status).toBe(409);
+    expect(res.body.error.message).toContain('event');
+
+    await prisma.user.update({ where: { id: user!.id }, data: { role: 'ORGANIZER' } });
+  });
+});
