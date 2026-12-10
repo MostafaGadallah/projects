@@ -79,7 +79,7 @@ updates its bell without polling.
 ```bash
 cd server
 npm install
-npx prisma db push            # creates prisma/dev.db, no database server needed
+npx prisma db push     # optional: npm run dev does this
 npm run dev                   # http://localhost:5000
 ```
 

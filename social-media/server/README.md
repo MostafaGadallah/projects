@@ -233,7 +233,7 @@ CLIENT_URL="http://localhost:5173"
 
 3. Configure Environment Variables:
    ```bash
-   cp .env.example .env
+   cp .env.example .env   # optional: the defaults already run
    ```
 
 ---

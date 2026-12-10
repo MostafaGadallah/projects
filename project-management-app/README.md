@@ -88,7 +88,7 @@ src/
 
 3. Configure environment variables:
    ```bash
-   cp .env.example .env
+   cp .env.example .env   # optional: the defaults already run
    ```
 
 4. Run the development server:

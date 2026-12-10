@@ -32,11 +32,16 @@ Every backend follows the same shape. Replace `server` with the actual folder na
 ```bash
 cd <project>/server
 npm install
-cp .env.example .env          # then edit DATABASE_URL / JWT_SECRET if needed
-npx prisma db push            # creates the SQLite file, or applies the schema to Postgres
-npx prisma db seed            # where the project ships a seed script
 npm run dev
 ```
+
+That is the whole setup: no `.env`, no database to install, no schema step. On
+first run `npm run dev` creates `prisma/dev.db` from the schema and starts the
+API on port 5000 (`/api/health` answers). `.env.example` lists the variables you
+can override in an optional `.env`; in development a missing `DATABASE_URL`
+falls back to that SQLite file and a missing JWT secret to a dev-only value,
+while `NODE_ENV=production` refuses to start without real ones. Where a project
+ships a seed script, run it once with `npx prisma db seed`.
 
 The one exception is `campus-companion`: its server is on the Prisma ORM 8
 early-access packages and needs a PostgreSQL 15+ database you host yourself, so

@@ -66,9 +66,9 @@ $$\text{PENDING} \longrightarrow \text{CONFIRMED} \longrightarrow \text{ASSIGNED
 ```bash
 cd server
 npm install
-cp .env.example .env   # sqlite by default; the schema ships with the sqlite provider
+cp .env.example .env   # optional: the defaults already run
 npx prisma generate
-npx prisma db push
+npx prisma db push     # optional: npm run dev does this
 npm run dev
 ```
 

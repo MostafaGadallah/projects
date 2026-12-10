@@ -88,7 +88,7 @@ cd server
 Copy the environment configuration:
 
 ```bash
-cp .env.example .env
+cp .env.example .env   # optional: the defaults already run
 ```
 
 `.env` is optional. Without it the server uses `file:./dev.db` and the default

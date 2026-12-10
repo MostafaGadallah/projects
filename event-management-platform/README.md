@@ -115,7 +115,7 @@ event-management-platform/
 cd server
 npm install
 npx prisma generate
-npx prisma db push
+npx prisma db push     # optional: npm run dev does this
 npm run dev
 ```
 
