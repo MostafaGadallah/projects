@@ -144,7 +144,7 @@ To run full TypeScript typechecking, builds, and automated E2E test suites:
 cd server
 npm run typecheck    # Verifies zero TypeScript errors
 npm run build        # Builds production distribution (dist/)
-npm test             # 42 API tests in 2 files, on a separate prisma/test.db
+npm test             # 44 API tests in 2 files, on a separate prisma/test.db
 ```
 
 The suite needs no `.env` and no server: `tests/api.test.ts` walks the event
@@ -162,7 +162,9 @@ ticket code validating with the attendee name, an organizer of another event
 refused on that ticket, the check-in summary before check-in, and search over
 the public listing. The last two cover registration cancellation: the seat is
 freed, the ticket stops validating and someone else can take the seat, and a
-cancellation with no active registration answers 404.
+cancellation with no active registration answers 404. Two more pin visibility:
+a draft is refused to an attendee and served to its organizer, and the public
+listing reports pagination metadata.
 
 ### Frontend Verification
 ```bash

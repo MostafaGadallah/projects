@@ -327,3 +327,26 @@ describe('registration cancellation', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('visibility and listing metadata', () => {
+  test('a draft is hidden from an attendee and visible to its organizer', async () => {
+    const created = await createEvent(organizerToken, { title: 'Coverage Hidden Draft' });
+    const draftId = created.body.data.id;
+
+    const asAttendee = await request(app).get(`/api/events/${draftId}`).set(auth(attendeeToken));
+    expect(asAttendee.status).toBe(403);
+
+    const asOwner = await request(app).get(`/api/events/${draftId}`).set(auth(organizerToken));
+    expect(asOwner.status).toBe(200);
+    expect(asOwner.body.data.status).toBe('DRAFT');
+  });
+
+  test('the public listing reports pagination metadata', async () => {
+    const res = await request(app).get('/api/events?page=1&limit=2');
+    expect(res.status).toBe(200);
+    expect(res.body.data.pagination.page).toBe(1);
+    expect(res.body.data.pagination.limit).toBe(2);
+    expect(res.body.data.pagination.total).toBeGreaterThan(0);
+    expect(res.body.data.items.length).toBeLessThanOrEqual(2);
+  });
+});
