@@ -319,3 +319,83 @@ describe('orders and analytics', () => {
     expect(res.body.success).toBe(false);
   });
 });
+
+describe('stock and listing edges', () => {
+  test('adding more than the stock on hand is refused', async () => {
+    const res = await request(app)
+      .post('/api/cart/items')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ productId, quantity: 500 });
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+  });
+
+  test('an out-of-stock product cannot be added to the cart', async () => {
+    const sold = await request(app)
+      .post('/api/products')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        name: 'Coverage Sold Out',
+        slug: 'coverage-sold-out',
+        description: 'A product with no stock left for the coverage suite.',
+        price: 25,
+        stock: 0,
+        imageUrl: 'https://example.com/sold-out.png',
+        categoryId,
+      });
+    expect(sold.status).toBe(201);
+
+    const res = await request(app)
+      .post('/api/cart/items')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ productId: sold.body.data.id, quantity: 1 });
+    expect(res.status).toBe(400);
+  });
+
+  test('the listing reports pagination metadata', async () => {
+    const res = await request(app).get('/api/products?page=1&limit=1');
+    expect(res.status).toBe(200);
+    expect(res.body.meta.page).toBe(1);
+    expect(res.body.meta.limit).toBe(1);
+    expect(res.body.meta.total).toBeGreaterThanOrEqual(2);
+    expect(res.body.data).toHaveLength(1);
+  });
+
+  test('search matches part of a product name', async () => {
+    const res = await request(app).get('/api/products?search=Lamp');
+    expect(res.status).toBe(200);
+    expect(res.body.data.some((p: { id: string }) => p.id === productId)).toBe(true);
+    expect(res.body.data.every((p: { name: string }) => p.name.toLowerCase().includes('lamp'))).toBe(true);
+  });
+
+  test('a weak password is rejected at registration', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Weak Password', email: 'weak@test.local', password: '123' });
+    expect(res.status).toBe(400);
+  });
+
+  test('a deleted product disappears from the listing', async () => {
+    const created = await request(app)
+      .post('/api/products')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        name: 'Coverage Disposable',
+        slug: 'coverage-disposable',
+        description: 'A product created only to be deleted again.',
+        price: 5,
+        stock: 2,
+        imageUrl: 'https://example.com/disposable.png',
+        categoryId,
+      });
+    const disposableId = created.body.data.id;
+
+    const removed = await request(app)
+      .delete(`/api/products/${disposableId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(removed.status).toBe(200);
+
+    const list = await request(app).get('/api/products?limit=100');
+    expect(list.body.data.some((p: { id: string }) => p.id === disposableId)).toBe(false);
+  });
+});
