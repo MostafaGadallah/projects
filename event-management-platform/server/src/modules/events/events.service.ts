@@ -185,6 +185,23 @@ export class EventsService {
       }
     }
 
+    // Creation checks the date order, but an update could move one side past the
+    // other and leave an event that ends before it starts.
+    const nextStart = input.startDate ? new Date(input.startDate) : new Date(event.startDate);
+    const nextEnd = input.endDate ? new Date(input.endDate) : new Date(event.endDate);
+    if (nextEnd <= nextStart) {
+      throw new BadRequestError('End date must be after start date', 'INVALID_EVENT_DATES');
+    }
+
+    // Shrinking below the people already holding a seat would leave the event
+    // over capacity with no signal that it happened.
+    if (input.capacity !== undefined && input.capacity < event.activeRegistrationsCount) {
+      throw new ConflictError(
+        `This event already has ${event.activeRegistrationsCount} active registration(s), so capacity cannot be lower than that`,
+        'CAPACITY_BELOW_REGISTRATIONS'
+      );
+    }
+
     const updatedEvent = await prisma.event.update({
       where: { id },
       data: {

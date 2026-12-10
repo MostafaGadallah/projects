@@ -459,3 +459,48 @@ describe('publish state machine', () => {
     expect(listing.body.data.items.some((e: { id: string }) => e.id === id)).toBe(false);
   });
 });
+
+describe('event update guards', () => {
+  test('an update cannot put the end date before the start date', async () => {
+    const created = await createEvent(organizerToken, { title: 'Coverage Date Guard' });
+    const id = created.body.data.id;
+    const start = new Date(created.body.data.startDate).getTime();
+
+    const res = await request(app)
+      .put(`/api/events/${id}`)
+      .set(auth(organizerToken))
+      .send({ endDate: new Date(start - 86400000).toISOString() });
+    expect(res.status).toBe(400);
+
+    const after = await request(app).get(`/api/events/${id}`).set(auth(organizerToken));
+    expect(new Date(after.body.data.endDate).getTime()).toBeGreaterThan(start);
+  });
+
+  test('an update cannot shrink capacity below the people already registered', async () => {
+    const created = await createEvent(organizerToken, { title: 'Coverage Capacity Guard', capacity: 5 });
+    const id = created.body.data.id;
+    await request(app).post(`/api/events/${id}/publish`).set(auth(organizerToken));
+
+    const first = await request(app).post(`/api/events/${id}/register`).set(auth(attendeeToken));
+    expect([200, 201]).toContain(first.status);
+    const second = await request(app).post(`/api/events/${id}/register`).set(auth(secondAttendeeToken));
+    expect([200, 201]).toContain(second.status);
+
+    const shrunk = await request(app)
+      .put(`/api/events/${id}`)
+      .set(auth(organizerToken))
+      .send({ capacity: 1 });
+    expect(shrunk.status).toBe(409);
+
+    const after = await request(app).get(`/api/events/${id}`).set(auth(organizerToken));
+    expect(after.body.data.capacity).toBe(5);
+    expect(after.body.data.availableCapacity).toBe(3);
+
+    const allowed = await request(app)
+      .put(`/api/events/${id}`)
+      .set(auth(organizerToken))
+      .send({ capacity: 2 });
+    expect(allowed.status).toBe(200);
+    expect(allowed.body.data.capacity).toBe(2);
+  });
+});
