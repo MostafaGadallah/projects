@@ -193,3 +193,88 @@ describe('accounts and access', () => {
     expect(real.body.data.user.email).toBe('cov-owner@test.local');
   });
 });
+
+describe('key expiry, gateway errors and analytics', () => {
+  let projectId2: string;
+  let liveSecret: string;
+  let liveKeyId: string;
+
+  test('a second project is created with a key', async () => {
+    const project = await request
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Project Two' });
+    expect(project.status).toBe(201);
+    projectId2 = project.body.data.project.id;
+
+    const key = await request
+      .post(`/api/projects/${projectId2}/keys`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Live Key' });
+    expect(key.status).toBe(201);
+    liveSecret = key.body.data.secretKey;
+    liveKeyId = key.body.data.apiKey.id;
+  });
+
+  test('a one-character key name is rejected', async () => {
+    const res = await request
+      .post(`/api/projects/${projectId2}/keys`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'X' });
+    expect([400, 422]).toContain(res.status);
+  });
+
+  test('an expired key is refused at the gateway', async () => {
+    const working = await request.get(`/gateway/${projectId2}/demo-api/products`).set('X-API-Key', liveSecret);
+    expect(working.status).toBe(200);
+
+    await prisma.apiKey.update({ where: { id: liveKeyId }, data: { expiresAt: new Date(Date.now() - 86400000) } });
+
+    const refused = await request.get(`/gateway/${projectId2}/demo-api/products`).set('X-API-Key', liveSecret);
+    expect(refused.status).toBe(401);
+  });
+
+  test('an unmapped demo path is echoed back through the gateway', async () => {
+    const fresh = await request
+      .post(`/api/projects/${projectId2}/keys`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Route Key' });
+
+    const res = await request.get(`/gateway/${projectId2}/demo-api/does-not-exist`).set('X-API-Key', fresh.body.data.secretKey);
+    expect(res.status).toBe(200);
+    expect(res.body.data.path).toContain('does-not-exist');
+    expect(res.headers['x-request-id']).toBeDefined();
+  });
+
+  test('a demo product that does not exist answers 404 through the gateway', async () => {
+    const fresh = await request
+      .post(`/api/projects/${projectId2}/keys`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Missing Product Key' });
+
+    const res = await request
+      .get(`/gateway/${projectId2}/demo-api/products/00000000-0000-4000-8000-000000000000`)
+      .set('X-API-Key', fresh.body.data.secretKey);
+    expect(res.status).toBe(404);
+  });
+
+  test('the request log records the calls and pages them', async () => {
+    const logs = await request
+      .get(`/api/projects/${projectId2}/logs?page=1&limit=1`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(logs.status).toBe(200);
+    expect(logs.body.data.logs.length).toBeLessThanOrEqual(1);
+    expect(logs.body.data.logs.length).toBeGreaterThan(0);
+  });
+
+  test('the admin analytics endpoint answers with totals', async () => {
+    const res = await request.get('/api/admin/analytics').set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+  });
+
+  test('a developer cannot read the global analytics', async () => {
+    const res = await request.get('/api/admin/analytics').set('Authorization', `Bearer ${ownerToken}`);
+    expect(res.status).toBe(403);
+  });
+});

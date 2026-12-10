@@ -119,7 +119,7 @@ If you would rather run each piece yourself:
 
 ## Testing & Verification
 
-Run the backend integration suite (45 tests in 2 files, all green, on a
+Run the backend integration suite (53 tests in 2 files, all green, on a
 separate test database, no `.env` needed):
 
 ```bash
@@ -135,8 +135,11 @@ out: another developer refused on a project update and delete, the admin project
 listing, writing and reading back a rate-limit policy with a zero window
 rejected, a deleted key no longer working at the gateway, a disabled project
 refusing a fresh key, an owner deleting the project, an admin suspension blocking
-the login and reactivation restoring it, and the profile endpoint with a missing,
-garbage and valid token.
+the login and reactivation restoring it, the profile endpoint with a missing,
+garbage and valid token, an expired key refused at the gateway, the demo
+upstream echoing an unmapped path with a request id and answering 404 for a
+product that does not exist, the request log paging, and the global analytics
+refusing a developer.
 
 Run TypeScript typechecks:
 
