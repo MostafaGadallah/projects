@@ -399,3 +399,43 @@ describe('stock and listing edges', () => {
     expect(list.body.data.some((p: { id: string }) => p.id === disposableId)).toBe(false);
   });
 });
+
+describe('cart isolation and order access', () => {
+  test('carts are per user', async () => {
+    await request(app).delete('/api/cart').set('Authorization', `Bearer ${ownerToken}`);
+    await request(app).delete('/api/cart').set('Authorization', `Bearer ${otherToken}`);
+
+    await request(app)
+      .post('/api/cart/items')
+      .set('Authorization', `Bearer ${otherToken}`)
+      .send({ productId, quantity: 1 });
+
+    const ownerCart = await request(app).get('/api/cart').set('Authorization', `Bearer ${ownerToken}`);
+    expect(ownerCart.body.data.items).toHaveLength(0);
+
+    const otherCart = await request(app).get('/api/cart').set('Authorization', `Bearer ${otherToken}`);
+    expect(otherCart.body.data.items).toHaveLength(1);
+  });
+
+  test('an admin can read a customer order and an unknown order answers 404', async () => {
+    const mine = await request(app).get('/api/orders').set('Authorization', `Bearer ${ownerToken}`);
+    const existing = mine.body.data[0];
+    expect(existing).toBeDefined();
+
+    const asAdmin = await request(app).get(`/api/orders/${existing.id}`).set('Authorization', `Bearer ${adminToken}`);
+    expect(asAdmin.status).toBe(200);
+
+    const missing = await request(app)
+      .get('/api/orders/00000000-0000-4000-8000-000000000000')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(missing.status).toBe(404);
+  });
+
+  test('updating an unknown product answers 404', async () => {
+    const res = await request(app)
+      .patch('/api/products/00000000-0000-4000-8000-000000000000')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ price: 10 });
+    expect(res.status).toBe(404);
+  });
+});
