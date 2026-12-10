@@ -1,0 +1,321 @@
+import request from 'supertest';
+import bcrypt from 'bcrypt';
+import app from '../src/app';
+import { prisma } from '../src/config/prisma';
+
+const PASSWORD = 'Password123!';
+
+let adminToken: string;
+let ownerToken: string;
+let otherToken: string;
+let categoryId: string;
+let productId: string;
+let reviewId: string;
+let orderId: string;
+
+const login = async (email: string) => {
+  const res = await request(app).post('/api/auth/login').send({ email, password: PASSWORD });
+  expect(res.status).toBe(200);
+  return res.body.data.token as string;
+};
+
+beforeAll(async () => {
+  await prisma.orderItem.deleteMany();
+  await prisma.order.deleteMany();
+  await prisma.cartItem.deleteMany();
+  await prisma.cart.deleteMany();
+  await prisma.review.deleteMany();
+  await prisma.product.deleteMany();
+  await prisma.category.deleteMany();
+  await prisma.user.deleteMany();
+
+  const passwordHash = await bcrypt.hash(PASSWORD, 10);
+  await prisma.user.create({ data: { name: 'Coverage Admin', email: 'cov-admin@test.local', passwordHash, role: 'ADMIN' } });
+  await prisma.user.create({ data: { name: 'Coverage Owner', email: 'cov-owner@test.local', passwordHash, role: 'CUSTOMER' } });
+  await prisma.user.create({ data: { name: 'Coverage Other', email: 'cov-other@test.local', passwordHash, role: 'CUSTOMER' } });
+
+  const category = await prisma.category.create({ data: { name: 'Coverage Category', slug: 'coverage-category' } });
+  categoryId = category.id;
+
+  const product = await prisma.product.create({
+    data: {
+      name: 'Coverage Lamp',
+      slug: 'coverage-lamp',
+      description: 'A desk lamp created for the coverage suite.',
+      price: 60,
+      stock: 8,
+      imageUrl: 'https://example.com/lamp.png',
+      categoryId,
+    },
+  });
+  productId = product.id;
+
+  await prisma.product.create({
+    data: {
+      name: 'Coverage Cable',
+      slug: 'coverage-cable',
+      description: 'A short cable created for the coverage suite.',
+      price: 15,
+      stock: 20,
+      imageUrl: 'https://example.com/cable.png',
+      categoryId,
+    },
+  });
+
+  adminToken = await login('cov-admin@test.local');
+  ownerToken = await login('cov-owner@test.local');
+  otherToken = await login('cov-other@test.local');
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+describe('cart lifecycle', () => {
+  test('an anonymous request is rejected', async () => {
+    const res = await request(app).get('/api/cart');
+    expect(res.status).toBe(401);
+  });
+
+  test('adding an item computes the subtotal and the cart total', async () => {
+    const res = await request(app)
+      .post('/api/cart/items')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ productId, quantity: 2 });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.items).toHaveLength(1);
+    expect(res.body.data.items[0].subtotal).toBe(120);
+    expect(res.body.data.totalItems).toBe(2);
+    expect(res.body.data.totalAmount).toBe(120);
+  });
+
+  test('updating the quantity recomputes the totals', async () => {
+    const cart = await request(app).get('/api/cart').set('Authorization', `Bearer ${ownerToken}`);
+    const itemId = cart.body.data.items[0].id;
+
+    const res = await request(app)
+      .patch(`/api/cart/items/${itemId}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ quantity: 3 });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.totalItems).toBe(3);
+    expect(res.body.data.totalAmount).toBe(180);
+  });
+
+  test('a zero quantity is rejected', async () => {
+    const cart = await request(app).get('/api/cart').set('Authorization', `Bearer ${ownerToken}`);
+    const itemId = cart.body.data.items[0].id;
+
+    const res = await request(app)
+      .patch(`/api/cart/items/${itemId}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ quantity: 0 });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('removing the item empties the cart', async () => {
+    const cart = await request(app).get('/api/cart').set('Authorization', `Bearer ${ownerToken}`);
+    const itemId = cart.body.data.items[0].id;
+
+    const res = await request(app)
+      .delete(`/api/cart/items/${itemId}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.items).toHaveLength(0);
+    expect(res.body.data.totalAmount).toBe(0);
+  });
+
+  test('clearing a cart that has an item leaves it empty', async () => {
+    await request(app)
+      .post('/api/cart/items')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ productId, quantity: 1 });
+
+    const res = await request(app).delete('/api/cart').set('Authorization', `Bearer ${ownerToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.items).toHaveLength(0);
+  });
+});
+
+describe('product browsing and administration', () => {
+  test('sorting by price ascending orders the cheapest first', async () => {
+    const res = await request(app).get('/api/products?sortBy=price-asc');
+    expect(res.status).toBe(200);
+    const prices = res.body.data.map((p: { price: number }) => p.price);
+    expect(prices).toEqual([...prices].sort((a: number, b: number) => a - b));
+  });
+
+  test('a price range narrows the listing', async () => {
+    const res = await request(app).get('/api/products?minPrice=50&maxPrice=100');
+    expect(res.status).toBe(200);
+    expect(res.body.data.every((p: { price: number }) => p.price >= 50 && p.price <= 100)).toBe(true);
+    expect(res.body.data.some((p: { id: string }) => p.id === productId)).toBe(true);
+  });
+
+  test('filtering by category keeps only that category', async () => {
+    const res = await request(app).get(`/api/products?category=${categoryId}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBeGreaterThanOrEqual(2);
+  });
+
+  test('an unknown product id answers 404', async () => {
+    const res = await request(app).get('/api/products/00000000-0000-4000-8000-000000000000');
+    expect(res.status).toBe(404);
+  });
+
+  test('an admin can change a price and a customer cannot', async () => {
+    const denied = await request(app)
+      .patch(`/api/products/${productId}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ price: 99 });
+    expect(denied.status).toBe(403);
+
+    const allowed = await request(app)
+      .patch(`/api/products/${productId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ price: 99 });
+    expect(allowed.status).toBe(200);
+
+    const read = await request(app).get(`/api/products/${productId}`);
+    expect(read.body.data.price).toBe(99);
+  });
+});
+
+describe('categories', () => {
+  test('an admin creates a category that then appears in the list', async () => {
+    const created = await request(app)
+      .post('/api/categories')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Coverage Extra', slug: 'coverage-extra' });
+    expect(created.status).toBe(201);
+
+    const list = await request(app).get('/api/categories');
+    expect(list.status).toBe(200);
+    expect(list.body.data.some((c: { slug: string }) => c.slug === 'coverage-extra')).toBe(true);
+  });
+
+  test('a malformed slug is rejected', async () => {
+    const res = await request(app)
+      .post('/api/categories')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Bad Slug', slug: 'Not A Slug' });
+    expect(res.status).toBe(400);
+  });
+});
+
+describe('reviews', () => {
+  test('a customer reviews a product and it appears in the listing', async () => {
+    const created = await request(app)
+      .post(`/api/products/${productId}/reviews`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ rating: 5, comment: 'Works exactly as described.' });
+    expect(created.status).toBe(201);
+    reviewId = created.body.data.id;
+
+    const list = await request(app).get(`/api/products/${productId}/reviews`);
+    expect(list.status).toBe(200);
+    expect(list.body.data.some((r: { id: string }) => r.id === reviewId)).toBe(true);
+  });
+
+  test('a rating outside 1 to 5 is rejected', async () => {
+    const res = await request(app)
+      .post(`/api/products/${productId}/reviews`)
+      .set('Authorization', `Bearer ${otherToken}`)
+      .send({ rating: 6, comment: 'Out of range rating.' });
+    expect(res.status).toBe(400);
+  });
+
+  test('another customer cannot edit the review', async () => {
+    const res = await request(app)
+      .patch(`/api/reviews/${reviewId}`)
+      .set('Authorization', `Bearer ${otherToken}`)
+      .send({ rating: 1 });
+    expect(res.status).toBe(403);
+  });
+
+  test('the author edits it and then deletes it', async () => {
+    const edited = await request(app)
+      .patch(`/api/reviews/${reviewId}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ rating: 4, comment: 'Still good after a week of use.' });
+    expect(edited.status).toBe(200);
+    expect(edited.body.data.rating).toBe(4);
+
+    const removed = await request(app)
+      .delete(`/api/reviews/${reviewId}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(removed.status).toBe(200);
+  });
+});
+
+describe('orders and analytics', () => {
+  test('a customer checks out and an admin advances the status', async () => {
+    await request(app)
+      .post('/api/cart/items')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ productId, quantity: 1 });
+
+    const created = await request(app)
+      .post('/api/orders')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ shippingAddress: '12 Nile Street, Apt 4', city: 'Cairo', phone: '01000000000' });
+    expect(created.status).toBe(201);
+    orderId = created.body.data.id;
+
+    const denied = await request(app)
+      .patch(`/api/orders/admin/${orderId}/status`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ status: 'SHIPPED' });
+    expect(denied.status).toBe(403);
+
+    const advanced = await request(app)
+      .patch(`/api/orders/admin/${orderId}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'SHIPPED' });
+    expect(advanced.status).toBe(200);
+    expect(advanced.body.data.status).toBe('SHIPPED');
+  });
+
+  test('an invalid status is rejected', async () => {
+    const res = await request(app)
+      .patch(`/api/orders/admin/${orderId}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'TELEPORTED' });
+    expect(res.status).toBe(400);
+  });
+
+  test('another customer cannot read the order', async () => {
+    const res = await request(app)
+      .get(`/api/orders/${orderId}`)
+      .set('Authorization', `Bearer ${otherToken}`);
+    expect(res.status).toBe(403);
+  });
+
+  test('the admin order list includes the order', async () => {
+    const res = await request(app).get('/api/orders/admin/all').set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.some((o: { id: string }) => o.id === orderId)).toBe(true);
+  });
+
+  test('the analytics endpoints answer for an admin and refuse a customer', async () => {
+    for (const path of ['/overview', '/revenue', '/top-products', '/order-status']) {
+      const ok = await request(app).get(`/api/admin/analytics${path}`).set('Authorization', `Bearer ${adminToken}`);
+      expect(ok.status).toBe(200);
+      expect(ok.body.success).toBe(true);
+
+      const denied = await request(app).get(`/api/admin/analytics${path}`).set('Authorization', `Bearer ${ownerToken}`);
+      expect(denied.status).toBe(403);
+    }
+  });
+
+  test('an unknown route answers 404 with the error shape', async () => {
+    const res = await request(app).get('/api/does-not-exist');
+    expect(res.status).toBe(404);
+    expect(res.body.success).toBe(false);
+  });
+});

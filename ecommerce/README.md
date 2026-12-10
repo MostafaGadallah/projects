@@ -204,6 +204,21 @@ npm run dev
 *Backend API runs at: `http://localhost:5000`*  
 *Health Check: `http://localhost:5000/api/health`*
 
+### Run the tests
+```bash
+cd ecommerce-server
+npm test
+```
+40 tests in 2 files, on a separate `prisma/test.db`, no server or `.env` needed.
+`tests/api.test.ts` covers auth, the public listing, product creation and the
+checkout path including stock rejection. `tests/coverage.test.ts` covers the
+rest: the cart lifecycle (add, update quantity, zero rejected, remove, clear),
+product sorting and price/category filters, admin-only product edits, category
+creation and slug validation, reviews (create, rating range, someone else's
+review refused, author edit and delete), the admin order status transition with
+an invalid status rejected, order access control, all four analytics endpoints
+for an admin and a 403 for a customer, and the 404 shape.
+
 ### Start Frontend Application
 ```bash
 cd ecommerce-app
