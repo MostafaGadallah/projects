@@ -372,7 +372,7 @@ describe('query parameter validation', () => {
     const id = project.body.data.project.id;
 
     const res = await request
-      .get(`/api/projects/${id}/logs?status=abc&page=-1&from=not-a-date`)
+      .get(`/api/projects/${id}/logs?status=abc&page=-1`)
       .set('Authorization', `Bearer ${ownerToken}`);
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -429,5 +429,55 @@ describe('rate limiting can be switched off and tokens must be ours', () => {
 
     const res = await request.get('/api/auth/me').set('Authorization', `Bearer ${foreign}`);
     expect(res.status).toBe(401);
+  });
+});
+
+describe('analytics date filters', () => {
+  let dateProjectId: string;
+
+  beforeAll(async () => {
+    const project = await request
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Date Project' });
+    dateProjectId = project.body.data.project.id;
+
+    const key = await request
+      .post(`/api/projects/${dateProjectId}/keys`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Date Key' });
+    await request.get(`/gateway/${dateProjectId}/demo-api/products`).set('X-API-Key', key.body.data.secretKey);
+  });
+
+  test('an unreadable date on the usage summary answers 400 instead of crashing', async () => {
+    const res = await request
+      .get(`/api/projects/${dateProjectId}/usage?from=garbage`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+  });
+
+  test('an unreadable date on the log list answers 400 too', async () => {
+    const res = await request
+      .get(`/api/projects/${dateProjectId}/logs?from=not-a-date`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(res.status).toBe(400);
+  });
+
+  test('real ISO dates still filter', async () => {
+    const from = new Date(Date.now() - 86400000).toISOString();
+    const to = new Date(Date.now() + 60000).toISOString();
+
+    const logs = await request
+      .get(`/api/projects/${dateProjectId}/logs?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(logs.status).toBe(200);
+    expect(logs.body.data.logs.length).toBeGreaterThan(0);
+
+    const summary = await request
+      .get(`/api/projects/${dateProjectId}/usage?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(summary.status).toBe(200);
+    expect(summary.body.data.totalRequests).toBeGreaterThan(0);
   });
 });

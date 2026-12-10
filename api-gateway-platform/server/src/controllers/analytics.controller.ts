@@ -2,7 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AnalyticsService } from '../services/analytics.service';
 import { sendSuccess } from '../utils/response';
 import { AuthenticatedRequest } from '../types';
-import { parsePositiveInt, parseOptionalInt, parseOptionalDate } from '../utils/query';
+import { parsePositiveInt, parseOptionalInt, parseDateFilter } from '../utils/query';
 
 const analyticsService = new AnalyticsService();
 
@@ -15,8 +15,8 @@ export class AnalyticsController {
 
       const params = {
         projectId: req.params.id,
-        from: parseOptionalDate(req.query.from),
-        to: parseOptionalDate(req.query.to),
+        from: parseDateFilter(req.query.from, 'from'),
+        to: parseDateFilter(req.query.to, 'to'),
         status: parseOptionalInt(req.query.status),
         method: req.query.method ? (req.query.method as string) : undefined,
         apiKeyId: req.query.apiKeyId ? (req.query.apiKeyId as string) : undefined,
@@ -40,8 +40,8 @@ export class AnalyticsController {
   async getProjectUsageSummary(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const isAdmin = req.user!.role === 'ADMIN';
-      const from = req.query.from ? new Date(req.query.from as string) : undefined;
-      const to = req.query.to ? new Date(req.query.to as string) : undefined;
+      const from = parseDateFilter(req.query.from, 'from');
+      const to = parseDateFilter(req.query.to, 'to');
 
       const summary = await analyticsService.getProjectAnalyticsSummary(
         req.params.id,
