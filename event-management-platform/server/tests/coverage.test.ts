@@ -437,3 +437,25 @@ describe('query parameter validation', () => {
     expect(big.body.data.pagination.limit).toBe(100);
   });
 });
+
+describe('publish state machine', () => {
+  test('a cancelled event cannot be published again and a published one cannot be re-published', async () => {
+    const created = await createEvent(organizerToken, { title: 'Coverage Lifecycle' });
+    const id = created.body.data.id;
+
+    const first = await request(app).post(`/api/events/${id}/publish`).set(auth(organizerToken));
+    expect(first.status).toBe(200);
+
+    const again = await request(app).post(`/api/events/${id}/publish`).set(auth(organizerToken));
+    expect(again.status).toBe(409);
+
+    const cancelled = await request(app).post(`/api/events/${id}/cancel`).set(auth(organizerToken));
+    expect(cancelled.status).toBe(200);
+
+    const republish = await request(app).post(`/api/events/${id}/publish`).set(auth(organizerToken));
+    expect(republish.status).toBe(400);
+
+    const listing = await request(app).get('/api/events?limit=100');
+    expect(listing.body.data.items.some((e: { id: string }) => e.id === id)).toBe(false);
+  });
+});

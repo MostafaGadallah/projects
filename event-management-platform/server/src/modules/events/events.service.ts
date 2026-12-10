@@ -1,6 +1,6 @@
 import { prisma } from '../../config/prisma';
 import { CreateEventInput, UpdateEventInput, QueryEventsInput } from './events.validator';
-import { NotFoundError, ForbiddenError, BadRequestError } from '../../utils/errors';
+import { NotFoundError, ForbiddenError, BadRequestError, ConflictError } from '../../utils/errors';
 import { PaginatedResult } from '../../types';
 
 export class EventsService {
@@ -218,6 +218,15 @@ export class EventsService {
 
     if (event.organizerId !== userId && userRole !== 'ADMIN') {
       throw new ForbiddenError('You can only publish events you own', 'EVENT_OWNERSHIP_REQUIRED');
+    }
+
+    // Only a draft can be published. Without this a cancelled event could be put
+    // back on sale, and an already published one would silently re-publish.
+    if (event.status === 'CANCELLED') {
+      throw new BadRequestError('A cancelled event cannot be published again', 'EVENT_CANCELLED');
+    }
+    if (event.status === 'PUBLISHED') {
+      throw new ConflictError('This event is already published', 'EVENT_ALREADY_PUBLISHED');
     }
 
     if (event.capacity <= 0) {
