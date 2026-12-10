@@ -3,6 +3,7 @@ import { ApiKeyService } from './apiKey.service';
 import { RateLimiterService } from './rateLimiter.service';
 import { DemoService } from './demo.service';
 import { LogRepository } from '../repositories/log.repository';
+import { ProjectRepository } from '../repositories/project.repository';
 import { generateRequestId } from '../utils/crypto';
 import { env } from '../config/env';
 
@@ -11,12 +12,28 @@ export class GatewayService {
   private rateLimiterService: RateLimiterService;
   private demoService: DemoService;
   private logRepository: LogRepository;
+  private projectRepository: ProjectRepository;
 
   constructor() {
     this.apiKeyService = new ApiKeyService();
     this.rateLimiterService = new RateLimiterService();
     this.demoService = new DemoService();
     this.logRepository = new LogRepository();
+    this.projectRepository = new ProjectRepository();
+  }
+
+  /**
+   * Logging is best effort. A log row that cannot be written must never turn a
+   * client error into a 500 for the caller.
+   */
+  private async recordLog(data: Parameters<LogRepository['createLog']>[0]): Promise<void> {
+    try {
+      await this.logRepository.createLog(data);
+    } catch (error) {
+      if (env.NODE_ENV !== 'test') {
+        console.error('[GatewayService] could not record the request log', error);
+      }
+    }
   }
 
   async processGatewayRequest(req: Request, res: Response): Promise<void> {
@@ -31,10 +48,24 @@ export class GatewayService {
     // Attach X-Request-ID to response headers
     res.setHeader('X-Request-ID', requestId);
 
+    // 0. The project has to exist before anything else: a mistyped id used to
+    // reach the log writer and come back as a 500 with the ORM message in it.
+    const targetProject = await this.projectRepository.findById(projectId);
+    if (!targetProject) {
+      res.status(404).json({
+        success: false,
+        error: {
+          code: 'PROJECT_NOT_FOUND',
+          message: 'No project exists for this gateway URL',
+        },
+      });
+      return;
+    }
+
     // 1. Validate API Key header presence
     if (!rawApiKey) {
       const responseTimeMs = Date.now() - startTime;
-      await this.logRepository.createLog({
+      await this.recordLog({
         requestId,
         projectId,
         method: req.method,
@@ -63,7 +94,7 @@ export class GatewayService {
       const statusCode = authResult.statusCode || 401;
       const responseTimeMs = Date.now() - startTime;
 
-      await this.logRepository.createLog({
+      await this.recordLog({
         requestId,
         projectId,
         method: req.method,
@@ -121,7 +152,7 @@ export class GatewayService {
     if (!rateLimitResult.allowed) {
       const responseTimeMs = Date.now() - startTime;
 
-      await this.logRepository.createLog({
+      await this.recordLog({
         requestId,
         projectId,
         apiKeyId: keyRecord.id,
@@ -149,7 +180,7 @@ export class GatewayService {
       const demoResult = await this.demoService.handleDemoRequest(subPath, req.method, req.body);
       const responseTimeMs = Date.now() - startTime;
 
-      await this.logRepository.createLog({
+      await this.recordLog({
         requestId,
         projectId,
         apiKeyId: keyRecord.id,
@@ -168,7 +199,7 @@ export class GatewayService {
     } catch (err: any) {
       const responseTimeMs = Date.now() - startTime;
 
-      await this.logRepository.createLog({
+      await this.recordLog({
         requestId,
         projectId,
         apiKeyId: keyRecord.id,

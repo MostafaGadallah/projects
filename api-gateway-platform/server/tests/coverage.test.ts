@@ -481,3 +481,56 @@ describe('analytics date filters', () => {
     expect(summary.body.data.totalRequests).toBeGreaterThan(0);
   });
 });
+
+describe('gateway routing guards', () => {
+  test('a gateway call to a project that does not exist answers 404, not a database error', async () => {
+    const anonymous = await request.get('/gateway/not-a-project/demo-api/products');
+    expect(anonymous.status).toBe(404);
+    expect(anonymous.body.error.code).toBe('PROJECT_NOT_FOUND');
+
+    const withKey = await request
+      .get('/gateway/not-a-project/demo-api/products')
+      .set('X-API-Key', 'sk_live_not_a_real_key');
+    expect(withKey.status).toBe(404);
+  });
+
+  test('a real project still answers through the gateway', async () => {
+    const project = await request
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Routing Project' });
+    const id = project.body.data.project.id;
+
+    const key = await request
+      .post(`/api/projects/${id}/keys`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Routing Key' });
+
+    const res = await request
+      .get(`/gateway/${id}/demo-api/products`)
+      .set('X-API-Key', key.body.data.secretKey);
+    expect(res.status).toBe(200);
+    expect(res.headers['x-request-id']).toBeDefined();
+  });
+
+  test('a demo product with an unreadable price falls back to the default instead of a 500', async () => {
+    const project = await request
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Demo Input Project' });
+    const id = project.body.data.project.id;
+
+    const key = await request
+      .post(`/api/projects/${id}/keys`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Demo Input Key' });
+
+    const res = await request
+      .post(`/gateway/${id}/demo-api/products`)
+      .set('X-API-Key', key.body.data.secretKey)
+      .send({ name: 'Coverage Demo Widget', price: 'abc', stock: 'lots' });
+    expect(res.status).toBe(201);
+    expect(res.body.data.price).toBe(49.99);
+    expect(res.body.data.stock).toBe(100);
+  });
+});

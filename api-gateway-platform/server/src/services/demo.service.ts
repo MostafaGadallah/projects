@@ -1,3 +1,13 @@
+/**
+ * The demo upstream takes whatever the caller sends. A non-numeric price used to
+ * become NaN and blow up the insert, which the gateway could only report as a
+ * 500, so anything unreadable falls back to the documented default.
+ */
+const toFiniteNumber = (value: unknown, fallback: number): number => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+};
+
 import { DemoRepository } from '../repositories/demo.repository';
 
 export class DemoService {
@@ -27,9 +37,9 @@ export class DemoService {
         const newProduct = await this.demoRepository.createProduct({
           name: body?.name || 'Demo Gadget',
           description: body?.description || 'A demo product routed via Gateway',
-          price: Number(body?.price || 49.99),
+          price: toFiniteNumber(body?.price, 49.99),
           category: body?.category || 'Electronics',
-          stock: Number(body?.stock || 100),
+          stock: toFiniteNumber(body?.stock, 100),
         });
         return { statusCode: 201, data: newProduct };
       }
