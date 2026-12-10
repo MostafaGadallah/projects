@@ -18,3 +18,8 @@ const envSchema = z.object({
 });
 
 export const env = envSchema.parse(process.env);
+
+// Prisma reads DATABASE_URL straight from the process, so the resolved value
+// (development fallback included) has to be visible there too, not just on the
+// exported object.
+process.env.DATABASE_URL = env.DATABASE_URL;

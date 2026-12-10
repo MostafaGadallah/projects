@@ -13,3 +13,8 @@ export const env = {
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
   CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173',
 };
+
+// Prisma reads DATABASE_URL straight from the process, so the resolved value
+// (development fallback included) has to be visible there too, not just on the
+// exported object.
+process.env.DATABASE_URL = env.DATABASE_URL;

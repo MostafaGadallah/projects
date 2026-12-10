@@ -12,3 +12,8 @@ export const env = {
   DEFAULT_RATE_LIMIT_REQUESTS: Number(process.env.DEFAULT_RATE_LIMIT_REQUESTS || 100),
   DEFAULT_RATE_LIMIT_WINDOW_SECONDS: Number(process.env.DEFAULT_RATE_LIMIT_WINDOW_SECONDS || 60),
 };
+
+// Prisma reads DATABASE_URL straight from the process, so the resolved value
+// (development fallback included) has to be visible there too, not just on the
+// exported object.
+process.env.DATABASE_URL = env.DATABASE_URL;
