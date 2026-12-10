@@ -1,4 +1,5 @@
 import supertest from 'supertest';
+import jwt from 'jsonwebtoken';
 import { createApp } from '../src/app';
 import { prisma } from '../src/db/prisma';
 
@@ -396,5 +397,37 @@ describe('user status validation', () => {
 
     const stillActive = await request.get('/api/auth/me').set('Authorization', `Bearer ${target.token}`);
     expect(stillActive.status).toBe(200);
+  });
+});
+
+describe('rate limiting can be switched off and tokens must be ours', () => {
+  test('a policy with enabled false does not limit the calls', async () => {
+    const project = await request
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Unlimited' });
+    const id = project.body.data.project.id;
+
+    await request
+      .put(`/api/projects/${id}/rate-limit`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ requestsPerWindow: 1, windowSeconds: 60, enabled: false });
+
+    const key = await request
+      .post(`/api/projects/${id}/keys`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Unlimited Key' });
+
+    for (let i = 0; i < 4; i += 1) {
+      const res = await request.get(`/gateway/${id}/demo-api/products`).set('X-API-Key', key.body.data.secretKey);
+      expect(res.status).toBe(200);
+    }
+  });
+
+  test('a token signed with another secret is rejected', async () => {
+    const foreign = jwt.sign({ userId: 'someone-else', role: 'ADMIN' }, 'not-the-real-secret', { expiresIn: '1h' });
+
+    const res = await request.get('/api/auth/me').set('Authorization', `Bearer ${foreign}`);
+    expect(res.status).toBe(401);
   });
 });
