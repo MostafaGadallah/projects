@@ -355,3 +355,25 @@ describe('suspension takes effect on existing tokens', () => {
     expect(after.status).toBe(200);
   });
 });
+
+describe('query parameter validation', () => {
+  test('a non-numeric admin page answers 200 with page 1 instead of crashing', async () => {
+    const res = await request.get('/api/admin/users?page=abc&limit=-3').set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+  });
+
+  test('a non-numeric log filter is ignored instead of crashing', async () => {
+    const project = await request
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Query Project' });
+    const id = project.body.data.project.id;
+
+    const res = await request
+      .get(`/api/projects/${id}/logs?status=abc&page=-1&from=not-a-date`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+  });
+});

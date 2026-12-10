@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AnalyticsService } from '../services/analytics.service';
 import { sendSuccess } from '../utils/response';
 import { AuthenticatedRequest } from '../types';
+import { parsePositiveInt, parseOptionalInt, parseOptionalDate } from '../utils/query';
 
 const analyticsService = new AnalyticsService();
 
@@ -9,14 +10,14 @@ export class AnalyticsController {
   async getProjectLogs(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const isAdmin = req.user!.role === 'ADMIN';
-      const page = Number(req.query.page || 1);
-      const limit = Number(req.query.limit || 50);
+      const page = parsePositiveInt(req.query.page, 1);
+      const limit = parsePositiveInt(req.query.limit, 50, 200);
 
       const params = {
         projectId: req.params.id,
-        from: req.query.from ? new Date(req.query.from as string) : undefined,
-        to: req.query.to ? new Date(req.query.to as string) : undefined,
-        status: req.query.status ? Number(req.query.status) : undefined,
+        from: parseOptionalDate(req.query.from),
+        to: parseOptionalDate(req.query.to),
+        status: parseOptionalInt(req.query.status),
         method: req.query.method ? (req.query.method as string) : undefined,
         apiKeyId: req.query.apiKeyId ? (req.query.apiKeyId as string) : undefined,
         skip: (page - 1) * limit,
