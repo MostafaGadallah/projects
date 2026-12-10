@@ -617,3 +617,22 @@ describe('order status rules', () => {
     expect(back.status).toBe(409);
   });
 });
+
+describe('email case handling', () => {
+  test('the same address in a different case is treated as one account', async () => {
+    const first = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Coverage Case', email: 'cov-case@test.local', password: 'Password123!' });
+    expect(first.status).toBe(201);
+
+    const duplicate = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Coverage Case Two', email: 'COV-CASE@TEST.LOCAL', password: 'Password123!' });
+    expect(duplicate.status).toBe(409);
+
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'Cov-Case@Test.Local', password: 'Password123!' });
+    expect(login.status).toBe(200);
+  });
+});

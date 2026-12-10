@@ -209,7 +209,7 @@ npm run dev
 cd ecommerce-server
 npm test
 ```
-59 tests in 2 files, on a separate `prisma/test.db`, no server or `.env` needed.
+60 tests in 2 files, on a separate `prisma/test.db`, no server or `.env` needed.
 `tests/api.test.ts` covers auth, the public listing, product creation and the
 checkout path including stock rejection. `tests/coverage.test.ts` covers the
 rest: the cart lifecycle (add, update quantity, zero rejected, remove, clear),
@@ -231,7 +231,9 @@ order is refused with 409 instead of failing at the database. Query filters are
 checked too: a non-numeric or negative price answers 400 instead of reaching
 Prisma as NaN, and an out-of-range page returns an empty list. Order status rules are pinned too:
 cancelling returns the reserved stock, and a cancelled or delivered order cannot
-change status again.
+change status again. Email handling is pinned too: the same address in a
+different case is one account, so a duplicate registration is refused and the
+login still works.
 
 ### Start Frontend Application
 ```bash
