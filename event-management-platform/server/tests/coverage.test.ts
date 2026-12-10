@@ -415,3 +415,25 @@ describe('category deletion safety', () => {
     await prisma.user.update({ where: { id: user!.id }, data: { role: 'ORGANIZER' } });
   });
 });
+
+describe('query parameter validation', () => {
+  test('a non-numeric limit answers 422 instead of crashing', async () => {
+    const res = await request(app).get('/api/events?limit=abc');
+    expect(res.status).toBe(422);
+  });
+
+  test('an unparseable date filter answers 422', async () => {
+    const res = await request(app).get('/api/events?startDate=garbage');
+    expect(res.status).toBe(422);
+  });
+
+  test('a negative page is clamped and an oversized limit is capped', async () => {
+    const negative = await request(app).get('/api/events?page=-1');
+    expect(negative.status).toBe(200);
+    expect(negative.body.data.pagination.page).toBe(1);
+
+    const big = await request(app).get('/api/events?limit=999');
+    expect(big.status).toBe(200);
+    expect(big.body.data.pagination.limit).toBe(100);
+  });
+});
