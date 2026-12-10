@@ -215,6 +215,16 @@ export class ProductService {
       throw ApiError.notFound('Product not found');
     }
 
+    // OrderItem points at the product with onDelete: Restrict, so deleting a
+    // product that was ever ordered fails at the database level. Answer with a
+    // clear conflict instead of a 500, and point at the safe alternative.
+    const ordered = await prisma.orderItem.count({ where: { productId: id } });
+    if (ordered > 0) {
+      throw ApiError.conflict(
+        'This product appears in past orders, so it cannot be deleted. Set its stock to 0 to stop selling it.'
+      );
+    }
+
     return prisma.product.delete({ where: { id } });
   }
 }

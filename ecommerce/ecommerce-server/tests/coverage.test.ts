@@ -460,3 +460,67 @@ describe('product detail by slug', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('category integrity', () => {
+  test('deleting a category that still has products is refused', async () => {
+    const category = await request(app)
+      .post('/api/categories')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Coverage Busy', slug: 'coverage-busy' });
+    expect(category.status).toBe(201);
+    const busyId = category.body.data.id;
+
+    await request(app)
+      .post('/api/products')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        name: 'Coverage Busy Product',
+        slug: 'coverage-busy-product',
+        description: 'A product that keeps its category from being deleted.',
+        price: 12,
+        stock: 3,
+        imageUrl: 'https://example.com/busy.png',
+        categoryId: busyId,
+      });
+
+    const res = await request(app).delete(`/api/categories/${busyId}`).set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(409);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toContain('product');
+  });
+});
+
+describe('product deletion safety', () => {
+  test('a product that appears in an order cannot be deleted', async () => {
+    const orderedProduct = await request(app)
+      .post('/api/products')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        name: 'Coverage Ordered',
+        slug: 'coverage-ordered',
+        description: 'A product bought once so it cannot be deleted.',
+        price: 30,
+        stock: 5,
+        imageUrl: 'https://example.com/ordered.png',
+        categoryId,
+      });
+    const orderedId = orderedProduct.body.data.id;
+
+    await request(app)
+      .post('/api/cart/items')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ productId: orderedId, quantity: 1 });
+    const order = await request(app)
+      .post('/api/orders')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ shippingAddress: '4 Pyramids Road, Giza', city: 'Giza', phone: '01111111111' });
+    expect(order.status).toBe(201);
+
+    const res = await request(app).delete(`/api/products/${orderedId}`).set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(409);
+    expect(res.body.message).toContain('past orders');
+
+    const still = await request(app).get(`/api/products/${orderedId}`);
+    expect(still.status).toBe(200);
+  });
+});

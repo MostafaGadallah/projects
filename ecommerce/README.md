@@ -209,7 +209,7 @@ npm run dev
 cd ecommerce-server
 npm test
 ```
-51 tests in 2 files, on a separate `prisma/test.db`, no server or `.env` needed.
+53 tests in 2 files, on a separate `prisma/test.db`, no server or `.env` needed.
 `tests/api.test.ts` covers auth, the public listing, product creation and the
 checkout path including stock rejection. `tests/coverage.test.ts` covers the
 rest: the cart lifecycle (add, update quantity, zero rejected, remove, clear),
@@ -224,7 +224,10 @@ at registration, and a deleted product disappears from the listing. It closes
 with cart isolation between two customers, an admin reading a customer order
 and an unknown order answering 404, and an update of an unknown product
 answering 404. The last group reads a product by slug and checks the average
-rating it reports, and 404s an unknown slug.
+rating it reports, and 404s an unknown slug. It also pins two deletion
+rules: a category that still holds products is refused with 409 instead of
+silently taking its products with it, and a product that appears in a past
+order is refused with 409 instead of failing at the database.
 
 ### Start Frontend Application
 ```bash
@@ -243,6 +246,14 @@ npm run dev
 | **Customer** | `customer@ecommerce.com` | `Customer123!` | Customer Browsing & Orders |
 
 ---
+
+## Deletion rules
+
+Deleting a category that still has products answers `409` with the product count;
+move or delete the products first. Deleting a product that appears in a past
+order answers `409` as well, because the order history has to survive; set its
+stock to `0` to stop selling it. Both used to fail differently (a silent cascade
+and a 500), which the test suite now guards.
 
 ## 11. API Overview
 
