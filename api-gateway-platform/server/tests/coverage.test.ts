@@ -330,3 +330,28 @@ describe('log filtering and usage', () => {
     expect(res.body.success).toBe(true);
   });
 });
+
+describe('suspension takes effect on existing tokens', () => {
+  test('a token issued before the suspension stops working, and works again after reactivation', async () => {
+    const victim = await register({ name: 'Coverage Victim', email: 'cov-victim@test.local', password: 'Password123!' });
+
+    const before = await request.get('/api/auth/me').set('Authorization', `Bearer ${victim.token}`);
+    expect(before.status).toBe(200);
+
+    await request
+      .patch(`/api/admin/users/${victim.user.id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'SUSPENDED' });
+
+    const during = await request.get('/api/auth/me').set('Authorization', `Bearer ${victim.token}`);
+    expect(during.status).toBe(403);
+
+    await request
+      .patch(`/api/admin/users/${victim.user.id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'ACTIVE' });
+
+    const after = await request.get('/api/auth/me').set('Authorization', `Bearer ${victim.token}`);
+    expect(after.status).toBe(200);
+  });
+});
