@@ -8,7 +8,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "tsx tests/api.test.ts",
+    "test": "tsx tests/prepare-test-db.ts && tsx tests/api.test.ts",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
     "db:setup": "prisma generate && prisma db push"

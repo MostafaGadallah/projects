@@ -1,5 +1,9 @@
+import "./load-test-env";
+
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { execSync } from "node:child_process";
+import path from "node:path";
 import request from "supertest";
 import app from "../src/app";
 import { prisma } from "../src/config/prisma";
@@ -15,6 +19,13 @@ describe("AI Customer Support Platform API Test Suite", () => {
   let articleId: string;
 
   before(async () => {
+    // Build prisma/test.db from the schema so a fresh clone needs no manual step.
+    execSync("npx prisma db push --skip-generate --force-reset", {
+      cwd: path.resolve(__dirname, ".."),
+      env: { ...process.env, DATABASE_URL: "file:./test.db" },
+      stdio: "pipe",
+    });
+
     // Reset and setup test database
     await prisma.activityLog.deleteMany();
     await prisma.aIInteraction.deleteMany();
