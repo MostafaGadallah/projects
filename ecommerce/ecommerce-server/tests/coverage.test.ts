@@ -524,3 +524,27 @@ describe('product deletion safety', () => {
     expect(still.status).toBe(200);
   });
 });
+
+describe('query parameter validation', () => {
+  test('a non-numeric price filter answers 400 instead of crashing', async () => {
+    const res = await request(app).get('/api/products?minPrice=abc');
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+  });
+
+  test('a negative price filter is rejected too', async () => {
+    const res = await request(app).get('/api/products?maxPrice=-10');
+    expect(res.status).toBe(400);
+  });
+
+  test('a valid price range still works', async () => {
+    const res = await request(app).get('/api/products?minPrice=1&maxPrice=1000');
+    expect(res.status).toBe(200);
+  });
+
+  test('an out-of-range page answers an empty list, not an error', async () => {
+    const res = await request(app).get('/api/products?page=99999');
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(0);
+  });
+});
