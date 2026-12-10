@@ -377,3 +377,24 @@ describe('query parameter validation', () => {
     expect(res.body.success).toBe(true);
   });
 });
+
+describe('user status validation', () => {
+  test('a missing or unknown status is rejected with 400', async () => {
+    const target = await register({ name: 'Coverage Status Target', email: 'cov-status@test.local', password: 'Password123!' });
+
+    const missing = await request
+      .patch(`/api/admin/users/${target.user.id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({});
+    expect(missing.status).toBe(400);
+
+    const unknown = await request
+      .patch(`/api/admin/users/${target.user.id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'BANANA' });
+    expect(unknown.status).toBe(400);
+
+    const stillActive = await request.get('/api/auth/me').set('Authorization', `Bearer ${target.token}`);
+    expect(stillActive.status).toBe(200);
+  });
+});
