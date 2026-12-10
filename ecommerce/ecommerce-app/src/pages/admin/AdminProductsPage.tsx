@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Edit2, Trash2, Search, Image as ImageIcon } from 'lucide-react';
+import { Plus, Edit2, Trash2, Search } from 'lucide-react';
 import { Product, Category } from '../../types';
 import { productService } from '../../services/product.service';
 import { categoryService } from '../../services/category.service';

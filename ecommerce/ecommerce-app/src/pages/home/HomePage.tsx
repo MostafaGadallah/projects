@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, ShieldCheck, Zap, Package } from 'lucide-react';
+import { ArrowRight, Sparkles, Package } from 'lucide-react';
 import { Product, Category } from '../../types';
 import { productService } from '../../services/product.service';
 import { categoryService } from '../../services/category.service';

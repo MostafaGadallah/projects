@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, ArrowRight, Clock, Calendar } from 'lucide-react';
+import { Package, ArrowRight, Calendar } from 'lucide-react';
 import { Order } from '../../types';
 import { orderService } from '../../services/order.service';
 import { formatCurrency, formatDate } from '../../utils/formatters';
