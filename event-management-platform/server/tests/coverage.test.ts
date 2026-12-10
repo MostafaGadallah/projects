@@ -224,3 +224,68 @@ describe('events', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('capacity, tickets and summaries', () => {
+  let smallEventId: string;
+  let smallEventTicketCode: string;
+
+  test('a one-seat event takes one attendee and refuses the next', async () => {
+    const created = await createEvent(organizerToken, { title: 'Coverage Single Seat', capacity: 1 });
+    expect(created.status).toBe(201);
+    smallEventId = created.body.data.id;
+
+    const published = await request(app).post(`/api/events/${smallEventId}/publish`).set(auth(organizerToken));
+    expect(published.status).toBe(200);
+
+    const first = await request(app).post(`/api/events/${smallEventId}/register`).set(auth(attendeeToken));
+    expect([200, 201]).toContain(first.status);
+
+    const second = await request(app).post(`/api/events/${smallEventId}/register`).set(auth(secondAttendeeToken));
+    expect([400, 409]).toContain(second.status);
+  });
+
+  test('another organizer cannot publish the event', async () => {
+    const other = await createEvent(organizerToken, { title: 'Coverage Publish Guard' });
+    const res = await request(app).post(`/api/events/${other.body.data.id}/publish`).set(auth(otherOrganizerToken));
+    expect(res.status).toBe(403);
+  });
+
+  test('a real ticket code validates and reports the attendee', async () => {
+    const tickets = await request(app).get('/api/tickets/me').set(auth(attendeeToken));
+    const list = Array.isArray(tickets.body.data) ? tickets.body.data : tickets.body.data.items;
+    const ticket = list.find((t: { registration: { event: { id: string } } }) => t.registration.event.id === smallEventId);
+    expect(ticket).toBeDefined();
+    smallEventTicketCode = ticket.ticketCode;
+
+    const res = await request(app)
+      .post('/api/tickets/validate')
+      .set(auth(organizerToken))
+      .send({ ticketCode: smallEventTicketCode });
+    expect(res.status).toBe(200);
+    expect(res.body.data.valid).toBe(true);
+    expect(res.body.data.attendeeName).toBe('Cov Attendee');
+  });
+
+  test('an organizer of another event cannot validate that ticket', async () => {
+    const res = await request(app)
+      .post('/api/tickets/validate')
+      .set(auth(otherOrganizerToken))
+      .send({ ticketCode: smallEventTicketCode });
+    expect(res.status).toBe(403);
+  });
+
+  test('the summary reports the registration before check-in', async () => {
+    const res = await request(app)
+      .get(`/api/events/${smallEventId}/check-in-summary`)
+      .set(auth(organizerToken));
+    expect(res.status).toBe(200);
+    expect(res.body.data.totalRegistrations).toBe(1);
+    expect(res.body.data.checkedIn).toBe(0);
+  });
+
+  test('search narrows the public listing by title', async () => {
+    const res = await request(app).get('/api/events?search=Single%20Seat&limit=100');
+    expect(res.status).toBe(200);
+    expect(res.body.data.items.some((e: { id: string }) => e.id === smallEventId)).toBe(true);
+  });
+});
