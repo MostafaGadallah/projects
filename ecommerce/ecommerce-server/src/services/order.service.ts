@@ -3,6 +3,10 @@ import { ApiError } from '../utils/apiError.js';
 import { OrderStatus, Role } from '../types/index.js';
 import { notificationService } from './notification.service.js';
 
+// The order of the happy path. Cancelled is handled separately because it is
+// reachable from any stage that is not terminal.
+const ORDER_STAGES: OrderStatus[] = ['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
+
 export interface CreateOrderParams {
   shippingAddress: string;
   city: string;
@@ -187,6 +191,18 @@ export class OrderService {
     // history (and, for a cancellation, break the stock count below).
     if (order.status === 'CANCELLED' || order.status === 'DELIVERED') {
       throw ApiError.conflict(`This order is ${order.status.toLowerCase()} and its status can no longer change`);
+    }
+
+    // Status only moves forward. Without this a shipped order could be pushed
+    // back to processing, which silently rewrites what already happened.
+    if (status !== 'CANCELLED') {
+      const stage = ORDER_STAGES.indexOf(status);
+      const currentStage = ORDER_STAGES.indexOf(order.status as OrderStatus);
+      if (stage < currentStage) {
+        throw ApiError.conflict(
+          `This order is already ${order.status.toLowerCase()}; its status can only move forward`
+        );
+      }
     }
 
     const include = {

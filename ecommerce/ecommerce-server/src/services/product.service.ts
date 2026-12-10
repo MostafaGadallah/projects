@@ -15,7 +15,9 @@ export interface ProductQueryParams {
 export class ProductService {
   static async getAll(params: ProductQueryParams) {
     const page = params.page && params.page > 0 ? params.page : 1;
-    const limit = params.limit && params.limit > 0 ? params.limit : 12;
+    // A page size beyond this is not a real request; clamp it like the other
+    // listings do instead of asking the database for everything.
+    const limit = params.limit && params.limit > 0 ? Math.min(params.limit, 100) : 12;
     const skip = (page - 1) * limit;
 
     const where: Prisma.ProductWhereInput = {};

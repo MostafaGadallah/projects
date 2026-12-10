@@ -636,3 +636,104 @@ describe('email case handling', () => {
     expect(login.status).toBe(200);
   });
 });
+
+describe('order status progression', () => {
+  test('a shipped order cannot be moved back to an earlier stage', async () => {
+    const created = await request(app)
+      .post('/api/products')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        name: 'Coverage Progression',
+        slug: 'coverage-progression',
+        description: 'A product used to check that order status only moves forward.',
+        price: 30,
+        stock: 5,
+        imageUrl: 'https://example.com/progression.png',
+        categoryId,
+      });
+    const progressionId = created.body.data.id;
+
+    await request(app)
+      .post('/api/cart/items')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ productId: progressionId, quantity: 2 });
+
+    const order = await request(app)
+      .post('/api/orders')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ shippingAddress: '3 Nile Street, Cairo', city: 'Cairo', phone: '01444444444' });
+    expect(order.status).toBe(201);
+    const orderId2 = order.body.data.id;
+
+    const shipped = await request(app)
+      .patch(`/api/orders/admin/${orderId2}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'SHIPPED' });
+    expect(shipped.status).toBe(200);
+
+    const back = await request(app)
+      .patch(`/api/orders/admin/${orderId2}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'PROCESSING' });
+    expect(back.status).toBe(409);
+
+    const detail = await request(app)
+      .get(`/api/orders/${orderId2}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(detail.body.data.status).toBe('SHIPPED');
+
+    const forward = await request(app)
+      .patch(`/api/orders/admin/${orderId2}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'DELIVERED' });
+    expect(forward.status).toBe(200);
+  });
+});
+
+describe('analytics filters', () => {
+  test('an unreadable top-products limit falls back to the default instead of an empty list', async () => {
+    const res = await request(app)
+      .get('/api/admin/analytics/top-products?limit=abc')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBeGreaterThan(0);
+    expect(res.body.data.length).toBeLessThanOrEqual(5);
+  });
+
+  test('a negative top-products limit falls back too', async () => {
+    const res = await request(app)
+      .get('/api/admin/analytics/top-products?limit=-3')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBeGreaterThan(0);
+  });
+
+  test('an unknown revenue range is rejected instead of quietly meaning 30 days', async () => {
+    const res = await request(app)
+      .get('/api/admin/analytics/revenue?range=banana')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(400);
+  });
+
+  test('a known revenue range still answers its own number of days', async () => {
+    const res = await request(app)
+      .get('/api/admin/analytics/revenue?range=7D')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(7);
+  });
+});
+
+describe('listing limit cap', () => {
+  test('an oversized page size is capped at 100', async () => {
+    const res = await request(app).get('/api/products?limit=500');
+    expect(res.status).toBe(200);
+    expect(res.body.meta.limit).toBe(100);
+  });
+
+  test('a non-numeric page size falls back to the default', async () => {
+    const res = await request(app).get('/api/products?limit=abc');
+    expect(res.status).toBe(200);
+    expect(res.body.meta.limit).toBe(12);
+  });
+});

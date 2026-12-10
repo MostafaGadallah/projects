@@ -109,6 +109,9 @@ export class AnalyticsService {
   }
 
   static async getTopProducts(limit: number = 5) {
+    // `?limit=abc` used to arrive as NaN and slice the list down to nothing.
+    const take = Number.isFinite(limit) && limit > 0 ? Math.min(Math.trunc(limit), 100) : 5;
+
     const orderItems = await prisma.orderItem.findMany({
       where: {
         order: {
@@ -158,7 +161,7 @@ export class AnalyticsService {
 
     const sortedProducts = Array.from(productMap.values())
       .sort((a, b) => b.revenue - a.revenue)
-      .slice(0, limit);
+      .slice(0, take);
 
     return sortedProducts;
   }
