@@ -548,3 +548,72 @@ describe('query parameter validation', () => {
     expect(res.body.data).toHaveLength(0);
   });
 });
+
+describe('order status rules', () => {
+  test('cancelling an order returns its stock and a cancelled order cannot change again', async () => {
+    const stocked = await request(app)
+      .post('/api/products')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        name: 'Coverage Restock',
+        slug: 'coverage-restock',
+        description: 'A product used to check that cancelling restores stock.',
+        price: 20,
+        stock: 10,
+        imageUrl: 'https://example.com/restock.png',
+        categoryId,
+      });
+    const restockId = stocked.body.data.id;
+
+    await request(app)
+      .post('/api/cart/items')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ productId: restockId, quantity: 3 });
+
+    const order = await request(app)
+      .post('/api/orders')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ shippingAddress: '9 Corniche El Nil, Cairo', city: 'Cairo', phone: '01222222222' });
+    expect(order.status).toBe(201);
+
+    const afterCheckout = await request(app).get(`/api/products/${restockId}`);
+    expect(afterCheckout.body.data.stock).toBe(7);
+
+    const cancelled = await request(app)
+      .patch(`/api/orders/admin/${order.body.data.id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'CANCELLED' });
+    expect(cancelled.status).toBe(200);
+
+    const afterCancel = await request(app).get(`/api/products/${restockId}`);
+    expect(afterCancel.body.data.stock).toBe(10);
+
+    const again = await request(app)
+      .patch(`/api/orders/admin/${order.body.data.id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'PENDING' });
+    expect(again.status).toBe(409);
+  });
+
+  test('a delivered order cannot be moved back', async () => {
+    await request(app)
+      .post('/api/cart/items')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ productId, quantity: 1 });
+    const order = await request(app)
+      .post('/api/orders')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ shippingAddress: '2 Tahrir Square, Cairo', city: 'Cairo', phone: '01333333333' });
+
+    await request(app)
+      .patch(`/api/orders/admin/${order.body.data.id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'DELIVERED' });
+
+    const back = await request(app)
+      .patch(`/api/orders/admin/${order.body.data.id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'PENDING' });
+    expect(back.status).toBe(409);
+  });
+});

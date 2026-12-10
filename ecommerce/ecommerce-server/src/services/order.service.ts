@@ -175,21 +175,38 @@ export class OrderService {
   }
 
   static async updateOrderStatusAdmin(orderId: string, status: OrderStatus) {
-    const order = await prisma.order.findUnique({ where: { id: orderId } });
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { items: true },
+    });
     if (!order) {
       throw ApiError.notFound('Order not found');
     }
 
-    return prisma.order.update({
-      where: { id: orderId },
-      data: { status },
-      include: {
-        items: {
-          include: {
-            product: { select: { id: true, name: true } },
-          },
-        },
-      },
-    });
+    // Delivered and cancelled are terminal: moving out of them would rewrite
+    // history (and, for a cancellation, break the stock count below).
+    if (order.status === 'CANCELLED' || order.status === 'DELIVERED') {
+      throw ApiError.conflict(`This order is ${order.status.toLowerCase()} and its status can no longer change`);
+    }
+
+    const include = {
+      items: { include: { product: { select: { id: true, name: true } } } },
+    } as const;
+
+    // Cancelling returns the reserved stock; checkout had taken it out.
+    if (status === 'CANCELLED') {
+      return prisma.$transaction(async (tx) => {
+        for (const item of order.items) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { stock: { increment: item.quantity } },
+          });
+        }
+
+        return tx.order.update({ where: { id: orderId }, data: { status }, include });
+      });
+    }
+
+    return prisma.order.update({ where: { id: orderId }, data: { status }, include });
   }
 }
