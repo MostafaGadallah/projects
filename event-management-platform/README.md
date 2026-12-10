@@ -144,8 +144,18 @@ To run full TypeScript typechecking, builds, and automated E2E test suites:
 cd server
 npm run typecheck    # Verifies zero TypeScript errors
 npm run build        # Builds production distribution (dist/)
-npm test             # Runs 11-step End-to-End API test suite
+npm test             # 34 API tests in 2 files, on a separate prisma/test.db
 ```
+
+The suite needs no `.env` and no server: `tests/api.test.ts` walks the event
+lifecycle from draft to check-in, and `tests/coverage.test.ts` covers the rest of
+the surface: category rename with the admin-only delete, an attendee refused on
+category and event creation, an end date before the start date, a draft kept out
+of the public listing until it is published, my-events scoped per organizer,
+another organizer refused on an edit, registration and the ticket and
+registration lists, a stranger refused on someone else's ticket, an unknown
+ticket code refused, cancellation blocking late registrations, the attendee list
+restricted to organizers, and the profile endpoint with and without a token.
 
 ### Frontend Verification
 ```bash

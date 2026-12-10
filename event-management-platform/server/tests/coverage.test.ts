@@ -1,0 +1,226 @@
+import request from 'supertest';
+import app from '../src/app';
+import { prisma } from '../src/config/prisma';
+
+const future = (days: number) => new Date(Date.now() + days * 86400000).toISOString();
+const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+let organizerToken: string;
+let otherOrganizerToken: string;
+let attendeeToken: string;
+let secondAttendeeToken: string;
+let categoryId: string;
+let eventId: string;
+let ticketId: string;
+
+const register = async (name: string, email: string, role: 'ORGANIZER' | 'ATTENDEE') => {
+  const res = await request(app).post('/api/auth/register').send({ name, email, password: 'password123', role });
+  expect(res.status).toBe(201);
+  return res.body.data.token as string;
+};
+
+const createEvent = async (token: string, overrides: Record<string, unknown> = {}) => {
+  const res = await request(app)
+    .post('/api/events')
+    .set(auth(token))
+    .send({
+      title: 'Coverage Summit',
+      description: 'An event created by the coverage suite for testing.',
+      location: 'Cairo Convention Centre',
+      startDate: future(10),
+      endDate: future(11),
+      capacity: 50,
+      categoryId,
+      ...overrides,
+    });
+  return res;
+};
+
+beforeAll(async () => {
+  await prisma.checkIn.deleteMany();
+  await prisma.ticket.deleteMany();
+  await prisma.registration.deleteMany();
+  await prisma.activityLog.deleteMany();
+  await prisma.eventStaff.deleteMany();
+  await prisma.event.deleteMany();
+  await prisma.category.deleteMany();
+  await prisma.user.deleteMany();
+
+  organizerToken = await register('Cov Organizer', 'cov-org@test.local', 'ORGANIZER');
+  otherOrganizerToken = await register('Cov Other Organizer', 'cov-org2@test.local', 'ORGANIZER');
+  attendeeToken = await register('Cov Attendee', 'cov-att@test.local', 'ATTENDEE');
+  secondAttendeeToken = await register('Cov Second Attendee', 'cov-att2@test.local', 'ATTENDEE');
+
+  const category = await request(app)
+    .post('/api/categories')
+    .set(auth(organizerToken))
+    .send({ name: 'Coverage Category', slug: 'coverage-category', description: 'Category for the coverage suite' });
+  expect(category.status).toBe(201);
+  categoryId = category.body.data.id;
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+describe('categories', () => {
+  test('an attendee cannot create a category', async () => {
+    const res = await request(app)
+      .post('/api/categories')
+      .set(auth(attendeeToken))
+      .send({ name: 'Refused Category', slug: 'refused-category' });
+    expect(res.status).toBe(403);
+  });
+
+  test('an organizer renames a category and the list shows it', async () => {
+    const res = await request(app)
+      .put(`/api/categories/${categoryId}`)
+      .set(auth(organizerToken))
+      .send({ name: 'Coverage Category Renamed' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.name).toBe('Coverage Category Renamed');
+
+    const list = await request(app).get('/api/categories');
+    expect(list.body.data.some((c: { name: string }) => c.name === 'Coverage Category Renamed')).toBe(true);
+  });
+
+  test('an unknown category answers 404', async () => {
+    const res = await request(app).get('/api/categories/00000000-0000-4000-8000-000000000000');
+    expect(res.status).toBe(404);
+  });
+
+  test('only an admin can delete a category', async () => {
+    const spare = await request(app)
+      .post('/api/categories')
+      .set(auth(organizerToken))
+      .send({ name: 'Spare Category', slug: 'spare-category' });
+    const spareId = spare.body.data.id;
+
+    const refused = await request(app).delete(`/api/categories/${spareId}`).set(auth(organizerToken));
+    expect(refused.status).toBe(403);
+
+    const user = await prisma.user.findFirst({ where: { email: 'cov-org@test.local' } });
+    await prisma.user.update({ where: { id: user!.id }, data: { role: 'ADMIN' } });
+    const adminToken = await (await request(app).post('/api/auth/login').send({ email: 'cov-org@test.local', password: 'password123' })).body.data.token;
+
+    const removed = await request(app).delete(`/api/categories/${spareId}`).set(auth(adminToken));
+    expect(removed.status).toBe(200);
+
+    await prisma.user.update({ where: { id: user!.id }, data: { role: 'ORGANIZER' } });
+  });
+});
+
+describe('events', () => {
+  test('an attendee cannot create an event', async () => {
+    const res = await createEvent(attendeeToken);
+    expect(res.status).toBe(403);
+  });
+
+  test('an end date before the start date is rejected', async () => {
+    const res = await createEvent(organizerToken, { startDate: future(12), endDate: future(11) });
+    expect(res.status).toBe(422);
+  });
+
+  test('a new event is a draft and stays out of the public listing', async () => {
+    const created = await createEvent(organizerToken, { title: 'Coverage Draft Event' });
+    expect(created.status).toBe(201);
+    expect(created.body.data.status).toBe('DRAFT');
+    eventId = created.body.data.id;
+
+    const list = await request(app).get('/api/events?limit=100');
+    expect(list.status).toBe(200);
+    expect(list.body.data.items.some((e: { id: string }) => e.id === eventId)).toBe(false);
+  });
+
+  test('publishing puts the event in the public listing', async () => {
+    const published = await request(app).post(`/api/events/${eventId}/publish`).set(auth(organizerToken));
+    expect(published.status).toBe(200);
+
+    const list = await request(app).get('/api/events?limit=100');
+    expect(list.body.data.items.some((e: { id: string }) => e.id === eventId)).toBe(true);
+  });
+
+  test('my-events lists the organizer event and not another organizer', async () => {
+    const mine = await request(app).get('/api/events/my-events').set(auth(organizerToken));
+    expect(mine.status).toBe(200);
+    expect(mine.body.data.some((e: { id: string }) => e.id === eventId)).toBe(true);
+
+    const theirs = await request(app).get('/api/events/my-events').set(auth(otherOrganizerToken));
+    expect(theirs.body.data.some((e: { id: string }) => e.id === eventId)).toBe(false);
+  });
+
+  test('another organizer cannot edit the event', async () => {
+    const res = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set(auth(otherOrganizerToken))
+      .send({ title: 'Hijacked Title' });
+    expect(res.status).toBe(403);
+  });
+
+  test('the owner edits the title', async () => {
+    const res = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set(auth(organizerToken))
+      .send({ title: 'Coverage Draft Event Updated' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.title).toBe('Coverage Draft Event Updated');
+  });
+
+  test('an attendee registers and the ticket appears in their list', async () => {
+    const reg = await request(app).post(`/api/events/${eventId}/register`).set(auth(attendeeToken));
+    expect([200, 201]).toContain(reg.status);
+
+    const tickets = await request(app).get('/api/tickets/me').set(auth(attendeeToken));
+    expect(tickets.status).toBe(200);
+    const list = Array.isArray(tickets.body.data) ? tickets.body.data : tickets.body.data.items;
+    expect(list.length).toBeGreaterThan(0);
+    ticketId = list[0].id;
+
+    const registrations = await request(app).get('/api/me/registrations/me').set(auth(attendeeToken));
+    expect(registrations.status).toBe(200);
+  });
+
+  test('another attendee cannot read that ticket', async () => {
+    const res = await request(app).get(`/api/tickets/${ticketId}`).set(auth(secondAttendeeToken));
+    expect(res.status).toBe(403);
+  });
+
+  test('validating an unknown ticket code is refused', async () => {
+    const res = await request(app)
+      .post('/api/tickets/validate')
+      .set(auth(organizerToken))
+      .send({ code: 'NOT-A-REAL-CODE' });
+    expect([400, 404, 422]).toContain(res.status);
+    expect(res.body.success).toBe(false);
+  });
+
+  test('cancelling the event blocks new registrations', async () => {
+    const cancelled = await request(app).post(`/api/events/${eventId}/cancel`).set(auth(organizerToken));
+    expect(cancelled.status).toBe(200);
+
+    const late = await request(app).post(`/api/events/${eventId}/register`).set(auth(secondAttendeeToken));
+    expect([400, 409]).toContain(late.status);
+  });
+
+  test('the attendee list is organizer-only', async () => {
+    const refused = await request(app).get(`/api/events/${eventId}/attendees`).set(auth(attendeeToken));
+    expect(refused.status).toBe(403);
+
+    const allowed = await request(app).get(`/api/events/${eventId}/attendees`).set(auth(organizerToken));
+    expect(allowed.status).toBe(200);
+  });
+
+  test('auth me returns the signed-in profile and refuses without a token', async () => {
+    const me = await request(app).get('/api/auth/me').set(auth(attendeeToken));
+    expect(me.status).toBe(200);
+    expect(me.body.data.email).toBe('cov-att@test.local');
+
+    const anonymous = await request(app).get('/api/auth/me');
+    expect(anonymous.status).toBe(401);
+  });
+
+  test('an unknown event answers 404', async () => {
+    const res = await request(app).get('/api/events/00000000-0000-4000-8000-000000000000');
+    expect(res.status).toBe(404);
+  });
+});
