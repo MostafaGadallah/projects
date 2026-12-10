@@ -65,7 +65,8 @@ api-gateway-platform/
 │   │   ├── utils/              # Crypto, hashing, response formatters
 │   │   └── server.ts           # Server entry point
 │   └── tests/
-│       └── gateway.test.ts     # 32 Supertest integration test scenarios
+│       ├── gateway.test.ts     # 32 Supertest scenarios: auth, keys, gateway, limits
+│       └── coverage.test.ts    # 13 more: ownership, policy, key deletion, suspensions
 ├── client/                     # React + TypeScript + Vite Frontend
 │   ├── src/
 │   │   ├── api/                # Axios API client modules & Gateway tester
@@ -118,12 +119,24 @@ If you would rather run each piece yourself:
 
 ## Testing & Verification
 
-Run backend integration test suite (32/32 tests pass):
+Run the backend integration suite (45 tests in 2 files, all green, on a
+separate test database, no `.env` needed):
 
 ```bash
 cd server
 npm test
 ```
+
+`gateway.test.ts` walks the platform end to end: registration and login, project
+ownership, one-time key reveal, the proxied demo API with and without a key,
+rate-limit enforcement and isolation, request logs, usage analytics, revocation
+and the admin endpoints. `coverage.test.ts` adds what the scenario walk left
+out: another developer refused on a project update and delete, the admin project
+listing, writing and reading back a rate-limit policy with a zero window
+rejected, a deleted key no longer working at the gateway, a disabled project
+refusing a fresh key, an owner deleting the project, an admin suspension blocking
+the login and reactivation restoring it, and the profile endpoint with a missing,
+garbage and valid token.
 
 Run TypeScript typechecks:
 
