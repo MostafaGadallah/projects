@@ -209,7 +209,7 @@ npm run dev
 cd ecommerce-server
 npm test
 ```
-49 tests in 2 files, on a separate `prisma/test.db`, no server or `.env` needed.
+51 tests in 2 files, on a separate `prisma/test.db`, no server or `.env` needed.
 `tests/api.test.ts` covers auth, the public listing, product creation and the
 checkout path including stock rejection. `tests/coverage.test.ts` covers the
 rest: the cart lifecycle (add, update quantity, zero rejected, remove, clear),
@@ -223,7 +223,8 @@ pagination metadata, search matches part of a name, a weak password is rejected
 at registration, and a deleted product disappears from the listing. It closes
 with cart isolation between two customers, an admin reading a customer order
 and an unknown order answering 404, and an update of an unknown product
-answering 404.
+answering 404. The last group reads a product by slug and checks the average
+rating it reports, and 404s an unknown slug.
 
 ### Start Frontend Application
 ```bash

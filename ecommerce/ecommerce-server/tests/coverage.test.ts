@@ -439,3 +439,24 @@ describe('cart isolation and order access', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('product detail by slug', () => {
+  test('the detail endpoint accepts a slug and reports the average rating', async () => {
+    const review = await request(app)
+      .post(`/api/products/${productId}/reviews`)
+      .set('Authorization', `Bearer ${otherToken}`)
+      .send({ rating: 3, comment: 'Average lamp, works fine.' });
+    expect(review.status).toBe(201);
+
+    const bySlug = await request(app).get('/api/products/coverage-lamp');
+    expect(bySlug.status).toBe(200);
+    expect(bySlug.body.data.id).toBe(productId);
+    expect(bySlug.body.data.reviewCount).toBe(1);
+    expect(bySlug.body.data.rating).toBe(3);
+  });
+
+  test('an unknown slug answers 404', async () => {
+    const res = await request(app).get('/api/products/no-such-product');
+    expect(res.status).toBe(404);
+  });
+});
