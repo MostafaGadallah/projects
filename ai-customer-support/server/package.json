@@ -4,7 +4,7 @@
   "description": "AI Customer Support Platform Backend",
   "main": "dist/server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "prisma db push --skip-generate && tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "db:push": "prisma db push",

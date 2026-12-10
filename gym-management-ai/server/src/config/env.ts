@@ -1,4 +1,9 @@
+import dotenv from 'dotenv';
 import { z } from 'zod';
+
+dotenv.config();
+
+const isProdEnv = process.env.NODE_ENV === 'production';
 
 const envSchema = z.object({
   // Environment
@@ -15,8 +20,12 @@ const envSchema = z.object({
   REDIS_URL: z.string().url().startsWith('redis://').optional(),
 
   // JWT
-  JWT_ACCESS_SECRET: z.string().min(16),
-  JWT_REFRESH_SECRET: z.string().min(16),
+  JWT_ACCESS_SECRET: isProdEnv
+    ? z.string().min(16)
+    : z.string().min(16).default('dev-only-access-secret-change-me'),
+  JWT_REFRESH_SECRET: isProdEnv
+    ? z.string().min(16)
+    : z.string().min(16).default('dev-only-refresh-secret-change-me'),
   JWT_ACCESS_EXPIRY: z.string().default('15m'),
   JWT_REFRESH_EXPIRY: z.string().default('7d'),
 

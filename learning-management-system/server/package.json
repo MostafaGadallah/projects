@@ -6,14 +6,14 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "dev": "tsx watch src/server.ts",
+    "dev": "prisma db push --skip-generate && tsx watch src/server.ts",
     "start": "node dist/server.js",
     "db:seed": "tsx prisma/seed.ts",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
     "prisma:format": "prisma format",
     "test": "vitest run",
-    "postinstall": "prisma skills sync || exit 0",
+    "postinstall": "prisma generate",
     "db:setup": "prisma generate && prisma db push"
   },
   "keywords": [],

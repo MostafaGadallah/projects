@@ -4,7 +4,7 @@
   "description": "Developer API Gateway Platform with Rate Limiting, Key Management, and Usage Analytics",
   "main": "dist/server.js",
   "scripts": {
-    "dev": "nodemon --watch src --exec ts-node src/server.ts",
+    "dev": "prisma db push --skip-generate && nodemon --watch src --exec ts-node src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",

@@ -4,12 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "prisma db push --skip-generate && tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:setup": "prisma generate && prisma db push"
+    "db:setup": "prisma generate && prisma db push",
+    "postinstall": "prisma generate"
   },
   "keywords": [],
   "author": "",
