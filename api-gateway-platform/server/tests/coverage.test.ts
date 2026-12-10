@@ -278,3 +278,55 @@ describe('key expiry, gateway errors and analytics', () => {
     expect(res.status).toBe(403);
   });
 });
+
+describe('log filtering and usage', () => {
+  test('the logs can be filtered by status code', async () => {
+    const project = await request
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Project Three' });
+    const projectId3 = project.body.data.project.id;
+
+    const key = await request
+      .post(`/api/projects/${projectId3}/keys`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Filter Key' });
+
+    await request.get(`/gateway/${projectId3}/demo-api/products`).set('X-API-Key', key.body.data.secretKey);
+    await request.get(`/gateway/${projectId3}/demo-api/products`).set('X-API-Key', 'sk_live_not_a_real_key');
+
+    const failed = await request
+      .get(`/api/projects/${projectId3}/logs?status=401`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(failed.status).toBe(200);
+    expect(failed.body.data.logs.every((l: { statusCode: number }) => l.statusCode === 401)).toBe(true);
+
+    const ok = await request
+      .get(`/api/projects/${projectId3}/logs?status=200`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(ok.body.data.logs.every((l: { statusCode: number }) => l.statusCode === 200)).toBe(true);
+  });
+
+  test('another developer cannot read those logs', async () => {
+    const project = await request
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Project Four' });
+    const id = project.body.data.project.id;
+
+    const res = await request.get(`/api/projects/${id}/logs`).set('Authorization', `Bearer ${otherToken}`);
+    expect(res.status).toBe(403);
+  });
+
+  test('the usage summary answers for the owner', async () => {
+    const project = await request
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Coverage Project Five' });
+    const id = project.body.data.project.id;
+
+    const res = await request.get(`/api/projects/${id}/usage`).set('Authorization', `Bearer ${ownerToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+  });
+});
