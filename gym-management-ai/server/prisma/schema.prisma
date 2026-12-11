@@ -17,3 +17,37 @@ datasource db {
 // WorkoutExercise, NutritionPlan, Meal, ProgressMeasurement,
 // ProgressPhoto, Conversation, ConversationParticipant, Message,
 // Notification, AuditLog, AIConversation, AIMessage
+
+// --- Members and the plans they are on -------------------------------------
+
+model MembershipPlan {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  priceCents   Int
+  durationDays Int
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  members Member[]
+
+  @@map("membership_plans")
+}
+
+model Member {
+  id        String   @id @default(uuid())
+  fullName  String
+  email     String   @unique
+  phone     String?
+  status    String   @default("ACTIVE")
+  planId    String?
+  joinedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  plan MembershipPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([planId])
+  @@map("members")
+}

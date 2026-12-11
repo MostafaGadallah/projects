@@ -86,6 +86,35 @@ gym-management-ai/
 └── docs/                # Documentation
 ```
 
+## API so far
+
+Members are the first working module. Everything below runs against SQLite, so
+no database server, Redis or hosted service is needed.
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `POST` | `/api/members` | Adds a member. Unknown fields are refused, not dropped. |
+| `GET` | `/api/members` | Lists members with `page`, `limit`, `status`, `planId`, `search`. |
+| `GET` | `/api/members/:id` | One member, with the plan it is on. |
+| `PATCH` | `/api/members/:id` | Changes the fields you send; `planId: null` takes the member off a plan. |
+| `DELETE` | `/api/members/:id` | Removes the member. |
+| `GET` | `/health` | Health with the database check and the optional Redis check. |
+
+A member's email is unique and a second one answers `409`. A `planId` that does
+not exist answers `400 PLAN_NOT_FOUND` instead of saving a dangling reference.
+Validation failures answer `422` with a field-by-field list, the same shape the
+rest of the server uses.
+
+## Tests
+
+```bash
+cd server
+npm test        # vitest + supertest, 17 tests
+```
+
+The integration tests push the schema into `prisma/test.db` themselves, so a
+fresh clone needs nothing but `npm install`. They never touch `prisma/dev.db`.
+
 ## Architecture
 
 **Modular monolith** with clear domain boundaries. Each module encapsulates its routes, controllers, services, and validation. Shared infrastructure handles cross-cutting concerns.
