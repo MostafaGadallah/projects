@@ -51,6 +51,8 @@ export interface ResumeAnalysis {
 }
 
 export interface AnalysisResponseData {
+  /** 'gemini' when a model key was configured, 'local' for the offline analysis. */
+  engine: string;
   fileName: string;
   fileSize: number;
   mimeType: string;

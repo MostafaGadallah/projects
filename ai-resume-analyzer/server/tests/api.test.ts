@@ -52,17 +52,21 @@ describe('POST /api/analysis', () => {
     expect(res.body.error.code).toBe('INVALID_FILE_TYPE');
   });
 
-  it('accepts a PDF and stops at the AI step when no key is configured', async () => {
+  it('analyzes a PDF offline when no model key is configured', async () => {
     const res = await request(app)
       .post('/api/analysis')
-      .field('jobDescription', 'Backend engineer with TypeScript')
+      .field('jobDescription', 'Backend engineer with TypeScript, Node.js and Kubernetes')
       .attach('resume', Buffer.from(textPdf), { filename: 'cv.pdf', contentType: 'application/pdf' });
 
-    // The PDF is read and validated; without AI_API_KEY the analysis cannot run
-    // and the API must say so instead of hanging or answering 200.
-    expect(res.status).toBe(500);
-    expect(res.body.success).toBe(false);
-    expect(res.body.error.code).toBe('AI_CONFIG_ERROR');
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.engine).toBe('local');
+
+    const analysis = res.body.data.analysis;
+    expect(analysis.heuristicMatchScore).toBeGreaterThan(0);
+    expect(analysis.heuristicMatchScore).toBeLessThanOrEqual(100);
+    expect(analysis.skills.map((skill: { name: string }) => skill.name)).toContain('TypeScript');
+    expect(analysis.missingSkills.map((skill: { skill: string }) => skill.skill)).toContain('Kubernetes');
   });
 
   it('answers 404 with the shared shape for an unknown route', async () => {
