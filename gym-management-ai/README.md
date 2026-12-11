@@ -164,6 +164,19 @@ away. A subscription can only be paid once; a second payment answers `409` and
 points at the existing reference. A `PENDING` subscription becomes `ACTIVE` when
 its payment is recorded.
 
+### Coach assignments (staff only)
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `POST` | `/api/coach-assignments` | Assigns a coach account to a member. |
+| `GET` | `/api/coach-assignments` | Lists assignments with `page`, `limit`, `coachId`, `memberId`, `active`. |
+| `POST` | `/api/coach-assignments/:id/end` | Ends an assignment. The row stays, so the history is kept. |
+
+The account being assigned must really have the `COACH` role; a receptionist id
+answers `400 COACH_ROLE_REQUIRED` instead of quietly becoming a coach. A member
+holds one coach at a time, so a second assignment answers `409` until the first
+one is ended.
+
 A member's email is unique and a second one answers `409`. A `planId` that does
 not exist answers `400 PLAN_NOT_FOUND` instead of saving a dangling reference.
 Validation failures answer `422` with a field-by-field list, the same shape the
@@ -173,7 +186,7 @@ rest of the server uses.
 
 ```bash
 cd server
-npm test        # vitest + supertest, 61 tests
+npm test        # vitest + supertest, 69 tests
 ```
 
 The integration tests push the schema into `prisma/test.db` themselves, so a
@@ -190,7 +203,9 @@ subscription, a membership that has ended (and the subscription being marked
 expired as a result), and the listing filters. Payments are covered for a normal
 record, a second payment refused, a pending subscription starting when paid, a
 cancelled subscription refused, a fractional or zero amount refused, and a
-refund cancelling the membership it paid for.
+refund cancelling the membership it paid for. Coach assignments are covered for
+the role check, one coach per member, ending an assignment twice, and a member
+taking a new coach once the old assignment ended.
 
 ## Architecture
 
