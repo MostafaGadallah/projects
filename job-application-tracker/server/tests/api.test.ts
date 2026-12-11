@@ -150,3 +150,80 @@ describe('companies and applications', () => {
     expect(res.body.success).toBe(false);
   });
 });
+
+describe('company deletion', () => {
+  it('refuses to delete a company that still has applications and keeps them', async () => {
+    const reg = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Company Owner', email: 'company-owner@example.com', password: 'secret123' });
+    const ownerToken = reg.body.data.token;
+
+    const company = await request(app)
+      .post('/api/companies')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Deletion Target Ltd' });
+    const companyId = company.body.data.id;
+
+    const application = await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ companyId, positionTitle: 'Platform Engineer' });
+    const applicationId = application.body.data.id;
+
+    const deletion = await request(app)
+      .delete(`/api/companies/${companyId}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(deletion.status).toBe(409);
+    expect(deletion.body.error.message).toContain('1 application');
+
+    const kept = await request(app)
+      .get(`/api/applications/${applicationId}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(kept.status).toBe(200);
+    expect(kept.body.data.id).toBe(applicationId);
+
+    const companyKept = await request(app)
+      .get(`/api/companies/${companyId}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(companyKept.status).toBe(200);
+  });
+});
+
+describe('unknown fields on update', () => {
+  it('rejects a field the update schema does not define', async () => {
+    const reg = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Strict User', email: 'strict-update@example.com', password: 'secret123' });
+    const strictToken = reg.body.data.token;
+
+    const company = await request(app)
+      .post('/api/companies')
+      .set('Authorization', `Bearer ${strictToken}`)
+      .send({ name: 'Strict Co' });
+
+    const application = await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${strictToken}`)
+      .send({ companyId: company.body.data.id, positionTitle: 'Backend Engineer' });
+    const applicationId = application.body.data.id;
+
+    const res = await request(app)
+      .put(`/api/applications/${applicationId}`)
+      .set('Authorization', `Bearer ${strictToken}`)
+      .send({ salaryExpectation: 42000 });
+    expect(res.status).toBe(400);
+
+    const companyRes = await request(app)
+      .put(`/api/companies/${company.body.data.id}`)
+      .set('Authorization', `Bearer ${strictToken}`)
+      .send({ employees: 200 });
+    expect(companyRes.status).toBe(400);
+
+    const renamed = await request(app)
+      .put(`/api/applications/${applicationId}`)
+      .set('Authorization', `Bearer ${strictToken}`)
+      .send({ positionTitle: 'Senior Backend Engineer' });
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.data.positionTitle).toBe('Senior Backend Engineer');
+  });
+});

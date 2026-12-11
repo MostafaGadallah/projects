@@ -112,6 +112,18 @@ export async function deleteCompany(userId: string, companyId: string) {
     throw AppError.notFound("Company not found");
   }
 
+  // Applications cascade with the company, so deleting one would quietly take
+  // the user's whole pipeline for that employer with it.
+  const applicationCount = await prisma.jobApplication.count({
+    where: { companyId, userId },
+  });
+
+  if (applicationCount > 0) {
+    throw AppError.conflict(
+      `Company still has ${applicationCount} application${applicationCount === 1 ? "" : "s"}; delete those first`
+    );
+  }
+
   await prisma.company.delete({
     where: { id: companyId },
   });

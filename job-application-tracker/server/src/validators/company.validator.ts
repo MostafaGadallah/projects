@@ -8,7 +8,7 @@ export const createCompanySchema = z.object({
   description: z.string().optional(),
 });
 
-export const updateCompanySchema = createCompanySchema.partial();
+export const updateCompanySchema = createCompanySchema.partial().strict();
 
 export type CreateCompanyInput = z.infer<typeof createCompanySchema>;
 export type UpdateCompanyInput = z.infer<typeof updateCompanySchema>;

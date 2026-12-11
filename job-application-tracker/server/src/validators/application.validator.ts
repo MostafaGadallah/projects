@@ -22,7 +22,10 @@ export const createApplicationSchema = z.object({
   appliedAt: z.string().optional(),
 });
 
-export const updateApplicationSchema = createApplicationSchema.partial().omit({ companyId: true });
+export const updateApplicationSchema = createApplicationSchema
+  .partial()
+  .omit({ companyId: true })
+  .strict();
 
 export const changeStatusSchema = z.object({
   status: applicationStatusEnum,
