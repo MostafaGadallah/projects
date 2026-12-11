@@ -7,6 +7,7 @@ import { requestLogger } from './shared/middleware/request-logger.middleware.js'
 import { errorHandler } from './shared/middleware/error.middleware.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { memberRouter } from './modules/members/member.routes.js';
+import { authRouter } from './modules/auth/auth.routes.js';
 import { NotFoundError } from './shared/errors/app-error.js';
 
 /**
@@ -40,8 +41,9 @@ export function createApp(): express.Express {
   app.use('/health', healthRouter);
 
   // --- API Routes ---
+  app.use('/api/auth', authRouter);
   app.use('/api/members', memberRouter);
-  // Later phases mount auth, subscriptions and coaching here.
+  // Later phases mount subscriptions and coaching here.
 
   // --- API Root ---
   app.get('/api', (_req, res) => {

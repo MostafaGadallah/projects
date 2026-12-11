@@ -88,8 +88,26 @@ gym-management-ai/
 
 ## API so far
 
-Members are the first working module. Everything below runs against SQLite, so
-no database server, Redis or hosted service is needed.
+Accounts and members are the working modules. Everything below runs against
+SQLite, so no database server, Redis or hosted service is needed.
+
+### Accounts
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `POST` | `/api/auth/register` | Creates an account. The first account on an empty install becomes `ADMIN`; every later one is a `RECEPTIONIST`. A caller cannot ask for a role. |
+| `POST` | `/api/auth/login` | Returns an access token and the account. A wrong password and an unknown email answer identically. |
+| `GET` | `/api/auth/me` | The account behind the token. |
+| `GET` | `/api/auth/users` | Lists accounts. `ADMIN` only. |
+
+Passwords are hashed with argon2id and never leave the server. Tokens are
+Bearer JWTs signed with `JWT_ACCESS_SECRET`, valid for `JWT_ACCESS_EXPIRY`.
+
+### Members (staff only)
+
+Every member route needs `Authorization: Bearer <token>` with an `ADMIN` or
+`RECEPTIONIST` account; without one it answers `401`, and a role that is not
+allowed answers `403`.
 
 | Method | Path | What it does |
 | --- | --- | --- |
@@ -109,11 +127,15 @@ rest of the server uses.
 
 ```bash
 cd server
-npm test        # vitest + supertest, 17 tests
+npm test        # vitest + supertest, 30 tests
 ```
 
 The integration tests push the schema into `prisma/test.db` themselves, so a
 fresh clone needs nothing but `npm install`. They never touch `prisma/dev.db`.
+They cover the account rules (first account is the admin, no role from the
+caller, argon2 hashing, identical answers for a wrong password and an unknown
+email, a deactivated account refused), the role guard on the account list, and
+the member module end to end including the 401 without a token.
 
 ## Architecture
 

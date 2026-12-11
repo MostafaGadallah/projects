@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../../src/app.js';
 import { getPrismaClient } from '../../src/infrastructure/database/prisma.js';
@@ -13,6 +13,22 @@ const plan = {
   durationDays: 30,
 };
 
+let token = '';
+
+beforeAll(async () => {
+  // Member routes need a signed-in staff account. The first account on an empty
+  // install is the admin.
+  await prisma.user.deleteMany();
+  const admin = await request(app)
+    .post('/api/auth/register')
+    .send({ fullName: 'Gym Owner', email: 'owner@example.com', password: 'owner-password' });
+  expect(admin.status).toBe(201);
+  const login = await request(app)
+    .post('/api/auth/login')
+    .send({ email: 'owner@example.com', password: 'owner-password' });
+  token = login.body.data.token;
+});
+
 beforeEach(async () => {
   await prisma.member.deleteMany();
   await prisma.membershipPlan.deleteMany();
@@ -24,7 +40,16 @@ afterAll(async () => {
 });
 
 const create = (body: Record<string, unknown>) =>
-  request(app).post('/api/members').send(body);
+  request(app).post('/api/members').set('Authorization', `Bearer ${token}`).send(body);
+
+const get = (path: string) =>
+  request(app).get(path).set('Authorization', `Bearer ${token}`);
+
+const patch = (path: string, body: Record<string, unknown>) =>
+  request(app).patch(path).set('Authorization', `Bearer ${token}`).send(body);
+
+const del = (path: string) =>
+  request(app).delete(path).set('Authorization', `Bearer ${token}`);
 
 describe('POST /api/members', () => {
   it('creates a member on a plan and answers 201', async () => {
@@ -88,7 +113,7 @@ describe('GET /api/members', () => {
     await create({ fullName: 'First Member', email: 'first@example.com' });
     await create({ fullName: 'Second Member', email: 'second@example.com' });
 
-    const res = await request(app).get('/api/members');
+    const res = await get('/api/members');
 
     expect(res.status).toBe(200);
     expect(res.body.data).toHaveLength(2);
@@ -99,23 +124,23 @@ describe('GET /api/members', () => {
     await create({ fullName: 'Yara Adel', email: 'yara@example.com' });
     await create({ fullName: 'Hazem Nabil', email: 'hazem@example.com', status: 'PAUSED' });
 
-    const paused = await request(app).get('/api/members?status=PAUSED');
+    const paused = await get('/api/members?status=PAUSED');
     expect(paused.body.data).toHaveLength(1);
     expect(paused.body.data[0].fullName).toBe('Hazem Nabil');
 
-    const searched = await request(app).get('/api/members?search=yara');
+    const searched = await get('/api/members?search=yara');
     expect(searched.body.data).toHaveLength(1);
     expect(searched.body.data[0].email).toBe('yara@example.com');
   });
 
   it('answers 400 for a page that is not a number and caps the page size', async () => {
-    const bad = await request(app).get('/api/members?page=abc');
+    const bad = await get('/api/members?page=abc');
     expect(bad.status).toBe(422);
 
-    const badStatus = await request(app).get('/api/members?status=BANANA');
+    const badStatus = await get('/api/members?status=BANANA');
     expect(badStatus.status).toBe(422);
 
-    const huge = await request(app).get('/api/members?limit=9999');
+    const huge = await get('/api/members?limit=9999');
     expect(huge.status).toBe(422);
   });
 });
@@ -124,17 +149,17 @@ describe('GET /api/members/:id', () => {
   it('returns one member and 404 for an unknown id', async () => {
     const created = await create({ fullName: 'Yara Adel', email: 'yara@example.com' });
 
-    const found = await request(app).get(`/api/members/${created.body.data.id}`);
+    const found = await get(`/api/members/${created.body.data.id}`);
     expect(found.status).toBe(200);
     expect(found.body.data.id).toBe(created.body.data.id);
 
-    const missing = await request(app).get('/api/members/33333333-3333-4333-8333-333333333333');
+    const missing = await get('/api/members/33333333-3333-4333-8333-333333333333');
     expect(missing.status).toBe(404);
     expect(missing.body.error.code).toBe('NOT_FOUND');
   });
 
   it('answers 400 for an id that is not a UUID', async () => {
-    const res = await request(app).get('/api/members/not-a-uuid');
+    const res = await get('/api/members/not-a-uuid');
     expect(res.status).toBe(422);
   });
 });
@@ -143,9 +168,7 @@ describe('PATCH /api/members/:id', () => {
   it('updates a field and leaves the rest alone', async () => {
     const created = await create({ fullName: 'Yara Adel', email: 'yara@example.com' });
 
-    const res = await request(app)
-      .patch(`/api/members/${created.body.data.id}`)
-      .send({ status: 'PAUSED' });
+    const res = await patch(`/api/members/${created.body.data.id}`, { status: 'PAUSED' });
 
     expect(res.status).toBe(200);
     expect(res.body.data.status).toBe('PAUSED');
@@ -159,9 +182,7 @@ describe('PATCH /api/members/:id', () => {
       planId: plan.id,
     });
 
-    const res = await request(app)
-      .patch(`/api/members/${created.body.data.id}`)
-      .send({ planId: null });
+    const res = await patch(`/api/members/${created.body.data.id}`, { planId: null });
 
     expect(res.status).toBe(200);
     expect(res.body.data.planId).toBeNull();
@@ -170,13 +191,25 @@ describe('PATCH /api/members/:id', () => {
   it('rejects an empty body and an unknown field', async () => {
     const created = await create({ fullName: 'Yara Adel', email: 'yara@example.com' });
 
-    const empty = await request(app).patch(`/api/members/${created.body.data.id}`).send({});
+    const empty = await patch(`/api/members/${created.body.data.id}`, {});
     expect(empty.status).toBe(422);
 
-    const unknown = await request(app)
-      .patch(`/api/members/${created.body.data.id}`)
-      .send({ nickname: 'Yara' });
+    const unknown = await patch(`/api/members/${created.body.data.id}`, { nickname: 'Yara' });
     expect(unknown.status).toBe(422);
+  });
+});
+
+describe('member routes need a staff account', () => {
+  it('answers 401 without a token', async () => {
+    const res = await request(app).get('/api/members');
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('TOKEN_REQUIRED');
+  });
+
+  it('answers 401 for a token that is not valid', async () => {
+    const res = await request(app).get('/api/members').set('Authorization', 'Bearer nonsense');
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('TOKEN_INVALID');
   });
 });
 
@@ -185,10 +218,10 @@ describe('DELETE /api/members/:id', () => {
     const created = await create({ fullName: 'Yara Adel', email: 'yara@example.com' });
     const id = created.body.data.id;
 
-    const first = await request(app).delete(`/api/members/${id}`);
+    const first = await del(`/api/members/${id}`);
     expect(first.status).toBe(204);
 
-    const second = await request(app).delete(`/api/members/${id}`);
+    const second = await del(`/api/members/${id}`);
     expect(second.status).toBe(404);
   });
 });
