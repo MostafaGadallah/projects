@@ -58,16 +58,35 @@ export function createApp(): express.Express {
   app.use('/api/progress', progressRouter);
   app.use('/api/stats', statsRouter);
 
-  // --- API Root ---
+  // --- API Root and route index ---
+  // The root used to advertise /api/docs without such a route existing. The
+  // index below is the real list of what is mounted, so it cannot go stale in
+  // the same way: it is written next to the mounts it describes.
+  const routeIndex = [
+    { path: '/health', what: 'Health, including the database check' },
+    { path: '/api/auth', what: 'Register, login, me, and the admin account list' },
+    { path: '/api/members', what: 'Members on a membership plan' },
+    { path: '/api/subscriptions', what: 'Subscriptions, freeze, resume, cancel, expiry' },
+    { path: '/api/check-ins', what: 'Attendance' },
+    { path: '/api/payments', what: 'Payments ledger and refunds' },
+    { path: '/api/coach-assignments', what: 'Coaches and the members they hold' },
+    { path: '/api/workout-plans', what: 'Workout plans from the local generator' },
+    { path: '/api/progress', what: 'Weight, body fat and waist over time' },
+    { path: '/api/stats', what: 'Dashboard overview' },
+  ];
+
+  const apiInfo = {
+    name: 'Gym Management & AI Coaching Platform API',
+    version: '1.0.0',
+    documentation: '/api/docs',
+  };
+
   app.get('/api', (_req, res) => {
-    res.json({
-      success: true,
-      data: {
-        name: 'Gym Management & AI Coaching Platform API',
-        version: '1.0.0',
-        documentation: '/api/docs',
-      },
-    });
+    res.json({ success: true, data: apiInfo });
+  });
+
+  app.get('/api/docs', (_req, res) => {
+    res.json({ success: true, data: { ...apiInfo, routes: routeIndex } });
   });
 
   // --- 404 Handler for unmatched routes ---

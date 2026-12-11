@@ -45,3 +45,16 @@ describe('Health Check', () => {
     });
   });
 });
+
+describe('route index', () => {
+  it('serves the documented route list at the path the API root advertises', async () => {
+    const root = await request(app).get('/api');
+    expect(root.body.data.documentation).toBe('/api/docs');
+
+    const docs = await request(app).get('/api/docs');
+    expect(docs.status).toBe(200);
+    const paths = docs.body.data.routes.map((route: { path: string }) => route.path);
+    expect(paths).toContain('/api/members');
+    expect(paths).toContain('/api/stats');
+  });
+});
