@@ -13,6 +13,7 @@ import { checkInRouter } from './modules/checkins/checkin.routes.js';
 import { paymentRouter } from './modules/payments/payment.routes.js';
 import { coachRouter } from './modules/coaches/coach.routes.js';
 import { workoutPlanRouter } from './modules/workout-plans/workout-plan.routes.js';
+import { progressRouter } from './modules/progress/progress.routes.js';
 import { NotFoundError } from './shared/errors/app-error.js';
 
 /**
@@ -53,6 +54,7 @@ export function createApp(): express.Express {
   app.use('/api/payments', paymentRouter);
   app.use('/api/coach-assignments', coachRouter);
   app.use('/api/workout-plans', workoutPlanRouter);
+  app.use('/api/progress', progressRouter);
 
   // --- API Root ---
   app.get('/api', (_req, res) => {

@@ -194,6 +194,17 @@ A plan is only built for a member whose subscription is actually running
 (`409 NO_ACTIVE_SUBSCRIPTION` otherwise), and a member holds one open plan at a
 time, so a double click cannot leave two plans to choose between.
 
+### Progress (staff and coaches)
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `POST` | `/api/progress` | Records weight, and optionally body fat and waist, with a date. |
+| `GET` | `/api/progress/members/:memberId` | Lists a member's readings, newest first. |
+| `GET` | `/api/progress/members/:memberId/trend` | First reading, last reading and the change for each metric. |
+
+A metric that was never recorded comes back as `null` with `readings: 0` rather
+than a zero, so a missing measurement cannot be mistaken for a real one.
+
 A member's email is unique and a second one answers `409`. A `planId` that does
 not exist answers `400 PLAN_NOT_FOUND` instead of saving a dangling reference.
 Validation failures answer `422` with a field-by-field list, the same shape the
@@ -203,7 +214,7 @@ rest of the server uses.
 
 ```bash
 cd server
-npm test        # vitest + supertest, 79 tests
+npm test        # vitest + supertest, 87 tests
 ```
 
 The integration tests push the schema into `prisma/test.db` themselves, so a
@@ -224,7 +235,9 @@ refund cancelling the membership it paid for. Coach assignments are covered for
 the role check, one coach per member, ending an assignment twice, and a member
 taking a new coach once the old assignment ended. Workout plans are covered for
 the generator being deterministic and goal-specific, a plan only for a running
-membership, one open plan per member, approval once, and the listing filters.
+membership, one open plan per member, approval once, and the listing filters. Progress is
+covered for a dated reading, implausible values refused, newest first, and a
+trend that reports the change and leaves an unrecorded metric empty.
 
 ## Architecture
 

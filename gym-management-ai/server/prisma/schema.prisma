@@ -52,6 +52,7 @@ model Member {
   checkIns      CheckIn[]
   coachLinks    CoachAssignment[]
   workoutPlans  WorkoutPlan[]
+  measurements  ProgressMeasurement[]
 
   @@index([status])
   @@index([planId])
@@ -190,4 +191,21 @@ model WorkoutExercise {
 
   @@index([planId, day, position])
   @@map("workout_exercises")
+}
+
+// --- Progress measurements -------------------------------------------------
+
+model ProgressMeasurement {
+  id          String   @id @default(uuid())
+  memberId    String
+  weightKg    Float
+  bodyFatPct  Float?
+  waistCm     Float?
+  measuredAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, measuredAt])
+  @@map("progress_measurements")
 }
