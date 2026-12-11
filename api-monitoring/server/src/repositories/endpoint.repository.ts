@@ -15,6 +15,12 @@ export class EndpointRepository {
     });
   }
 
+  async findByUrl(url: string): Promise<MonitoredEndpoint | null> {
+    return prisma.monitoredEndpoint.findFirst({
+      where: { url },
+    });
+  }
+
   async findById(id: string): Promise<MonitoredEndpoint | null> {
     return prisma.monitoredEndpoint.findUnique({
       where: { id },

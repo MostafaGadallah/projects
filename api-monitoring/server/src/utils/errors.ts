@@ -23,6 +23,12 @@ export class BadRequestError extends AppError {
   }
 }
 
+export class ConflictError extends AppError {
+  constructor(message: string = 'Resource already exists') {
+    super(message, 409);
+  }
+}
+
 export class ValidationError extends AppError {
   public readonly errors: unknown;
 

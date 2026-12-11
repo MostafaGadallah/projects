@@ -91,6 +91,46 @@ async function main() {
       testEndpointId = res.body.data.id;
     });
 
+    // Test 4a: Duplicate URL is refused
+    await runTest('POST /api/endpoints for a URL already monitored should return 409', async () => {
+      const res = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'Second monitor on the same URL', url: 'https://example.com' });
+      assert(res.status === 409, `Expected 409 conflict, got ${res.status}`);
+      assert(res.body.success === false, 'Expected success: false');
+    });
+
+    // Test 4b: Unknown fields are rejected instead of silently dropped
+    await runTest('POST /api/endpoints with an unknown field should return 400', async () => {
+      const res = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'Typo interval', url: 'https://example.net', intervalSeconds: 300 });
+      assert(res.status === 400, `Expected 400 for unknown field, got ${res.status}`);
+      assert(res.body.success === false, 'Expected success: false');
+    });
+
+    // Test 4c: PATCH with an unknown field is rejected too
+    await runTest('PATCH /api/endpoints/:id with an unknown field should return 400', async () => {
+      const res = await request(server)
+        .patch(`/api/endpoints/${testEndpointId}`)
+        .send({ intervalSeconds: 300 });
+      assert(res.status === 400, `Expected 400 for unknown field, got ${res.status}`);
+    });
+
+    // Test 4d: Updating a URL to one already monitored is refused
+    await runTest('PATCH /api/endpoints/:id onto a URL already monitored should return 409', async () => {
+      const other = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'Other Target', url: 'https://example.org', interval: 30 });
+      assert(other.status === 201, `Expected the second endpoint to be created, got ${other.status}`);
+      const res = await request(server)
+        .patch(`/api/endpoints/${testEndpointId}`)
+        .send({ url: 'https://example.org' });
+      assert(res.status === 409, `Expected 409 conflict, got ${res.status}`);
+      const cleanup = await request(server).delete(`/api/endpoints/${other.body.data.id}`);
+      assert(cleanup.status === 200, `Expected cleanup delete to succeed, got ${cleanup.status}`);
+    });
+
     // Test 5: List Endpoints
     await runTest('GET /api/endpoints should list endpoints including created endpoint', async () => {
       const res = await request(server).get('/api/endpoints');
