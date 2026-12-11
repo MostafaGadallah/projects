@@ -22,27 +22,29 @@ A production-grade full-stack gym management platform with AI-powered coaching, 
 |-------|-----------|
 | Frontend | React, TypeScript, Vite, Tailwind CSS, React Router, Recharts |
 | Backend | Node.js, TypeScript, Express 5 |
-| Database | PostgreSQL 17, Prisma ORM |
-| Cache/Queue | Redis 7 (optional), BullMQ |
-| Realtime | Socket.IO |
-| Auth | JWT, Argon2 |
-| AI | OpenAI / Anthropic (provider-abstracted) |
-| Testing | Vitest, Supertest, React Testing Library |
-| Infrastructure | Docker, Docker Compose |
+| Database | SQLite through Prisma ORM |
+| Cache/Queue | Redis (optional; the app runs without it) |
+| Realtime | Socket.IO (planned for the coaching chat) |
+| Auth | JWT, Argon2id |
+| AI | Local deterministic plan generator (no key, no network) |
+| Testing | Vitest, Supertest |
+| Infrastructure | A single Node process; nothing else to install |
 
 ## Getting Started
 
 ### Prerequisites
 
 - Node.js 20+
-- Docker & Docker Compose
 - npm
+
+No database server, no Docker and no Redis: SQLite is a file next to the app and
+Redis is optional.
 
 ### Setup
 
 ```bash
-# 1. Create the SQLite database (no server, no Docker)
-cd server && npm run prisma:generate && npx prisma db push
+# 1. Create the SQLite database and the Prisma client (no server, no Docker)
+cd server && npm install && npx prisma db push
 
 # 2. Install backend dependencies
 cd server
@@ -220,6 +222,17 @@ A member's email is unique and a second one answers `409`. A `planId` that does
 not exist answers `400 PLAN_NOT_FOUND` instead of saving a dangling reference.
 Validation failures answer `422` with a field-by-field list, the same shape the
 rest of the server uses.
+
+## Switching to Postgres later
+
+The schema is written for SQLite, but the move to Postgres is meant to be cheap:
+the provider lives in one place (`prisma/schema.prisma`), dates and money are
+stored in types that map cleanly (`DateTime`, whole cents in an `Int`), and the
+only string-typed enums (`status`, `role`, `method`) are validated in
+`src/modules/*/*.schema.ts`, so they can become real enums without touching a
+service. Steps: change the `datasource` provider, set `DATABASE_URL`, run
+`npx prisma migrate dev`, and keep the API responses identical. Nothing in the
+controllers or services knows which database is underneath.
 
 ## Demo data
 
