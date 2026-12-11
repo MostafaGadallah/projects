@@ -205,6 +205,17 @@ time, so a double click cannot leave two plans to choose between.
 A metric that was never recorded comes back as `null` with `readings: 0` rather
 than a zero, so a missing measurement cannot be mistaken for a real one.
 
+### Dashboard stats (staff only)
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `GET` | `/api/stats/overview` | Members by status, active and frozen subscriptions, subscriptions ending within seven days, this month's and last month's revenue, refunds this month, and today's check-ins. |
+
+Every number is counted from the tables at request time; nothing is cached or
+stored, so a figure cannot drift away from the rows it came from. A month is
+counted in UTC, and a refund lands in the month it was made, not the month of
+the payment.
+
 A member's email is unique and a second one answers `409`. A `planId` that does
 not exist answers `400 PLAN_NOT_FOUND` instead of saving a dangling reference.
 Validation failures answer `422` with a field-by-field list, the same shape the
@@ -214,7 +225,7 @@ rest of the server uses.
 
 ```bash
 cd server
-npm test        # vitest + supertest, 87 tests
+npm test        # vitest + supertest, 93 tests
 ```
 
 The integration tests push the schema into `prisma/test.db` themselves, so a
@@ -237,7 +248,10 @@ taking a new coach once the old assignment ended. Workout plans are covered for
 the generator being deterministic and goal-specific, a plan only for a running
 membership, one open plan per member, approval once, and the listing filters. Progress is
 covered for a dated reading, implausible values refused, newest first, and a
-trend that reports the change and leaves an unrecorded metric empty.
+trend that reports the change and leaves an unrecorded metric empty. The
+dashboard is covered for the counts, a last-month payment staying out of this
+month, a refund landing in the refund month, an expiring subscription, and an
+empty gym answering zeros.
 
 ## Architecture
 

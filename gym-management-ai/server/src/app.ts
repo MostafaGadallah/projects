@@ -14,6 +14,7 @@ import { paymentRouter } from './modules/payments/payment.routes.js';
 import { coachRouter } from './modules/coaches/coach.routes.js';
 import { workoutPlanRouter } from './modules/workout-plans/workout-plan.routes.js';
 import { progressRouter } from './modules/progress/progress.routes.js';
+import { statsRouter } from './modules/stats/stats.routes.js';
 import { NotFoundError } from './shared/errors/app-error.js';
 
 /**
@@ -55,6 +56,7 @@ export function createApp(): express.Express {
   app.use('/api/coach-assignments', coachRouter);
   app.use('/api/workout-plans', workoutPlanRouter);
   app.use('/api/progress', progressRouter);
+  app.use('/api/stats', statsRouter);
 
   // --- API Root ---
   app.get('/api', (_req, res) => {
