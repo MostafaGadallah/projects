@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { DriverService } from '../services/driver.service';
 import { prisma } from '../config/database';
 import { sendSuccess } from '../utils/response';
+import { deliveryListQuerySchema } from '../validators/delivery.validator';
 
 export class AdminController {
   static async listDrivers(_req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -57,9 +58,10 @@ export class AdminController {
 
   static async getAllDeliveries(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const status = req.query.status as string | undefined;
-      const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
-      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 20;
+      const query = deliveryListQuerySchema.parse(req.query);
+      const status = query.status;
+      const page = query.page ? parseInt(query.page, 10) : 1;
+      const limit = query.limit ? parseInt(query.limit, 10) : 20;
       const skip = (page - 1) * limit;
 
       const where: any = {};

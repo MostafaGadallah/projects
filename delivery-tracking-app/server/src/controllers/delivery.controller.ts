@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { DeliveryService } from '../services/delivery.service';
 import { sendSuccess } from '../utils/response';
+import { deliveryListQuerySchema } from '../validators/delivery.validator';
 
 export class DeliveryController {
   static async createDelivery(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -16,9 +17,10 @@ export class DeliveryController {
   static async getDeliveries(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const customerId = req.user!.userId;
-      const status = req.query.status as string | undefined;
-      const page = req.query.page ? parseInt(req.query.page as string, 10) : undefined;
-      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : undefined;
+      const query = deliveryListQuerySchema.parse(req.query);
+      const status = query.status;
+      const page = query.page ? parseInt(query.page, 10) : undefined;
+      const limit = query.limit ? parseInt(query.limit, 10) : undefined;
 
       const result = await DeliveryService.getCustomerDeliveries(customerId, { status, page, limit });
       sendSuccess(res, result.deliveries, 'Deliveries fetched successfully', 200, result.meta);
