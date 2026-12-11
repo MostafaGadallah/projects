@@ -144,3 +144,36 @@ describe('conversations and messages', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('message pagination', () => {
+  it('rejects a page that is not a whole number instead of failing on the database', async () => {
+    const res = await request(app)
+      .get(`/api/conversations/${conversationId}/messages?page=abc`)
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+  });
+
+  it('rejects a limit that is not a whole number', async () => {
+    const res = await request(app)
+      .get(`/api/conversations/${conversationId}/messages?limit=abc`)
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(res.status).toBe(400);
+  });
+
+  it('clamps page 0 to the first page', async () => {
+    const res = await request(app)
+      .get(`/api/conversations/${conversationId}/messages?page=0`)
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.pagination.page).toBe(1);
+  });
+
+  it('caps the page size at 100', async () => {
+    const res = await request(app)
+      .get(`/api/conversations/${conversationId}/messages?limit=9999`)
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.pagination.limit).toBe(100);
+  });
+});

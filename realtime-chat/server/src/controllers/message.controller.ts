@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { messageService } from '../services/message.service';
 import { AuthenticatedRequest } from '../types';
 import { sendSuccess } from '../utils/response';
+import { messagePaginationSchema } from '../validators/message.validator';
 
 export const messageController = {
   createMessage: async (
@@ -33,8 +34,7 @@ export const messageController = {
       const conversationId = Array.isArray(req.params.conversationId)
         ? req.params.conversationId[0]!
         : req.params.conversationId!;
-      const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
-      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 30;
+      const { page, limit } = messagePaginationSchema.parse(req.query);
 
       const result = await messageService.getMessages(conversationId, userId, page, limit);
       sendSuccess(res, result);
