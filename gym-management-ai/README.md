@@ -118,6 +118,24 @@ allowed answers `403`.
 | `DELETE` | `/api/members/:id` | Removes the member. |
 | `GET` | `/health` | Health with the database check and the optional Redis check. |
 
+### Subscriptions (staff only)
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `POST` | `/api/subscriptions` | Puts a member on a plan. The end date comes from the plan's duration, counted from the start date (today by default). |
+| `GET` | `/api/subscriptions` | Lists subscriptions with `page`, `limit`, `status`, `memberId`. |
+| `GET` | `/api/subscriptions/:id` | One subscription with its member and plan. |
+| `POST` | `/api/subscriptions/:id/freeze` | Freezes an active subscription until a given day. |
+| `POST` | `/api/subscriptions/:id/unfreeze` | Resumes it and pushes the end date out by the days it was frozen. |
+| `POST` | `/api/subscriptions/:id/cancel` | Cancels it once; a second cancel answers `409`. |
+| `POST` | `/api/subscriptions/expire` | Marks every subscription whose end date has passed as `EXPIRED` and says how many it changed. Safe to call as often as you like. |
+
+A member can only hold one open subscription (`PENDING`, `ACTIVE` or `FROZEN`) at
+a time, so a double click cannot charge and count a member twice. A freeze only
+moves the end date when the member comes back, so freezing never shortens the
+membership, and a freeze that would end before the subscription already does is
+refused.
+
 A member's email is unique and a second one answers `409`. A `planId` that does
 not exist answers `400 PLAN_NOT_FOUND` instead of saving a dangling reference.
 Validation failures answer `422` with a field-by-field list, the same shape the
@@ -127,7 +145,7 @@ rest of the server uses.
 
 ```bash
 cd server
-npm test        # vitest + supertest, 30 tests
+npm test        # vitest + supertest, 42 tests
 ```
 
 The integration tests push the schema into `prisma/test.db` themselves, so a
@@ -135,7 +153,10 @@ fresh clone needs nothing but `npm install`. They never touch `prisma/dev.db`.
 They cover the account rules (first account is the admin, no role from the
 caller, argon2 hashing, identical answers for a wrong password and an unknown
 email, a deactivated account refused), the role guard on the account list, and
-the member module end to end including the 401 without a token.
+the member module end to end including the 401 without a token. Subscriptions
+are covered for the plan-length end date, the one-open-subscription rule, freeze
+and resume pushing the end date out, a freeze that ends too early refused,
+cancel twice, and the expiry sweep being idempotent.
 
 ## Architecture
 

@@ -29,7 +29,8 @@ model MembershipPlan {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  members Member[]
+  members       Member[]
+  subscriptions Subscription[]
 
   @@map("membership_plans")
 }
@@ -46,6 +47,8 @@ model Member {
   updatedAt DateTime @updatedAt
 
   plan MembershipPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  subscriptions Subscription[]
 
   @@index([status])
   @@index([planId])
@@ -66,4 +69,27 @@ model User {
 
   @@index([role])
   @@map("users")
+}
+
+// --- Subscriptions ---------------------------------------------------------
+
+model Subscription {
+  id          String    @id @default(uuid())
+  memberId    String
+  planId      String
+  status      String    @default("ACTIVE")
+  startDate   DateTime
+  endDate     DateTime
+  frozenFrom  DateTime?
+  frozenUntil DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  member Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  plan   MembershipPlan @relation(fields: [planId], references: [id])
+
+  @@index([memberId])
+  @@index([status])
+  @@map("subscriptions")
 }
