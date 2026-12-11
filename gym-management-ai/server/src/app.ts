@@ -9,6 +9,7 @@ import { healthRouter } from './modules/health/health.routes.js';
 import { memberRouter } from './modules/members/member.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { subscriptionRouter } from './modules/subscriptions/subscription.routes.js';
+import { checkInRouter } from './modules/checkins/checkin.routes.js';
 import { NotFoundError } from './shared/errors/app-error.js';
 
 /**
@@ -45,6 +46,7 @@ export function createApp(): express.Express {
   app.use('/api/auth', authRouter);
   app.use('/api/members', memberRouter);
   app.use('/api/subscriptions', subscriptionRouter);
+  app.use('/api/check-ins', checkInRouter);
   // Later phases mount payments and coaching here.
 
   // --- API Root ---

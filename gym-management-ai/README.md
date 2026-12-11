@@ -136,6 +136,18 @@ moves the end date when the member comes back, so freezing never shortens the
 membership, and a freeze that would end before the subscription already does is
 refused.
 
+### Check-ins (staff only)
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `POST` | `/api/check-ins` | Records a visit. A member with no running subscription, a frozen one, or one that has already ended is turned away with `409` and the reason in the error code. |
+| `GET` | `/api/check-ins` | Lists visits with `page`, `limit`, `memberId` and `date` (`YYYY-MM-DD`). |
+
+A member can check in once a day; a second attempt answers `409` and says what
+time the first one was. When a visit is refused because the membership has
+ended, the subscription is marked `EXPIRED` on the spot, so the record is
+correct even if the sweep has not run.
+
 A member's email is unique and a second one answers `409`. A `planId` that does
 not exist answers `400 PLAN_NOT_FOUND` instead of saving a dangling reference.
 Validation failures answer `422` with a field-by-field list, the same shape the
@@ -145,7 +157,7 @@ rest of the server uses.
 
 ```bash
 cd server
-npm test        # vitest + supertest, 42 tests
+npm test        # vitest + supertest, 51 tests
 ```
 
 The integration tests push the schema into `prisma/test.db` themselves, so a
@@ -156,7 +168,10 @@ email, a deactivated account refused), the role guard on the account list, and
 the member module end to end including the 401 without a token. Subscriptions
 are covered for the plan-length end date, the one-open-subscription rule, freeze
 and resume pushing the end date out, a freeze that ends too early refused,
-cancel twice, and the expiry sweep being idempotent.
+cancel twice, and the expiry sweep being idempotent. Check-ins are covered for
+a normal visit, a second visit the same day, no subscription, a frozen
+subscription, a membership that has ended (and the subscription being marked
+expired as a result), and the listing filters.
 
 ## Architecture
 

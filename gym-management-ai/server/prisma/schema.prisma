@@ -49,6 +49,7 @@ model Member {
   plan MembershipPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
 
   subscriptions Subscription[]
+  checkIns      CheckIn[]
 
   @@index([status])
   @@index([planId])
@@ -92,4 +93,20 @@ model Subscription {
   @@index([memberId])
   @@index([status])
   @@map("subscriptions")
+}
+
+// --- Attendance ------------------------------------------------------------
+
+model CheckIn {
+  id             String   @id @default(uuid())
+  memberId       String
+  subscriptionId String?
+  checkedInAt    DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, checkedInAt])
+  @@index([checkedInAt])
+  @@map("check_ins")
 }
