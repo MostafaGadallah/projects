@@ -22,7 +22,7 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`realtime-chat`](realtime-chat) | Chat with rooms, presence and message history over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 1 (17 tests) |
 | [`campus-companion`](campus-companion) | Campus services API with an Expo mobile client | Express, Prisma, Expo | yes | 1 (16 tests) |
 | [`url-shortener-api`](url-shortener-api) | URL shortener API: slug generation, redirects, click counts | Express, Prisma, SQLite | yes | 1 (15 tests) |
-| [`project-management-app`](project-management-app) | Kanban-style project board (frontend only) | React, Vite, Tailwind | yes | 3 (17 tests) |
+| [`project-management-app`](project-management-app) | Kanban-style project board (frontend only) | React, Vite, Tailwind | yes | 3 (21 tests) |
 | [`expense-manager`](expense-manager) | Expense tracking mobile app (frontend only) | React Native, Expo | yes | 2 (16 tests) |
 
 ## Running a project

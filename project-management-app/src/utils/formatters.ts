@@ -3,8 +3,9 @@
  * Example: "Alex Johnson" -> "AJ"
  */
 export function getInitials(name: string): string {
-  if (!name) return '?';
-  const parts = name.trim().split(/\s+/);
+  const trimmed = (name ?? '').trim();
+  if (!trimmed) return '?';
+  const parts = trimmed.split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
@@ -28,7 +29,13 @@ export function formatDate(dateString: string): string {
  * Calculates days remaining from today until a target date string.
  */
 export function getDaysRemaining(dateString: string): { text: string; isOverdue: boolean } {
+  // An empty or unparseable date used to fall through every branch and render
+  // "NaN days left", and the dashboard counted it as a task that is due soon.
   const targetDate = new Date(dateString);
+  if (!dateString || Number.isNaN(targetDate.getTime())) {
+    return { text: '', isOverdue: false };
+  }
+
   const now = new Date();
   
   // Clear time portion for date-only comparison

@@ -89,3 +89,31 @@ describe('Zod Validation Schemas', () => {
     });
   });
 });
+
+describe('task due date', () => {
+  const baseTask = {
+    title: 'Ship the board',
+    description: '',
+    columnId: 'column-1',
+    priority: 'medium' as const,
+    labels: '',
+  };
+
+  it('accepts an empty due date', () => {
+    const result = taskSchema.safeParse({ ...baseTask, dueDate: '' });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts a real date', () => {
+    const result = taskSchema.safeParse({ ...baseTask, dueDate: '2026-12-20' });
+    expect(result.success).toBe(true);
+  });
+
+  it('refuses a due date that is not a date', () => {
+    const result = taskSchema.safeParse({ ...baseTask, dueDate: 'next friday' });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0].message).toBe('Due date must be a real date');
+    }
+  });
+});
