@@ -177,6 +177,23 @@ answers `400 COACH_ROLE_REQUIRED` instead of quietly becoming a coach. A member
 holds one coach at a time, so a second assignment answers `409` until the first
 one is ended.
 
+### Workout plans (staff and coaches)
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `POST` | `/api/workout-plans/generate` | Builds a plan for a member from a goal (`STRENGTH`, `WEIGHT_LOSS`, `ENDURANCE`) and 2-6 days a week. |
+| `GET` | `/api/workout-plans` | Lists plans with `page`, `limit`, `memberId`, `status`. |
+| `GET` | `/api/workout-plans/:id` | One plan with its exercises, in day and position order. |
+| `POST` | `/api/workout-plans/:id/approve` | Approves a draft once. |
+
+The generator is local and deterministic: the same request always produces the
+same plan from a fixed exercise catalogue, and the plan records `engine: 'local'`
+so nobody has to guess where it came from. No model key, no network, no account.
+
+A plan is only built for a member whose subscription is actually running
+(`409 NO_ACTIVE_SUBSCRIPTION` otherwise), and a member holds one open plan at a
+time, so a double click cannot leave two plans to choose between.
+
 A member's email is unique and a second one answers `409`. A `planId` that does
 not exist answers `400 PLAN_NOT_FOUND` instead of saving a dangling reference.
 Validation failures answer `422` with a field-by-field list, the same shape the
@@ -186,7 +203,7 @@ rest of the server uses.
 
 ```bash
 cd server
-npm test        # vitest + supertest, 69 tests
+npm test        # vitest + supertest, 79 tests
 ```
 
 The integration tests push the schema into `prisma/test.db` themselves, so a
@@ -205,7 +222,9 @@ record, a second payment refused, a pending subscription starting when paid, a
 cancelled subscription refused, a fractional or zero amount refused, and a
 refund cancelling the membership it paid for. Coach assignments are covered for
 the role check, one coach per member, ending an assignment twice, and a member
-taking a new coach once the old assignment ended.
+taking a new coach once the old assignment ended. Workout plans are covered for
+the generator being deterministic and goal-specific, a plan only for a running
+membership, one open plan per member, approval once, and the listing filters.
 
 ## Architecture
 

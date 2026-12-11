@@ -51,6 +51,7 @@ model Member {
   subscriptions Subscription[]
   checkIns      CheckIn[]
   coachLinks    CoachAssignment[]
+  workoutPlans  WorkoutPlan[]
 
   @@index([status])
   @@index([planId])
@@ -152,4 +153,41 @@ model CoachAssignment {
   @@index([coachId])
   @@index([memberId])
   @@map("coach_assignments")
+}
+
+// --- Workout plans ---------------------------------------------------------
+
+model WorkoutPlan {
+  id          String   @id @default(uuid())
+  memberId    String
+  goal        String
+  daysPerWeek Int
+  status      String   @default("DRAFT")
+  engine      String   @default("local")
+  approvedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  member    Member            @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  exercises WorkoutExercise[]
+
+  @@index([memberId])
+  @@index([status])
+  @@map("workout_plans")
+}
+
+model WorkoutExercise {
+  id        String   @id @default(uuid())
+  planId    String
+  day       Int
+  position  Int
+  name      String
+  sets      Int
+  reps      String
+  createdAt DateTime @default(now())
+
+  plan WorkoutPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId, day, position])
+  @@map("workout_exercises")
 }

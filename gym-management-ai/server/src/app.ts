@@ -12,6 +12,7 @@ import { subscriptionRouter } from './modules/subscriptions/subscription.routes.
 import { checkInRouter } from './modules/checkins/checkin.routes.js';
 import { paymentRouter } from './modules/payments/payment.routes.js';
 import { coachRouter } from './modules/coaches/coach.routes.js';
+import { workoutPlanRouter } from './modules/workout-plans/workout-plan.routes.js';
 import { NotFoundError } from './shared/errors/app-error.js';
 
 /**
@@ -51,7 +52,7 @@ export function createApp(): express.Express {
   app.use('/api/check-ins', checkInRouter);
   app.use('/api/payments', paymentRouter);
   app.use('/api/coach-assignments', coachRouter);
-  // Later phases mount workout plans here.
+  app.use('/api/workout-plans', workoutPlanRouter);
 
   // --- API Root ---
   app.get('/api', (_req, res) => {
