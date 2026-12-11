@@ -8,6 +8,7 @@ import {
   updateTicketStatusSchema,
   assignTicketSchema,
   escalateTicketSchema,
+  ticketListQuerySchema,
 } from "../validators/ticket.validator";
 
 function getParam(param: string | string[] | undefined): string {
@@ -32,27 +33,9 @@ export class TicketController {
 
   public getTickets = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
-      const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
-      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 20;
-      const search = req.query.search as string;
-      const status = req.query.status as TicketStatus;
-      const priority = req.query.priority as TicketPriority;
-      const categoryId = req.query.categoryId as string;
-      const assignedAgentId = req.query.assignedAgentId as string;
-      const sortBy = req.query.sortBy as string;
-      const sortOrder = req.query.sortOrder as "asc" | "desc";
+      const query = ticketListQuerySchema.parse(req.query);
 
-      const result = await ticketService.getTickets(req.user!, {
-        page,
-        limit,
-        search,
-        status,
-        priority,
-        categoryId,
-        assignedAgentId,
-        sortBy,
-        sortOrder,
-      });
+      const result = await ticketService.getTickets(req.user!, query);
 
       res.status(200).json({
         success: true,
@@ -156,7 +139,8 @@ export class TicketController {
       const ticketId = getParam(req.params.id);
       const updated = await ticketService.updateTicketStatus(req.user!, ticketId, {
         status: TicketStatus.RESOLVED,
-        reason: req.body.reason || "Ticket marked as resolved",
+        // Express 5 leaves req.body undefined when the request has no body.
+        reason: req.body?.reason || "Ticket marked as resolved",
       });
       res.status(200).json({
         success: true,
@@ -173,7 +157,7 @@ export class TicketController {
       const ticketId = getParam(req.params.id);
       const updated = await ticketService.updateTicketStatus(req.user!, ticketId, {
         status: TicketStatus.CLOSED,
-        reason: req.body.reason || "Ticket closed",
+        reason: req.body?.reason || "Ticket closed",
       });
       res.status(200).json({
         success: true,

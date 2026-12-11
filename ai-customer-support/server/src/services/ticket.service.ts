@@ -24,6 +24,7 @@ const VALID_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
   ],
   [TicketStatus.WAITING_FOR_CUSTOMER]: [
     TicketStatus.IN_PROGRESS,
+    TicketStatus.ESCALATED,
     TicketStatus.RESOLVED,
     TicketStatus.CLOSED,
   ],
@@ -211,6 +212,16 @@ export class TicketService {
     }
 
     const previousStatus = ticket.status as TicketStatus;
+
+    // Escalation went around the transition map, so a closed or resolved ticket
+    // could be escalated back into work.
+    const allowed = VALID_TRANSITIONS[previousStatus] || [];
+    if (!allowed.includes(TicketStatus.ESCALATED)) {
+      throw new BadRequestError(
+        `Invalid status transition from ${previousStatus} to ${TicketStatus.ESCALATED}`
+      );
+    }
+
     const updated = await ticketRepository.updateTicket(ticketId, {
       status: TicketStatus.ESCALATED,
       priority: TicketPriority.HIGH,
