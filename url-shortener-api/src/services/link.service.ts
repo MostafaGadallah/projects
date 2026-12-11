@@ -11,6 +11,15 @@ function generateCode(): string {
   return Array.from(randomBytes(CODE_LENGTH), (byte) => ALPHABET.charAt(byte % ALPHABET.length)).join('');
 }
 
+/** Prisma reports a unique index violation as P2002. */
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { code?: unknown }).code === 'P2002'
+  );
+}
+
 export class LinkService {
   constructor(private repo: LinkRepository = linkRepository) {}
 
@@ -26,11 +35,20 @@ export class LinkService {
     }
 
     // Collisions are unlikely but possible, so try a few times before giving up.
+    // The lookup below cannot be trusted on its own: two requests can pick the
+    // same free code at the same moment, and the unique index is what actually
+    // decides. A rejected insert is a lost race, so it retries like a collision
+    // instead of surfacing as a 500.
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const code = generateCode();
       const existing = await this.repo.findByCode(code);
       if (existing) continue;
-      return this.repo.create(code, parsed.toString());
+      try {
+        return await this.repo.create(code, parsed.toString());
+      } catch (error) {
+        if (isUniqueConstraintError(error)) continue;
+        throw error;
+      }
     }
 
     throw new ApiError(500, 'CODE_GENERATION_FAILED', 'Could not allocate a unique short code');
