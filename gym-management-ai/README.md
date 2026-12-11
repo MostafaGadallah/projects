@@ -221,6 +221,20 @@ not exist answers `400 PLAN_NOT_FOUND` instead of saving a dangling reference.
 Validation failures answer `422` with a field-by-field list, the same shape the
 rest of the server uses.
 
+## Demo data
+
+```bash
+cd server
+npm run seed
+```
+
+That pushes the schema and fills a fresh database with three accounts
+(`owner@gym.local`, `desk@gym.local`, `coach@gym.local`, password
+`demo-password-123` unless `SEED_PASSWORD` is set), three plans, five members in
+different states, subscriptions, a payment, check-ins, a coach assignment, a
+workout plan and a few measurements, so the dashboard has something real to
+count. It is a demo seed and it clears the tables it owns first.
+
 ## Tests
 
 ```bash
