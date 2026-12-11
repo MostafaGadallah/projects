@@ -3,6 +3,7 @@ import { AdminService } from '../services/admin.service';
 import { sendSuccess } from '../utils/response';
 import { catchAsync } from '../utils/catchAsync';
 import { Role } from '../domain/enums';
+import { AdminUserQuery } from '../validators/admin.validator';
 
 const adminService = new AdminService();
 
@@ -12,13 +13,9 @@ export const getPlatformStats = catchAsync(async (req: Request, res: Response) =
 });
 
 export const getUsers = catchAsync(async (req: Request, res: Response) => {
-  const query = req.query as any;
-  const result = await adminService.getUsers({
-    page: query.page ? parseInt(query.page as string, 10) : 1,
-    limit: query.limit ? parseInt(query.limit as string, 10) : 10,
-    search: query.search as string,
-    role: query.role as Role,
-  });
+  // validateQuery has already parsed and replaced req.query.
+  const query = req.query as unknown as AdminUserQuery;
+  const result = await adminService.getUsers(query);
 
   return sendSuccess(res, result.items, 'Users retrieved successfully', 200, {
     page: result.page,
