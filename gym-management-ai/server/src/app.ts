@@ -10,6 +10,7 @@ import { memberRouter } from './modules/members/member.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { subscriptionRouter } from './modules/subscriptions/subscription.routes.js';
 import { checkInRouter } from './modules/checkins/checkin.routes.js';
+import { paymentRouter } from './modules/payments/payment.routes.js';
 import { NotFoundError } from './shared/errors/app-error.js';
 
 /**
@@ -47,7 +48,8 @@ export function createApp(): express.Express {
   app.use('/api/members', memberRouter);
   app.use('/api/subscriptions', subscriptionRouter);
   app.use('/api/check-ins', checkInRouter);
-  // Later phases mount payments and coaching here.
+  app.use('/api/payments', paymentRouter);
+  // Later phases mount coaching here.
 
   // --- API Root ---
   app.get('/api', (_req, res) => {

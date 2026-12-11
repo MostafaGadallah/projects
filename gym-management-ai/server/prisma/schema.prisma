@@ -87,8 +87,9 @@ model Subscription {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  member Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  plan   MembershipPlan @relation(fields: [planId], references: [id])
+  member   Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  plan     MembershipPlan @relation(fields: [planId], references: [id])
+  payments Payment[]
 
   @@index([memberId])
   @@index([status])
@@ -109,4 +110,25 @@ model CheckIn {
   @@index([memberId, checkedInAt])
   @@index([checkedInAt])
   @@map("check_ins")
+}
+
+// --- Payments --------------------------------------------------------------
+
+model Payment {
+  id             String    @id @default(uuid())
+  subscriptionId String
+  amountCents    Int
+  method         String    @default("CASH")
+  status         String    @default("PAID")
+  reference      String    @unique
+  paidAt         DateTime  @default(now())
+  refundedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId])
+  @@index([status])
+  @@map("payments")
 }

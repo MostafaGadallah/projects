@@ -148,6 +148,22 @@ time the first one was. When a visit is refused because the membership has
 ended, the subscription is marked `EXPIRED` on the spot, so the record is
 correct even if the sweep has not run.
 
+### Payments (staff only)
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `POST` | `/api/payments` | Records money taken for a subscription: whole cents, a method, and a reference the server issues. |
+| `GET` | `/api/payments` | Lists payments with `page`, `limit`, `subscriptionId`, `status`. |
+| `GET` | `/api/payments/:id` | One payment. |
+| `POST` | `/api/payments/:id/refund` | Reverses a payment and cancels the subscription it paid for. |
+
+There is no card processor on purpose: the project has to run with one command
+and no account, so a payment is a ledger entry the front desk makes and a refund
+is that entry being reversed. Amounts are whole cents, so nothing is rounded
+away. A subscription can only be paid once; a second payment answers `409` and
+points at the existing reference. A `PENDING` subscription becomes `ACTIVE` when
+its payment is recorded.
+
 A member's email is unique and a second one answers `409`. A `planId` that does
 not exist answers `400 PLAN_NOT_FOUND` instead of saving a dangling reference.
 Validation failures answer `422` with a field-by-field list, the same shape the
@@ -157,7 +173,7 @@ rest of the server uses.
 
 ```bash
 cd server
-npm test        # vitest + supertest, 51 tests
+npm test        # vitest + supertest, 61 tests
 ```
 
 The integration tests push the schema into `prisma/test.db` themselves, so a
@@ -171,7 +187,10 @@ and resume pushing the end date out, a freeze that ends too early refused,
 cancel twice, and the expiry sweep being idempotent. Check-ins are covered for
 a normal visit, a second visit the same day, no subscription, a frozen
 subscription, a membership that has ended (and the subscription being marked
-expired as a result), and the listing filters.
+expired as a result), and the listing filters. Payments are covered for a normal
+record, a second payment refused, a pending subscription starting when paid, a
+cancelled subscription refused, a fractional or zero amount refused, and a
+refund cancelling the membership it paid for.
 
 ## Architecture
 
