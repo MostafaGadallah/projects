@@ -1,10 +1,6 @@
 import { getPrismaClient } from '../../infrastructure/database/prisma.js';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function startOfUtcDay(date: Date): Date {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-}
+import { getEnv } from '../../config/env.js';
+import { daysBefore, localDayWindow } from '../../shared/utils/gym-day.js';
 
 function startOfUtcMonth(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
@@ -30,9 +26,8 @@ export class StatsService {
   async overview(now: Date = new Date()): Promise<Overview> {
     const prisma = getPrismaClient();
 
-    const todayStart = startOfUtcDay(now);
-    const tomorrowStart = new Date(todayStart.getTime() + DAY_MS);
-    const weekStart = new Date(todayStart.getTime() - 6 * DAY_MS);
+    const { start: todayStart, end: tomorrowStart } = localDayWindow(now, getEnv().GYM_TIMEZONE);
+    const weekStart = daysBefore(todayStart, 6);
     const monthStart = startOfUtcMonth(now);
     const lastMonthStart = previousMonthStart(now);
 
@@ -53,7 +48,7 @@ export class StatsService {
       prisma.subscription.count({
         where: {
           status: 'ACTIVE',
-          endDate: { gte: now, lt: new Date(todayStart.getTime() + 7 * DAY_MS) },
+          endDate: { gte: now, lt: daysBefore(tomorrowStart, -7) },
         },
       }),
       prisma.payment.aggregate({

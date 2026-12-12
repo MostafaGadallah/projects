@@ -1,12 +1,8 @@
 import { ConflictError, NotFoundError } from '../../shared/errors/app-error.js';
 import { getPrismaClient } from '../../infrastructure/database/prisma.js';
+import { getEnv } from '../../config/env.js';
+import { localDayWindow, localDayWindowFor } from '../../shared/utils/gym-day.js';
 import type { CreateCheckInInput, ListCheckInsQuery } from './checkin.schema.js';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function startOfUtcDay(date: Date): Date {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-}
 
 export interface CheckInRecord {
   id: string;
@@ -58,11 +54,9 @@ export class CheckInService {
       );
     }
 
+    const today = localDayWindow(now, getEnv().GYM_TIMEZONE);
     const alreadyToday = await prisma.checkIn.findFirst({
-      where: {
-        memberId: member.id,
-        checkedInAt: { gte: startOfUtcDay(now), lt: new Date(startOfUtcDay(now).getTime() + DAY_MS) },
-      },
+      where: { memberId: member.id, checkedInAt: { gte: today.start, lt: today.end } },
     });
 
     if (alreadyToday) {
@@ -88,8 +82,8 @@ export class CheckInService {
     const where: Record<string, unknown> = {};
     if (query.memberId) where.memberId = query.memberId;
     if (query.date) {
-      const from = new Date(`${query.date}T00:00:00.000Z`);
-      where.checkedInAt = { gte: from, lt: new Date(from.getTime() + DAY_MS) };
+      const { start, end } = localDayWindowFor(query.date, getEnv().GYM_TIMEZONE);
+      where.checkedInAt = { gte: start, lt: end };
     }
 
     const [items, total] = await Promise.all([

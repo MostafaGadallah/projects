@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../../src/app.js';
 import { getPrismaClient } from '../../src/infrastructure/database/prisma.js';
+import { localDayWindow } from '../../src/shared/utils/gym-day.js';
 
 const app = createApp();
 const prisma = getPrismaClient();
@@ -152,5 +153,31 @@ describe('GET /api/check-ins', () => {
 
     const badDate = await get('/api/check-ins?date=2026-13-45');
     expect(badDate.status).toBe(422);
+  });
+});
+
+describe('the gym day', () => {
+  it('does not let a check-in one minute before local midnight block today', async () => {
+    const { start } = localDayWindow(new Date(), 'Africa/Cairo');
+    await prisma.checkIn.create({
+      data: { memberId, checkedInAt: new Date(start.getTime() - 60_000) },
+    });
+
+    const res = await post('/api/check-ins', { memberId });
+    expect(res.status).toBe(201);
+  });
+
+  it('files that check-in under the previous local day', async () => {
+    const { start } = localDayWindow(new Date(), 'Africa/Cairo');
+    const justBeforeMidnight = new Date(start.getTime() - 60_000);
+    await prisma.checkIn.create({ data: { memberId, checkedInAt: justBeforeMidnight } });
+
+    const localYesterday = new Date(start.getTime() - 12 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
+
+    const res = await get(`/api/check-ins?date=${localYesterday}`);
+    expect(res.body.data).toHaveLength(1);
+    expect(res.body.data[0].id).toBeDefined();
   });
 });

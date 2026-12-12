@@ -155,8 +155,10 @@ refused.
 | `POST` | `/api/check-ins` | Records a visit. A member with no running subscription, a frozen one, or one that has already ended is turned away with `409` and the reason in the error code. |
 | `GET` | `/api/check-ins` | Lists visits with `page`, `limit`, `memberId` and `date` (`YYYY-MM-DD`). |
 
-A member can check in once a day; a second attempt answers `409` and says what
-time the first one was. When a visit is refused because the membership has
+A member can check in once a day, where "a day" is the gym's own day, not UTC's:
+`GYM_TIMEZONE` (default `Africa/Cairo`) decides when the day rolls over, so a
+check-in at 00:30 belongs to the new day and cannot be repeated at 02:30. A
+second attempt answers `409` and says what time the first one was. When a visit is refused because the membership has
 ended, the subscription is marked `EXPIRED` on the spot, so the record is
 correct even if the sweep has not run.
 
