@@ -68,6 +68,13 @@ export class SubscriptionService {
   async getById(id: string): Promise<SubscriptionWithRelations> {
     const subscription = await subscriptionRepository.findById(id);
     if (!subscription) throw new NotFoundError(`No subscription with id '${id}'`);
+
+    // A read must not report a membership that has ended as still running just
+    // because the expiry sweep has not run yet.
+    if (subscription.status === 'ACTIVE' && subscription.endDate.getTime() < Date.now()) {
+      return subscriptionRepository.update(subscription.id, { status: 'EXPIRED' });
+    }
+
     return subscription;
   }
 

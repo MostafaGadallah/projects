@@ -206,3 +206,17 @@ describe('listing and access', () => {
     expect(res.body.error.code).toBe('TOKEN_REQUIRED');
   });
 });
+
+describe('status tells the truth', () => {
+  it('reports a subscription whose end date passed as expired on read', async () => {
+    const created = await subscribe({ memberId, planId: plan.id, startDate: '2026-01-01' });
+    const id = created.body.data.id;
+
+    const res = await request(app)
+      .get(`/api/subscriptions/${id}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('EXPIRED');
+  });
+});

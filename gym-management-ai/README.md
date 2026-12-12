@@ -142,6 +142,11 @@ allowed answers `403`.
 | `POST` | `/api/subscriptions/:id/cancel` | Cancels it once; a second cancel answers `409`. |
 | `POST` | `/api/subscriptions/expire` | Marks every subscription whose end date has passed as `EXPIRED` and says how many it changed. Safe to call as often as you like. |
 
+Cancelling a member cancels the subscription they are still on, so nobody keeps a
+running membership the gym is not being paid for. A subscription whose end date
+has passed reads as `EXPIRED` even before the sweep runs, so a status never says
+"active" about a membership that ended.
+
 A member can only hold one open subscription (`PENDING`, `ACTIVE` or `FROZEN`) at
 a time, so a double click cannot charge and count a member twice. A freeze only
 moves the end date when the member comes back, so freezing never shortens the

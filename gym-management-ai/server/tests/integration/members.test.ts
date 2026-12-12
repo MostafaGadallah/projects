@@ -225,3 +225,29 @@ describe('DELETE /api/members/:id', () => {
     expect(second.status).toBe(404);
   });
 });
+
+describe('cancelling a member', () => {
+  it('cancels the subscription they were still on', async () => {
+    const created = await create({ fullName: 'Yara Adel', email: 'yara@example.com', planId: plan.id });
+    const subscription = await request(app)
+      .post('/api/subscriptions')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ memberId: created.body.data.id, planId: plan.id });
+    expect(subscription.status).toBe(201);
+
+    const cancelled = await patch(`/api/members/${created.body.data.id}`, { status: 'CANCELLED' });
+    expect(cancelled.status).toBe(200);
+
+    const after = await request(app)
+      .get(`/api/subscriptions/${subscription.body.data.id}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(after.body.data.status).toBe('CANCELLED');
+
+    // And the front desk turns them away.
+    const checkIn = await request(app)
+      .post('/api/check-ins')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ memberId: created.body.data.id });
+    expect(checkIn.status).toBe(409);
+  });
+});

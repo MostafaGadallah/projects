@@ -65,14 +65,26 @@ export class MemberService {
       await this.requirePlan(input.planId);
     }
 
+    let updated: MemberWithPlan;
     try {
-      return await memberRepository.update(id, input);
+      updated = await memberRepository.update(id, input);
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ConflictError(`A member with the email '${input.email}' already exists`);
       }
       throw error;
     }
+
+    // A cancelled member must not keep a running membership: the front desk
+    // would otherwise still let them in on a subscription nobody is paying for.
+    if (updated.status === 'CANCELLED') {
+      await getPrismaClient().subscription.updateMany({
+        where: { memberId: id, status: { in: ['PENDING', 'ACTIVE', 'FROZEN'] } },
+        data: { status: 'CANCELLED', cancelledAt: new Date() },
+      });
+    }
+
+    return updated;
   }
 
   async delete(id: string): Promise<void> {
