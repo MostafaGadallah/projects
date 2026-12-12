@@ -393,6 +393,7 @@ export class DriverService {
           status: input.status || delivery.status,
           note: input.note || null,
         },
+        include: { delivery: { select: { trackingNumber: true } } },
       });
 
       await tx.driverProfile.upsert({
