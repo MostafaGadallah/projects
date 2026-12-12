@@ -2,12 +2,14 @@ import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../../src/app.js';
 import { getPrismaClient } from '../../src/infrastructure/database/prisma.js';
+import { resetThrottle } from '../../src/modules/auth/login-throttle.js';
 
 const app = createApp();
 const prisma = getPrismaClient();
 
 beforeEach(async () => {
   await prisma.user.deleteMany();
+  resetThrottle();
 });
 
 afterAll(async () => {
@@ -204,5 +206,48 @@ describe('a token is not a free pass', () => {
       .get('/api/auth/users')
       .set('Authorization', `Bearer ${token}`);
     expect(after.status).toBe(200);
+  });
+});
+
+describe('login throttling', () => {
+  it('refuses after ten failed attempts for the same email and address', async () => {
+    await register(admin);
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const res = await request(app)
+        .post('/api/auth/login')
+        .send({ email: admin.email, password: 'wrong-password' });
+      expect(res.status).toBe(401);
+    }
+
+    const blocked = await request(app)
+      .post('/api/auth/login')
+      .send({ email: admin.email, password: admin.password });
+
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe('TOO_MANY_ATTEMPTS');
+    expect(blocked.body.error.details.retryAfterSeconds).toBeGreaterThan(0);
+  });
+
+  it('lets the account back in after a successful sign-in resets the count', async () => {
+    await register(admin);
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await request(app).post('/api/auth/login').send({ email: admin.email, password: 'nope-nope' });
+    }
+
+    const good = await request(app)
+      .post('/api/auth/login')
+      .send({ email: admin.email, password: admin.password });
+    expect(good.status).toBe(200);
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await request(app).post('/api/auth/login').send({ email: admin.email, password: 'nope-nope' });
+    }
+
+    const stillAllowed = await request(app)
+      .post('/api/auth/login')
+      .send({ email: admin.email, password: admin.password });
+    expect(stillAllowed.status).toBe(200);
   });
 });

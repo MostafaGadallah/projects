@@ -10,7 +10,7 @@ export class AuthController {
   }
 
   async login(req: Request, res: Response): Promise<void> {
-    const result = await authService.login(req.body as LoginInput);
+    const result = await authService.login(req.body as LoginInput, req.ip);
     sendSuccess(res, result);
   }
 

@@ -105,6 +105,11 @@ SQLite, so no database server, Redis or hosted service is needed.
 Passwords are hashed with argon2id and never leave the server. Tokens are
 Bearer JWTs signed with `JWT_ACCESS_SECRET`, valid for `JWT_ACCESS_EXPIRY`.
 
+Ten failed sign-ins for the same email from the same address inside fifteen
+minutes and the next attempt answers `429 TOO_MANY_ATTEMPTS` with the seconds to
+wait; a successful sign-in clears the count. The counters live in the process,
+which suits a single-process API and needs nothing installed.
+
 A token is not a free pass: every request re-checks the account it names, so a
 deactivated account is refused immediately (`403 ACCOUNT_INACTIVE`), a deleted
 one is refused as gone (`401 ACCOUNT_GONE`), and a role change takes effect on

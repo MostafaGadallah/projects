@@ -3,7 +3,13 @@ import jwt from 'jsonwebtoken';
 import type { User } from '@prisma/client';
 import { getEnv } from '../../config/env.js';
 import { getPrismaClient } from '../../infrastructure/database/prisma.js';
-import { ConflictError, UnauthorizedError, ForbiddenError } from '../../shared/errors/app-error.js';
+import {
+  ConflictError,
+  ForbiddenError,
+  TooManyRequestsError,
+  UnauthorizedError,
+} from '../../shared/errors/app-error.js';
+import { clearFailures, recordFailure, throttleWaitSeconds } from './login-throttle.js';
 import type { JwtPayload } from '../../shared/types/index.js';
 import { UserRole } from '../../shared/constants/index.js';
 import type { LoginInput, RegisterInput } from './auth.schema.js';
@@ -62,7 +68,20 @@ export class AuthService {
     }
   }
 
-  async login(input: LoginInput): Promise<{ token: string; user: PublicUser }> {
+  async login(
+    input: LoginInput,
+    ip?: string
+  ): Promise<{ token: string; user: PublicUser }> {
+    const key = `${input.email.toLowerCase()}|${ip ?? 'unknown'}`;
+    const waitSeconds = throttleWaitSeconds(key);
+    if (waitSeconds > 0) {
+      throw new TooManyRequestsError(
+        `Too many failed sign-in attempts. Try again in ${Math.ceil(waitSeconds / 60)} minute(s).`,
+        'TOO_MANY_ATTEMPTS',
+        { retryAfterSeconds: waitSeconds }
+      );
+    }
+
     const user = await getPrismaClient().user.findUnique({ where: { email: input.email } });
 
     // The same message for an unknown email and a wrong password: a different
@@ -72,8 +91,11 @@ export class AuthService {
       : false;
 
     if (!user || !passwordMatches) {
+      recordFailure(key);
       throw new UnauthorizedError('Email or password is incorrect', 'INVALID_CREDENTIALS');
     }
+
+    clearFailures(key);
 
     if (!user.isActive) {
       throw new ForbiddenError('This account has been deactivated', 'ACCOUNT_INACTIVE');
