@@ -3,6 +3,7 @@ import { postRepository, PostRepository } from '../repositories/post.repository'
 import { notificationRepository, NotificationRepository } from '../repositories/notification.repository';
 import { NotFoundError } from '../utils/errors';
 import { NOTIFICATION_TYPE } from '../domain/notification';
+import { socketManager } from '../sockets/socketManager';
 
 export class LikeService {
   constructor(
@@ -23,12 +24,15 @@ export class LikeService {
 
       // Create notification if not liking own post
       if (post.authorId !== userId) {
-        await this.notificationRepo.createNotification({
+        const notification = await this.notificationRepo.createNotification({
           recipientId: post.authorId,
           actorId: userId,
           type: NOTIFICATION_TYPE.LIKE,
           postId: post.id,
         });
+        // Stored and delivered: the row alone left the client to find it on its
+        // next fetch, which is not what a realtime notification means.
+        socketManager.sendNotificationToUser(post.authorId, notification);
       }
     }
 

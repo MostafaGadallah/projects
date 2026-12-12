@@ -102,11 +102,12 @@ protected routes redirect to `/login` when it is missing.
 
 ```bash
 cd server
-npm test        # vitest run, 35 tests in 8 files
+npm test        # vitest run, 49 tests in 10 files
 ```
 
 Coverage: auth (8 tests), posts and feed (6), comments (4), follow graph (4),
-likes (3), notifications (3), user search (6), health (1).
+likes (3), notifications (3), user search (6), pagination (10), realtime
+notification delivery (4), health (1).
 
 The suite is an integration suite over the real database. It gets its own: a
 vitest global setup pushes the schema into `prisma/test.db` and every run starts

@@ -3,6 +3,7 @@ import { userRepository, UserRepository } from '../repositories/user.repository'
 import { notificationRepository, NotificationRepository } from '../repositories/notification.repository';
 import { NotFoundError, BadRequestError } from '../utils/errors';
 import { NOTIFICATION_TYPE } from '../domain/notification';
+import { socketManager } from '../sockets/socketManager';
 
 export class FollowService {
   constructor(
@@ -24,11 +25,12 @@ export class FollowService {
     const existingFollow = await this.followRepo.findFollow(followerId, followingId);
     if (!existingFollow) {
       await this.followRepo.followUser(followerId, followingId);
-      await this.notificationRepo.createNotification({
+      const notification = await this.notificationRepo.createNotification({
         recipientId: followingId,
         actorId: followerId,
         type: NOTIFICATION_TYPE.FOLLOW,
       });
+      socketManager.sendNotificationToUser(followingId, notification);
     }
 
     return {
