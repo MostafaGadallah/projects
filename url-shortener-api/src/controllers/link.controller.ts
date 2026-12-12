@@ -30,7 +30,12 @@ export class LinkController {
 
   public redirect = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const link = await this.service.resolve(req.params.code as string);
+      const code = req.params.code as string;
+      // Express answers a HEAD request with the GET handler, and a link preview,
+      // an uptime check or a crawler sends HEAD all day. Counting those as
+      // clicks inflated the number the owner sees.
+      const link =
+        req.method === 'HEAD' ? await this.service.getLink(code) : await this.service.resolve(code);
       res.redirect(302, link.targetUrl);
     } catch (error) {
       next(error);

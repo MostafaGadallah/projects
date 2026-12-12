@@ -119,3 +119,35 @@ describe('unknown routes', () => {
     expect(res.body.success).toBe(false);
   });
 });
+
+describe('what counts as a click', () => {
+  it('does not count a HEAD request as a visit', async () => {
+    const created = await request(app)
+      .post('/api/links')
+      .send({ targetUrl: 'https://example.com/head-check' });
+    const code = created.body.data.code as string;
+
+    await request(app).head(`/${code}`).redirects(0);
+    const afterHead = await request(app).get(`/api/links/${code}`);
+    expect(afterHead.body.data.clicks).toBe(0);
+
+    await request(app).get(`/${code}`).redirects(0);
+    const afterGet = await request(app).get(`/api/links/${code}`);
+    expect(afterGet.body.data.clicks).toBe(1);
+  });
+});
+
+describe('urls with credentials', () => {
+  it('refuses a target with a username or password in it', async () => {
+    const withBoth = await request(app)
+      .post('/api/links')
+      .send({ targetUrl: 'https://user:secret@example.com/private' });
+    expect(withBoth.status).toBe(400);
+    expect(withBoth.body.error.code).toBe('INVALID_URL');
+
+    const withUser = await request(app)
+      .post('/api/links')
+      .send({ targetUrl: 'https://user@example.com/private' });
+    expect(withUser.status).toBe(400);
+  });
+});

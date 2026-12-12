@@ -33,6 +33,15 @@ export class LinkService {
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       throw new ApiError(400, 'INVALID_URL', 'targetUrl must be an absolute http or https URL');
     }
+    // A short link is public. Credentials baked into the URL would be handed to
+    // anyone who follows it, and shown in the link list, so they are refused.
+    if (parsed.username !== '' || parsed.password !== '') {
+      throw new ApiError(
+        400,
+        'INVALID_URL',
+        'targetUrl must not contain a username or password'
+      );
+    }
 
     // Collisions are unlikely but possible, so try a few times before giving up.
     // The lookup below cannot be trusted on its own: two requests can pick the
