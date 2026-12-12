@@ -77,7 +77,7 @@ Frontend runs on `http://localhost:5173`.
 cd server
 npm run typecheck   # 0 errors
 npm run build       # Successful dist compilation
-npm test            # 24/24 PASS
+npm test            # 36/36 PASS
 ```
 
 ### Frontend Verification
@@ -88,6 +88,23 @@ npm run build       # Successful production build
 ```
 
 ---
+
+## 📡 Live ticket conversations
+
+Socket.IO runs on the same HTTP server and authenticates with the same JWT as the
+REST API. A socket asks to watch one ticket:
+
+```js
+socket.emit('ticket:subscribe', { ticketId });
+socket.on('ticket:message', (message) => { /* a new reply */ });
+socket.on('ticket:internal-note', (note) => { /* staff only */ });
+```
+
+A customer may only join their own ticket. An agent or admin also joins the
+staff room for it, which is where internal notes are published: the REST API
+already refuses to show a customer an internal note, and the socket is not a way
+around that. A reply posted over HTTP is broadcast to the ticket room, so the
+other side sees it without refreshing.
 
 ## 🔐 Security & Safety Review
 - **Zero-Trust Customer Isolation:** Internal notes are enforced server-side and excluded from customer endpoints.

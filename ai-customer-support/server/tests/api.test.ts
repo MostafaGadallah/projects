@@ -7,6 +7,8 @@ import path from "node:path";
 import request from "supertest";
 import app from "../src/app";
 import { prisma } from "../src/config/prisma";
+import { createServer } from "node:http";
+import { initRealtime, ticketRoom, ticketStaffRoom } from "../src/realtime/support";
 
 describe("AI Customer Support Platform API Test Suite", () => {
   let adminToken: string;
@@ -327,6 +329,59 @@ describe("AI Customer Support Platform API Test Suite", () => {
       assert.equal(res.status, 200);
       assert.equal(res.body.data.overview.totalTickets, 1);
       assert.equal(res.body.data.overview.totalCategories, 1);
+    });
+  });
+
+  describe("Phase 16: Live ticket conversations over sockets", () => {
+    const emitted: Array<{ room: string; event: string; payload: any }> = [];
+    let httpServer: ReturnType<typeof createServer>;
+
+    before(() => {
+      httpServer = createServer(app);
+      const io = initRealtime(httpServer);
+      const originalTo = io.to.bind(io);
+      (io as any).to = (room: string) => {
+        const target = originalTo(room);
+        return {
+          emit: (event: string, payload: any) => {
+            emitted.push({ room, event, payload });
+            return target;
+          },
+        };
+      };
+    });
+
+    after(() => {
+      if (httpServer) httpServer.close();
+    });
+
+    it("broadcasts an agent reply to the ticket room", async () => {
+      emitted.length = 0;
+      const res = await request(app)
+        .post(`/api/tickets/${ticketId}/messages`)
+        .set("Authorization", `Bearer ${agentToken}`)
+        .send({ content: "We are looking into this now." });
+
+      assert.equal(res.status, 201);
+      assert.equal(emitted.length, 1);
+      assert.equal(emitted[0].room, ticketRoom(ticketId));
+      assert.equal(emitted[0].event, "ticket:message");
+      assert.equal(emitted[0].payload.content, "We are looking into this now.");
+    });
+
+    it("sends an internal note to the staff room only", async () => {
+      emitted.length = 0;
+      const res = await request(app)
+        .post(`/api/tickets/${ticketId}/internal-notes`)
+        .set("Authorization", `Bearer ${agentToken}`)
+        .send({ content: "Customer is on the enterprise plan, escalate quickly." });
+
+      assert.equal(res.status, 201);
+      assert.equal(emitted.length, 1);
+      assert.equal(emitted[0].room, ticketStaffRoom(ticketId));
+      assert.equal(emitted[0].event, "ticket:internal-note");
+      // The customer's room is a different room, so the note cannot leak there.
+      assert.notEqual(emitted[0].room, ticketRoom(ticketId));
     });
   });
 });
