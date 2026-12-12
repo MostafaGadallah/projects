@@ -220,3 +220,54 @@ describe('status tells the truth', () => {
     expect(res.body.data.status).toBe('EXPIRED');
   });
 });
+
+describe('the member and the subscription agree on the plan', () => {
+  it('moves the member onto the plan they bought', async () => {
+    const other = {
+      id: 'cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd',
+      name: 'Quarterly',
+      priceCents: 120000,
+      durationDays: 90,
+    };
+    await prisma.membershipPlan.create({ data: other });
+
+    // Put the member on the monthly plan first, then sell them the quarterly one.
+    await request(app)
+      .patch(`/api/members/${memberId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ planId: plan.id });
+
+    const before = await request(app)
+      .get(`/api/members/${memberId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(before.body.data.planId).toBe(plan.id);
+
+    const created = await subscribe({ memberId, planId: other.id });
+    expect(created.status).toBe(201);
+
+    const after = await request(app)
+      .get(`/api/members/${memberId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(after.body.data.planId).toBe(other.id);
+  });
+
+  it('takes the member off the plan when the subscription is cancelled', async () => {
+    const created = await subscribe({ memberId, planId: plan.id });
+    await post(`/api/subscriptions/${created.body.data.id}/cancel`);
+
+    const after = await request(app)
+      .get(`/api/members/${memberId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(after.body.data.planId).toBeNull();
+  });
+
+  it('takes the member off the plan when the membership expires', async () => {
+    await subscribe({ memberId, planId: plan.id, startDate: '2026-01-01' });
+    await post('/api/subscriptions/expire');
+
+    const after = await request(app)
+      .get(`/api/members/${memberId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(after.body.data.planId).toBeNull();
+  });
+});

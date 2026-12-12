@@ -142,6 +142,10 @@ allowed answers `403`.
 | `POST` | `/api/subscriptions/:id/cancel` | Cancels it once; a second cancel answers `409`. |
 | `POST` | `/api/subscriptions/expire` | Marks every subscription whose end date has passed as `EXPIRED` and says how many it changed. Safe to call as often as you like. |
 
+A member's `planId` follows their subscription: buying a plan moves them onto it,
+and cancelling or expiring takes them off it, so the two records cannot disagree
+about which plan a member is on.
+
 Cancelling a member cancels the subscription they are still on, so nobody keeps a
 running membership the gym is not being paid for. A subscription whose end date
 has passed reads as `EXPIRED` even before the sweep runs, so a status never says

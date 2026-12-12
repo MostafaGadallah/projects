@@ -41,12 +41,19 @@ export class SubscriptionService {
     const startDate = startOfDay(input.startDate ? new Date(`${input.startDate}T00:00:00.000Z`) : new Date());
     const endDate = addDays(startDate, plan.durationDays);
 
-    return subscriptionRepository.create({
+    const created = await subscriptionRepository.create({
       memberId: member.id,
       planId: plan.id,
       startDate,
       endDate,
     });
+
+    // The member row carries the plan they are on, and the subscription carries
+    // the plan they bought. Left alone, the two disagreed as soon as a member
+    // moved to another plan, so the member row follows the subscription.
+    await prisma.member.update({ where: { id: member.id }, data: { planId: plan.id } });
+
+    return created;
   }
 
   async list(query: ListSubscriptionsQuery): Promise<{
@@ -138,15 +145,37 @@ export class SubscriptionService {
       throw new ConflictError('An expired subscription cannot be cancelled');
     }
 
-    return subscriptionRepository.update(id, {
+    const cancelled = await subscriptionRepository.update(id, {
       status: 'CANCELLED',
       cancelledAt: new Date(),
     });
+
+    // A member with no running membership is not on a plan.
+    await getPrismaClient().member.updateMany({
+      where: { id: subscription.memberId, planId: subscription.planId },
+      data: { planId: null },
+    });
+
+    return cancelled;
   }
 
   /** Brings expired subscriptions up to date. Safe to call as often as you like. */
   async expireOverdue(): Promise<{ expired: number }> {
+    const prisma = getPrismaClient();
+    const due = await prisma.subscription.findMany({
+      where: { status: 'ACTIVE', endDate: { lt: new Date() } },
+      select: { id: true, memberId: true, planId: true },
+    });
+
     const expired = await subscriptionRepository.expireOverdue(new Date());
+
+    if (due.length > 0) {
+      await prisma.member.updateMany({
+        where: { id: { in: due.map((row) => row.memberId) }, planId: { not: null } },
+        data: { planId: null },
+      });
+    }
+
     return { expired };
   }
 }
