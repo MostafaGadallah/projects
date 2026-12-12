@@ -105,6 +105,11 @@ SQLite, so no database server, Redis or hosted service is needed.
 Passwords are hashed with argon2id and never leave the server. Tokens are
 Bearer JWTs signed with `JWT_ACCESS_SECRET`, valid for `JWT_ACCESS_EXPIRY`.
 
+A token is not a free pass: every request re-checks the account it names, so a
+deactivated account is refused immediately (`403 ACCOUNT_INACTIVE`), a deleted
+one is refused as gone (`401 ACCOUNT_GONE`), and a role change takes effect on
+the next request rather than at the next login.
+
 ### Members (staff only)
 
 Every member route needs `Authorization: Bearer <token>` with an `ADMIN` or

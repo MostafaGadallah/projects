@@ -162,3 +162,47 @@ describe('GET /api/auth/users', () => {
     expect(res.body.error.code).toBe('ROLE_FORBIDDEN');
   });
 });
+
+describe('a token is not a free pass', () => {
+  it('stops working as soon as the account is deactivated', async () => {
+    await register(admin);
+    const token = await tokenFor(admin.email, admin.password);
+
+    const before = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
+    expect(before.status).toBe(200);
+
+    await prisma.user.update({ where: { email: admin.email }, data: { isActive: false } });
+
+    const after = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
+    expect(after.status).toBe(403);
+    expect(after.body.error.code).toBe('ACCOUNT_INACTIVE');
+  });
+
+  it('stops working when the account is deleted', async () => {
+    await register(admin);
+    const token = await tokenFor(admin.email, admin.password);
+    await prisma.user.delete({ where: { email: admin.email } });
+
+    const res = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('ACCOUNT_GONE');
+  });
+
+  it('picks up a role change without a new login', async () => {
+    await register(admin);
+    await register(receptionist);
+    const token = await tokenFor(receptionist.email, receptionist.password);
+
+    const before = await request(app)
+      .get('/api/auth/users')
+      .set('Authorization', `Bearer ${token}`);
+    expect(before.status).toBe(403);
+
+    await prisma.user.update({ where: { email: receptionist.email }, data: { role: 'ADMIN' } });
+
+    const after = await request(app)
+      .get('/api/auth/users')
+      .set('Authorization', `Bearer ${token}`);
+    expect(after.status).toBe(200);
+  });
+});
