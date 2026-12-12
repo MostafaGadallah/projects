@@ -3,6 +3,8 @@ import { messageService } from '../services/message.service';
 import { AuthenticatedRequest } from '../types';
 import { sendSuccess } from '../utils/response';
 import { messagePaginationSchema } from '../validators/message.validator';
+import { getIOIfReady } from '../realtime/socket';
+import { getConversationRoom } from '../realtime/socketRooms';
 
 export const messageController = {
   createMessage: async (
@@ -18,6 +20,14 @@ export const messageController = {
       const { content } = req.body;
 
       const message = await messageService.createMessage(conversationId, senderId, content);
+
+      // A message posted over HTTP used to be stored and never broadcast, so
+      // everyone already in the conversation saw it only on their next refresh.
+      const io = getIOIfReady();
+      if (io) {
+        io.to(getConversationRoom(conversationId)).emit('receiveMessage', message);
+      }
+
       sendSuccess(res, message, 'Message created', 201);
     } catch (error) {
       next(error);

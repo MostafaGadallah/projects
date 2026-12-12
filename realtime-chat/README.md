@@ -162,7 +162,7 @@ When testing on a physical mobile device, update `mobile/src/constants/api.ts` w
 
 ```bash
 cd server
-npm test        # vitest + supertest, 13 tests
+npm test        # vitest + supertest, 19 tests
 ```
 
 The suite runs against `prisma/test.db`, recreated by a vitest global setup from
