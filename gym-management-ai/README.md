@@ -180,6 +180,9 @@ correct even if the sweep has not run.
 | `GET` | `/api/payments/:id` | One payment. |
 | `POST` | `/api/payments/:id/refund` | Reverses a payment and cancels the subscription it paid for. |
 
+A refund also takes the member off the plan it paid for, the same way a
+cancellation does, so the member page never shows a plan nobody paid for.
+
 There is no card processor on purpose: the project has to run with one command
 and no account, so a payment is a ledger entry the front desk makes and a refund
 is that entry being reversed. Amounts are whole cents, so nothing is rounded

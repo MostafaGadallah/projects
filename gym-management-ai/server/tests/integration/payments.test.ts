@@ -167,3 +167,18 @@ describe('GET /api/payments', () => {
     expect(anonymous.status).toBe(401);
   });
 });
+
+describe('a refund leaves no trace of the plan', () => {
+  it('takes the member off the plan the refunded payment paid for', async () => {
+    const payment = await post('/api/payments', { subscriptionId, amountCents: plan.priceCents });
+    expect(payment.status).toBe(201);
+
+    const before = await get(`/api/members/${memberId}`);
+    expect(before.body.data.planId).toBe(plan.id);
+
+    await post(`/api/payments/${payment.body.data.id}/refund`);
+
+    const after = await get(`/api/members/${memberId}`);
+    expect(after.body.data.planId).toBeNull();
+  });
+});

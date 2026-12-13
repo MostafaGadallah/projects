@@ -118,10 +118,24 @@ export class PaymentService {
       data: { status: 'REFUNDED', refundedAt: new Date() },
     });
 
+    const subscription = await prisma.subscription.findUnique({
+      where: { id: payment.subscriptionId },
+      select: { memberId: true, planId: true },
+    });
+
     await prisma.subscription.updateMany({
       where: { id: payment.subscriptionId, status: { in: ['PENDING', 'ACTIVE', 'FROZEN'] } },
       data: { status: 'CANCELLED', cancelledAt: new Date() },
     });
+
+    // Same rule as a cancellation made by hand: the member is no longer on the
+    // plan their money paid for, so the member row must not keep saying they are.
+    if (subscription) {
+      await prisma.member.updateMany({
+        where: { id: subscription.memberId, planId: subscription.planId },
+        data: { planId: null },
+      });
+    }
 
     return refunded;
   }
