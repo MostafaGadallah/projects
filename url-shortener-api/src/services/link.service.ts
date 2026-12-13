@@ -20,10 +20,17 @@ function isUniqueConstraintError(error: unknown): boolean {
   );
 }
 
+function isExpired(link: ShortLink): boolean {
+  return link.expiresAt !== null && link.expiresAt.getTime() <= Date.now();
+}
+
 export class LinkService {
   constructor(private repo: LinkRepository = linkRepository) {}
 
-  async createLink(targetUrl: string): Promise<ShortLink> {
+  async createLink(targetUrl: string, expiresAt: Date | null = null): Promise<ShortLink> {
+    if (expiresAt && expiresAt.getTime() <= Date.now()) {
+      throw new ApiError(400, 'INVALID_EXPIRY', 'expiresAt must be in the future');
+    }
     let parsed: URL;
     try {
       parsed = new URL(targetUrl);
@@ -53,7 +60,7 @@ export class LinkService {
       const existing = await this.repo.findByCode(code);
       if (existing) continue;
       try {
-        return await this.repo.create(code, parsed.toString());
+        return await this.repo.create(code, parsed.toString(), expiresAt);
       } catch (error) {
         if (isUniqueConstraintError(error)) continue;
         throw error;
@@ -68,6 +75,11 @@ export class LinkService {
     const link = await this.repo.findByCode(code);
     if (!link) {
       throw new ApiError(404, 'LINK_NOT_FOUND', `No short link with code '${code}'`);
+    }
+    // An expired link is gone on purpose: 410 says so, and the click is not
+    // counted because nobody reached the target.
+    if (isExpired(link)) {
+      throw new ApiError(410, 'LINK_EXPIRED', `The short link '${code}' has expired`);
     }
     return this.repo.registerVisit(link.id);
   }

@@ -16,7 +16,7 @@ No database server, Docker or hosted service: the schema ships with SQLite and
 `.env.example` to change the port, the CORS origin or the database.
 
 ```bash
-npm test             # vitest + supertest, 17 tests
+npm test             # vitest + supertest, 22 tests
 npm run build        # tsc to dist/
 ```
 
@@ -25,7 +25,7 @@ npm run build        # tsc to dist/
 | Method | Path | What it does |
 | --- | --- | --- |
 | GET | `/api/health` | Service and database status |
-| POST | `/api/links` | Body `{ "targetUrl": "https://..." }`, answers 201 with the code |
+| POST | `/api/links` | Body `{ "targetUrl": "https://..." }`, optionally with `expiresAt`, answers 201 with the code |
 | GET | `/api/links` | The 20 newest links plus the total |
 | GET | `/api/links/:code` | One link with its click count and last visit |
 | GET | `/:code` | 302 redirect to the target and one more click |
@@ -37,6 +37,10 @@ read aloud. A collision is retried before the request fails. Only absolute
 `javascript:` and relative paths, answers 400 with `INVALID_URL`. A URL that
 carries a username or password is refused too: the short link is public, so those
 would be handed to anyone who followed it.
+
+A link can carry an `expiresAt`: after that moment the redirect answers `410
+LINK_EXPIRED` and no click is counted, because nobody reached the target. An
+expiry in the past is refused when the link is created.
 
 Only a real visit counts as a click. A `HEAD` request answers the same redirect
 but is not counted, because link previews, uptime checks and crawlers send it.
@@ -54,7 +58,7 @@ API, listing order and the shared 404 shape.
 
 - No accounts: the `User` model is in the schema but nothing serves it. Links
   are anonymous and there is no way to list only your own.
-- No expiry, custom aliases or rate limiting on creation.
+- No custom aliases or rate limiting on creation.
 - No pagination on `GET /api/links`; it returns the newest 20.
 
 ## Switching to PostgreSQL later

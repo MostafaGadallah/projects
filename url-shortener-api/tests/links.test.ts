@@ -151,3 +151,64 @@ describe('urls with credentials', () => {
     expect(withUser.status).toBe(400);
   });
 });
+
+describe('expiring links', () => {
+  it('creates a link with an expiry and reports it', async () => {
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const res = await request(app)
+      .post('/api/links')
+      .send({ targetUrl: 'https://example.com/for-a-day', expiresAt });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.expiresAt).toBe(expiresAt);
+  });
+
+  it('refuses an expiry that is already in the past', async () => {
+    const res = await request(app)
+      .post('/api/links')
+      .send({ targetUrl: 'https://example.com/too-late', expiresAt: '2020-01-01T00:00:00.000Z' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('INVALID_EXPIRY');
+  });
+
+  it('refuses an expiry that is not a date', async () => {
+    const res = await request(app)
+      .post('/api/links')
+      .send({ targetUrl: 'https://example.com/nonsense', expiresAt: 'next tuesday' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('answers 410 once the link has expired and counts no click', async () => {
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    const created = await request(app)
+      .post('/api/links')
+      .send({ targetUrl: 'https://example.com/expiring', expiresAt });
+    const code = created.body.data.code as string;
+
+    // Move the expiry into the past, as time would.
+    await prisma.shortLink.update({
+      where: { code },
+      data: { expiresAt: new Date(Date.now() - 60 * 1000) },
+    });
+
+    const res = await request(app).get(`/${code}`).redirects(0);
+    expect(res.status).toBe(410);
+    expect(res.body.error.code).toBe('LINK_EXPIRED');
+
+    const after = await request(app).get(`/api/links/${code}`);
+    expect(after.body.data.clicks).toBe(0);
+  });
+
+  it('still redirects a link with no expiry', async () => {
+    const created = await request(app)
+      .post('/api/links')
+      .send({ targetUrl: 'https://example.com/forever' });
+
+    expect(created.body.data.expiresAt).toBeNull();
+    const res = await request(app).get(`/${created.body.data.code}`).redirects(0);
+    expect(res.status).toBe(302);
+  });
+});

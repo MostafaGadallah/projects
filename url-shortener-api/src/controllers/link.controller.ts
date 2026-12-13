@@ -7,7 +7,7 @@ export class LinkController {
 
   public create = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { targetUrl } = req.body ?? {};
+      const { targetUrl, expiresAt } = req.body ?? {};
       if (typeof targetUrl !== 'string' || targetUrl.trim() === '') {
         res.status(400).json({
           success: false,
@@ -16,7 +16,20 @@ export class LinkController {
         return;
       }
 
-      const link = await this.service.createLink(targetUrl.trim());
+      let expiry: Date | null = null;
+      if (expiresAt !== undefined && expiresAt !== null) {
+        const parsed = new Date(String(expiresAt));
+        if (Number.isNaN(parsed.getTime())) {
+          res.status(400).json({
+            success: false,
+            error: { code: 'VALIDATION_ERROR', message: 'expiresAt must be an ISO date' },
+          });
+          return;
+        }
+        expiry = parsed;
+      }
+
+      const link = await this.service.createLink(targetUrl.trim(), expiry);
       const base = `${req.protocol}://${req.get('host')}`;
       const response: ApiResponse = {
         success: true,

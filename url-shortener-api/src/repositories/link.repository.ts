@@ -2,8 +2,8 @@ import { ShortLink } from '@prisma/client';
 import { prisma } from '../config/database';
 
 export class LinkRepository {
-  async create(code: string, targetUrl: string): Promise<ShortLink> {
-    return prisma.shortLink.create({ data: { code, targetUrl } });
+  async create(code: string, targetUrl: string, expiresAt: Date | null = null): Promise<ShortLink> {
+    return prisma.shortLink.create({ data: { code, targetUrl, expiresAt } });
   }
 
   async findByCode(code: string): Promise<ShortLink | null> {

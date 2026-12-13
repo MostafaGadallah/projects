@@ -23,8 +23,10 @@ model ShortLink {
   targetUrl      String
   clicks         Int       @default(0)
   lastAccessedAt DateTime?
+  expiresAt      DateTime?
   createdAt      DateTime  @default(now())
 
   @@index([createdAt])
+  @@index([expiresAt])
   @@map("short_links")
 }
