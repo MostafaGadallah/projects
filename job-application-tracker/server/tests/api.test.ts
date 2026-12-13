@@ -227,3 +227,40 @@ describe('unknown fields on update', () => {
     expect(renamed.body.data.positionTitle).toBe('Senior Backend Engineer');
   });
 });
+
+describe('a stage is only changed through the status endpoint', () => {
+  it('refuses a status on the general update instead of answering 200 and doing nothing', async () => {
+    const reg = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Stage User', email: 'stage-user@example.com', password: 'secret123' });
+    const stageToken = reg.body.data.token;
+
+    const company = await request(app)
+      .post('/api/companies')
+      .set('Authorization', `Bearer ${stageToken}`)
+      .send({ name: 'Stage Co' });
+    const application = await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${stageToken}`)
+      .send({ companyId: company.body.data.id, positionTitle: 'Backend Engineer' });
+    const applicationId = application.body.data.id;
+
+    const viaUpdate = await request(app)
+      .put(`/api/applications/${applicationId}`)
+      .set('Authorization', `Bearer ${stageToken}`)
+      .send({ status: 'OFFER' });
+    expect(viaUpdate.status).toBe(400);
+
+    const unchanged = await request(app)
+      .get(`/api/applications/${applicationId}`)
+      .set('Authorization', `Bearer ${stageToken}`);
+    expect(unchanged.body.data.status).toBe('SAVED');
+
+    const viaStatus = await request(app)
+      .patch(`/api/applications/${applicationId}/status`)
+      .set('Authorization', `Bearer ${stageToken}`)
+      .send({ status: 'OFFER' });
+    expect(viaStatus.status).toBe(200);
+    expect(viaStatus.body.data.status).toBe('OFFER');
+  });
+});

@@ -120,7 +120,7 @@ VITE_API_URL=http://localhost:5000/api
 - `GET /api/applications` - List applications (supports `search`, `status`, `page`, `limit`, `sortBy`, `sortOrder`)
 - `POST /api/applications` - Create job application
 - `GET /api/applications/:id` - Application details with sub-records
-- `PATCH /api/applications/:id/status` - Transition application hiring stage
+- `PATCH /api/applications/:id/status` - Transition application hiring stage (the only way to change it)
 - `GET /api/companies` - List user companies
 - `GET /api/interviews` - List scheduled interviews
 - `GET /api/tasks` - List tasks (`PATCH /api/tasks/:id/complete` to complete)
@@ -132,7 +132,7 @@ VITE_API_URL=http://localhost:5000/api
 
 ```bash
 cd server
-npm test        # vitest + supertest, 14 tests
+npm test        # vitest + supertest, 17 tests
 ```
 
 The suite runs against `prisma/test.db`, which a vitest global setup recreates
