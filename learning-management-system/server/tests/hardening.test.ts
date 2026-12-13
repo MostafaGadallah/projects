@@ -113,3 +113,31 @@ describe('category deletion', () => {
     expect(body(res).id).toBe(courseId);
   });
 });
+
+describe('course progress access', () => {
+  let studentToken = '';
+
+  beforeAll(async () => {
+    const student = await register('Progress Student', 'progress.student@lms.local', 'STUDENT');
+    expect(student.status).toBe(201);
+    studentToken = body(student).token;
+  });
+
+  it('refuses progress for a student who never enrolled', async () => {
+    const res = await request(app)
+      .get(`/api/courses/${courseId}/progress`)
+      .set('Authorization', `Bearer ${studentToken}`);
+
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('ENROLLMENT_REQUIRED');
+  });
+
+  it('still answers for the instructor who owns the course', async () => {
+    const res = await request(app)
+      .get(`/api/courses/${courseId}/progress`)
+      .set('Authorization', `Bearer ${instructorToken}`);
+
+    expect(res.status).toBe(200);
+    expect(body(res).courseId).toBe(courseId);
+  });
+});
