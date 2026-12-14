@@ -209,7 +209,12 @@ npm run dev
 cd ecommerce-server
 npm test
 ```
-60 tests in 2 files, on a separate `prisma/test.db`, no server or `.env` needed.
+70 tests in 3 files, on a separate `prisma/test.db`, no server or `.env` needed.
+`tests/order-cancellation.test.ts` covers the cancellation rule: stock comes back
+when an order that has not shipped is cancelled, a shipped order cannot be
+cancelled at all and its stock is left alone, and a second cancellation is
+refused.
+
 `tests/api.test.ts` covers auth, the public listing, product creation and the
 checkout path including stock rejection. `tests/coverage.test.ts` covers the
 rest: the cart lifecycle (add, update quantity, zero rejected, remove, clear),

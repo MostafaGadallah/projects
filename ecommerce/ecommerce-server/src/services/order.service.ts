@@ -7,6 +7,11 @@ import { notificationService } from './notification.service.js';
 // reachable from any stage that is not terminal.
 const ORDER_STAGES: OrderStatus[] = ['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
 
+// Cancelling puts the reserved stock back. Once a parcel is with the courier
+// that stock has physically left, so a shipped order is not cancellable: a
+// return is a different flow from a cancellation.
+const CANCELLABLE_STAGES: OrderStatus[] = ['PENDING', 'CONFIRMED', 'PROCESSING'];
+
 export interface CreateOrderParams {
   shippingAddress: string;
   city: string;
@@ -191,6 +196,15 @@ export class OrderService {
     // history (and, for a cancellation, break the stock count below).
     if (order.status === 'CANCELLED' || order.status === 'DELIVERED') {
       throw ApiError.conflict(`This order is ${order.status.toLowerCase()} and its status can no longer change`);
+    }
+
+    if (
+      status === 'CANCELLED' &&
+      !CANCELLABLE_STAGES.includes(order.status as OrderStatus)
+    ) {
+      throw ApiError.conflict(
+        `This order is already ${order.status.toLowerCase()} and can no longer be cancelled`
+      );
     }
 
     // Status only moves forward. Without this a shipped order could be pushed
