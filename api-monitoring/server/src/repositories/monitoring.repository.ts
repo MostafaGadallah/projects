@@ -39,6 +39,17 @@ export class MonitoringRepository {
     });
   }
 
+  /**
+   * The check that came just before this one, so a status transition can be
+   * decided from what is stored rather than only from memory.
+   */
+  async findPreviousCheck(endpointId: string, excludeCheckId: string): Promise<MonitoringCheck | null> {
+    return prisma.monitoringCheck.findFirst({
+      where: { endpointId, id: { not: excludeCheckId } },
+      orderBy: [{ checkedAt: 'desc' }, { id: 'desc' }],
+    });
+  }
+
   async countChecksByEndpoint(endpointId: string): Promise<number> {
     return prisma.monitoringCheck.count({
       where: { endpointId },

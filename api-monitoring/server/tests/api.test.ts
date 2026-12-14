@@ -5,7 +5,7 @@ import app from '../src/app';
 import { prisma } from '../src/config/database';
 import { monitoringService } from '../src/services/monitoring.service';
 import { endpointRepository } from '../src/repositories/endpoint.repository';
-import { alertService } from '../src/services/alert.service';
+import { alertService, AlertService } from '../src/services/alert.service';
 
 interface TestResult {
   name: string;
@@ -212,6 +212,37 @@ async function main() {
       const raw = await prisma.alertEvent.findFirst({ where: { endpointId: endpoint.id, type: 'FAILURE' } });
       assert(typeof raw?.metadata === 'string', 'Expected the column to hold a JSON string');
       assert(JSON.parse(raw!.metadata!).statusCode === 500, 'Expected parseable JSON in the column');
+    });
+
+    // Test 10c: a restarted process still knows the last state from the database
+    await runTest('a restarted process reports the recovery instead of repeating the failure', async () => {
+      const endpoint = await prisma.monitoredEndpoint.create({
+        data: { name: 'Restart Probe', url: 'https://example.com/restart', interval: 60 },
+      });
+      const t0 = new Date(Date.now() - 30_000);
+      const t1 = new Date(Date.now() - 20_000);
+      const t2 = new Date(Date.now() - 10_000);
+      await prisma.monitoringCheck.create({
+        data: { endpointId: endpoint.id, responseTime: 120, statusCode: 503, isSuccess: false, errorMessage: 'down', checkedAt: t0 },
+      });
+      const stillDown = await prisma.monitoringCheck.create({
+        data: { endpointId: endpoint.id, responseTime: 130, statusCode: 503, isSuccess: false, errorMessage: 'down', checkedAt: t1 },
+      });
+
+      // A fresh service is what a restart looks like: no in-memory state at all.
+      const afterRestart = new AlertService();
+      await afterRestart.processCheckTransition(endpoint, stillDown);
+      const repeated = await prisma.alertEvent.count({ where: { endpointId: endpoint.id } });
+      assert(repeated === 0, `Expected no alert for a failure that was already known, got ${repeated}`);
+
+      const healthy = await prisma.monitoringCheck.create({
+        data: { endpointId: endpoint.id, responseTime: 80, statusCode: 200, isSuccess: true, checkedAt: t2 },
+      });
+      await afterRestart.processCheckTransition(endpoint, healthy);
+      const recovery = await prisma.alertEvent.findFirst({
+        where: { endpointId: endpoint.id, type: 'RECOVERY' },
+      });
+      assert(Boolean(recovery), 'Expected a RECOVERY alert after a restart');
     });
 
     // Test 11: Update Endpoint

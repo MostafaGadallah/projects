@@ -137,7 +137,9 @@ Open your browser at `http://localhost:5173`.
 
 The suite covers health, endpoint validation and CRUD, SSRF protection, a
 persisted monitoring check, computed analytics, alert pagination and the alert
-state machine. It runs against its own `prisma/test.db` (configured in
+state machine, including a restart: the previous state is read from the stored
+check, so a failure that was already known does not alert twice and a recovery
+after a restart is still reported. It runs against its own `prisma/test.db` (configured in
 `.env.test`), so your development database is never opened or cleared:
 
 ```bash
@@ -163,12 +165,13 @@ Expected output:
   ✓ GET /api/analytics/overview should return system metrics
   ✓ GET /api/alerts should return alert event pagination
   ✓ alert transitions persist a validated type and object metadata
+  ✓ a restarted process reports the recovery instead of repeating the failure
   ✓ PATCH /api/endpoints/:id should update endpoint interval
   ✓ DELETE /api/endpoints/:id should remove endpoint
   ✓ GET /api/endpoints/:id on deleted endpoint should return 404
 
 ========================================
- TEST SUMMARY: 14 PASSED, 0 FAILED
+ TEST SUMMARY: 19 PASSED, 0 FAILED
 ========================================
 ```
 
