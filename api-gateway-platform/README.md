@@ -119,7 +119,7 @@ If you would rather run each piece yourself:
 
 ## Testing & Verification
 
-Run the backend integration suite (72 tests in 3 files, all green, on a
+Run the backend integration suite (75 tests in 4 files, all green, on a
 separate test database, no `.env` needed):
 
 ```bash
@@ -130,6 +130,11 @@ npm test
 `admin-requests.test.ts` covers the admin request listing: real request rows
 rather than aggregate counts, filtering by project and by status, pagination with
 the page size capped, a non-HTTP status refused, and a non-admin caller refused.
+
+`admin-analytics.test.ts` covers the system-wide numbers on the admin portal over
+1200 seeded requests: every figure counts the whole table, so the success and
+error counts add up to the traffic count and the average latency is a real
+average rather than the newest thousand rows, and a developer is refused.
 
 `gateway.test.ts` walks the platform end to end: registration and login, project
 ownership, one-time key reveal, the proxied demo API with and without a key,

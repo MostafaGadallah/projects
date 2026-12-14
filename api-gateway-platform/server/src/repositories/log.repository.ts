@@ -164,41 +164,30 @@ export class LogRepository {
     };
   }
 
+  /**
+   * System-wide numbers for the admin portal. Every figure covers the whole
+   * table: the old version counted all requests for the traffic card but only
+   * walked the newest 1000 rows for the error count and the average latency, so
+   * on any real deployment the cards contradicted each other (errors stopped
+   * growing at 1000 while traffic kept climbing) and the average described a
+   * sample the page never mentioned.
+   */
   async getAdminAnalytics() {
-    const [totalRequests, rateLimitedRequests, logs] = await Promise.all([
+    const successfulWhere = { statusCode: { gte: 200, lt: 400 } };
+
+    const [totalRequests, successfulRequests, rateLimitedRequests, latency] = await Promise.all([
       prisma.apiRequestLog.count(),
+      prisma.apiRequestLog.count({ where: successfulWhere }),
       prisma.apiRequestLog.count({ where: { statusCode: 429 } }),
-      prisma.apiRequestLog.findMany({
-        take: 1000,
-        orderBy: { requestTimestamp: 'desc' },
-        select: {
-          statusCode: true,
-          responseTimeMs: true,
-        },
-      }),
+      prisma.apiRequestLog.aggregate({ _avg: { responseTimeMs: true } }),
     ]);
-
-    let successfulRequests = 0;
-    let errorRequests = 0;
-    let totalLatency = 0;
-
-    for (const log of logs) {
-      totalLatency += log.responseTimeMs;
-      if (log.statusCode >= 200 && log.statusCode < 400) {
-        successfulRequests++;
-      } else {
-        errorRequests++;
-      }
-    }
-
-    const averageLatencyMs = logs.length > 0 ? Math.round(totalLatency / logs.length) : 0;
 
     return {
       totalRequests,
       successfulRequests,
-      errorRequests,
+      errorRequests: totalRequests - successfulRequests,
       rateLimitedRequests,
-      averageLatencyMs,
+      averageLatencyMs: Math.round(latency._avg.responseTimeMs ?? 0),
     };
   }
 }
