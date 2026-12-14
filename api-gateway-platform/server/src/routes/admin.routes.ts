@@ -16,6 +16,8 @@ router.patch('/users/:id/status', validate(updateUserStatusSchema), (req, res, n
 );
 router.get('/projects', (req, res, next) => controller.getProjects(req, res, next));
 router.get('/analytics', (req, res, next) => controller.getGlobalAnalytics(req, res, next));
-router.get('/requests', (req, res, next) => controller.getGlobalAnalytics(req, res, next));
+// This was wired to the analytics handler, so asking for requests answered with
+// aggregate counts and never showed a request.
+router.get('/requests', (req, res, next) => controller.getRecentRequests(req, res, next));
 
 export default router;

@@ -39,6 +39,28 @@ export class AdminController {
     }
   }
 
+  async getRecentRequests(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const page = parsePositiveInt(req.query.page, 1);
+      const limit = parsePositiveInt(req.query.limit, 50, 200);
+      const projectId = typeof req.query.projectId === 'string' ? req.query.projectId : undefined;
+      const status = req.query.status !== undefined ? Number(req.query.status) : undefined;
+
+      if (status !== undefined && (!Number.isInteger(status) || status < 100 || status > 599)) {
+        res.status(400).json({
+          success: false,
+          error: { code: 'VALIDATION_ERROR', message: 'status must be an HTTP status code' },
+        });
+        return;
+      }
+
+      const result = await adminService.getRecentRequests(page, limit, projectId, status);
+      sendSuccess(res, { requests: result.requests }, 200, result.pagination);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getGlobalAnalytics(_req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const analytics = await adminService.getGlobalAnalytics();

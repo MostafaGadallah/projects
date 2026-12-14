@@ -12,6 +12,26 @@ export interface LogFilterParams {
 }
 
 export class LogRepository {
+  /** Recent requests across every project, for the admin portal. */
+  async findRecentLogs(params: { skip: number; take: number; projectId?: string; status?: number }) {
+    const where: any = {};
+    if (params.projectId) where.projectId = params.projectId;
+    if (params.status !== undefined) where.statusCode = params.status;
+
+    const [total, logs] = await Promise.all([
+      prisma.apiRequestLog.count({ where }),
+      prisma.apiRequestLog.findMany({
+        where,
+        orderBy: { requestTimestamp: 'desc' },
+        skip: params.skip,
+        take: params.take,
+        include: { project: { select: { id: true, name: true } } },
+      }),
+    ]);
+
+    return { total, logs };
+  }
+
   async createLog(data: {
     requestId: string;
     projectId: string;

@@ -48,4 +48,18 @@ export class AdminService {
   async getGlobalAnalytics() {
     return this.logRepository.getAdminAnalytics();
   }
+
+  async getRecentRequests(page: number = 1, limit: number = 50, projectId?: string, status?: number) {
+    const skip = (page - 1) * limit;
+    const { total, logs } = await this.logRepository.findRecentLogs({ skip, take: limit, projectId, status });
+    return {
+      requests: logs,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
 }
