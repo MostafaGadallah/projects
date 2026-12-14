@@ -144,8 +144,13 @@ To run full TypeScript typechecking, builds, and automated E2E test suites:
 cd server
 npm run typecheck    # Verifies zero TypeScript errors
 npm run build        # Builds production distribution (dist/)
-npm test             # 50 API tests in 2 files, on a separate prisma/test.db
+npm test             # 55 API tests in 3 files, on a separate prisma/test.db
 ```
+
+`tests/cancellation.test.ts` covers what cancelling an event does to the people
+signed up for it: the active registrations end with it, the attendee list stops
+showing them as registered, and both a fresh registration and a check-in are
+refused afterwards.
 
 The suite needs no `.env` and no server: `tests/api.test.ts` walks the event
 lifecycle from draft to check-in, and `tests/coverage.test.ts` covers the rest of

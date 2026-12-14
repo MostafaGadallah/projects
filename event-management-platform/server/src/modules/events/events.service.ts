@@ -292,6 +292,13 @@ export class EventsService {
         data: { status: 'CANCELLED' },
       });
 
+      // The registrations themselves have to end too. They stayed ACTIVE, so the
+      // attendee list kept showing people as registered for an event that is off.
+      await tx.registration.updateMany({
+        where: { eventId: id, status: 'ACTIVE' },
+        data: { status: 'CANCELLED' },
+      });
+
       await tx.activityLog.create({
         data: {
           eventId: id,
