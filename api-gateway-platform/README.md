@@ -119,7 +119,7 @@ If you would rather run each piece yourself:
 
 ## Testing & Verification
 
-Run the backend integration suite (75 tests in 4 files, all green, on a
+Run the backend integration suite (78 tests in 5 files, all green, on a
 separate test database, no `.env` needed):
 
 ```bash
@@ -135,6 +135,11 @@ the page size capped, a non-HTTP status refused, and a non-admin caller refused.
 1200 seeded requests: every figure counts the whole table, so the success and
 error counts add up to the traffic count and the average latency is a real
 average rather than the newest thousand rows, and a developer is refused.
+
+`rate-limit-policy.test.ts` covers what a policy change does to counters that are
+already running: shortening the window starts a fresh window instead of leaving
+the client blocked for the rest of the old one, the shortened window is then
+enforced, and a raised limit applies inside the window it belongs to.
 
 `gateway.test.ts` walks the platform end to end: registration and login, project
 ownership, one-time key reveal, the proxied demo API with and without a key,

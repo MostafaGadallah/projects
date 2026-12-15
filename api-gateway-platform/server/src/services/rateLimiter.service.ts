@@ -57,7 +57,11 @@ export class RateLimiterService {
     windowSeconds: number
   ): Promise<RateLimitResult> {
     const windowMs = windowSeconds * 1000;
-    const storeKey = `ratelimit:${apiKeyId}`;
+    // The window is part of the key. A counter started under an hour-long window
+    // kept that window after the policy was shortened, so the new setting looked
+    // ignored: a client that had already spent its allowance stayed blocked for
+    // the rest of the old window. A different window is a different counter.
+    const storeKey = `ratelimit:${apiKeyId}:${windowSeconds}`;
 
     const { total, resetTimeMs } = await this.store.increment(storeKey, windowMs);
     const allowed = total <= requestsPerWindow;
