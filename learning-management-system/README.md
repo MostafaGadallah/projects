@@ -118,7 +118,7 @@ The frontend application runs on `http://localhost:5173` and proxies API request
 
 ```bash
 cd server
-npm test        # vitest + supertest, 30 tests
+npm test        # vitest + supertest, 33 tests
 ```
 
 The suite runs against `prisma/test.db`, recreated by a vitest global setup from
@@ -131,7 +131,11 @@ category id, enrollment plus `/enrollments/me`, a quiz created with two
 questions whose options come back as arrays (they are a JSON document in a text
 column), a graded attempt with the answers stored as an object and the passing
 rule applied, the student blocked from creating quizzes, and the admin routes
-refused to a student.
+refused to a student. `tests/hardening.test.ts` covers the edges: a non-numeric
+or negative page on the public course listing answers 422 instead of reaching
+the database as a NaN offset, an unknown role filter on the admin user listing
+answers 422 instead of an empty list, and a real page still comes back with its
+pagination metadata.
 
 ## Verification & Build Commands
 

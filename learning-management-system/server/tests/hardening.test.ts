@@ -46,6 +46,25 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
+describe('public course listing', () => {
+  it('answers 422 for a non-numeric page instead of reaching Prisma with NaN', async () => {
+    const res = await request(app).get('/api/courses?page=abc&limit=abc');
+    expect(res.status).toBe(422);
+  });
+
+  it('answers 422 for a negative page', async () => {
+    const res = await request(app).get('/api/courses?page=-2');
+    expect(res.status).toBe(422);
+  });
+
+  it('still lists courses with a real page', async () => {
+    const res = await request(app).get('/api/courses?page=1&limit=5');
+    expect(res.status).toBe(200);
+    expect(res.body.pagination.page).toBe(1);
+    expect(res.body.pagination.limit).toBe(5);
+  });
+});
+
 describe('admin user listing', () => {
   it('answers 422 for a non-numeric page instead of crashing', async () => {
     const res = await request(app)
