@@ -209,7 +209,12 @@ npm run dev
 cd ecommerce-server
 npm test
 ```
-70 tests in 3 files, on a separate `prisma/test.db`, no server or `.env` needed.
+71 tests in 4 files, on a separate `prisma/test.db`, no server or `.env` needed.
+`tests/checkout-stock.test.ts` covers the last unit of a product: checkout takes
+the stock inside the transaction with a conditional update, so a cart that was
+filled before the unit sold is refused instead of creating a second order and
+pushing the stock below zero.
+
 `tests/order-cancellation.test.ts` covers the cancellation rule: stock comes back
 when an order that has not shipped is cancelled, a shipped order cannot be
 cancelled at all and its stock is left alone, and a second cancellation is

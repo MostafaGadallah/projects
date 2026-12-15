@@ -62,6 +62,24 @@ export class OrderService {
     }`;
 
     const order = await prisma.$transaction(async (tx) => {
+      // Stock is taken inside the transaction with a conditional update. The
+      // check above only reads: two checkouts started at the same moment both
+      // passed it for the last unit, and both decremented, leaving the product
+      // at -1 and two customers owning one item. The update below only matches
+      // while enough stock is left, so the loser of that race is refused.
+      for (const item of cart.items) {
+        const reserved = await tx.product.updateMany({
+          where: { id: item.productId, stock: { gte: item.quantity } },
+          data: { stock: { decrement: item.quantity } },
+        });
+
+        if (reserved.count === 0) {
+          throw ApiError.badRequest(
+            `Insufficient stock for "${item.product.name}". Please refresh your cart.`
+          );
+        }
+      }
+
       const createdOrder = await tx.order.create({
         data: {
           userId,
@@ -86,17 +104,6 @@ export class OrderService {
           },
         },
       });
-
-      for (const item of cart.items) {
-        await tx.product.update({
-          where: { id: item.productId },
-          data: {
-            stock: {
-              decrement: item.quantity,
-            },
-          },
-        });
-      }
 
       await tx.cartItem.deleteMany({
         where: { cartId: cart.id },
