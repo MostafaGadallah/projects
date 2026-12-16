@@ -139,7 +139,9 @@ The suite covers health, endpoint validation and CRUD, SSRF protection, a
 persisted monitoring check, computed analytics, alert pagination and the alert
 state machine, including a restart: the previous state is read from the stored
 check, so a failure that was already known does not alert twice and a recovery
-after a restart is still reported. It runs against its own `prisma/test.db` (configured in
+after a restart is still reported. A failed check records the time the request
+took, not the backoff sleep between its retries, so a failure does not read as
+half a second of latency on the dashboard. It runs against its own `prisma/test.db` (configured in
 `.env.test`), so your development database is never opened or cleared:
 
 ```bash
@@ -166,12 +168,13 @@ Expected output:
   ✓ GET /api/alerts should return alert event pagination
   ✓ alert transitions persist a validated type and object metadata
   ✓ a restarted process reports the recovery instead of repeating the failure
+  ✓ a failed check does not count the retry backoff as latency
   ✓ PATCH /api/endpoints/:id should update endpoint interval
   ✓ DELETE /api/endpoints/:id should remove endpoint
   ✓ GET /api/endpoints/:id on deleted endpoint should return 404
 
 ========================================
- TEST SUMMARY: 19 PASSED, 0 FAILED
+ TEST SUMMARY: 20 PASSED, 0 FAILED
 ========================================
 ```
 

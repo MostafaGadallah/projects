@@ -22,15 +22,21 @@ export class MonitoringService {
   }
 
   async checkEndpoint(endpoint: MonitoredEndpoint): Promise<MonitoringCheck> {
-    const startTime = performance.now();
     let statusCode: number | null = null;
     let isSuccess = false;
     let errorMessage: string | null = null;
     let attempts = 0;
     const maxAttempts = 1 + env.MONITOR_RETRY_COUNT;
 
+    // The recorded latency is the time the request took, not the time the whole
+    // retry sequence took: the backoff sleep between attempts is not latency, and
+    // counting it made every failed check look hundreds of milliseconds slower
+    // than it was and dragged the dashboard averages with it.
+    let responseTime = 0;
+
     while (attempts < maxAttempts) {
       attempts++;
+      const attemptStart = performance.now();
       try {
         const response = await this.executeHttpRequest(endpoint.url);
         statusCode = response.status;
@@ -63,14 +69,13 @@ export class MonitoringService {
         }
       }
 
+      responseTime = Math.round(performance.now() - attemptStart);
+
       // If attempt failed and retries remain, wait 500ms before retry
       if (!isSuccess && attempts < maxAttempts) {
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
     }
-
-    const endTime = performance.now();
-    const responseTime = Math.round(endTime - startTime);
 
     if (errorMessage && errorMessage.length > 255) {
       errorMessage = errorMessage.substring(0, 255);

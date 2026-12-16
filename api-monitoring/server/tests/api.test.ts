@@ -1,5 +1,6 @@
 import './load-test-env';
 
+import http from 'http';
 import request from 'supertest';
 import app from '../src/app';
 import { prisma } from '../src/config/database';
@@ -212,6 +213,37 @@ async function main() {
       const raw = await prisma.alertEvent.findFirst({ where: { endpointId: endpoint.id, type: 'FAILURE' } });
       assert(typeof raw?.metadata === 'string', 'Expected the column to hold a JSON string');
       assert(JSON.parse(raw!.metadata!).statusCode === 500, 'Expected parseable JSON in the column');
+    });
+
+    // Test 10d: a failed check records the request time, not the retry backoff
+    await runTest('a failed check does not count the retry backoff as latency', async () => {
+      const failing = http.createServer((_req, res) => {
+        res.statusCode = 500;
+        res.end('nope');
+      });
+      await new Promise<void>((resolve) => failing.listen(0, '127.0.0.1', () => resolve()));
+      const port = (failing.address() as { port: number }).port;
+
+      try {
+        // Created straight through the repository: the API refuses a localhost URL
+        // on purpose (SSRF guard), and this test needs a local target.
+        const endpoint = await prisma.monitoredEndpoint.create({
+          data: { name: 'Slow Failure Probe', url: `http://127.0.0.1:${port}/fail`, interval: 60 },
+        });
+
+        const check = await monitoringService.checkEndpoint(endpoint);
+
+        assert(check.isSuccess === false, 'Expected the check to fail');
+        assert(check.statusCode === 500, `Expected status 500, got ${check.statusCode}`);
+        // One retry means a 500ms sleep before the second attempt. The request
+        // itself answers at once, so the recorded latency must stay well under it.
+        assert(
+          check.responseTime < 400,
+          `Expected the request time without the retry sleep, got ${check.responseTime}ms`
+        );
+      } finally {
+        await new Promise<void>((resolve) => failing.close(() => resolve()));
+      }
     });
 
     // Test 10c: a restarted process still knows the last state from the database
