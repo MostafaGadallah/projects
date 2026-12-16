@@ -56,6 +56,15 @@ npm start
 the API base URL at the server from the app's config before running against a
 local backend.
 
+```bash
+npm run typecheck
+```
+
+The app typechecks on a fresh clone. One web-only component imports a CSS module
+(`src/components/animated-icon.web.tsx`), and the declaration for that import is
+checked in at `src/types/css-modules.d.ts`; without it `tsc` failed with TS2307
+until Expo generated its own types on first start.
+
 ## API surface
 
 Everything is mounted under `/api`: `/auth` (register, login, me), `/profile`, `/courses`, `/assignments`, `/exams`,
