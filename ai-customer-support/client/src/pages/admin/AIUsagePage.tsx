@@ -37,7 +37,7 @@ export const AIUsagePage: React.FC = () => {
   }
 
   if (error || !stats) {
-    return <div className="card" style={{ color: "#ef4444" }}>{error || "Failed to load AI usage telemetry."}</div>;
+    return <div className="card" style={{ color: "#c53030" }}>{error || "Failed to load AI usage telemetry."}</div>;
   }
 
   const { summary, recentInteractions } = stats;
@@ -187,7 +187,7 @@ export const AIUsagePage: React.FC = () => {
                           YES
                         </span>
                       ) : (
-                        <span style={{ color: "#94a3b8", fontSize: "0.8125rem" }}>NO</span>
+                        <span style={{ color: "#64748b", fontSize: "0.8125rem" }}>NO</span>
                       )}
                     </td>
                     <td style={{ fontSize: "0.8125rem", color: "#64748b" }}>

@@ -48,7 +48,7 @@ export const AdminDashboard: React.FC = () => {
 
   if (error || !analytics) {
     return (
-      <div className="card" style={{ color: "#ef4444" }}>
+      <div className="card" style={{ color: "#c53030" }}>
         {error || "Failed to load system analytics."}
       </div>
     );

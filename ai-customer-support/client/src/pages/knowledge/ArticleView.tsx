@@ -44,7 +44,7 @@ export const ArticleView: React.FC = () => {
         <Link to="/knowledge" className="btn btn-secondary btn-sm" style={{ marginBottom: "1rem" }}>
           <ArrowLeft size={16} /> Back to Knowledge Base
         </Link>
-        <div className="card" style={{ color: "#ef4444", padding: "1.5rem" }}>
+        <div className="card" style={{ color: "#c53030", padding: "1.5rem" }}>
           {error || "Article not found or restricted."}
         </div>
       </div>

@@ -176,7 +176,7 @@ export const AgentTicketWorkspace: React.FC = () => {
         <Link to="/agent/tickets" className="btn btn-secondary btn-sm" style={{ marginBottom: "1rem" }}>
           <ArrowLeft size={16} /> Back to Queue
         </Link>
-        <div className="card" style={{ color: "#ef4444", padding: "1.5rem" }}>
+        <div className="card" style={{ color: "#c53030", padding: "1.5rem" }}>
           {error || "Ticket not found."}
         </div>
       </div>
@@ -321,7 +321,7 @@ export const AgentTicketWorkspace: React.FC = () => {
                 <div style={{ display: "flex", alignItems: "center", gap: "0.375rem", fontSize: "0.75rem", color: "#64748b", marginBottom: "0.25rem" }}>
                   {isAI ? (
                     <>
-                      <Bot size={14} color="#0284c7" /> <strong style={{ color: "#0284c7" }}>AI Support Bot</strong>
+                      <Bot size={14} color="#0369a1" /> <strong style={{ color: "#0369a1" }}>AI Support Bot</strong>
                     </>
                   ) : (
                     <>

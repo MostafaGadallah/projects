@@ -149,7 +149,7 @@ export const CustomerDashboard: React.FC = () => {
         </div>
 
         {error && (
-          <div style={{ color: "#ef4444", padding: "1rem", backgroundColor: "#fee2e2", borderRadius: "8px" }}>
+          <div style={{ color: "#c53030", padding: "1rem", backgroundColor: "#fee2e2", borderRadius: "8px" }}>
             {error}
           </div>
         )}
