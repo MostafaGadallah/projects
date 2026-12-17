@@ -123,7 +123,7 @@ export const StatisticsScreen: React.FC<TabScreenProps<'Statistics'>> = ({ navig
           value={formatCurrency(avgExpense)}
           subtitle="Per transaction"
           icon="calculator-outline"
-          iconColor={theme.colors.primary}
+          iconColor={theme.colors.primaryText}
         />
         <StatCard
           title="Transactions"
