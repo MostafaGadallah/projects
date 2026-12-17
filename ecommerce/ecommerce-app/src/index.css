@@ -65,6 +65,14 @@ button, input, select, textarea {
   font-size: inherit;
 }
 
+/* Tailwind preflight is not loaded here, so an unstyled button keeps the browser's light ButtonFace background. */
+button {
+  background-color: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
 /* Layout Utilities */
 .app-container {
   display: flex;
