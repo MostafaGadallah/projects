@@ -9,7 +9,7 @@ dotenv.config();
 const isProduction = process.env.NODE_ENV === 'production';
 
 const envSchema = z.object({
-  PORT: z.string().default('5000').transform((val) => parseInt(val, 10)),
+  PORT: z.string().default('5107').transform((val) => parseInt(val, 10)),
   DATABASE_URL: isProduction
     ? z.string().min(1, 'DATABASE_URL is required in production')
     : z.string().min(1).default('file:./dev.db'),

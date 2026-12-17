@@ -81,7 +81,7 @@ npx prisma db push     # optional: npm run dev does this
 npm run build
 npm start
 ```
-The server will start listening on `http://localhost:5000`.
+The server will start listening on `http://localhost:5110`.
 
 ### 2. Frontend Setup
 ```bash
@@ -98,7 +98,7 @@ The client app will be accessible at `http://localhost:5173`.
 
 ### Backend (`server/.env`)
 ```env
-PORT=5000
+PORT=5110
 NODE_ENV=development
 DATABASE_URL="file:./dev.db" # or postgresql://postgres:postgres@localhost:5432/job_tracker?schema=public
 JWT_SECRET="dev_super_secret_jwt_key_job_tracker_2026_change_in_prod"
@@ -107,7 +107,7 @@ JWT_EXPIRES_IN="7d"
 
 ### Frontend (`client/.env`)
 ```env
-VITE_API_URL=http://localhost:5000/api
+VITE_API_URL=http://localhost:5110/api
 ```
 
 ---

@@ -98,7 +98,7 @@ cp .env.example server/.env
 
 Fill in your configuration:
 ```env
-PORT=5000
+PORT=5102
 NODE_ENV=development
 CLIENT_URL=http://localhost:5173
 

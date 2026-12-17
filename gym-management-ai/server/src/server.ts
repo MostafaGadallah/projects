@@ -4,6 +4,7 @@ import { getEnv } from './config/env.js';
 import { logger } from './infrastructure/logger/index.js';
 import { disconnectPrisma } from './infrastructure/database/prisma.js';
 import { disconnectRedis } from './infrastructure/redis/client.js';
+import { listenServerWithFallback } from './utils/listen';
 
 // Validate environment variables before doing anything else
 const env = getEnv();
@@ -15,14 +16,14 @@ const httpServer = createServer(app);
 // const io = new Server(httpServer, { ... });
 
 // --- Start Server ---
-httpServer.listen(env.PORT, () => {
+listenServerWithFallback(httpServer, env.PORT, (port) => {
   logger.info(
     {
-      port: env.PORT,
+      port: port,
       env: env.NODE_ENV,
       pid: process.pid,
     },
-    `🏋️ Gym Management API running on port ${env.PORT}`
+    `🏋️ Gym Management API running on port ${port}`
   );
 });
 

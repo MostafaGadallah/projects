@@ -98,7 +98,7 @@ event-management-platform/
     │   ├── App.tsx               # App routing configuration
     │   └── main.tsx
     ├── package.json
-    └── vite.config.ts            # Proxy setup for http://localhost:5000
+    └── vite.config.ts            # Proxy setup for http://localhost:5108
 ```
 
 ---
@@ -119,7 +119,7 @@ npx prisma db push     # optional: npm run dev does this
 npm run dev
 ```
 
-The Express API server starts at `http://localhost:5000`. Health check: `http://localhost:5000/api/health`.
+The Express API server starts at `http://localhost:5108`. Health check: `http://localhost:5108/api/health`.
 
 ### 2. Frontend Setup & Client Start
 

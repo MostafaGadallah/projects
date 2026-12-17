@@ -8,7 +8,7 @@ Express 5 + TypeScript + Prisma, SQLite by default.
 ```bash
 npm install
 npm run db:setup     # prisma generate + prisma db push, creates prisma/dev.db
-npm run dev          # http://localhost:5000
+npm run dev          # http://localhost:5114
 ```
 
 No database server, Docker or hosted service: the schema ships with SQLite and

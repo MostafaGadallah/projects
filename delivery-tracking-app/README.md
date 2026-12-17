@@ -72,7 +72,7 @@ npx prisma db push     # optional: npm run dev does this
 npm run dev
 ```
 
-The REST API will run on `http://localhost:5000`.
+The REST API will run on `http://localhost:5106`.
 
 Public signup creates customers and drivers only. The first administrator is
 created from the command line:

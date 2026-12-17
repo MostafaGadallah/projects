@@ -4,7 +4,7 @@ import { z } from "zod";
 dotenv.config();
 
 const envSchema = z.object({
-  PORT: z.string().default("5000"),
+  PORT: z.string().default("5101"),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   DATABASE_URL: z.string().default("file:./dev.db"),
   JWT_SECRET: z.string().default("default-development-jwt-secret-do-not-use-in-prod"),

@@ -7,7 +7,7 @@ dotenv.config();
 const envSchema = z.object({
   PORT: z
     .string()
-    .default('5000')
+    .default('5104')
     .transform((val) => parseInt(val, 10))
     .pipe(z.number().positive().max(65535)),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),

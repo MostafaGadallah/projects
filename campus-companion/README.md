@@ -14,10 +14,10 @@ npm install
 cp .env.example .env      # then fill in DATABASE_URL and JWT_SECRET
 npx prisma db init --db "$DATABASE_URL"   # first time: build the schema in that database
 npx prisma db sign                        # mark it as matching the contract
-npm run dev                               # tsx watch, http://localhost:5000
+npm run dev                               # tsx watch, http://localhost:5105
 ```
 
-Health check: `http://localhost:5000/api/health`. After editing the contract,
+Health check: `http://localhost:5105/api/health`. After editing the contract,
 `npx prisma migration plan` writes the migration and `npx prisma db migrate
 --db "$DATABASE_URL"` applies it; `npm run contract:emit` regenerates the
 client types. These are the Prisma ORM 8 commands (`prisma-8.md` has the

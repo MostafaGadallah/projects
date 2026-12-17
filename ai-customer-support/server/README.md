@@ -54,7 +54,7 @@ Repository Layer (Prisma ORM & SQLite/PostgreSQL Database)
 Copy `.env.example` to `.env`:
 
 ```env
-PORT=5000
+PORT=5101
 NODE_ENV=development
 DATABASE_URL="file:./dev.db"
 JWT_SECRET="super-secret-jwt-key-change-in-production-2026"
@@ -91,7 +91,7 @@ npm run db:seed
 npm run dev
 ```
 
-Server runs on: `http://localhost:5000`
+Server runs on: `http://localhost:5101`
 
 ---
 

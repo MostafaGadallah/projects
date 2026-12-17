@@ -15,7 +15,7 @@ This project is a full-featured, enterprise-ready E-commerce application featuri
 
 ```bash
 npm run setup     # installs both apps, creates the server .env, pushes the schema, seeds 15 products
-npm run dev:all   # API on :5000 and storefront on :5173, one terminal
+npm run dev:all   # API on :5107 and storefront on :5173, one terminal
 ```
 
 Seeded accounts:
@@ -185,7 +185,7 @@ npm install
 
 ### Backend Configuration (`ecommerce-server/.env`)
 ```env
-PORT=5000
+PORT=5107
 DATABASE_URL="file:./dev.db"
 JWT_SECRET="production-super-secret-jwt-key-2026-ecommerce"
 CLIENT_URL="http://localhost:5173"
@@ -201,8 +201,8 @@ NODE_ENV="development"
 cd ecommerce-server
 npm run dev
 ```
-*Backend API runs at: `http://localhost:5000`*  
-*Health Check: `http://localhost:5000/api/health`*
+*Backend API runs at: `http://localhost:5107`*  
+*Health Check: `http://localhost:5107/api/health`*
 
 ### Run the tests
 ```bash

@@ -1,12 +1,13 @@
 import app from './app';
 import { config } from './config/env';
+import { listenWithFallback } from './utils/listen';
 
-const server = app.listen(config.port, "0.0.0.0" , () => {
+const server = listenWithFallback(app, config.port, (port) => {
   console.log(`=================================`);
   console.log(`🚀 Campus Companion Server Started`);
-  console.log(`📡 Listening on Port: ${config.port}`);
+  console.log(`📡 Listening on Port: ${port}`);
   console.log(`🌍 Environment: ${config.nodeEnv}`);
-  console.log(`🔗 Health Check: http://localhost:${config.port}/api/health`);
+  console.log(`🔗 Health Check: http://localhost:${port}/api/health`);
   console.log(`=================================`);
 });
 

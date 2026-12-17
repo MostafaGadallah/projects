@@ -8,7 +8,7 @@ const isProdEnv = process.env.NODE_ENV === 'production';
 const envSchema = z.object({
   // Environment
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  PORT: z.coerce.number().int().positive().default(3000),
+  PORT: z.coerce.number().int().positive().default(5109),
 
   // Database
   // SQLite by default: no database server to install or run.

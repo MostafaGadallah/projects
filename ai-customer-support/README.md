@@ -58,7 +58,7 @@ npm run db:push
 npm run db:seed
 npm run dev
 ```
-Backend runs on `http://localhost:5000`.
+Backend runs on `http://localhost:5101`.
 
 ### 2. Frontend Setup (`client/`)
 ```bash

@@ -122,7 +122,7 @@ realtime-chat/
 ## Environment Variables (`server/.env`)
 
 ```env
-PORT=5000
+PORT=5112
 NODE_ENV=development
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/realtime_chat?schema=public"
 JWT_SECRET="super-secret-jwt-key-change-this-in-production-12345"
@@ -144,7 +144,7 @@ npm run prisma:push
 npm run dev
 ```
 
-Server and Socket.IO will listen on `http://localhost:5000`.
+Server and Socket.IO will listen on `http://localhost:5112`.
 
 ### 2. Mobile Client Setup
 
@@ -154,7 +154,7 @@ npm install
 npm run start
 ```
 
-When testing on a physical mobile device, update `mobile/src/constants/api.ts` with your computer's local LAN IP (e.g. `http://192.168.1.50:5000/api`).
+When testing on a physical mobile device, update `mobile/src/constants/api.ts` with your computer's local LAN IP (e.g. `http://192.168.1.50:5112/api`).
 
 ---
 

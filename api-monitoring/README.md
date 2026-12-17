@@ -96,7 +96,7 @@ monitoring settings; copy the example to change the port, the timeouts, the
 retry count or the database URL:
 
 ```env
-PORT=5000
+PORT=5104
 NODE_ENV=development
 DATABASE_URL="file:./dev.db"
 MONITOR_RETRY_COUNT=1

@@ -95,7 +95,7 @@ api-gateway-platform/
 
 ```bash
 npm run setup     # installs server + client, creates server/.env, applies the schema, seeds demo data
-npm run dev:all   # runs the API on :5000 and the portal on :3000 together
+npm run dev:all   # runs the API on :5103 and the portal on :3000 together
 ```
 
 Open `http://localhost:3000` and sign in with a seeded account:
@@ -185,7 +185,7 @@ cd client && npm run build
 ## Example Gateway Request via cURL
 
 ```bash
-curl -X GET http://localhost:5000/gateway/YOUR_PROJECT_ID/demo-api/products \
+curl -X GET http://localhost:5103/gateway/YOUR_PROJECT_ID/demo-api/products \
   -H "X-API-Key: sk_live_your_api_key_here"
 ```
 

@@ -3,9 +3,10 @@ import { env } from "./config/env";
 import { logger } from "./utils/logger";
 import { prisma } from "./config/prisma";
 import { initRealtime } from "./realtime/support";
+import { listenWithFallback } from './utils/listen';
 
-const server = app.listen(env.PORT, () => {
-  logger.info(`Server running on http://localhost:${env.PORT} [${env.NODE_ENV}]`);
+const server = listenWithFallback(app, env.PORT, (port) => {
+  logger.info(`Server running on http://localhost:${port} [${env.NODE_ENV}]`);
   logger.info(`Active AI Provider: ${env.AI_PROVIDER}`);
 });
 
