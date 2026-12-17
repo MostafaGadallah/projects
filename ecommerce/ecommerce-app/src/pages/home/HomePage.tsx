@@ -95,7 +95,7 @@ export const HomePage: React.FC = () => {
         <section>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
             <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-text)' }}>Shop by Category</h3>
-            <Link to="/products" style={{ fontSize: '0.875rem', color: 'var(--color-primary)', fontWeight: 600 }}>
+            <Link to="/products" style={{ fontSize: '0.875rem', color: 'var(--color-link)', fontWeight: 600 }}>
               View All →
             </Link>
           </div>
@@ -108,7 +108,7 @@ export const HomePage: React.FC = () => {
                 className="card card-hover"
                 style={{ padding: '1.25rem 1rem', textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '0.5rem' }}
               >
-                <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', backgroundColor: 'var(--color-primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
+                <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', backgroundColor: 'var(--color-primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-link)' }}>
                   <Package style={{ width: '1.25rem', height: '1.25rem' }} />
                 </div>
                 <span style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--color-text)' }}>{cat.name}</span>

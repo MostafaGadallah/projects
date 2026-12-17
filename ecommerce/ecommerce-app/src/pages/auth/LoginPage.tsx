@@ -96,7 +96,7 @@ export const LoginPage: React.FC = () => {
 
         <div style={{ borderTop: '1px solid var(--color-border)', marginTop: '1.75rem', paddingTop: '1.25rem', textAlign: 'center', fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>
           Don't have an account?{' '}
-          <Link to="/register" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
+          <Link to="/register" style={{ color: 'var(--color-link)', fontWeight: 600 }}>
             Create an account
           </Link>
         </div>

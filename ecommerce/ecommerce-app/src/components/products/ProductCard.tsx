@@ -86,7 +86,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
         <div style={{ marginTop: 'auto', paddingTop: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <span style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-primary)' }}>
+            <span style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-link)' }}>
               {formatCurrency(product.price)}
             </span>
             <div style={{ fontSize: '0.75rem', color: isOutOfStock ? 'var(--color-danger)' : 'var(--color-success)', fontWeight: 500 }}>

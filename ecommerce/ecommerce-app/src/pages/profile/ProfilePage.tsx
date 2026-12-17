@@ -16,7 +16,7 @@ export const ProfilePage: React.FC = () => {
 
       <div className="card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', borderBottom: '1px solid var(--color-border)', paddingBottom: '1.5rem' }}>
-          <div style={{ width: '4rem', height: '4rem', borderRadius: '50%', backgroundColor: 'var(--color-primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-primary)' }}>
+          <div style={{ width: '4rem', height: '4rem', borderRadius: '50%', backgroundColor: 'var(--color-primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-link)' }}>
             <UserIcon style={{ width: '2rem', height: '2rem' }} />
           </div>
           <div>
@@ -29,7 +29,7 @@ export const ProfilePage: React.FC = () => {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.9375rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--color-text-muted)' }}>
-            <Mail style={{ width: '1.125rem', height: '1.125rem', color: 'var(--color-primary)' }} />
+            <Mail style={{ width: '1.125rem', height: '1.125rem', color: 'var(--color-link)' }} />
             <span>Email: <strong style={{ color: 'var(--color-text)' }}>{user.email}</strong></span>
           </div>
 

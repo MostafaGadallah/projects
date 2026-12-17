@@ -150,7 +150,7 @@ export const Navbar: React.FC = () => {
               whiteSpace: 'nowrap',
             }}
           >
-            APEX<span style={{ color: 'var(--color-primary)' }}>STORE</span>
+            APEX<span style={{ color: 'var(--color-link)' }}>STORE</span>
           </span>
         </Link>
 
