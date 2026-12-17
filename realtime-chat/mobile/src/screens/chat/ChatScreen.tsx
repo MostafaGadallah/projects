@@ -308,10 +308,12 @@ const styles = StyleSheet.create({
     borderBottomColor: '#1E293B',
   },
   backBtn: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingRight: 12,
   },
   backBtnText: {
-    color: '#6366F1',
+    color: '#A5B4FC',
     fontSize: 16,
     fontWeight: '600',
   },
@@ -347,7 +349,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   myBubble: {
-    backgroundColor: '#6366F1',
+    backgroundColor: '#4F46E5',
     borderBottomRightRadius: 4,
     marginLeft: 'auto',
   },
@@ -356,7 +358,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 4,
   },
   senderName: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: '#94A3B8',
     marginBottom: 2,
@@ -373,12 +375,12 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   timestamp: {
-    fontSize: 10,
-    color: 'rgba(248, 250, 252, 0.6)',
+    fontSize: 12,
+    color: 'rgba(248, 250, 252, 0.82)',
   },
   readStatus: {
-    fontSize: 10,
-    color: '#A5B4FC',
+    fontSize: 12,
+    color: '#E0E7FF',
     marginLeft: 6,
     fontWeight: '500',
   },
@@ -414,8 +416,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   sendBtn: {
-    backgroundColor: '#6366F1',
-    borderRadius: 20,
+    backgroundColor: '#4F46E5',
+    borderRadius: 22,
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: 18,
     paddingVertical: 10,
     marginLeft: 10,

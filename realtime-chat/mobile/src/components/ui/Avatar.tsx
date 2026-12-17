@@ -29,7 +29,7 @@ export const Avatar: React.FC<AvatarProps> = ({ name, url, size = 44 }) => {
 
   return (
     <View style={[styles.placeholder, avatarStyle]}>
-      <Text style={[styles.initials, { fontSize: size * 0.4 }]}>{initials}</Text>
+      <Text style={[styles.initials, { fontSize: Math.max(12, size * 0.4) }]}>{initials}</Text>
     </View>
   );
 };
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#334155',
   },
   placeholder: {
-    backgroundColor: '#6366F1',
+    backgroundColor: '#4F46E5',
     justifyContent: 'center',
     alignItems: 'center',
   },

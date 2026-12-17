@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     paddingRight: 12,
   },
   backBtnText: {
-    color: '#6366F1',
+    color: '#A5B4FC',
     fontSize: 16,
     fontWeight: '600',
   },
