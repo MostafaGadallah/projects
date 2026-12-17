@@ -78,7 +78,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="text-base font-bold tracking-tight text-white leading-none">
                   {APP_NAME}
                 </span>
-                <span className="text-[10px] uppercase font-semibold tracking-wider text-blue-400 mt-1">
+                <span className="text-xs uppercase font-semibold tracking-wider text-blue-400 mt-1">
                   Enterprise
                 </span>
               </div>
@@ -91,7 +91,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             size="sm"
             onClick={onToggleCollapse}
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden lg:flex w-7 h-7 p-0 text-slate-400 hover:text-white hover:bg-slate-800 rounded-md"
+            className="hidden lg:flex w-11 h-11 p-0 text-slate-400 hover:text-white hover:bg-slate-800 rounded-md"
           >
             {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </Button>
@@ -102,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Main Navigation */}
           <div className="flex flex-col gap-1">
             {!isCollapsed && (
-              <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              <span className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
                 Main Menu
               </span>
             )}
@@ -139,10 +139,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {!isCollapsed && (
             <div className="flex flex-col gap-1 pt-2 border-t border-slate-800/60">
               <div className="px-3 flex items-center justify-between mb-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Recent Projects
                 </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
                   {RECENT_PROJECTS_MOCK.length}
                 </span>
               </div>
@@ -157,7 +157,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <span className="w-2 h-2 rounded-full bg-indigo-400 shrink-0" />
                     <span className="truncate">{project.name}</span>
                   </div>
-                  <span className="text-[10px] text-slate-500 uppercase font-mono">{project.key}</span>
+                  <span className="text-xs text-slate-500 uppercase font-mono">{project.key}</span>
                 </NavLink>
               ))}
             </div>
@@ -170,7 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <Sparkles className="w-4 h-4" />
                 <span>Enterprise Workspace</span>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-400 leading-relaxed">
                 Project management & interactive Kanban board view engine active.
               </p>
             </div>
@@ -191,7 +191,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="text-xs font-semibold text-white truncate leading-tight">
                   {userName}
                 </span>
-                <span className="text-[11px] text-slate-400 truncate">
+                <span className="text-xs text-slate-400 truncate">
                   {userEmail}
                 </span>
               </div>
@@ -208,7 +208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={logout}
                 title="Log out"
                 aria-label="Log out"
-                className="w-7 h-7 p-0 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-md"
+                className="w-11 h-11 p-0 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-md"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </Button>

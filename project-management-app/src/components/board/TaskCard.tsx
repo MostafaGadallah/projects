@@ -74,7 +74,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
           {task.labelIds.map((label) => (
             <span
               key={label}
-              className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+              className="px-1.5 py-0.5 text-xs font-medium rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
             >
               {label}
             </span>
@@ -120,7 +120,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
       )}
 
       {/* Bottom Footer Details */}
-      <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400">
+      <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400">
         {daysInfo ? (
           <span
             className={`flex items-center gap-1 font-medium ${

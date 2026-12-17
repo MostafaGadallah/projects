@@ -53,7 +53,7 @@ export const Column: React.FC<ColumnProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className="w-80 shrink-0 flex flex-col max-h-full rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 shadow-xs overflow-hidden"
+      className="w-[85vw] sm:w-80 shrink-0 flex flex-col max-h-full rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 shadow-xs overflow-hidden"
     >
       <ColumnHeader
         column={column}

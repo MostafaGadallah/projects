@@ -126,7 +126,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
         {activeTab === 'details' && (
           <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300">
             <div>
-              <h5 className="font-semibold text-slate-900 dark:text-slate-100 mb-1 uppercase text-[10px] tracking-wider text-slate-400">
+              <h5 className="font-semibold text-slate-900 dark:text-slate-100 mb-1 uppercase text-xs tracking-wider text-slate-400">
                 Description
               </h5>
               <p className="whitespace-pre-wrap leading-relaxed bg-slate-50 dark:bg-slate-900 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
@@ -136,7 +136,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <h5 className="font-semibold text-slate-900 dark:text-slate-100 mb-1 uppercase text-[10px] tracking-wider text-slate-400">
+                <h5 className="font-semibold text-slate-900 dark:text-slate-100 mb-1 uppercase text-xs tracking-wider text-slate-400">
                   Due Date
                 </h5>
                 {daysInfo ? (
@@ -144,7 +144,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
                     <Clock className="w-4 h-4 text-slate-400" />
                     <span>{formatDate(task.dueDate || '')}</span>
                     <span
-                      className={`text-[11px] ${
+                      className={`text-xs ${
                         daysInfo.isOverdue ? 'text-red-600 font-semibold' : 'text-slate-500'
                       }`}
                     >
@@ -157,7 +157,7 @@ export const TaskDetailsModal: React.FC<TaskDetailsModalProps> = ({
               </div>
 
               <div>
-                <h5 className="font-semibold text-slate-900 dark:text-slate-100 mb-1 uppercase text-[10px] tracking-wider text-slate-400">
+                <h5 className="font-semibold text-slate-900 dark:text-slate-100 mb-1 uppercase text-xs tracking-wider text-slate-400">
                   Labels
                 </h5>
                 <div className="flex flex-wrap gap-1.5">

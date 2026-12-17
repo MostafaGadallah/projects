@@ -86,7 +86,7 @@ export const TaskComments: React.FC<TaskCommentsProps> = ({ taskId, onCommentsCo
                   {comment.userName}
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-xs text-slate-400">
                     {formatDate(comment.createdAt)}
                   </span>
                   <button

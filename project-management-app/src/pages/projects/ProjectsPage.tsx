@@ -181,7 +181,7 @@ export const ProjectsPage: React.FC = () => {
                           setIsModalOpen(true);
                         }}
                         aria-label="Edit project"
-                        className="w-7 h-7 p-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-md"
+                        className="w-11 h-11 p-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-md"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </Button>
@@ -193,7 +193,7 @@ export const ProjectsPage: React.FC = () => {
                           setDeletingProject(project);
                         }}
                         aria-label="Delete project"
-                        className="w-7 h-7 p-0 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-md"
+                        className="w-11 h-11 p-0 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-md"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>
@@ -211,7 +211,7 @@ export const ProjectsPage: React.FC = () => {
                 {/* Progress Bar & Meta */}
                 <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800/80">
                   <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <div className="flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
                       <span>Task Resolution</span>
                       <span>{project.progressPercentage}%</span>
                     </div>
@@ -224,7 +224,7 @@ export const ProjectsPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-xs text-slate-400">
                       Updated {formatDate(project.updatedAt)}
                     </span>
                     <Link to={ROUTES.PROJECT_DETAIL(project.id)}>
