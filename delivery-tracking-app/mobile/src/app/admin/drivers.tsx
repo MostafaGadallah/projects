@@ -94,7 +94,7 @@ export default function AdminDriverManagementScreen() {
               <View style={styles.driverCard}>
                 <View style={styles.cardHeader}>
                   <View style={styles.driverNameBox}>
-                    <Text style={styles.driverName}>👤 {item.name}</Text>
+                    <Text style={styles.driverName}>{item.name}</Text>
                     <Text style={styles.driverEmail}>{item.email}</Text>
                   </View>
                   <View style={[styles.statusBadge, isActive ? styles.badgeActive : styles.badgeInactive]}>
@@ -114,12 +114,36 @@ export default function AdminDriverManagementScreen() {
                 </View>
 
                 <View style={styles.actionRow}>
-                  <SecondaryButton
-                    title={isActive ? 'Deactivate Account' : 'Activate Account'}
-                    onPress={() => handleToggleStatus(item.id, item.status)}
-                    loading={togglingId === item.id}
-                    style={{ flex: 1 }}
-                  />
+                  <TouchableOpacity
+                    style={[styles.actionButton, isActive ? styles.dangerButton : styles.safeButton]}
+                    onPress={() =>
+                      isActive
+                        ? Alert.alert(
+                            `Deactivate ${item.name}?`,
+                            'They will stop receiving new assignments.',
+                            [
+                              { text: 'Cancel', style: 'cancel' },
+                              {
+                                text: 'Deactivate',
+                                style: 'destructive',
+                                onPress: () => handleToggleStatus(item.id, item.status),
+                              },
+                            ]
+                          )
+                        : handleToggleStatus(item.id, item.status)
+                    }
+                    disabled={togglingId === item.id}
+                    accessibilityRole="button"
+                  >
+                    <Text
+                      style={[
+                        styles.actionButtonText,
+                        isActive ? styles.dangerButtonText : styles.safeButtonText,
+                      ]}
+                    >
+                      {isActive ? 'Deactivate' : 'Activate'}
+                    </Text>
+                  </TouchableOpacity>
                 </View>
               </View>
             );
@@ -213,6 +237,31 @@ const styles = StyleSheet.create({
   valText: {
     fontWeight: '700',
     color: '#1F2937',
+  },
+  actionButton: {
+    minHeight: 44,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
+  actionButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  dangerButton: {
+    backgroundColor: '#FEE2E2',
+    borderColor: '#FCA5A5',
+  },
+  dangerButtonText: {
+    color: '#B91C1C',
+  },
+  safeButton: {
+    backgroundColor: '#EFF6FF',
+    borderColor: '#BFDBFE',
+  },
+  safeButtonText: {
+    color: '#1E40AF',
   },
   actionRow: {
     marginTop: 4,

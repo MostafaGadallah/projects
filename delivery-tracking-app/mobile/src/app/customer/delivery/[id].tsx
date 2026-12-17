@@ -101,14 +101,14 @@ function CustomerDeliveryDetailsScreen() {
     >
       <View style={styles.cardHeader}>
         <View>
-          <Text style={styles.trackingLabel}>Tracking Number</Text>
+          <Text style={styles.trackingLabel}>Tracking code</Text>
           <Text style={styles.trackingNumber}>{delivery.trackingNumber}</Text>
         </View>
         <StatusBadge status={delivery.status} size="large" />
       </View>
 
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>📍 Delivery Locations</Text>
+        <Text style={styles.sectionTitle}>Delivery Locations</Text>
         
         <View style={styles.addressBox}>
           <Text style={styles.addressTitle}>Pickup Address</Text>
@@ -123,7 +123,7 @@ function CustomerDeliveryDetailsScreen() {
       </View>
 
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>📦 Package & Summary</Text>
+        <Text style={styles.sectionTitle}>Package & Summary</Text>
         <Text style={styles.infoRow}>Description: <Text style={styles.infoVal}>{delivery.packageDescription}</Text></Text>
         {delivery.packageWeight ? (
           <Text style={styles.infoRow}>Weight: <Text style={styles.infoVal}>{delivery.packageWeight} kg</Text></Text>
@@ -133,7 +133,7 @@ function CustomerDeliveryDetailsScreen() {
         {delivery.driver ? (
           <View style={styles.driverBox}>
             <Text style={styles.driverLabel}>Assigned Driver</Text>
-            <Text style={styles.driverName}>👤 {delivery.driver.name} ({delivery.driver.phone || 'No phone'})</Text>
+            <Text style={styles.driverName}>{delivery.driver.name} ({delivery.driver.phone || 'No phone'})</Text>
           </View>
         ) : (
           <Text style={styles.unassignedText}>⏳ Awaiting driver assignment...</Text>
@@ -141,7 +141,7 @@ function CustomerDeliveryDetailsScreen() {
       </View>
 
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>📊 Delivery Timeline</Text>
+        <Text style={styles.sectionTitle}>Delivery Timeline</Text>
         <Timeline items={delivery.timeline} currentStatus={delivery.status} />
       </View>
 

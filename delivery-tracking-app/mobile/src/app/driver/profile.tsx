@@ -57,7 +57,7 @@ export default function DriverProfileScreen() {
 
       <View style={styles.actionContainer}>
         <SecondaryButton title="Refresh Profile" onPress={refreshUser} style={{ marginBottom: 12 }} />
-        <PrimaryButton title="Sign Out 🚪" onPress={logout} danger />
+        <PrimaryButton title="Sign Out" onPress={logout} danger />
       </View>
     </ScrollView>
     <TabBar role="DRIVER" active="profile" />

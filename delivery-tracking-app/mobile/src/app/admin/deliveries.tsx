@@ -81,10 +81,10 @@ export default function AdminDeliveriesScreen() {
 
       if (isReassignment) {
         await adminApi.reassignDriver(selectedDelivery.id, { driverId: selectedDriverId });
-        Alert.alert('Reassigned 🎉', 'Delivery reassigned to new driver.');
+        Alert.alert('Reassigned', 'Delivery reassigned to new driver.');
       } else {
         await adminApi.assignDriver(selectedDelivery.id, { driverId: selectedDriverId });
-        Alert.alert('Assigned 🎉', 'Driver assigned to delivery.');
+        Alert.alert('Assigned', 'Driver assigned to delivery.');
       }
 
       setModalVisible(false);
@@ -164,7 +164,7 @@ export default function AdminDeliveriesScreen() {
                     >
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.driverItemName, isSelected && styles.selectedText]}>
-                          👤 {d.name} ({d.status})
+                          {d.name} ({d.status})
                         </Text>
                         <Text style={styles.driverItemSub}>
                           Vehicle: {profile?.vehicleType || 'Car'} | Active Deliveries:{' '}

@@ -58,7 +58,7 @@ function DriverDeliveryDetailsScreen() {
     try {
       setUpdating(true);
       await driverApi.updateStatus(id!, nextStatus, note || `Status updated to ${nextStatus}`);
-      Alert.alert('Status Updated ✅', `Delivery status is now ${nextStatus.replace(/_/g, ' ')}`);
+      Alert.alert('Status Updated', `Delivery status is now ${nextStatus.replace(/_/g, ' ')}`);
       fetchDetails();
     } catch (err: any) {
       Alert.alert('Error', errorMessage(err, 'Status transition failed.'));
@@ -81,7 +81,7 @@ function DriverDeliveryDetailsScreen() {
         note: 'Driver location checkpoint updated',
       });
 
-      Alert.alert('GPS Location Sent 📍', `Updated Lat: ${simulatedLat.toFixed(4)}, Lng: ${simulatedLng.toFixed(4)}`);
+      Alert.alert('GPS Location Sent', `Updated Lat: ${simulatedLat.toFixed(4)}, Lng: ${simulatedLng.toFixed(4)}`);
       fetchDetails();
     } catch (err: any) {
       Alert.alert('Error', errorMessage(err, 'Failed to send location.'));
@@ -108,14 +108,14 @@ function DriverDeliveryDetailsScreen() {
     >
       <View style={styles.cardHeader}>
         <View>
-          <Text style={styles.trackingLabel}>Tracking Code</Text>
+          <Text style={styles.trackingLabel}>Tracking code</Text>
           <Text style={styles.trackingNumber}>{delivery.trackingNumber}</Text>
         </View>
         <StatusBadge status={delivery.status} size="large" />
       </View>
 
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>🎯 Driver Workflow Actions</Text>
+        <Text style={styles.sectionTitle}>Driver Workflow Actions</Text>
         
         {currentStatus === 'ASSIGNED' && (
           <View style={styles.workflowRow}>
@@ -134,7 +134,7 @@ function DriverDeliveryDetailsScreen() {
 
         {currentStatus === 'ASSIGNED' && (
           <PrimaryButton
-            title="Mark Picked Up 📦"
+            title="Mark Picked Up"
             onPress={() => handleUpdateStatus('PICKED_UP', 'Driver picked up package from origin')}
             loading={updating}
             style={{ marginTop: 8 }}
@@ -143,7 +143,7 @@ function DriverDeliveryDetailsScreen() {
 
         {currentStatus === 'PICKED_UP' && (
           <PrimaryButton
-            title="Start Transit 🚚"
+            title="Start Transit"
             onPress={() => handleUpdateStatus('IN_TRANSIT', 'Driver started transit to destination')}
             loading={updating}
           />
@@ -159,7 +159,7 @@ function DriverDeliveryDetailsScreen() {
 
         {currentStatus === 'OUT_FOR_DELIVERY' && (
           <PrimaryButton
-            title="Mark Delivered ✅"
+            title="Mark Delivered"
             onPress={() => handleUpdateStatus('DELIVERED', 'Delivered in person to recipient')}
             loading={updating}
           />
@@ -168,7 +168,7 @@ function DriverDeliveryDetailsScreen() {
         {['PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY'].includes(currentStatus) && (
           <View style={{ marginTop: 10 }}>
             <SecondaryButton
-              title="📍 Push Current Location Update"
+              title="Push Current Location Update"
               onPress={handleSendLocation}
               loading={updating}
             />
@@ -177,7 +177,7 @@ function DriverDeliveryDetailsScreen() {
       </View>
 
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>📍 Delivery Locations</Text>
+        <Text style={styles.sectionTitle}>Delivery Locations</Text>
         
         <View style={styles.addressBox}>
           <Text style={styles.addressTitle}>Pickup Location</Text>
@@ -192,7 +192,7 @@ function DriverDeliveryDetailsScreen() {
       </View>
 
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>📦 Package Summary</Text>
+        <Text style={styles.sectionTitle}>Package Summary</Text>
         <Text style={styles.infoRow}>Description: <Text style={styles.infoVal}>{delivery.packageDescription}</Text></Text>
         {delivery.customer ? (
           <Text style={styles.infoRow}>Customer: <Text style={styles.infoVal}>{delivery.customer.name} ({delivery.customer.email})</Text></Text>
@@ -200,7 +200,7 @@ function DriverDeliveryDetailsScreen() {
       </View>
 
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>📊 Delivery Status History</Text>
+        <Text style={styles.sectionTitle}>Delivery Status History</Text>
         <Timeline items={delivery.timeline} currentStatus={delivery.status} />
       </View>
     </ScrollView>

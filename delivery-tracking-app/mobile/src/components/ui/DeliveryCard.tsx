@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { StatusBadge } from './StatusBadge';
+import { formatDate } from '../../lib/format';
 
 export interface DeliveryCardData {
   id: string;
@@ -20,17 +21,13 @@ interface DeliveryCardProps {
 }
 
 export const DeliveryCard: React.FC<DeliveryCardProps> = ({ delivery, onPress }) => {
-  const formattedDate = new Date(delivery.createdAt).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const formattedDate = formatDate(delivery.createdAt);
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85}>
       <View style={styles.header}>
         <View style={styles.trackingContainer}>
-          <Text style={styles.trackingLabel}>Tracking Code</Text>
+          <Text style={styles.trackingLabel}>Tracking code</Text>
           <Text style={styles.trackingNumber}>{delivery.trackingNumber}</Text>
         </View>
         <StatusBadge status={delivery.status} size="small" />
@@ -64,7 +61,7 @@ export const DeliveryCard: React.FC<DeliveryCardProps> = ({ delivery, onPress })
 
       <View style={styles.footer}>
         <Text style={styles.packageDesc} numberOfLines={1}>
-          📦 {delivery.packageDescription}
+          {delivery.packageDescription}
         </Text>
         <Text style={styles.dateText}>{formattedDate}</Text>
       </View>

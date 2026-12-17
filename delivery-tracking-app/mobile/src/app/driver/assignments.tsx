@@ -54,7 +54,7 @@ export default function DriverAssignmentsScreen() {
     try {
       setActionId(id);
       await driverApi.acceptAssignment(id);
-      Alert.alert('Accepted 🎉', 'Delivery assignment accepted!');
+      Alert.alert('Accepted', 'Delivery assignment accepted!');
       fetchAssignments();
     } catch (err: any) {
       Alert.alert('Error', err.response?.data?.message || 'Failed to accept assignment.');
