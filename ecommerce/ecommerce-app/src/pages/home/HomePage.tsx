@@ -95,7 +95,7 @@ export const HomePage: React.FC = () => {
         <section>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
             <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-text)' }}>Shop by Category</h3>
-            <Link to="/products" style={{ fontSize: '0.875rem', color: 'var(--color-link)', fontWeight: 600 }}>
+            <Link to="/products" className="link-row" style={{ fontSize: '0.875rem', color: 'var(--color-link)', fontWeight: 600 }}>
               View All →
             </Link>
           </div>
