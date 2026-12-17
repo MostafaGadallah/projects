@@ -134,6 +134,7 @@ export const QuizView: React.FC = () => {
                         >
                           <input
                             type="radio"
+                            style={{ width: 18, height: 18, accentColor: 'var(--primary)' }}
                             name={`question-${q.id}`}
                             value={opt}
                             checked={selectedAnswers[q.id] === opt}

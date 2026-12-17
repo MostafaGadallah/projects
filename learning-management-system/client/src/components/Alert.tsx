@@ -57,8 +57,11 @@ export const Alert: React.FC<AlertProps> = ({ type = 'error', message, onClose }
       </div>
       {onClose && (
         <button
+          type="button"
           onClick={onClose}
-          style={{ background: 'none', border: 'none', color: style.color, cursor: 'pointer', fontWeight: 'bold' }}
+          aria-label="Dismiss"
+          className="icon-btn"
+          style={{ color: style.color, fontWeight: 'bold', width: 44, height: 44, flex: '0 0 auto' }}
         >
           &times;
         </button>
