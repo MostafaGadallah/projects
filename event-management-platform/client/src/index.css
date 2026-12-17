@@ -331,6 +331,8 @@ button {
   .data-table--events td:nth-child(2),
   .data-table--events th:nth-child(4),
   .data-table--events td:nth-child(4),
+  .data-table--events th:nth-child(5),
+  .data-table--events td:nth-child(5),
   .data-table--categories th:nth-child(2),
   .data-table--categories td:nth-child(2),
   .data-table--categories th:nth-child(3),
