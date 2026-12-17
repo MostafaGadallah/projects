@@ -132,7 +132,7 @@ export const AdminCategoriesPage: React.FC = () => {
                   <td style={{ padding: '0.75rem', color: 'var(--color-text-muted)' }}>{c.description || '—'}</td>
                   <td style={{ padding: '0.75rem', fontWeight: 600, color: 'var(--color-link)' }}>{c._count?.products || 0} items</td>
                   <td style={{ padding: '0.75rem', textAlign: 'right' }}>
-                    <button onClick={() => openEditModal(c)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginRight: '0.75rem' }}>
+                    <button onClick={() => openEditModal(c)} style={{ width: '44px', height: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginRight: '0.25rem' }}>
                       <Edit2 style={{ width: '1rem', height: '1rem' }} />
                     </button>
                     <button onClick={() => handleDelete(c.id)} style={{ width: '44px', height: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--color-danger)', cursor: 'pointer' }}>

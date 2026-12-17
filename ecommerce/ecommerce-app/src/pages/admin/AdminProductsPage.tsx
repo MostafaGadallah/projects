@@ -187,7 +187,7 @@ export const AdminProductsPage: React.FC = () => {
                     </span>
                   </td>
                   <td style={{ padding: '0.75rem', textAlign: 'right' }}>
-                    <button onClick={() => openEditModal(p)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginRight: '0.75rem' }} title="Edit">
+                    <button onClick={() => openEditModal(p)} style={{ width: '44px', height: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginRight: '0.25rem' }} title="Edit">
                       <Edit2 style={{ width: '1rem', height: '1rem' }} />
                     </button>
                     <button onClick={() => handleDelete(p.id)} style={{ width: '44px', height: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--color-danger)', cursor: 'pointer' }} title="Delete">
