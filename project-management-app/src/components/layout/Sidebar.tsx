@@ -116,7 +116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   to={item.path}
                   onClick={onCloseMobile}
                   className={cn(
-                    'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group relative',
+                    'flex items-center gap-3 px-3 min-h-[44px] py-2.5 rounded-lg text-sm font-medium transition-all group relative',
                     isActive
                       ? 'bg-blue-600/15 text-blue-400 border border-blue-500/30'
                       : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
@@ -151,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   key={project.id}
                   to={ROUTES.PROJECT_DETAIL(project.id)}
                   onClick={onCloseMobile}
-                  className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
+                  className="flex items-center justify-between px-3 min-h-[44px] py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
                 >
                   <div className="flex items-center gap-2.5 truncate">
                     <span className="w-2 h-2 rounded-full bg-indigo-400 shrink-0" />
