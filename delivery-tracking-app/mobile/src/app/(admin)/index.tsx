@@ -13,10 +13,11 @@ import { adminApi } from '../../api/admin';
 import { StatCard } from '../../components/ui/StatCard';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
 import { LoadingState } from '../../components/ui/Placeholders';
+import { OfflineBanner } from '../../components/ui/OfflineBanner';
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isOffline, retrySession } = useAuth();
 
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -57,6 +58,8 @@ export default function AdminDashboard() {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
+      <OfflineBanner visible={isOffline} onRetry={retrySession} />
+
       <View style={styles.topHeader}>
         <View>
           <Text style={styles.roleTag}>ADMINISTRATION CONTROL</Text>

@@ -14,10 +14,11 @@ import { StatCard } from '../../components/ui/StatCard';
 import { DeliveryCard } from '../../components/ui/DeliveryCard';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
 import { LoadingState } from '../../components/ui/Placeholders';
+import { OfflineBanner } from '../../components/ui/OfflineBanner';
 
 export default function CustomerDashboard() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, isOffline, retrySession } = useAuth();
 
   const [deliveries, setDeliveries] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -67,6 +68,8 @@ export default function CustomerDashboard() {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
+      <OfflineBanner visible={isOffline} onRetry={retrySession} />
+
       <View style={styles.topHeader}>
         <View>
           <Text style={styles.greetingText}>Welcome back 👋</Text>
