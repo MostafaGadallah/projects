@@ -11,7 +11,20 @@ import {
 import { useRouter } from 'expo-router';
 import { deliveriesApi } from '../../api/deliveries';
 import { FormField } from '../../components/ui/FormField';
-import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
+import { PrimaryButton } from '../../components/ui/Buttons';
+import { formatMoney } from '../../lib/format';
+import { errorMessage } from '../../lib/apiError';
+
+const DELIVERY_FEE = 120;
+
+interface FieldErrors {
+  pickupAddress?: string;
+  deliveryAddress?: string;
+  recipientName?: string;
+  recipientPhone?: string;
+  packageDesc?: string;
+  packageWeight?: string;
+}
 
 export default function CreateDeliveryScreen() {
   const router = useRouter();
@@ -22,22 +35,29 @@ export default function CreateDeliveryScreen() {
   const [recipientPhone, setRecipientPhone] = useState('');
   const [packageDesc, setPackageDesc] = useState('');
   const [packageWeight, setPackageWeight] = useState('');
-  const [deliveryFee, setDeliveryFee] = useState('15.00');
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  const validate = () => {
+    const next: FieldErrors = {};
+    if (!pickupAddress.trim()) next.pickupAddress = 'Enter where the parcel is picked up.';
+    if (!deliveryAddress.trim()) next.deliveryAddress = 'Enter where the parcel is going.';
+    if (!recipientName.trim()) next.recipientName = "Enter the recipient's name.";
+    if (recipientPhone.replace(/[^0-9]/g, '').length < 8) {
+      next.recipientPhone = 'Enter a phone number with at least 8 digits.';
+    }
+    if (!packageDesc.trim()) next.packageDesc = 'Describe what is in the parcel.';
+    if (packageWeight && Number.isNaN(Number(packageWeight))) {
+      next.packageWeight = 'Enter the weight as a number, such as 2.5.';
+    }
+    setFieldErrors(next);
+    return Object.keys(next).length === 0;
+  };
 
   const handleCreateDelivery = async () => {
-    if (
-      !pickupAddress.trim() ||
-      !deliveryAddress.trim() ||
-      !recipientName.trim() ||
-      !recipientPhone.trim() ||
-      !packageDesc.trim()
-    ) {
-      setErrorMsg('Please complete all required fields.');
-      return;
-    }
+    if (!validate()) return;
 
     try {
       setLoading(true);
@@ -50,153 +70,135 @@ export default function CreateDeliveryScreen() {
         recipientPhone: recipientPhone.trim(),
         packageDescription: packageDesc.trim(),
         packageWeight: packageWeight ? parseFloat(packageWeight) : undefined,
-        deliveryFee: parseFloat(deliveryFee) || 15.0,
+        deliveryFee: DELIVERY_FEE,
       });
 
       if (response.success && response.data) {
         Alert.alert(
-          'Delivery Requested 🎉',
-          `Tracking Code: ${response.data.trackingNumber}`,
-          [
-            {
-              text: 'View Details',
-              onPress: () => router.replace(`/customer/delivery/${response.data.id}`),
-            },
-          ]
+          'Delivery requested',
+          `Tracking code ${response.data.trackingNumber}`,
+          [{ text: 'View details', onPress: () => router.replace(`/customer/delivery/${response.data.id}`) }]
         );
       }
     } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || 'Failed to create delivery request.';
-      setErrorMsg(msg);
+      setErrorMsg(errorMessage(err, 'Could not create the delivery request. Try again.'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Create Delivery Request</Text>
-        <Text style={styles.subtitle}>
-          Enter pickup details, recipient destination, and package summary
-        </Text>
+    <View style={styles.screen}>
+      <KeyboardAvoidingView
+        style={styles.screen}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          <Text style={styles.subtitle}>Pickup, destination, and what is in the parcel.</Text>
 
-        {errorMsg ? (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{errorMsg}</Text>
-          </View>
-        ) : null}
-
-        <View style={styles.formSection}>
-          <Text style={styles.sectionHeader}>📍 Pickup Location</Text>
-          <FormField
-            label="Pickup Address"
-            placeholder="e.g. 123 Broadway St, Suite 400"
-            value={pickupAddress}
-            onChangeText={setPickupAddress}
-            required
-          />
-        </View>
-
-        <View style={styles.formSection}>
-          <Text style={styles.sectionHeader}>🏁 Destination & Recipient</Text>
-          <FormField
-            label="Destination Address"
-            placeholder="e.g. 456 Market St, Apt 2B"
-            value={deliveryAddress}
-            onChangeText={setDeliveryAddress}
-            required
-          />
-
-          <FormField
-            label="Recipient Full Name"
-            placeholder="e.g. Jane Smith"
-            value={recipientName}
-            onChangeText={setRecipientName}
-            required
-          />
-
-          <FormField
-            label="Recipient Phone"
-            placeholder="e.g. +1 555 9876"
-            keyboardType="phone-pad"
-            value={recipientPhone}
-            onChangeText={setRecipientPhone}
-            required
-          />
-        </View>
-
-        <View style={styles.formSection}>
-          <Text style={styles.sectionHeader}>📦 Package Details</Text>
-          <FormField
-            label="Package Description"
-            placeholder="e.g. Box of documents & electronics"
-            value={packageDesc}
-            onChangeText={setPackageDesc}
-            required
-          />
-
-          <View style={styles.rowFields}>
-            <View style={{ flex: 1, marginRight: 8 }}>
-              <FormField
-                label="Weight (kg)"
-                placeholder="e.g. 2.5"
-                keyboardType="numeric"
-                value={packageWeight}
-                onChangeText={setPackageWeight}
-              />
+          {errorMsg ? (
+            <View style={styles.errorContainer}>
+              <Text style={styles.errorText}>{errorMsg}</Text>
             </View>
-            <View style={{ flex: 1, marginLeft: 8 }}>
-              <FormField
-                label="Estimated Fee ($)"
-                placeholder="15.00"
-                keyboardType="numeric"
-                value={deliveryFee}
-                onChangeText={setDeliveryFee}
-              />
-            </View>
-          </View>
-        </View>
+          ) : null}
 
-        <View style={styles.buttonRow}>
-          <SecondaryButton
-            title="Cancel"
-            onPress={() => router.back()}
-            style={{ flex: 1, marginRight: 8 }}
-          />
-          <PrimaryButton
-            title="Submit Order"
-            onPress={handleCreateDelivery}
-            loading={loading}
-            style={{ flex: 1, marginLeft: 8 }}
-          />
+          <View style={styles.formSection}>
+            <Text style={styles.sectionHeader}>Pickup</Text>
+            <FormField
+              label="Pickup address"
+              placeholder="e.g. 12 El Giza St, Dokki"
+              autoComplete="street-address"
+              textContentType="fullStreetAddress"
+              value={pickupAddress}
+              onChangeText={setPickupAddress}
+              error={fieldErrors.pickupAddress}
+              required
+            />
+          </View>
+
+          <View style={styles.formSection}>
+            <Text style={styles.sectionHeader}>Destination</Text>
+            <FormField
+              label="Destination address"
+              placeholder="e.g. 8 Makram Ebeid, Nasr City"
+              autoComplete="street-address"
+              textContentType="fullStreetAddress"
+              value={deliveryAddress}
+              onChangeText={setDeliveryAddress}
+              error={fieldErrors.deliveryAddress}
+              required
+            />
+            <FormField
+              label="Recipient name"
+              placeholder="e.g. Ahmed Fathy"
+              autoComplete="name"
+              value={recipientName}
+              onChangeText={setRecipientName}
+              error={fieldErrors.recipientName}
+              required
+            />
+            <FormField
+              label="Recipient phone"
+              placeholder="e.g. +20 100 000 0000"
+              keyboardType="phone-pad"
+              inputMode="tel"
+              autoComplete="tel"
+              textContentType="telephoneNumber"
+              value={recipientPhone}
+              onChangeText={setRecipientPhone}
+              error={fieldErrors.recipientPhone}
+              required
+            />
+          </View>
+
+          <View style={styles.formSection}>
+            <Text style={styles.sectionHeader}>Package</Text>
+            <FormField
+              label="What is in the parcel"
+              placeholder="e.g. Box of documents"
+              value={packageDesc}
+              onChangeText={setPackageDesc}
+              error={fieldErrors.packageDesc}
+              required
+            />
+            <FormField
+              label="Weight (kg)"
+              placeholder="e.g. 2.5"
+              keyboardType="decimal-pad"
+              inputMode="decimal"
+              value={packageWeight}
+              onChangeText={setPackageWeight}
+              error={fieldErrors.packageWeight}
+            />
+
+            <View style={styles.feeRow}>
+              <Text style={styles.feeLabel}>Delivery fee</Text>
+              <Text style={styles.feeValue}>{formatMoney(DELIVERY_FEE)}</Text>
+            </View>
+            <Text style={styles.feeNote}>Paid on delivery. The fee is set by the service.</Text>
+          </View>
+        </ScrollView>
+
+        <View style={styles.footer}>
+          <PrimaryButton title="Request delivery" onPress={handleCreateDelivery} loading={loading} />
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F9FAFB',
   },
   scrollContent: {
-    padding: 20,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: '#1F2937',
-    marginBottom: 4,
+    padding: 16,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6B7280',
-    marginBottom: 20,
+    color: '#4B5563',
+    marginBottom: 16,
   },
   errorContainer: {
     backgroundColor: '#FEF2F2',
@@ -209,28 +211,49 @@ const styles = StyleSheet.create({
   errorText: {
     color: '#B91C1C',
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   formSection: {
-    marginBottom: 20,
-    backgroundColor: '#F9FAFB',
-    borderRadius: 16,
+    marginBottom: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#E5E7EB',
   },
   sectionHeader: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
     color: '#1F2937',
     marginBottom: 12,
   },
-  rowFields: {
+  feeRow: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+    paddingTop: 12,
   },
-  buttonRow: {
-    flexDirection: 'row',
-    marginTop: 8,
-    marginBottom: 32,
+  feeLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1F2937',
+  },
+  feeValue: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1F2937',
+  },
+  feeNote: {
+    fontSize: 14,
+    color: '#4B5563',
+    marginTop: 4,
+  },
+  footer: {
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
   },
 });

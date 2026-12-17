@@ -12,7 +12,8 @@ import { useAuth } from '../../context/AuthContext';
 import { adminApi } from '../../api/admin';
 import { StatCard } from '../../components/ui/StatCard';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
-import { LoadingState } from '../../components/ui/Placeholders';
+import { LoadingState, ErrorState } from '../../components/ui/Placeholders';
+import { errorMessage } from '../../lib/apiError';
 import { OfflineBanner } from '../../components/ui/OfflineBanner';
 import { TabBar } from '../../components/ui/TabBar';
 
@@ -23,15 +24,17 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const fetchStats = async () => {
     try {
+      setErrorMsg('');
       const response = await adminApi.getStats();
       if (response.success && response.data) {
         setStats(response.data);
       }
     } catch (error) {
-      console.error('Failed to load admin stats:', error);
+      setErrorMsg(errorMessage(error, 'Could not load platform statistics.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -50,7 +53,11 @@ export default function AdminDashboard() {
   };
 
   if (loading && !refreshing) {
-    return <LoadingState message="Loading administrative dashboard..." />;
+    return <LoadingState message="Loading the overview" />;
+  }
+
+  if (errorMsg && !stats) {
+    return <ErrorState message={errorMsg} onRetry={fetchStats} />;
   }
 
   return (
@@ -90,19 +97,19 @@ export default function AdminDashboard() {
         <Text style={styles.sectionTitle}>Quick Operations</Text>
         <View style={styles.actionButtonsCol}>
           <PrimaryButton
-            title="Manage All Deliveries & Assign Drivers 📦"
+            title="Manage All Deliveries & Assign Drivers"
             onPress={() => router.push('/admin/deliveries')}
             style={{ marginBottom: 10 }}
           />
           <SecondaryButton
-            title="Driver Fleet Management 🚘"
+            title="Driver Fleet Management"
             onPress={() => router.push('/admin/drivers')}
           />
         </View>
       </View>
 
       <View style={styles.systemStatusCard}>
-        <Text style={styles.sysTitle}>🟢 System Health</Text>
+        <Text style={styles.sysTitle}>System Health</Text>
         <Text style={styles.sysSub}>REST API Services & Database Operational</Text>
       </View>
     </ScrollView>

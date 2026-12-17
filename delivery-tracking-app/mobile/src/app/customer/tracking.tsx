@@ -12,6 +12,9 @@ import { FormField } from '../../components/ui/FormField';
 import { PrimaryButton } from '../../components/ui/Buttons';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Timeline } from '../../components/ui/Timeline';
+import { formatRelative } from '../../lib/format';
+import { formatTrackingCodeInput, trackingCodeError } from '../../lib/validation';
+import { errorMessage } from '../../lib/apiError';
 import { TabBar } from '../../components/ui/TabBar';
 
 export default function PublicTrackingScreen() {
@@ -20,11 +23,16 @@ export default function PublicTrackingScreen() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  const [fieldError, setFieldError] = useState<string | null>(null);
+
   const handleSearch = async () => {
-    if (!trackingNumber.trim()) {
-      setErrorMsg('Please enter a tracking number.');
+    const invalid = trackingCodeError(trackingNumber);
+    if (invalid) {
+      setFieldError(invalid);
+      setErrorMsg('');
       return;
     }
+    setFieldError(null);
 
     try {
       setLoading(true);
@@ -38,9 +46,7 @@ export default function PublicTrackingScreen() {
         setErrorMsg('No tracking information found for this code.');
       }
     } catch (err: any) {
-      const msg =
-        err.response?.data?.message || err.message || 'Tracking lookup failed. Verify code and try again.';
-      setErrorMsg(msg);
+      setErrorMsg(errorMessage(err, 'Tracking lookup failed. Check the code and try again.'));
     } finally {
       setLoading(false);
     }
@@ -53,21 +59,26 @@ export default function PublicTrackingScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Public Delivery Tracking</Text>
+        <Text style={styles.title}>Track a code</Text>
         <Text style={styles.subtitle}>
-          Enter any valid tracking code (e.g. DEL-2026-XXXXXX) to view live status
+          Enter the tracking code from your confirmation to see where the parcel is.
         </Text>
 
         <View style={styles.searchCard}>
           <FormField
-            label="Tracking Code"
+            label="Tracking code"
             placeholder="DEL-2026-XXXXXX"
             value={trackingNumber}
-            onChangeText={setTrackingNumber}
+            onChangeText={(value) => setTrackingNumber(formatTrackingCodeInput(value))}
             autoCapitalize="characters"
+            autoComplete="off"
+            maxLength={13}
+            inputMode="text"
+            error={fieldError || undefined}
+            helper="13 characters, like DEL-2026-C3BEEA."
           />
           <PrimaryButton
-            title="Track Package 🔍"
+            title="Track package"
             onPress={handleSearch}
             loading={loading}
           />
@@ -83,7 +94,7 @@ export default function PublicTrackingScreen() {
           <View style={styles.resultContainer}>
             <View style={styles.resultHeader}>
               <View>
-                <Text style={styles.resLabel}>Tracking Code</Text>
+                <Text style={styles.resLabel}>Tracking code</Text>
                 <Text style={styles.resCode}>{trackingData.trackingNumber}</Text>
               </View>
               <StatusBadge status={trackingData.currentStatus} size="large" />
@@ -101,13 +112,13 @@ export default function PublicTrackingScreen() {
 
             {trackingData.latestLocation ? (
               <View style={styles.locationCard}>
-                <Text style={styles.locationTitle}>📍 Latest GPS Location</Text>
+                <Text style={styles.locationTitle}>Latest checkpoint</Text>
                 <Text style={styles.coordText}>
                   Lat: {trackingData.latestLocation.latitude.toFixed(4)}, Lng:{' '}
                   {trackingData.latestLocation.longitude.toFixed(4)}
                 </Text>
                 <Text style={styles.coordTime}>
-                  Recorded: {new Date(trackingData.latestLocation.recordedAt).toLocaleString()}
+                  Updated {formatRelative(trackingData.latestLocation.recordedAt)}
                 </Text>
               </View>
             ) : null}

@@ -13,7 +13,8 @@ import { deliveriesApi } from '../../api/deliveries';
 import { StatCard } from '../../components/ui/StatCard';
 import { DeliveryCard } from '../../components/ui/DeliveryCard';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
-import { LoadingState } from '../../components/ui/Placeholders';
+import { LoadingState, ErrorState } from '../../components/ui/Placeholders';
+import { errorMessage } from '../../lib/apiError';
 import { OfflineBanner } from '../../components/ui/OfflineBanner';
 import { TabBar } from '../../components/ui/TabBar';
 
@@ -24,15 +25,17 @@ export default function CustomerDashboard() {
   const [deliveries, setDeliveries] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const fetchDashboardData = async () => {
     try {
+      setErrorMsg('');
       const response = await deliveriesApi.getCustomerDeliveries({ limit: 10 });
       if (response.success && response.data) {
         setDeliveries(response.data);
       }
     } catch (error) {
-      console.error('Failed to load dashboard data:', error);
+      setErrorMsg(errorMessage(error, 'Could not load your deliveries.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -60,7 +63,11 @@ export default function CustomerDashboard() {
   const cancelledCount = deliveries.filter((d) => d.status === 'CANCELLED').length;
 
   if (loading) {
-    return <LoadingState message="Loading dashboard..." />;
+    return <LoadingState message="Loading your dashboard" />;
+  }
+
+  if (errorMsg && deliveries.length === 0) {
+    return <ErrorState message={errorMsg} onRetry={fetchDashboardData} />;
   }
 
   return (
@@ -120,7 +127,7 @@ export default function CustomerDashboard() {
 
         {deliveries.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyIcon}>📦</Text>
+            <Text style={styles.emptyIcon}></Text>
             <Text style={styles.emptyTitle}>No Deliveries Yet</Text>
             <Text style={styles.emptySub}>Create your first delivery request now!</Text>
             <PrimaryButton

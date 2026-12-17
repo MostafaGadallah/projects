@@ -15,7 +15,8 @@ import { adminApi } from '../../api/admin';
 import { StatCard } from '../../components/ui/StatCard';
 import { DeliveryCard } from '../../components/ui/DeliveryCard';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
-import { LoadingState } from '../../components/ui/Placeholders';
+import { LoadingState, ErrorState } from '../../components/ui/Placeholders';
+import { errorMessage } from '../../lib/apiError';
 import { OfflineBanner } from '../../components/ui/OfflineBanner';
 import { TabBar } from '../../components/ui/TabBar';
 
@@ -27,17 +28,19 @@ export default function DriverDashboard() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [updatingAvailability, setUpdatingAvailability] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const availability = user?.driverProfile?.availabilityStatus || 'OFFLINE';
 
   const fetchData = async () => {
     try {
+      setErrorMsg('');
       const res = await driverApi.getAssignedDeliveries();
       if (res.success && res.data) {
         setDeliveries(res.data);
       }
     } catch (error) {
-      console.error('Failed to load driver dashboard:', error);
+      setErrorMsg(errorMessage(error, 'Could not load your jobs.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -74,7 +77,11 @@ export default function DriverDashboard() {
   const completedCount = deliveries.filter((d) => d.status === 'DELIVERED').length;
 
   if (loading && !refreshing) {
-    return <LoadingState message="Loading driver dashboard..." />;
+    return <LoadingState message="Loading your jobs" />;
+  }
+
+  if (errorMsg && deliveries.length === 0) {
+    return <ErrorState message={errorMsg} onRetry={fetchData} />;
   }
 
   return (
@@ -146,7 +153,7 @@ export default function DriverDashboard() {
 
         {activeDeliveries.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyIcon}>☕</Text>
+            <Text style={styles.emptyIcon}></Text>
             <Text style={styles.emptyTitle}>No Active Deliveries</Text>
             <Text style={styles.emptySub}>Set status to AVAILABLE to receive new assignments.</Text>
           </View>

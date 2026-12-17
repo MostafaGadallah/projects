@@ -12,6 +12,8 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { FormField } from '../../components/ui/FormField';
 import { PrimaryButton } from '../../components/ui/Buttons';
+import { errorMessage as describeError } from '../../lib/apiError';
+import { isValidEmail } from '../../lib/validation';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -24,12 +26,28 @@ export default function RegisterScreen() {
   const [role, setRole] = useState<'CUSTOMER' | 'DRIVER'>('CUSTOMER');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    email?: string;
+    phone?: string;
+    password?: string;
+  }>({});
+
+  const validate = () => {
+    const next: typeof fieldErrors = {};
+    if (name.trim().length < 2) next.name = 'Enter your full name.';
+    if (!email.trim()) next.email = 'Enter your email address.';
+    else if (!isValidEmail(email)) next.email = 'That email address does not look right.';
+    if (phone.trim() && phone.replace(/[^0-9]/g, '').length < 8) {
+      next.phone = 'Enter a phone number with at least 8 digits.';
+    }
+    if (password.length < 6) next.password = 'Use at least 6 characters.';
+    setFieldErrors(next);
+    return Object.keys(next).length === 0;
+  };
 
   const handleRegister = async () => {
-    if (!name.trim() || !email.trim() || !password.trim()) {
-      setErrorMessage('Please fill in all required fields.');
-      return;
-    }
+    if (!validate()) return;
 
     try {
       setLoading(true);
@@ -42,8 +60,7 @@ export default function RegisterScreen() {
         role,
       });
     } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || 'Registration failed.';
-      setErrorMessage(msg);
+      setErrorMessage(describeError(err, 'Registration failed. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -93,9 +110,12 @@ export default function RegisterScreen() {
         <View style={styles.form}>
           <FormField
             label="Full Name"
-            placeholder="e.g. John Doe"
+            placeholder="e.g. Dina Sherif"
+            autoComplete="name"
+            textContentType="name"
             value={name}
             onChangeText={setName}
+            error={fieldErrors.name}
             required
           />
 
@@ -104,25 +124,37 @@ export default function RegisterScreen() {
             placeholder="e.g. john@example.com"
             keyboardType="email-address"
             autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            inputMode="email"
             value={email}
             onChangeText={setEmail}
+            error={fieldErrors.email}
             required
           />
 
           <FormField
             label="Phone Number"
-            placeholder="e.g. +1 555 0192"
+            placeholder="e.g. +20 100 000 0000"
             keyboardType="phone-pad"
+            inputMode="tel"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
             value={phone}
             onChangeText={setPhone}
+            error={fieldErrors.phone}
           />
 
           <FormField
             label="Password"
             placeholder="At least 6 characters"
             secureTextEntry
+            autoComplete="new-password"
+            textContentType="newPassword"
             value={password}
             onChangeText={setPassword}
+            error={fieldErrors.password}
+            helper="At least 6 characters."
             required
           />
 
