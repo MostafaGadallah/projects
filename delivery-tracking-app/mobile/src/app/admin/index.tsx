@@ -65,7 +65,7 @@ export default function AdminDashboard() {
           <Text style={styles.roleTag}>ADMINISTRATION CONTROL</Text>
           <Text style={styles.userName}>{user?.name}</Text>
         </View>
-        <TouchableOpacity style={styles.profileBadge} onPress={() => router.push('/(admin)/profile')}>
+        <TouchableOpacity style={styles.profileBadge} onPress={() => router.push('/admin/profile')}>
           <Text style={styles.profileBadgeText}>{user?.name?.charAt(0).toUpperCase() || 'A'}</Text>
         </TouchableOpacity>
       </View>
@@ -87,12 +87,12 @@ export default function AdminDashboard() {
         <View style={styles.actionButtonsCol}>
           <PrimaryButton
             title="Manage All Deliveries & Assign Drivers 📦"
-            onPress={() => router.push('/(admin)/deliveries')}
+            onPress={() => router.push('/admin/deliveries')}
             style={{ marginBottom: 10 }}
           />
           <SecondaryButton
             title="Driver Fleet Management 🚘"
-            onPress={() => router.push('/(admin)/drivers')}
+            onPress={() => router.push('/admin/drivers')}
           />
         </View>
       </View>

@@ -89,7 +89,7 @@ export default function DriverDashboard() {
           <Text style={styles.roleTag}>DRIVER PORTAL</Text>
           <Text style={styles.userName}>{user?.name}</Text>
         </View>
-        <TouchableOpacity style={styles.profileBadge} onPress={() => router.push('/(driver)/profile')}>
+        <TouchableOpacity style={styles.profileBadge} onPress={() => router.push('/driver/profile')}>
           <Text style={styles.profileBadgeText}>{user?.name?.charAt(0).toUpperCase() || 'D'}</Text>
         </TouchableOpacity>
       </View>
@@ -131,7 +131,7 @@ export default function DriverDashboard() {
       <View style={styles.sectionContainer}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Active Assigned Orders</Text>
-          <TouchableOpacity onPress={() => router.push('/(driver)/assignments')}>
+          <TouchableOpacity onPress={() => router.push('/driver/assignments')}>
             <Text style={styles.seeAllText}>View All</Text>
           </TouchableOpacity>
         </View>
@@ -147,7 +147,7 @@ export default function DriverDashboard() {
             <DeliveryCard
               key={item.id}
               delivery={item}
-              onPress={() => router.push(`/(driver)/delivery/${item.id}`)}
+              onPress={() => router.push(`/driver/delivery/${item.id}`)}
             />
           ))
         )}

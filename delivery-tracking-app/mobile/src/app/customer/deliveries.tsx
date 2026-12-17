@@ -95,7 +95,7 @@ export default function MyDeliveriesScreen() {
               : `No deliveries matching status '${activeTab}'.`
           }
           actionTitle="+ Create New Delivery"
-          onAction={() => router.push('/(customer)/create')}
+          onAction={() => router.push('/customer/create')}
         />
       ) : (
         <FlatList
@@ -106,7 +106,7 @@ export default function MyDeliveriesScreen() {
           renderItem={({ item }) => (
             <DeliveryCard
               delivery={item}
-              onPress={() => router.push(`/(customer)/delivery/${item.id}`)}
+              onPress={() => router.push(`/customer/delivery/${item.id}`)}
             />
           )}
         />

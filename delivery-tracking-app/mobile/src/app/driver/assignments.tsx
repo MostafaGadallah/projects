@@ -104,7 +104,7 @@ export default function DriverAssignmentsScreen() {
             <View style={styles.cardWrapper}>
               <DeliveryCard
                 delivery={item}
-                onPress={() => router.push(`/(driver)/delivery/${item.id}`)}
+                onPress={() => router.push(`/driver/delivery/${item.id}`)}
               />
               {item.status === 'ASSIGNED' ? (
                 <View style={styles.actionRow}>

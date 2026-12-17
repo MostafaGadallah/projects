@@ -75,7 +75,7 @@ export default function CustomerDashboard() {
           <Text style={styles.greetingText}>Welcome back 👋</Text>
           <Text style={styles.userName}>{user?.name}</Text>
         </View>
-        <TouchableOpacity style={styles.profileBadge} onPress={() => router.push('/(customer)/profile')}>
+        <TouchableOpacity style={styles.profileBadge} onPress={() => router.push('/customer/profile')}>
           <Text style={styles.profileBadgeText}>{user?.name?.charAt(0).toUpperCase() || 'U'}</Text>
         </TouchableOpacity>
       </View>
@@ -91,12 +91,12 @@ export default function CustomerDashboard() {
         <View style={styles.actionButtonsRow}>
           <PrimaryButton
             title="+ New Delivery"
-            onPress={() => router.push('/(customer)/create')}
+            onPress={() => router.push('/customer/create')}
             style={styles.actionBtn}
           />
           <SecondaryButton
             title="Track Code"
-            onPress={() => router.push('/(customer)/tracking')}
+            onPress={() => router.push('/customer/tracking')}
             style={styles.actionBtn}
           />
         </View>
@@ -105,7 +105,7 @@ export default function CustomerDashboard() {
       <View style={styles.recentSection}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Recent Deliveries</Text>
-          <TouchableOpacity onPress={() => router.push('/(customer)/deliveries')}>
+          <TouchableOpacity onPress={() => router.push('/customer/deliveries')}>
             <Text style={styles.seeAllText}>See All</Text>
           </TouchableOpacity>
         </View>
@@ -117,7 +117,7 @@ export default function CustomerDashboard() {
             <Text style={styles.emptySub}>Create your first delivery request now!</Text>
             <PrimaryButton
               title="Create Delivery Request"
-              onPress={() => router.push('/(customer)/create')}
+              onPress={() => router.push('/customer/create')}
               style={{ marginTop: 12 }}
             />
           </View>
@@ -126,7 +126,7 @@ export default function CustomerDashboard() {
             <DeliveryCard
               key={item.id}
               delivery={item}
-              onPress={() => router.push(`/(customer)/delivery/${item.id}`)}
+              onPress={() => router.push(`/customer/delivery/${item.id}`)}
             />
           ))
         )}

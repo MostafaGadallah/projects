@@ -60,7 +60,7 @@ export default function CreateDeliveryScreen() {
           [
             {
               text: 'View Details',
-              onPress: () => router.replace(`/(customer)/delivery/${response.data.id}`),
+              onPress: () => router.replace(`/customer/delivery/${response.data.id}`),
             },
           ]
         );
