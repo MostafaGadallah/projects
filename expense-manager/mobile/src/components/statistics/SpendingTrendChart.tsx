@@ -71,7 +71,7 @@ export const SpendingTrendChart: React.FC<SpendingTrendChartProps> = ({
           </AppText>
           <AppText variant="caption">Last {days} Days</AppText>
         </View>
-        <AppText variant="price" color={theme.colors.primary} style={styles.periodTotal}>
+        <AppText variant="price" color={theme.colors.primaryText} style={styles.periodTotal}>
           {formatCurrency(totalPeriodSpend)}
         </AppText>
       </View>
