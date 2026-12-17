@@ -69,10 +69,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, paddingTop: '1rem', gap: '0.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-          <Star style={{ width: '1rem', height: '1rem', fill: '#f59e0b', color: '#f59e0b' }} />
-          <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>
-            {product.rating ? product.rating : 'New'}
-          </span>
+          {product.rating ? (
+            <>
+              <Star style={{ width: '1rem', height: '1rem', fill: '#f59e0b', color: '#f59e0b' }} />
+              <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>{product.rating}</span>
+            </>
+          ) : (
+            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-muted)' }}>No reviews yet</span>
+          )}
           {product.reviewCount ? (
             <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
               ({product.reviewCount})
@@ -80,7 +84,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           ) : null}
         </div>
 
-        <Link to={`/products/${product.id}`} style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--color-text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: '2.5rem' }}>
+        <Link to={`/products/${product.id}`} style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--color-text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: '2.75rem', paddingTop: '2px', paddingBottom: '2px' }}>
           {product.name}
         </Link>
 

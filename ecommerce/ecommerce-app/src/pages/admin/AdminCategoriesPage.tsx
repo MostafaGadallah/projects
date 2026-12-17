@@ -135,7 +135,7 @@ export const AdminCategoriesPage: React.FC = () => {
                     <button onClick={() => openEditModal(c)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginRight: '0.75rem' }}>
                       <Edit2 style={{ width: '1rem', height: '1rem' }} />
                     </button>
-                    <button onClick={() => handleDelete(c.id)} style={{ background: 'none', border: 'none', color: 'var(--color-danger)', cursor: 'pointer' }}>
+                    <button onClick={() => handleDelete(c.id)} style={{ width: '44px', height: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--color-danger)', cursor: 'pointer' }}>
                       <Trash2 style={{ width: '1rem', height: '1rem' }} />
                     </button>
                   </td>
