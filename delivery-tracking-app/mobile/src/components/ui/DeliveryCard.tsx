@@ -94,7 +94,6 @@ const styles = StyleSheet.create({
   trackingLabel: {
     fontSize: 14,
     color: '#6B7280',
-    textTransform: 'uppercase',
     fontWeight: '600',
     letterSpacing: 0.5,
   },

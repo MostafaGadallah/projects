@@ -15,11 +15,11 @@ export default function AdminProfileScreen() {
           <Text style={styles.avatarText}>{user?.name?.charAt(0).toUpperCase() || 'A'}</Text>
         </View>
         <Text style={styles.userName}>{user?.name}</Text>
-        <Text style={styles.userRole}>SYSTEM ADMINISTRATOR</Text>
+        <Text style={styles.userRole}>Administrator</Text>
       </View>
 
       <View style={styles.infoCard}>
-        <Text style={styles.sectionTitle}>Administrator Credentials</Text>
+        <Text style={styles.sectionTitle}>Account</Text>
         
         <View style={styles.infoRow}>
           <Text style={styles.label}>Email Address</Text>
@@ -28,7 +28,7 @@ export default function AdminProfileScreen() {
 
         <View style={styles.infoRow}>
           <Text style={styles.label}>Permissions Level</Text>
-          <Text style={[styles.value, { color: '#7C3AED' }]}>FULL PLATFORM MANAGEMENT</Text>
+          <Text style={styles.value}>Administrator</Text>
         </View>
 
         <View style={styles.infoRow}>
@@ -115,7 +115,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#6B7280',
     fontWeight: '600',
-    textTransform: 'uppercase',
   },
   value: {
     fontSize: 15,

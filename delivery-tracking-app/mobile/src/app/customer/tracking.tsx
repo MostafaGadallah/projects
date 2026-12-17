@@ -198,7 +198,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#6B7280',
     fontWeight: '600',
-    textTransform: 'uppercase',
   },
   resCode: {
     fontSize: 18,

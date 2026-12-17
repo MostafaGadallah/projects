@@ -182,7 +182,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#6B7280',
     fontWeight: '600',
-    textTransform: 'uppercase',
   },
   trackingNumber: {
     fontSize: 20,
@@ -245,7 +244,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#2563EB',
     fontWeight: '600',
-    textTransform: 'uppercase',
   },
   driverName: {
     fontSize: 14,

@@ -235,7 +235,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#374151',
     marginBottom: 10,
-    textTransform: 'uppercase',
   },
   availChips: {
     flexDirection: 'row',

@@ -16,7 +16,7 @@ export default function DriverProfileScreen() {
           <Text style={styles.avatarText}>{user?.name?.charAt(0).toUpperCase() || 'D'}</Text>
         </View>
         <Text style={styles.userName}>{user?.name}</Text>
-        <Text style={styles.userRole}>DRIVER ACCOUNT</Text>
+        <Text style={styles.userRole}>Driver</Text>
       </View>
 
       <View style={styles.infoCard}>
@@ -133,7 +133,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#6B7280',
     fontWeight: '600',
-    textTransform: 'uppercase',
   },
   value: {
     fontSize: 15,

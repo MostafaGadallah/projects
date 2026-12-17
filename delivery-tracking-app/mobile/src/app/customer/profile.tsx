@@ -15,7 +15,7 @@ export default function CustomerProfileScreen() {
           <Text style={styles.avatarText}>{user?.name?.charAt(0).toUpperCase() || 'U'}</Text>
         </View>
         <Text style={styles.userName}>{user?.name}</Text>
-        <Text style={styles.userRole}>CUSTOMER ACCOUNT</Text>
+        <Text style={styles.userRole}>Customer</Text>
       </View>
 
       <View style={styles.infoCard}>
@@ -117,7 +117,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#6B7280',
     fontWeight: '600',
-    textTransform: 'uppercase',
   },
   value: {
     fontSize: 15,
