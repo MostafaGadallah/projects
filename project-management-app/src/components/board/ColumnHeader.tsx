@@ -25,7 +25,7 @@ export const ColumnHeader: React.FC<ColumnHeaderProps> = ({
       <div className="flex items-center gap-2 min-w-0">
         <button
           {...dragHandleProps}
-          className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-grab active:cursor-grabbing rounded-md shrink-0"
+          className="w-11 h-11 -m-3 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-grab active:cursor-grabbing rounded-md shrink-0"
           aria-label="Drag column"
         >
           <GripVertical className="w-3.5 h-3.5" />

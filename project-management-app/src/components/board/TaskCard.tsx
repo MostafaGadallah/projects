@@ -90,7 +90,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
                 onDeleteTask(task.id);
               }}
               aria-label="Delete task"
-              className="p-1 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-md transition-colors"
+              className="w-11 h-11 -m-3 flex items-center justify-center text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-md transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -99,7 +99,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             {...attributes}
             {...listeners}
             onClick={(e) => e.stopPropagation()}
-            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-grab active:cursor-grabbing rounded-md"
+            className="w-11 h-11 -m-3 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-grab active:cursor-grabbing rounded-md"
             aria-label="Drag task"
           >
             <GripVertical className="w-3.5 h-3.5" />

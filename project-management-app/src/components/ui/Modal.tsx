@@ -78,7 +78,7 @@ export const Modal: React.FC<ModalProps> = ({
             size="sm"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-8 h-8 p-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg"
+            className="w-11 h-11 -m-1.5 p-0 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg"
           >
             <X className="w-4 h-4" />
           </Button>

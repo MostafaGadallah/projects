@@ -110,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
         <ThemeToggle />
 
         {/* User Profile Quick Link */}
-        <Link to={ROUTES.PROFILE} className="ml-1 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-full">
+        <Link to={ROUTES.PROFILE} className="ml-1 w-11 h-11 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-full">
           <Avatar
             name={userName}
             src={user?.avatarUrl}
