@@ -4,6 +4,9 @@ A production-grade, enterprise-ready AI Customer Support Platform combining trad
 
 ---
 
+`.env.test` is committed on purpose. It holds test-only values, a file database and a
+placeholder secret, and never a real one. On a host it becomes an ordinary secret.
+
 ## 🌟 Application Architecture
 
 ```text

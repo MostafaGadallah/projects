@@ -87,3 +87,25 @@ campus-companion/
 └── mobile/
     └── src/               screens, navigation, api client, theme
 ```
+
+## Known limitations
+
+This is the one project here that needs a database server, and the only one whose
+data does not survive a restart on a clean machine.
+
+- **Nothing persists today.** The server runs on the Prisma ORM 8 early-access
+  packages (`@prisma/orm-postgres`) against PostgreSQL. Each of its eight services
+  wraps its queries in a try/catch and falls back to an in-memory `Map`, so the API
+  answers with no database at all and every write is lost when the process stops.
+- **It needs PostgreSQL 15+.** `DATABASE_URL` defaults to a localhost Postgres. The
+  `docker-compose.yml` here starts one alongside the API.
+- **What moving it to SQLite would take.** It is not a schema port. It means
+  replacing the data layer: swap `@prisma/orm-postgres` for the standard Prisma
+  client, turn the eight models (User, Course, Enrollment, Assignment, Exam,
+  ScheduleEvent, Note, Notification) into a SQLite schema, rewrite
+  `src/prisma/db.ts` (one file), keep the query shapes the services already use,
+  and drop the in-memory fallbacks once the database works. The Postgres-specific
+  parts are small: the contract's `TimestamptzString` and
+  `temporal.updatedAtString()` annotations and the autoincrement ids. The real work
+  is a route-level test suite, because the 16 tests here cover the request schemas
+  only. Estimate: one to two days, on the largest surface in the repository.

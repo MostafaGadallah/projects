@@ -1,5 +1,8 @@
 # Real-Time Chat Application
 
+`.env.test` is committed on purpose. It holds test-only values, a file database and a
+placeholder secret, and never a real one. On a host it becomes an ordinary secret.
+
 ## Description
 
 A modern, production-oriented real-time messaging application built with Node.js, Express, Socket.IO, PostgreSQL, Prisma, and React Native (Expo). Features layered server architecture, JWT socket handshake authentication, multi-device presence tracking, debounced typing indicators, read receipts, and real-time message broadcasting with database persistence.

@@ -6,6 +6,9 @@ The platform provides role-based access control (`ATTENDEE`, `ORGANIZER`, `ADMIN
 
 ---
 
+`.env.test` is committed on purpose. It holds test-only values, a file database and a
+placeholder secret, and never a real one. On a host it becomes an ordinary secret.
+
 ## Key Features
 
 ### 1. Authentication & Security (RBAC)

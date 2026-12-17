@@ -59,7 +59,14 @@ npm install
 npm run dev
 ```
 
-`api-gateway-platform` and `ecommerce` wrap all of those steps in two root scripts: `npm run setup` then `npm run dev:all`.
+Every project now wraps all of those steps in two root scripts: `npm run setup` then
+`npm run dev:all`. Each web client gets its own dev port, so two projects can run
+at the same time.
+
+In a container it is one command: `docker compose up` inside the project's server
+folder (or the project root for the client-only one). [docs/deploy.md](docs/deploy.md)
+says what a hosted deployment needs for each project: Railway for the fourteen
+servers, with a volume for the SQLite file, and Vercel for the static front-ends.
 
 The seed scripts print the demo accounts they create. No real credentials or `.env` files are committed anywhere in this repository; only `.env.example` templates are.
 

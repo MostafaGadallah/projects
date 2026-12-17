@@ -9,6 +9,9 @@ channel.
 | `server/` | Express 5 + TypeScript + Prisma + SQLite + Socket.IO |
 | `client/` | React 19 + Vite + TypeScript + Tailwind CSS 4 + React Router |
 
+`.env.test` is committed on purpose. It holds test-only values, a file database and a
+placeholder secret, and never a real one. On a host it becomes an ordinary secret.
+
 ## How the server is organised
 
 Requests go through four layers, so no controller touches Prisma directly:

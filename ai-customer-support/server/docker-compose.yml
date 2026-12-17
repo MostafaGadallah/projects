@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    ports:
+      - "5101:5101"
+    environment:
+      # Development settings so `docker compose up` needs nothing else. A real
+      # deployment sets NODE_ENV=production and real secrets; see docs/deploy.md.
+      NODE_ENV: development
+      PORT: "5101"
+      DATABASE_URL: "file:/app/prisma/dev.db"
+    volumes:
+      - data:/app/prisma
+
+volumes:
+  data:

@@ -4,6 +4,9 @@ A production-oriented full-stack application for tracking and managing the compl
 
 ---
 
+`.env.test` is committed on purpose. It holds test-only values, a file database and a
+placeholder secret, and never a real one. On a host it becomes an ordinary secret.
+
 ## Features
 
 - **Auth & Data Ownership**: Private user registration & login via JWT and bcryptjs. All application data, companies, interviews, and contacts are strictly isolated per user on the backend.

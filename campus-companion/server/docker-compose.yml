@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    ports:
+      - "5105:5105"
+    environment:
+      # Development settings so `docker compose up` needs nothing else. A real
+      # deployment sets NODE_ENV=production and real secrets; see docs/deploy.md.
+      NODE_ENV: development
+      PORT: "5105"
+      DATABASE_URL: "postgresql://postgres:postgres@db:5432/campus_companion"
+    depends_on:
+      - db
+
+  # This server is the only one that needs a database server: it runs on the
+  # Prisma ORM 8 early-access packages against PostgreSQL. Its README says what
+  # moving it to SQLite would take.
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: campus_companion
+    volumes:
+      - data:/var/lib/postgresql/data
+
+volumes:
+  data:
