@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { enrollmentApi } from '../../api/enrollment.api';
+import { progressApi } from '../../api/progress.api';
 import { Enrollment } from '../../types';
 import { Spinner } from '../../components/Spinner';
 import { Alert } from '../../components/Alert';
@@ -8,6 +9,7 @@ import { BookOpen, Compass, Award, ArrowRight } from 'lucide-react';
 
 export const StudentDashboard: React.FC = () => {
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+  const [completedLessons, setCompletedLessons] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,6 +18,13 @@ export const StudentDashboard: React.FC = () => {
       try {
         const data = await enrollmentApi.getMyEnrollments();
         setEnrollments(data);
+        // The completed-lesson count is the sum of each enrolled course's progress.
+        const results = await Promise.all(
+          data.map((e) => progressApi.getCourseProgress(e.courseId).catch(() => null))
+        );
+        setCompletedLessons(
+          results.reduce((sum, r) => sum + (r ? r.completedLessonsCount : 0), 0)
+        );
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : 'Failed to load enrollments');
       } finally {
@@ -40,7 +49,7 @@ export const StudentDashboard: React.FC = () => {
       {/* Overview Stat Cards */}
       <div className="dashboard-grid">
         <div className="glass-card" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-          <div style={{ padding: '1rem', background: 'var(--primary-light)', borderRadius: 'var(--radius-md)', color: 'var(--primary)' }}>
+          <div style={{ padding: '1rem', background: 'var(--primary-light)', borderRadius: 'var(--radius-md)', color: 'var(--primary-text)' }}>
             <BookOpen size={28} />
           </div>
           <div>
@@ -55,7 +64,7 @@ export const StudentDashboard: React.FC = () => {
           </div>
           <div>
             <span className="text-muted" style={{ fontSize: '0.85rem' }}>Completed Lessons</span>
-            <h2 style={{ fontSize: '1.75rem' }}>Active Learning</h2>
+            <h2 style={{ fontSize: '1.75rem' }}>{completedLessons ?? '-'}</h2>
           </div>
         </div>
       </div>
