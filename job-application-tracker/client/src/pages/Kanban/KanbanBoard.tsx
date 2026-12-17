@@ -129,7 +129,7 @@ export const KanbanBoard: React.FC = () => {
                   <div style={{ width: "10px", height: "10px", borderRadius: "50%", background: stage.color }} />
                   <h3 style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--text-main)" }}>{stage.label}</h3>
                 </div>
-                <span style={{ fontSize: "0.75rem", fontWeight: 700, background: "rgba(255, 255, 255, 0.08)", padding: "2px 8px", borderRadius: "12px", color: "var(--text-muted)" }}>
+                <span style={{ fontSize: "0.8rem", fontWeight: 700, background: "rgba(255, 255, 255, 0.08)", padding: "2px 8px", borderRadius: "12px", color: "var(--text-muted)" }}>
                   {stageApps.length}
                 </span>
               </div>
@@ -186,7 +186,7 @@ export const KanbanBoard: React.FC = () => {
                           className="form-select"
                           value={app.status}
                           onChange={(e) => handleStatusChange(app.id, e.target.value as ApplicationStatus)}
-                          style={{ fontSize: "0.72rem", padding: "2px 6px" }}
+                          style={{ fontSize: "0.78rem", padding: "2px 6px" }}
                         >
                           {STAGES.map((s) => (
                             <option key={s.key} value={s.key}>
@@ -195,7 +195,7 @@ export const KanbanBoard: React.FC = () => {
                           ))}
                         </select>
 
-                        <Link to={`/applications/${app.id}`} style={{ color: "var(--primary)", fontSize: "0.75rem", display: "flex", alignItems: "center", gap: "2px", fontWeight: 600 }}>
+                        <Link to={`/applications/${app.id}`} style={{ color: "var(--primary-text)", fontSize: "0.8rem", display: "flex", alignItems: "center", gap: "2px", fontWeight: 600 }}>
                           Details <MoveRight size={12} />
                         </Link>
                       </div>

@@ -72,7 +72,7 @@ export const TaskList: React.FC = () => {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           {tasks.map((task) => (
-            <div key={task.id} className="glass-panel" style={{ padding: "16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "14px" }}>
+            <div key={task.id} className="glass-panel task-row" style={{ padding: "16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "14px", flex: 1 }}>
                 <span className={`priority-dot priority-${task.priority}`} />
                 <div>

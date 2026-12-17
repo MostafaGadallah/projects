@@ -52,7 +52,7 @@ export const AppLayout: React.FC = () => {
             </div>
             <div>
               <h2 style={{ fontSize: "1.05rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--text-main)" }}>TrackerPro</h2>
-              <span style={{ fontSize: "0.7rem", color: "var(--text-subtle)", fontWeight: 600 }}>JOB SEARCH MANAGEMENT</span>
+              <span style={{ fontSize: "0.78rem", color: "var(--text-subtle)", fontWeight: 600 }}>JOB SEARCH MANAGEMENT</span>
             </div>
           </div>
           <button className="mobile-close" onClick={() => setMobileOpen(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", display: "none" }}>
@@ -71,6 +71,7 @@ export const AppLayout: React.FC = () => {
                 alignItems: "center",
                 gap: "12px",
                 padding: "10px 14px",
+                minHeight: "44px",
                 borderRadius: "var(--radius-md)",
                 fontSize: "0.875rem",
                 fontWeight: isActive ? 700 : 500,
@@ -90,14 +91,14 @@ export const AppLayout: React.FC = () => {
         <div style={{ padding: "16px", borderTop: "1px solid var(--border-color)", background: "rgba(15, 23, 42, 0.4)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "10px", overflow: "hidden" }}>
-              <div style={{ width: "32px", height: "32px", borderRadius: "50%", background: "#2a364f", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--primary)" }}>
+              <div style={{ width: "32px", height: "32px", borderRadius: "50%", background: "#2a364f", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--primary-text)" }}>
                 <UserIcon size={16} />
               </div>
               <div style={{ display: "flex", flexDirection: "column", overflow: "hidden" }}>
                 <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-main)", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
                   {user?.name || "User"}
                 </span>
-                <span style={{ fontSize: "0.72rem", color: "var(--text-subtle)", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
+                <span style={{ fontSize: "0.78rem", color: "var(--text-subtle)", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
                   {user?.email}
                 </span>
               </div>
@@ -110,7 +111,11 @@ export const AppLayout: React.FC = () => {
                 border: "none",
                 color: "var(--text-muted)",
                 cursor: "pointer",
-                padding: "6px",
+                width: "44px",
+                height: "44px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
                 borderRadius: "6px",
               }}
             >

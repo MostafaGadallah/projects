@@ -86,7 +86,7 @@ export const Login: React.FC = () => {
 
         <div style={{ textAlign: "center", marginTop: "24px", fontSize: "0.85rem", color: "var(--text-muted)" }}>
           Don't have an account?{" "}
-          <Link to="/register" style={{ color: "var(--primary)", fontWeight: 600 }}>
+          <Link to="/register" style={{ color: "var(--primary-text)", fontWeight: 600 }}>
             Create one
           </Link>
         </div>

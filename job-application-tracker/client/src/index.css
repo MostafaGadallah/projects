@@ -13,10 +13,11 @@
   
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
-  --text-subtle: #64748b;
+  --text-subtle: #94a3b8;
   
-  --primary: #6366f1;
+  --primary: #5b5bea;
   --primary-hover: #4f46e5;
+  --primary-text: #a5b4ff;
   --primary-light: rgba(99, 102, 241, 0.15);
   
   /* Stage Badge Colors */
@@ -255,4 +256,72 @@ button, input, select, textarea {
 }
 .btn-danger:hover {
   background: rgba(239, 68, 68, 0.3);
+}
+
+/* ---- Responsive shell -------------------------------------------------
+   The layout shipped with a menu button and a mobileOpen state but no CSS
+   to use them, so below ~900px the 260px sidebar stayed in the flow and the
+   content was squeezed into whatever was left. */
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    width: 82%;
+    max-width: 300px;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar .mobile-close { display: block !important; }
+  .content-area { padding: 16px; }
+  .navbar { padding: 0 16px; }
+  .page-title { font-size: 1.5rem; }
+}
+
+/* Task rows: the title column collapsed to one word per line on a phone
+   because the date and the two buttons kept their full width. */
+@media (max-width: 720px) {
+  .task-row {
+    flex-wrap: wrap;
+    align-items: flex-start !important;
+  }
+  .task-row > div:first-child {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  .task-row > div:last-child {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+  .page-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .page-header > div:last-child {
+    flex-wrap: wrap;
+  }
+}
+
+/* Buttons keep their label on one line; a wrapped two-line button reads as a
+   different control at 390px. */
+.btn { white-space: nowrap; }
+
+/* Every form control and button clears the 44px touch minimum; the selects and
+   tab buttons were 38px and the icon-only buttons 20x23. */
+.btn,
+.form-select,
+.form-input,
+.form-textarea {
+  min-height: 44px;
+}
+
+.btn:has(> svg:only-child) {
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }

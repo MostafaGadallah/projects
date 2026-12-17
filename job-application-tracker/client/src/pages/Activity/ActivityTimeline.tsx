@@ -58,7 +58,7 @@ export const ActivityTimeline: React.FC = () => {
                   Entity: <strong>{act.entityType}</strong> (ID: {act.entityId})
                 </p>
                 {act.application && (
-                  <p style={{ fontSize: "0.82rem", color: "var(--primary)", marginTop: "2px", fontWeight: 600 }}>
+                  <p style={{ fontSize: "0.82rem", color: "var(--primary-text)", marginTop: "2px", fontWeight: 600 }}>
                     {act.application.positionTitle} @ {act.application.company.name}
                   </p>
                 )}

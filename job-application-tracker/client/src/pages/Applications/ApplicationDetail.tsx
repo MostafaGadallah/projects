@@ -197,7 +197,7 @@ export const ApplicationDetail: React.FC = () => {
               </span>
             )}
             {app.jobUrl && (
-              <a href={app.jobUrl} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: "4px", color: "var(--primary)", fontWeight: 600 }}>
+              <a href={app.jobUrl} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: "4px", color: "var(--primary-text)", fontWeight: 600 }}>
                 View Job Posting <ExternalLink size={14} />
               </a>
             )}
@@ -267,7 +267,7 @@ export const ApplicationDetail: React.FC = () => {
                 {app.interviews?.map((int) => (
                   <div key={int.id} style={{ padding: "16px", background: "rgba(15, 23, 42, 0.5)", borderRadius: "var(--radius-md)", border: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between" }}>
                     <div>
-                      <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#c084fc", textTransform: "uppercase" }}>{int.type} INTERVIEW</span>
+                      <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#c084fc", textTransform: "uppercase" }}>{int.type} INTERVIEW</span>
                       <h4 style={{ fontSize: "1rem", fontWeight: 700, marginTop: "4px" }}>{new Date(int.scheduledAt).toLocaleString()}</h4>
                       {int.notesText && <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginTop: "6px" }}>{int.notesText}</p>}
                     </div>
@@ -303,7 +303,7 @@ export const ApplicationDetail: React.FC = () => {
                       <h4 style={{ fontSize: "0.9rem", fontWeight: 700, textDecoration: task.status === "COMPLETED" ? "line-through" : "none" }}>{task.title}</h4>
                       {task.dueDate && <span style={{ fontSize: "0.78rem", color: "var(--text-subtle)" }}>Due: {new Date(task.dueDate).toLocaleDateString()}</span>}
                     </div>
-                    <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "2px 8px", borderRadius: "10px", background: task.status === "COMPLETED" ? "rgba(34, 197, 94, 0.2)" : "rgba(245, 158, 11, 0.2)", color: task.status === "COMPLETED" ? "#4ade80" : "#fbbf24" }}>
+                    <span style={{ fontSize: "0.8rem", fontWeight: 700, padding: "2px 8px", borderRadius: "10px", background: task.status === "COMPLETED" ? "rgba(34, 197, 94, 0.2)" : "rgba(245, 158, 11, 0.2)", color: task.status === "COMPLETED" ? "#4ade80" : "#fbbf24" }}>
                       {task.status}
                     </span>
                   </div>
@@ -330,7 +330,7 @@ export const ApplicationDetail: React.FC = () => {
                   <div key={c.id} style={{ padding: "16px", background: "rgba(15, 23, 42, 0.5)", borderRadius: "var(--radius-md)", border: "1px solid var(--border-color)" }}>
                     <h4 style={{ fontSize: "0.95rem", fontWeight: 700 }}>{c.name}</h4>
                     <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>{c.jobTitle || "Recruiter / Referral"}</p>
-                    {c.email && <p style={{ fontSize: "0.8rem", color: "var(--primary)", marginTop: "8px" }}>{c.email}</p>}
+                    {c.email && <p style={{ fontSize: "0.8rem", color: "var(--primary-text)", marginTop: "8px" }}>{c.email}</p>}
                   </div>
                 ))}
               </div>
@@ -354,7 +354,7 @@ export const ApplicationDetail: React.FC = () => {
                 {app.notes?.map((n) => (
                   <div key={n.id} style={{ padding: "14px", background: "rgba(15, 23, 42, 0.5)", borderRadius: "var(--radius-md)", border: "1px solid var(--border-color)" }}>
                     <p style={{ fontSize: "0.9rem", color: "var(--text-main)" }}>{n.content}</p>
-                    <span style={{ fontSize: "0.75rem", color: "var(--text-subtle)", marginTop: "8px", display: "block" }}>{new Date(n.createdAt).toLocaleString()}</span>
+                    <span style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: "8px", display: "block" }}>{new Date(n.createdAt).toLocaleString()}</span>
                   </div>
                 ))}
               </div>
@@ -373,7 +373,7 @@ export const ApplicationDetail: React.FC = () => {
                 {app.activityLogs?.map((act) => (
                   <div key={act.id} style={{ padding: "12px 16px", background: "rgba(15, 23, 42, 0.5)", borderRadius: "var(--radius-md)", border: "1px solid var(--border-color)" }}>
                     <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-main)" }}>{act.action.replace(/_/g, " ")}</span>
-                    <span style={{ fontSize: "0.75rem", color: "var(--text-subtle)", marginLeft: "12px" }}>{new Date(act.createdAt).toLocaleString()}</span>
+                    <span style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginLeft: "12px" }}>{new Date(act.createdAt).toLocaleString()}</span>
                   </div>
                 ))}
               </div>
