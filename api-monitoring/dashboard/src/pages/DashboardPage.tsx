@@ -198,7 +198,7 @@ export const DashboardPage: React.FC = () => {
         <div className="glass-card" style={{ padding: '24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-main)' }}>🔔 System Alert Events</h2>
-            <Link to="/alerts" style={{ fontSize: '0.75rem', color: 'var(--primary)' }}>
+            <Link to="/alerts" className="link-tap" style={{ fontSize: '0.75rem', color: 'var(--primary-text)' }}>
               View All &rarr;
             </Link>
           </div>
@@ -247,7 +247,7 @@ export const DashboardPage: React.FC = () => {
       <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-main)' }}>Monitored Endpoints</h2>
-          <Link to="/endpoints" style={{ fontSize: '0.875rem', color: 'var(--primary)', fontWeight: 600 }}>
+          <Link to="/endpoints" className="link-tap" style={{ fontSize: '0.875rem', color: 'var(--primary-text)', fontWeight: 600 }}>
             Manage All Endpoints ({endpoints.length}) &rarr;
           </Link>
         </div>

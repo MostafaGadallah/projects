@@ -61,8 +61,8 @@ export const AlertsPage: React.FC = () => {
                     <Badge status={alert.type} size="sm" />
                   </td>
                   <td style={{ fontWeight: 600 }}>{alert.endpoint?.name || 'Unknown Endpoint'}</td>
-                  <td>{alert.message}</td>
-                  <td style={{ fontSize: '0.85rem', color: 'var(--text-dim)' }}>
+                  <td className="cell-msg">{alert.message}</td>
+                  <td className="cell-nowrap" style={{ fontSize: '0.85rem', color: 'var(--text-dim)' }}>
                     {new Date(alert.createdAt).toLocaleString()}
                   </td>
                 </tr>

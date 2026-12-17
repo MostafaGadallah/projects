@@ -131,13 +131,13 @@ export const EndpointsPage: React.FC = () => {
                       {ep.name}
                     </Link>
                   </td>
-                  <td style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                    <a href={ep.url} target="_blank" rel="noreferrer">
+                  <td className="cell-url" style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                    <a href={ep.url} target="_blank" rel="noreferrer" title={ep.url}>
                       {ep.url}
                     </a>
                   </td>
                   <td>{ep.interval} seconds</td>
-                  <td style={{ color: 'var(--text-dim)', fontSize: '0.8rem' }}>
+                  <td className="cell-nowrap" style={{ color: 'var(--text-dim)', fontSize: '0.8rem' }}>
                     {new Date(ep.createdAt).toLocaleDateString()}
                   </td>
                   <td style={{ textAlign: 'right' }}>
