@@ -261,3 +261,6 @@ button {
 .animate-spin {
   animation: spin 1s linear infinite;
 }
+
+/* Tailwind utilities for the components written with utility classes. */
+@tailwind utilities;

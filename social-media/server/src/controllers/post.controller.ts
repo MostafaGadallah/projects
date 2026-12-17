@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { postService, PostService } from '../services/post.service';
 import { sendSuccess } from '../utils/response';
 import { UnauthorizedError } from '../utils/errors';
+import { readPagination } from '../utils/pagination';
 
 export class PostController {
   constructor(private service: PostService = postService) {}
@@ -43,8 +44,7 @@ export class PostController {
     if (!req.user) {
       throw new UnauthorizedError('Authentication required');
     }
-    const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
-    const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
+    const { page, limit } = readPagination(req.query as Record<string, unknown>);
 
     const { posts, pagination } = await this.service.getFeed(req.user.id, page, limit);
     return sendSuccess(res, posts, 200, pagination);

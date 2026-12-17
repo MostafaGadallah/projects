@@ -74,24 +74,15 @@ cd server
 npm install
 ```
 
-Configure environment variables by creating `.env`:
+No database server and no Docker: the schema ships with SQLite, and `.env` is
+optional (`DATABASE_URL` defaults to `file:./dev.db`). Copy `.env.example` to
+`.env` only if you want a different port or JWT secret.
 
-```env
-PORT=5000
-NODE_ENV=development
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/lms_db?schema=public"
-JWT_SECRET="super-secret-jwt-key-change-in-production"
-JWT_EXPIRES_IN="7d"
-```
-
-Generate Prisma Client & Seed Database:
+Create the database and seed it:
 
 ```bash
-# Generate Prisma Client
-npm run prisma:generate
-
-# Populate local PostgreSQL database with demo accounts & courses
-npm run db:seed
+npm run db:setup     # prisma generate + prisma db push, creates prisma/dev.db
+npm run db:seed      # demo accounts, courses, lessons, a quiz and an assignment
 ```
 
 Start Development Server:
@@ -123,9 +114,47 @@ The frontend application runs on `http://localhost:5173` and proxies API request
 
 ---
 
+## Tests
+
+```bash
+cd server
+npm test        # vitest + supertest, 33 tests
+```
+
+The suite runs against `prisma/test.db`, recreated by a vitest global setup from
+`.env.test`, so the development database is never opened. It walks the product:
+health, registration for the three roles, login with the wrong password,
+`/auth/me`, a student refused at category creation, an instructor creating a
+category and a course, publishing it (and a publish request without the flag
+refused with 422), the case-insensitive course search, a rejected malformed
+category id, enrollment plus `/enrollments/me`, a quiz created with two
+questions whose options come back as arrays (they are a JSON document in a text
+column), a graded attempt with the answers stored as an object and the passing
+rule applied, the student blocked from creating quizzes, and the admin routes
+refused to a student. `tests/hardening.test.ts` covers the edges: a non-numeric
+or negative page on the public course listing answers 422 instead of reaching
+the database as a NaN offset, an unknown role filter on the admin user listing
+answers 422 instead of an empty list, and a real page still comes back with its
+pagination metadata.
+
 ## Verification & Build Commands
 
 - **Backend Typecheck**: `npm run typecheck` inside `server/`
 - **Backend Build**: `npm run build` inside `server/`
 - **Frontend Typecheck**: `npm run typecheck` inside `client/`
 - **Frontend Production Build**: `npm run build` inside `client/`
+
+## Switching to PostgreSQL later
+
+Three places carry the difference, and each is the only place that knows it:
+
+1. `server/prisma/schema.prisma`: change `provider = "sqlite"` to `"postgresql"`.
+2. `server/src/domain/enums.ts`: `Role` and `SubmissionStatus` are plain string
+   columns here (PostgreSQL enums there), validated in that one module.
+3. `server/src/domain/json.ts`: `Question.options` and
+   `QuizAttempt.submittedAnswers` are JSON documents in text columns, encoded
+   and decoded only by `toJsonColumn` / `fromJsonColumn`.
+
+`server/src/utils/search.ts` holds the case-insensitive course and user search
+(SQLite has no `mode: 'insensitive'`); add it back there for PostgreSQL. Then
+point `DATABASE_URL` at your database and run `npm run db:setup`.

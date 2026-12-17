@@ -4,14 +4,15 @@
   "description": "AI Customer Support Platform Backend",
   "main": "dist/server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx scripts/prepare-db.ts && tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:seed": "tsx src/seed.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/**/*.test.ts"
+    "test": "tsx --test tests/**/*.test.ts",
+    "postinstall": "prisma generate"
   },
   "keywords": [],
   "author": "",

@@ -1,10 +1,13 @@
 import { AIService } from './ai.types';
+import { LocalAIService } from './local-ai.service';
 import { ResumeAnalysis } from '../../types/analysis.types';
 import { buildAnalysisPrompt } from './prompt.builder';
 import { env } from '../../config/env';
 import { ApiError } from '../../utils/apiError';
 
 export class GeminiAIService implements AIService {
+  public readonly engine = 'gemini';
+
   public async analyzeResume(
     resumeText: string,
     jobDescription: string
@@ -103,4 +106,8 @@ export class GeminiAIService implements AIService {
   }
 }
 
-export const aiService: AIService = new GeminiAIService();
+// With no key configured the API still answers: it runs the offline analysis
+// instead of failing, so the project works with one command and no account.
+export const aiService: AIService = env.AI_API_KEY
+  ? new GeminiAIService()
+  : new LocalAIService();

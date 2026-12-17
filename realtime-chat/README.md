@@ -158,9 +158,23 @@ When testing on a physical mobile device, update `mobile/src/constants/api.ts` w
 
 ---
 
-## Verification & Test Results
+## Testing
 
-1. **Server Build**: `npm run build` -> **0 Errors** (Clean TypeScript compile)
-2. **Phase 1 REST Verification**: `npx tsx src/verify-backend.ts` -> **Passed 7/7 checks**
-3. **Phase 2 Realtime Verification**: `npx tsx src/verify-socket.ts` -> **Passed all presence, room, and handshake auth checks**
-4. **Mobile Client Type Check**: `npx tsc --noEmit` -> **0 Errors** (Clean TypeScript compile)
+```bash
+cd server
+npm test        # vitest + supertest, 19 tests
+```
+
+The suite runs against `prisma/test.db`, recreated by a vitest global setup from
+`.env.test`, so the development database is never opened. Coverage: the health
+route, registration and login including the duplicate email and the wrong
+password, `/auth/me` with and without a token, creating a conversation with
+another user, a second request reusing it instead of duplicating it, the
+conversation appearing in both members' lists, sending and listing messages, an
+empty message rejected with 400, a third user kept out of the conversation on
+both read and write, and the shared 404 shape.
+
+`npm run build` compiles cleanly and `npx tsc --noEmit` in `mobile/` checks the
+client. `npx tsx server/src/verify-socket.ts` still exists as a manual check of
+the presence tracker, room naming and handshake auth; it prints results rather
+than asserting, so it is not part of `npm test`.

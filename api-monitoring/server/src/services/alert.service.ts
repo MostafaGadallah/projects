@@ -1,7 +1,9 @@
-import { MonitoredEndpoint, MonitoringCheck, AlertType } from '@prisma/client';
+import { MonitoredEndpoint, MonitoringCheck } from '@prisma/client';
+import { ALERT_TYPE, toAlertResponse } from '../domain/alert';
 import { alertRepository, AlertRepository } from '../repositories/alert.repository';
 import { notificationService, NotificationService } from './notification.service';
 import { endpointRepository, EndpointRepository } from '../repositories/endpoint.repository';
+import { monitoringRepository, MonitoringRepository } from '../repositories/monitoring.repository';
 import { NotFoundError } from '../utils/errors';
 
 export class AlertService {
@@ -10,14 +12,33 @@ export class AlertService {
   constructor(
     private alertRepo: AlertRepository = alertRepository,
     private notifService: NotificationService = notificationService,
-    private endpointRepo: EndpointRepository = endpointRepository
+    private endpointRepo: EndpointRepository = endpointRepository,
+    private monitoringRepo: MonitoringRepository = monitoringRepository
   ) {}
+
+  /**
+   * The endpoint's state before this check. The map answers for a running
+   * process, but it starts empty: after a restart every endpoint looked like it
+   * had never been checked, so a failing endpoint sent a fresh failure alert on
+   * the first poll and an endpoint that came back up sent nothing at all. The
+   * stored previous check fills that gap.
+   */
+  private async stateBefore(
+    endpointId: string,
+    checkId: string
+  ): Promise<boolean | undefined> {
+    const known = this.lastKnownState.get(endpointId);
+    if (known !== undefined) return known;
+
+    const previous = await this.monitoringRepo.findPreviousCheck(endpointId, checkId);
+    return previous ? previous.isSuccess : undefined;
+  }
 
   async processCheckTransition(
     endpoint: MonitoredEndpoint,
     newCheck: MonitoringCheck
   ): Promise<void> {
-    const previousSuccess = this.lastKnownState.get(endpoint.id);
+    const previousSuccess = await this.stateBefore(endpoint.id, newCheck.id);
     this.lastKnownState.set(endpoint.id, newCheck.isSuccess);
 
     // If this is the first check observed, do not fire transition alert unless failed on first check
@@ -28,7 +49,7 @@ export class AlertService {
         }`;
         const alert = await this.alertRepo.createAlert({
           endpointId: endpoint.id,
-          type: AlertType.FAILURE,
+          type: ALERT_TYPE.FAILURE,
           message,
           metadata: {
             statusCode: newCheck.statusCode,
@@ -48,7 +69,7 @@ export class AlertService {
       }`;
       const alert = await this.alertRepo.createAlert({
         endpointId: endpoint.id,
-        type: AlertType.FAILURE,
+        type: ALERT_TYPE.FAILURE,
         message,
         metadata: {
           statusCode: newCheck.statusCode,
@@ -64,7 +85,7 @@ export class AlertService {
       const message = `Endpoint '${endpoint.name}' has RECOVERED and is back ONLINE (HTTP ${newCheck.statusCode})`;
       const alert = await this.alertRepo.createAlert({
         endpointId: endpoint.id,
-        type: AlertType.RECOVERY,
+        type: ALERT_TYPE.RECOVERY,
         message,
         metadata: {
           statusCode: newCheck.statusCode,
@@ -85,7 +106,7 @@ export class AlertService {
     const totalPages = Math.ceil(total / limit) || 0;
 
     return {
-      items,
+      items: items.map(toAlertResponse),
       pagination: {
         page,
         limit,
@@ -110,7 +131,7 @@ export class AlertService {
     const totalPages = Math.ceil(total / limit) || 0;
 
     return {
-      items,
+      items: items.map(toAlertResponse),
       pagination: {
         page,
         limit,

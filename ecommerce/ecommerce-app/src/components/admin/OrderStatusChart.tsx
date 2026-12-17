@@ -32,7 +32,7 @@ export const OrderStatusChart: React.FC<OrderStatusChartProps> = ({ distribution
           <h3 className="font-semibold text-gray-900">Order Status Distribution</h3>
           <p className="text-xs text-gray-500">Breakdown of orders by current status</p>
         </div>
-        <span className="text-xs font-bold text-gray-700 bg-gray-100 px-2.5 py-1 rounded-full">
+        <span className="text-xs font-bold text-gray-700 bg-gray-100 px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
           {totalOrders} Total Orders
         </span>
       </div>

@@ -1,4 +1,9 @@
+import dotenv from 'dotenv';
 import { z } from 'zod';
+
+dotenv.config();
+
+const isProdEnv = process.env.NODE_ENV === 'production';
 
 const envSchema = z.object({
   // Environment
@@ -6,14 +11,21 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
 
   // Database
-  DATABASE_URL: z.string().url().startsWith('postgresql://'),
+  // SQLite by default: no database server to install or run.
+  DATABASE_URL: z.string().min(1).default('file:./dev.db'),
 
   // Redis
-  REDIS_URL: z.string().url().startsWith('redis://').default('redis://localhost:6379'),
+  // Optional. When it is unset the app runs without Redis and the health
+  // check reports it as not_configured instead of failing.
+  REDIS_URL: z.string().url().startsWith('redis://').optional(),
 
   // JWT
-  JWT_ACCESS_SECRET: z.string().min(16),
-  JWT_REFRESH_SECRET: z.string().min(16),
+  JWT_ACCESS_SECRET: isProdEnv
+    ? z.string().min(16)
+    : z.string().min(16).default('dev-only-access-secret-change-me'),
+  JWT_REFRESH_SECRET: isProdEnv
+    ? z.string().min(16)
+    : z.string().min(16).default('dev-only-refresh-secret-change-me'),
   JWT_ACCESS_EXPIRY: z.string().default('15m'),
   JWT_REFRESH_EXPIRY: z.string().default('7d'),
 
@@ -42,8 +54,11 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(100),
 
+  // The gym's own timezone, used for "today" in check-ins and the dashboard.
+  GYM_TIMEZONE: z.string().default('Africa/Cairo'),
+
   // Logging
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
 export type Env = z.infer<typeof envSchema>;

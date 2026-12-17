@@ -9,9 +9,20 @@ export const createCourseSchema = z.object({
 
 export const updateCourseSchema = createCourseSchema.partial();
 
+// The public course listing took page and limit as text and turned a typo into
+// NaN: ?page=abc reached Prisma as a NaN offset and answered 500 instead of
+// saying what was wrong.
 export const courseQuerySchema = z.object({
-  page: z.string().optional().transform((val) => (val ? Math.max(1, parseInt(val, 10)) : 1)),
-  limit: z.string().optional().transform((val) => (val ? Math.min(50, Math.max(1, parseInt(val, 10))) : 10)),
+  page: z
+    .string()
+    .regex(/^\d+$/, 'page must be a whole number')
+    .optional()
+    .transform((val) => (val ? Math.max(1, parseInt(val, 10)) : 1)),
+  limit: z
+    .string()
+    .regex(/^\d+$/, 'limit must be a whole number')
+    .optional()
+    .transform((val) => (val ? Math.min(50, Math.max(1, parseInt(val, 10))) : 10)),
   search: z.string().optional(),
   categoryId: z.string().optional(),
   isPublished: z.string().optional().transform((val) => (val === 'true' ? true : val === 'false' ? false : undefined)),

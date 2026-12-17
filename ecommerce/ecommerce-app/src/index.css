@@ -230,3 +230,6 @@ button, input, select, textarea {
   box-shadow: var(--shadow-lg);
   padding: 1.5rem;
 }
+
+/* Tailwind utilities for the admin console. */
+@tailwind utilities;

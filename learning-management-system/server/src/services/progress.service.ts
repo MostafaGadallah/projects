@@ -68,6 +68,18 @@ export class ProgressService {
       throw new NotFoundError('Course not found', 'COURSE_NOT_FOUND');
     }
 
+    // Reading a course's progress means being part of it: a student who never
+    // enrolled was answered with the course's lesson count and structure.
+    if (currentUser.role === 'STUDENT') {
+      const enrollment = await this.enrollmentRepository.findUnique(currentUser.userId, courseId);
+      if (!enrollment) {
+        throw new ForbiddenError(
+          'You must be enrolled in the course to see its progress',
+          'ENROLLMENT_REQUIRED'
+        );
+      }
+    }
+
     const completedLessonIds = await this.progressRepository.getCompletedLessonIdsForStudent(
       currentUser.userId,
       courseId

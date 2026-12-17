@@ -1,6 +1,6 @@
 import { prisma } from '../../config/prisma';
 import { CreateEventInput, UpdateEventInput, QueryEventsInput } from './events.validator';
-import { NotFoundError, ForbiddenError, BadRequestError } from '../../utils/errors';
+import { NotFoundError, ForbiddenError, BadRequestError, ConflictError } from '../../utils/errors';
 import { PaginatedResult } from '../../types';
 
 export class EventsService {
@@ -111,7 +111,7 @@ export class EventsService {
   }
 
   static async listMyEvents(organizerId: string): Promise<any[]> {
-    return prisma.event.findMany({
+    const events = await prisma.event.findMany({
       where: { organizerId },
       orderBy: { createdAt: 'desc' },
       include: {
@@ -125,6 +125,13 @@ export class EventsService {
         },
       },
     });
+
+    // Same shape as the public listing: the dashboard reads these two fields.
+    return events.map((event) => ({
+      ...event,
+      activeRegistrationsCount: event._count.registrations,
+      availableCapacity: Math.max(0, event.capacity - event._count.registrations),
+    }));
   }
 
   static async getById(id: string, user?: { id: string; role: string }) {
@@ -178,6 +185,23 @@ export class EventsService {
       }
     }
 
+    // Creation checks the date order, but an update could move one side past the
+    // other and leave an event that ends before it starts.
+    const nextStart = input.startDate ? new Date(input.startDate) : new Date(event.startDate);
+    const nextEnd = input.endDate ? new Date(input.endDate) : new Date(event.endDate);
+    if (nextEnd <= nextStart) {
+      throw new BadRequestError('End date must be after start date', 'INVALID_EVENT_DATES');
+    }
+
+    // Shrinking below the people already holding a seat would leave the event
+    // over capacity with no signal that it happened.
+    if (input.capacity !== undefined && input.capacity < event.activeRegistrationsCount) {
+      throw new ConflictError(
+        `This event already has ${event.activeRegistrationsCount} active registration(s), so capacity cannot be lower than that`,
+        'CAPACITY_BELOW_REGISTRATIONS'
+      );
+    }
+
     const updatedEvent = await prisma.event.update({
       where: { id },
       data: {
@@ -211,6 +235,15 @@ export class EventsService {
 
     if (event.organizerId !== userId && userRole !== 'ADMIN') {
       throw new ForbiddenError('You can only publish events you own', 'EVENT_OWNERSHIP_REQUIRED');
+    }
+
+    // Only a draft can be published. Without this a cancelled event could be put
+    // back on sale, and an already published one would silently re-publish.
+    if (event.status === 'CANCELLED') {
+      throw new BadRequestError('A cancelled event cannot be published again', 'EVENT_CANCELLED');
+    }
+    if (event.status === 'PUBLISHED') {
+      throw new ConflictError('This event is already published', 'EVENT_ALREADY_PUBLISHED');
     }
 
     if (event.capacity <= 0) {
@@ -256,6 +289,13 @@ export class EventsService {
         where: {
           registration: { eventId: id },
         },
+        data: { status: 'CANCELLED' },
+      });
+
+      // The registrations themselves have to end too. They stayed ACTIVE, so the
+      // attendee list kept showing people as registered for an event that is off.
+      await tx.registration.updateMany({
+        where: { eventId: id, status: 'ACTIVE' },
         data: { status: 'CANCELLED' },
       });
 

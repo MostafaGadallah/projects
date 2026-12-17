@@ -1,0 +1,162 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import request from 'supertest';
+import app from '../src/app';
+import { prisma } from '../src/config/prisma';
+
+const body = (res: request.Response) => res.body.data ?? res.body;
+
+let adminToken = '';
+let instructorToken = '';
+let categoryId = '';
+let courseId = '';
+
+const register = (name: string, email: string, role: string) =>
+  request(app).post('/api/auth/register').send({ name, email, password: 'secret123', role });
+
+beforeAll(async () => {
+  const admin = await register('Hardening Admin', 'hardening.admin@lms.local', 'ADMIN');
+  expect(admin.status).toBe(201);
+  adminToken = body(admin).token;
+
+  const instructor = await register('Hardening Instructor', 'hardening.inst@lms.local', 'INSTRUCTOR');
+  expect(instructor.status).toBe(201);
+  instructorToken = body(instructor).token;
+
+  const category = await request(app)
+    .post('/api/categories')
+    .set('Authorization', `Bearer ${instructorToken}`)
+    .send({ name: 'Hardening Category', description: 'Category created by the hardening suite' });
+  expect(category.status).toBe(201);
+  categoryId = body(category).id;
+
+  const course = await request(app)
+    .post('/api/courses')
+    .set('Authorization', `Bearer ${instructorToken}`)
+    .send({
+      title: 'Hardening Course',
+      description: 'A course created by the hardening suite for testing.',
+      categoryId,
+      price: 0,
+    });
+  expect(course.status).toBe(201);
+  courseId = body(course).id;
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+describe('public course listing', () => {
+  it('answers 422 for a non-numeric page instead of reaching Prisma with NaN', async () => {
+    const res = await request(app).get('/api/courses?page=abc&limit=abc');
+    expect(res.status).toBe(422);
+  });
+
+  it('answers 422 for a negative page', async () => {
+    const res = await request(app).get('/api/courses?page=-2');
+    expect(res.status).toBe(422);
+  });
+
+  it('still lists courses with a real page', async () => {
+    const res = await request(app).get('/api/courses?page=1&limit=5');
+    expect(res.status).toBe(200);
+    expect(res.body.pagination.page).toBe(1);
+    expect(res.body.pagination.limit).toBe(5);
+  });
+});
+
+describe('admin user listing', () => {
+  it('answers 422 for a non-numeric page instead of crashing', async () => {
+    const res = await request(app)
+      .get('/api/admin/users?page=abc&limit=abc')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(422);
+  });
+
+  it('answers 422 for an unknown role filter instead of an empty list', async () => {
+    const res = await request(app)
+      .get('/api/admin/users?role=BANANA')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(422);
+  });
+
+  it('still lists users with a real page and role', async () => {
+    const res = await request(app)
+      .get('/api/admin/users?page=1&limit=5&role=INSTRUCTOR')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.pagination.limit).toBe(5);
+    expect(Array.isArray(res.body.data)).toBe(true);
+  });
+
+  it('caps an oversized page size at 100', async () => {
+    const res = await request(app)
+      .get('/api/admin/users?limit=9999')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body.pagination.limit).toBe(100);
+  });
+});
+
+describe('category deletion', () => {
+  it('refuses to delete a category that still holds courses', async () => {
+    const res = await request(app)
+      .delete(`/api/categories/${categoryId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(409);
+    expect(res.body.error.message).toContain('course');
+
+    const still = await request(app).get(`/api/categories/${categoryId}`);
+    expect(still.status).toBe(200);
+  });
+
+  it('deletes a category once it is empty', async () => {
+    const empty = await request(app)
+      .post('/api/categories')
+      .set('Authorization', `Bearer ${instructorToken}`)
+      .send({ name: 'Hardening Empty Category', description: 'Nothing inside this one' });
+    expect(empty.status).toBe(201);
+
+    const res = await request(app)
+      .delete(`/api/categories/${body(empty).id}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+  });
+
+  it('still serves the course it kept', async () => {
+    // The course is a draft, so it is only visible to its instructor.
+    const res = await request(app)
+      .get(`/api/courses/${courseId}`)
+      .set('Authorization', `Bearer ${instructorToken}`);
+    expect(res.status).toBe(200);
+    expect(body(res).id).toBe(courseId);
+  });
+});
+
+describe('course progress access', () => {
+  let studentToken = '';
+
+  beforeAll(async () => {
+    const student = await register('Progress Student', 'progress.student@lms.local', 'STUDENT');
+    expect(student.status).toBe(201);
+    studentToken = body(student).token;
+  });
+
+  it('refuses progress for a student who never enrolled', async () => {
+    const res = await request(app)
+      .get(`/api/courses/${courseId}/progress`)
+      .set('Authorization', `Bearer ${studentToken}`);
+
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('ENROLLMENT_REQUIRED');
+  });
+
+  it('still answers for the instructor who owns the course', async () => {
+    const res = await request(app)
+      .get(`/api/courses/${courseId}/progress`)
+      .set('Authorization', `Bearer ${instructorToken}`);
+
+    expect(res.status).toBe(200);
+    expect(body(res).courseId).toBe(courseId);
+  });
+});

@@ -15,7 +15,7 @@ export const createInterviewSchema = z.object({
   status: interviewStatusEnum.optional().default("SCHEDULED"),
 });
 
-export const updateInterviewSchema = createInterviewSchema.partial().omit({ applicationId: true });
+export const updateInterviewSchema = createInterviewSchema.partial().omit({ applicationId: true }).strict();
 
 // Contact Validators
 export const createContactSchema = z.object({
@@ -29,7 +29,7 @@ export const createContactSchema = z.object({
   notes: z.string().optional(),
 });
 
-export const updateContactSchema = createContactSchema.partial();
+export const updateContactSchema = createContactSchema.partial().strict();
 
 // Note Validators
 export const createNoteSchema = z.object({
@@ -56,7 +56,7 @@ export const createTaskSchema = z.object({
   status: taskStatusEnum.optional().default("PENDING"),
 });
 
-export const updateTaskSchema = createTaskSchema.partial();
+export const updateTaskSchema = createTaskSchema.partial().strict();
 
 // Reminder Validators
 export const reminderStatusEnum = z.enum(["PENDING", "DISMISSED", "COMPLETED"]);
@@ -68,7 +68,7 @@ export const createReminderSchema = z.object({
   status: reminderStatusEnum.optional().default("PENDING"),
 });
 
-export const updateReminderSchema = createReminderSchema.partial();
+export const updateReminderSchema = createReminderSchema.partial().strict();
 
 export type CreateInterviewInput = z.infer<typeof createInterviewSchema>;
 export type UpdateInterviewInput = z.infer<typeof updateInterviewSchema>;

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Star, ShoppingCart, Check, ShieldCheck, Truck, ArrowLeft, MessageSquarePlus, Trash2 } from 'lucide-react';
+import { Star, ShoppingCart, Check, ArrowLeft, MessageSquarePlus, Trash2 } from 'lucide-react';
 import { Product, Review } from '../../types';
 import { productService } from '../../services/product.service';
 import { reviewService } from '../../services/review.service';

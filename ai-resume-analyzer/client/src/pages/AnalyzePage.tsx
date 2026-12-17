@@ -65,6 +65,11 @@ export function AnalyzePage() {
   };
 
   const onSubmit = async (data: UploadFormData) => {
+    if (!data.resume) {
+      setFileError('Resume PDF is required.');
+      return;
+    }
+
     setIsSubmitting(true);
     setServerError(null);
     setAnalysisResult(null);

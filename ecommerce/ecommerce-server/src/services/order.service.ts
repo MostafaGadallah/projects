@@ -3,6 +3,15 @@ import { ApiError } from '../utils/apiError.js';
 import { OrderStatus, Role } from '../types/index.js';
 import { notificationService } from './notification.service.js';
 
+// The order of the happy path. Cancelled is handled separately because it is
+// reachable from any stage that is not terminal.
+const ORDER_STAGES: OrderStatus[] = ['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
+
+// Cancelling puts the reserved stock back. Once a parcel is with the courier
+// that stock has physically left, so a shipped order is not cancellable: a
+// return is a different flow from a cancellation.
+const CANCELLABLE_STAGES: OrderStatus[] = ['PENDING', 'CONFIRMED', 'PROCESSING'];
+
 export interface CreateOrderParams {
   shippingAddress: string;
   city: string;
@@ -53,6 +62,24 @@ export class OrderService {
     }`;
 
     const order = await prisma.$transaction(async (tx) => {
+      // Stock is taken inside the transaction with a conditional update. The
+      // check above only reads: two checkouts started at the same moment both
+      // passed it for the last unit, and both decremented, leaving the product
+      // at -1 and two customers owning one item. The update below only matches
+      // while enough stock is left, so the loser of that race is refused.
+      for (const item of cart.items) {
+        const reserved = await tx.product.updateMany({
+          where: { id: item.productId, stock: { gte: item.quantity } },
+          data: { stock: { decrement: item.quantity } },
+        });
+
+        if (reserved.count === 0) {
+          throw ApiError.badRequest(
+            `Insufficient stock for "${item.product.name}". Please refresh your cart.`
+          );
+        }
+      }
+
       const createdOrder = await tx.order.create({
         data: {
           userId,
@@ -77,17 +104,6 @@ export class OrderService {
           },
         },
       });
-
-      for (const item of cart.items) {
-        await tx.product.update({
-          where: { id: item.productId },
-          data: {
-            stock: {
-              decrement: item.quantity,
-            },
-          },
-        });
-      }
 
       await tx.cartItem.deleteMany({
         where: { cartId: cart.id },
@@ -175,21 +191,59 @@ export class OrderService {
   }
 
   static async updateOrderStatusAdmin(orderId: string, status: OrderStatus) {
-    const order = await prisma.order.findUnique({ where: { id: orderId } });
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { items: true },
+    });
     if (!order) {
       throw ApiError.notFound('Order not found');
     }
 
-    return prisma.order.update({
-      where: { id: orderId },
-      data: { status },
-      include: {
-        items: {
-          include: {
-            product: { select: { id: true, name: true } },
-          },
-        },
-      },
-    });
+    // Delivered and cancelled are terminal: moving out of them would rewrite
+    // history (and, for a cancellation, break the stock count below).
+    if (order.status === 'CANCELLED' || order.status === 'DELIVERED') {
+      throw ApiError.conflict(`This order is ${order.status.toLowerCase()} and its status can no longer change`);
+    }
+
+    if (
+      status === 'CANCELLED' &&
+      !CANCELLABLE_STAGES.includes(order.status as OrderStatus)
+    ) {
+      throw ApiError.conflict(
+        `This order is already ${order.status.toLowerCase()} and can no longer be cancelled`
+      );
+    }
+
+    // Status only moves forward. Without this a shipped order could be pushed
+    // back to processing, which silently rewrites what already happened.
+    if (status !== 'CANCELLED') {
+      const stage = ORDER_STAGES.indexOf(status);
+      const currentStage = ORDER_STAGES.indexOf(order.status as OrderStatus);
+      if (stage < currentStage) {
+        throw ApiError.conflict(
+          `This order is already ${order.status.toLowerCase()}; its status can only move forward`
+        );
+      }
+    }
+
+    const include = {
+      items: { include: { product: { select: { id: true, name: true } } } },
+    } as const;
+
+    // Cancelling returns the reserved stock; checkout had taken it out.
+    if (status === 'CANCELLED') {
+      return prisma.$transaction(async (tx) => {
+        for (const item of order.items) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { stock: { increment: item.quantity } },
+          });
+        }
+
+        return tx.order.update({ where: { id: orderId }, data: { status }, include });
+      });
+    }
+
+    return prisma.order.update({ where: { id: orderId }, data: { status }, include });
   }
 }

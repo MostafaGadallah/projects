@@ -11,6 +11,7 @@ describe('Utility Formatters', () => {
 
     it('handles empty strings gracefully', () => {
       expect(getInitials('')).toBe('?');
+      expect(getInitials('   ')).toBe('?');
     });
   });
 
@@ -27,6 +28,11 @@ describe('Utility Formatters', () => {
       const info = getDaysRemaining(pastDate);
       expect(info.isOverdue).toBe(true);
       expect(info.text).toContain('overdue');
+    });
+
+    it('returns nothing for an empty or unreadable date instead of NaN', () => {
+      expect(getDaysRemaining('')).toEqual({ text: '', isOverdue: false });
+      expect(getDaysRemaining('not-a-date')).toEqual({ text: '', isOverdue: false });
     });
 
     it('identifies due today correctly', () => {

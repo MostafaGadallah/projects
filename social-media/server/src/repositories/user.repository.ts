@@ -1,4 +1,5 @@
 import { prisma } from '../config/db';
+import { containsInsensitive } from '../utils/search';
 
 export class UserRepository {
   async findByEmail(email: string) {
@@ -53,8 +54,8 @@ export class UserRepository {
       prisma.user.findMany({
         where: {
           OR: [
-            { username: { contains: lowerQuery, mode: 'insensitive' } },
-            { displayName: { contains: lowerQuery, mode: 'insensitive' } },
+            { username: containsInsensitive(lowerQuery) },
+            { displayName: containsInsensitive(lowerQuery) },
           ],
         },
         select: {
@@ -72,8 +73,8 @@ export class UserRepository {
       prisma.user.count({
         where: {
           OR: [
-            { username: { contains: lowerQuery, mode: 'insensitive' } },
-            { displayName: { contains: lowerQuery, mode: 'insensitive' } },
+            { username: containsInsensitive(lowerQuery) },
+            { displayName: containsInsensitive(lowerQuery) },
           ],
         },
       }),

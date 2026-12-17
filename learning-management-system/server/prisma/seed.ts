@@ -1,4 +1,6 @@
-import { PrismaClient, Role } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
+import { Role } from '../src/domain/enums';
+import { toJsonColumn } from '../src/domain/json';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
@@ -156,19 +158,19 @@ async function main() {
               create: [
                 {
                   questionText: 'Which HTTP status code signifies an Unauthorized authentication failure?',
-                  options: ['200 OK', '400 Bad Request', '401 Unauthorized', '404 Not Found'],
+                  options: toJsonColumn(['200 OK', '400 Bad Request', '401 Unauthorized', '404 Not Found']),
                   correctAnswer: '401 Unauthorized',
                   points: 10,
                 },
                 {
                   questionText: 'What parameter does an Express error-handling middleware require as its first argument?',
-                  options: ['req', 'res', 'err', 'next'],
+                  options: toJsonColumn(['req', 'res', 'err', 'next']),
                   correctAnswer: 'err',
                   points: 10,
                 },
                 {
                   questionText: 'Which function in bcrypt is used to hash a plaintext password securely?',
-                  options: ['bcrypt.compare()', 'bcrypt.hash()', 'bcrypt.sign()', 'bcrypt.encrypt()'],
+                  options: toJsonColumn(['bcrypt.compare()', 'bcrypt.hash()', 'bcrypt.sign()', 'bcrypt.encrypt()']),
                   correctAnswer: 'bcrypt.hash()',
                   points: 10,
                 },

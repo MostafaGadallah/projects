@@ -77,7 +77,7 @@ job-application-tracker/
 cd server
 npm install
 npx prisma generate
-npx prisma db push
+npx prisma db push     # optional: npm run dev does this
 npm run build
 npm start
 ```
@@ -120,13 +120,29 @@ VITE_API_URL=http://localhost:5000/api
 - `GET /api/applications` - List applications (supports `search`, `status`, `page`, `limit`, `sortBy`, `sortOrder`)
 - `POST /api/applications` - Create job application
 - `GET /api/applications/:id` - Application details with sub-records
-- `PATCH /api/applications/:id/status` - Transition application hiring stage
+- `PATCH /api/applications/:id/status` - Transition application hiring stage (the only way to change it)
 - `GET /api/companies` - List user companies
 - `GET /api/interviews` - List scheduled interviews
 - `GET /api/tasks` - List tasks (`PATCH /api/tasks/:id/complete` to complete)
 - `GET /api/activity` - Fetch audit log stream
 
 ---
+
+## Testing
+
+```bash
+cd server
+npm test        # vitest + supertest, 17 tests
+```
+
+The suite runs against `prisma/test.db`, which a vitest global setup recreates
+from `.env.test` before every run, so the development database is never opened.
+It covers the health endpoint, registration and login (including the rejected
+short password and the wrong password), `/auth/me` with and without a token,
+company creation and per-user isolation of the company list, application
+creation with its default `SAVED` status, the status transition to `INTERVIEW`,
+a rejected status outside the allowed values, another user being unable to read
+the application, deletion followed by a 404, and the shared 404 shape.
 
 ## Production Deployment Considerations
 

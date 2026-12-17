@@ -6,8 +6,7 @@
 // Set test environment variables
 process.env['NODE_ENV'] = 'test';
 process.env['PORT'] = '3001';
-process.env['DATABASE_URL'] = 'postgresql://postgres:postgres@localhost:5432/gym_management_test?schema=public';
-process.env['REDIS_URL'] = 'redis://localhost:6379';
+process.env['DATABASE_URL'] = 'file:./test.db';
 process.env['JWT_ACCESS_SECRET'] = 'test-access-secret-minimum-16-chars';
 process.env['JWT_REFRESH_SECRET'] = 'test-refresh-secret-minimum-16-chars';
 process.env['JWT_ACCESS_EXPIRY'] = '15m';

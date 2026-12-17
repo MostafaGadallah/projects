@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Trash2, ArrowRight, ArrowLeft, ShoppingBag } from 'lucide-react';
+import { Trash2, ArrowRight, ArrowLeft, ShoppingBag } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { formatCurrency } from '../../utils/formatters';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';

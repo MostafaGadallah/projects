@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma';
+import { containsInsensitive } from '../utils/search';
 import { Course, Prisma } from '@prisma/client';
 
 export interface CourseFilterOptions {
@@ -56,8 +57,8 @@ export class CourseRepository {
 
     if (search) {
       where.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
+        { title: containsInsensitive(search) },
+        { description: containsInsensitive(search) },
       ];
     }
 

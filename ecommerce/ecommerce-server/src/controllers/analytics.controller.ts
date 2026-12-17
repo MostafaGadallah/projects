@@ -2,6 +2,9 @@ import { Response } from 'express';
 import { AnalyticsService, TimeRange } from '../services/analytics.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { AuthenticatedRequest } from '../types/index.js';
+import { ApiError } from '../utils/apiError.js';
+
+const REVENUE_RANGES: TimeRange[] = ['7D', '30D', '90D', '1Y'];
 
 export const getOverviewAnalytics = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
@@ -15,8 +18,13 @@ export const getOverviewAnalytics = asyncHandler(
 
 export const getRevenueAnalytics = asyncHandler(
   async (req: AuthenticatedRequest, res: Response) => {
-    const range = (req.query.range as TimeRange) || '30D';
-    const revenueData = await AnalyticsService.getRevenueAnalytics(range);
+    const range = (req.query.range as string) || '30D';
+    // An unknown range used to fall through to 30 days, so a typo quietly
+    // answered for a window nobody asked for.
+    if (!REVENUE_RANGES.includes(range as TimeRange)) {
+      throw ApiError.badRequest(`range must be one of ${REVENUE_RANGES.join(', ')}`);
+    }
+    const revenueData = await AnalyticsService.getRevenueAnalytics(range as TimeRange);
     res.status(200).json({
       success: true,
       data: revenueData,

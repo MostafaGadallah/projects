@@ -64,6 +64,16 @@ export class CategoryService {
 
   async deleteCategory(id: string) {
     await this.getCategoryById(id);
+
+    // The schema cascades a category delete into its courses, so this used to
+    // answer a database error or wipe them silently. Refuse instead.
+    const courseCount = await this.categoryRepository.countCourses(id);
+    if (courseCount > 0) {
+      throw new ConflictError(
+        `This category still has ${courseCount} course(s). Move or delete them first.`
+      );
+    }
+
     return this.categoryRepository.delete(id);
   }
 }

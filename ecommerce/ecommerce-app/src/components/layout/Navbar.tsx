@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Search, ShoppingCart, User as UserIcon, LogOut, ShieldAlert, Package, Menu, X } from 'lucide-react';
+import { ShoppingBag, Search, ShoppingCart, User as UserIcon, LogOut, ShieldAlert, Package } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 
@@ -9,7 +9,6 @@ export const Navbar: React.FC = () => {
   const { itemCount } = useCart();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

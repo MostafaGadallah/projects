@@ -3,10 +3,13 @@ import { validateResumeFile } from '../utils/file';
 
 export const uploadFormSchema = z.object({
   resume: z
-    .custom<File>((val) => val instanceof File, {
+    // Null is allowed by the type so the form can be cleared with setValue; the
+    // check below still rejects it, and the submit handler narrows it again.
+    .custom<File | null>((val) => val instanceof File, {
       message: 'Resume PDF is required.',
     })
     .superRefine((file, ctx) => {
+      if (!file) return;
       const result = validateResumeFile(file);
       if (!result.valid && result.error) {
         ctx.addIssue({

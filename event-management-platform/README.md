@@ -115,7 +115,7 @@ event-management-platform/
 cd server
 npm install
 npx prisma generate
-npx prisma db push
+npx prisma db push     # optional: npm run dev does this
 npm run dev
 ```
 
@@ -144,8 +144,37 @@ To run full TypeScript typechecking, builds, and automated E2E test suites:
 cd server
 npm run typecheck    # Verifies zero TypeScript errors
 npm run build        # Builds production distribution (dist/)
-npm test             # Runs 11-step End-to-End API test suite
+npm test             # 55 API tests in 3 files, on a separate prisma/test.db
 ```
+
+`tests/cancellation.test.ts` covers what cancelling an event does to the people
+signed up for it: the active registrations end with it, the attendee list stops
+showing them as registered, and both a fresh registration and a check-in are
+refused afterwards.
+
+The suite needs no `.env` and no server: `tests/api.test.ts` walks the event
+lifecycle from draft to check-in, and `tests/coverage.test.ts` covers the rest of
+the surface: category rename with the admin-only delete, an attendee refused on
+category and event creation, an end date before the start date, a draft kept out
+of the public listing until it is published, my-events scoped per organizer,
+another organizer refused on an edit, registration and the ticket and
+registration lists, a stranger refused on someone else's ticket, an unknown
+ticket code refused, cancellation blocking late registrations, the attendee list
+restricted to organizers, and the profile endpoint with and without a token.
+A third group pins capacity and tickets: a one-seat event taking exactly one
+attendee and refusing the next, another organizer refused on publish, a real
+ticket code validating with the attendee name, an organizer of another event
+refused on that ticket, the check-in summary before check-in, and search over
+the public listing. The last two cover registration cancellation: the seat is
+freed, the ticket stops validating and someone else can take the seat, and a
+cancellation with no active registration answers 404. Two more pin visibility:
+a draft is refused to an attendee and served to its organizer, and the public
+listing reports pagination metadata, and assigned check-in staff can validate a
+ticket only after they are assigned to that event. Query strings are checked as well: a
+non-numeric limit or an unparseable date answers 422 instead of 500, a negative
+page is clamped to 1 and an oversized limit is capped at 100. The publish state
+machine is pinned as well: a published event cannot be re-published and a
+cancelled one cannot go back on sale.
 
 ### Frontend Verification
 ```bash

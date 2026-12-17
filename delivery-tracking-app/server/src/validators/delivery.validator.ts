@@ -44,11 +44,23 @@ export const updateTrackingSchema = z.object({
   note: z.string().optional(),
 });
 
-export const updateDriverStatusSchema = z.object({
-  availabilityStatus: driverAvailabilityEnum.optional(),
-  vehicleType: z.string().optional(),
-  vehiclePlate: z.string().optional(),
-  active: z.boolean().optional(),
+export const updateDriverStatusSchema = z
+  .object({
+    availabilityStatus: driverAvailabilityEnum.optional(),
+    vehicleType: z.string().optional(),
+    vehiclePlate: z.string().optional(),
+    active: z.boolean().optional(),
+  })
+  // Strict: a field this endpoint does not own (say `status`) used to be
+  // dropped and answered 200, so the caller thought it had been applied.
+  .strict();
+
+// The listing took `status` off the query string unchecked, so a typo answered
+// an empty list as if no delivery matched instead of saying the filter is wrong.
+export const deliveryListQuerySchema = z.object({
+  status: deliveryStatusEnum.optional(),
+  page: z.string().regex(/^\d+$/, 'page must be a whole number').optional(),
+  limit: z.string().regex(/^\d+$/, 'limit must be a whole number').optional(),
 });
 
 export type CreateDeliveryInput = z.infer<typeof createDeliverySchema>;

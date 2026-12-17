@@ -7,7 +7,8 @@ const envSchema = z.object({
   PORT: z.string().default('5000').transform((val) => parseInt(val, 10)),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   CORS_ORIGIN: z.string().default('*'),
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  // Defaults to a local SQLite file: no database server to install.
+  DATABASE_URL: z.string().min(1).default('file:./dev.db'),
 });
 
 const parseEnv = () => {
@@ -20,3 +21,8 @@ const parseEnv = () => {
 };
 
 export const env = parseEnv();
+
+// Prisma reads DATABASE_URL straight from the process, so the resolved value
+// (development fallback included) has to be visible there too, not just on the
+// exported object.
+process.env.DATABASE_URL = env.DATABASE_URL;

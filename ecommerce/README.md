@@ -11,6 +11,24 @@ This project is a full-featured, enterprise-ready E-commerce application featuri
 
 ---
 
+## Quick start
+
+```bash
+npm run setup     # installs both apps, creates the server .env, pushes the schema, seeds 15 products
+npm run dev:all   # API on :5000 and storefront on :5173, one terminal
+```
+
+Seeded accounts:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@ecommerce.com` | `Admin123!` |
+| Customer | `customer@ecommerce.com` | `Customer123!` |
+
+The database is SQLite by default (`ecommerce-server/prisma/dev.db`), so no database server is needed. Point `DATABASE_URL` at Postgres in `ecommerce-server/.env` to use Postgres instead.
+
+---
+
 ## 2. Architecture & Design Principles
 
 ```
@@ -151,7 +169,7 @@ ecommerce/
 ```bash
 cd ecommerce-server
 npm install
-npx prisma db push
+npx prisma db push     # optional: npm run dev does this
 npm run seed
 ```
 
@@ -186,6 +204,47 @@ npm run dev
 *Backend API runs at: `http://localhost:5000`*  
 *Health Check: `http://localhost:5000/api/health`*
 
+### Run the tests
+```bash
+cd ecommerce-server
+npm test
+```
+71 tests in 4 files, on a separate `prisma/test.db`, no server or `.env` needed.
+`tests/checkout-stock.test.ts` covers the last unit of a product: checkout takes
+the stock inside the transaction with a conditional update, so a cart that was
+filled before the unit sold is refused instead of creating a second order and
+pushing the stock below zero.
+
+`tests/order-cancellation.test.ts` covers the cancellation rule: stock comes back
+when an order that has not shipped is cancelled, a shipped order cannot be
+cancelled at all and its stock is left alone, and a second cancellation is
+refused.
+
+`tests/api.test.ts` covers auth, the public listing, product creation and the
+checkout path including stock rejection. `tests/coverage.test.ts` covers the
+rest: the cart lifecycle (add, update quantity, zero rejected, remove, clear),
+product sorting and price/category filters, admin-only product edits, category
+creation and slug validation, reviews (create, rating range, someone else's
+review refused, author edit and delete), the admin order status transition with
+an invalid status rejected, order access control, all four analytics endpoints
+for an admin and a 403 for a customer, and the 404 shape. It also pins the stock edges: adding more than the stock on
+hand and adding an out-of-stock product are both refused, the listing reports
+pagination metadata, search matches part of a name, a weak password is rejected
+at registration, and a deleted product disappears from the listing. It closes
+with cart isolation between two customers, an admin reading a customer order
+and an unknown order answering 404, and an update of an unknown product
+answering 404. The last group reads a product by slug and checks the average
+rating it reports, and 404s an unknown slug. It also pins two deletion
+rules: a category that still holds products is refused with 409 instead of
+silently taking its products with it, and a product that appears in a past
+order is refused with 409 instead of failing at the database. Query filters are
+checked too: a non-numeric or negative price answers 400 instead of reaching
+Prisma as NaN, and an out-of-range page returns an empty list. Order status rules are pinned too:
+cancelling returns the reserved stock, and a cancelled or delivered order cannot
+change status again. Email handling is pinned too: the same address in a
+different case is one account, so a duplicate registration is refused and the
+login still works.
+
 ### Start Frontend Application
 ```bash
 cd ecommerce-app
@@ -203,6 +262,14 @@ npm run dev
 | **Customer** | `customer@ecommerce.com` | `Customer123!` | Customer Browsing & Orders |
 
 ---
+
+## Deletion rules
+
+Deleting a category that still has products answers `409` with the product count;
+move or delete the products first. Deleting a product that appears in a past
+order answers `409` as well, because the order history has to survive; set its
+stock to `0` to stop selling it. Both used to fail differently (a silent cascade
+and a 500), which the test suite now guards.
 
 ## 11. API Overview
 

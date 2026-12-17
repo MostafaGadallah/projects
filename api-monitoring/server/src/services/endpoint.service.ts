@@ -1,12 +1,17 @@
 import { MonitoredEndpoint } from '@prisma/client';
 import { endpointRepository, EndpointRepository } from '../repositories/endpoint.repository';
 import { CreateEndpointInput, UpdateEndpointInput } from '../validators/endpoint.validator';
-import { NotFoundError } from '../utils/errors';
+import { ConflictError, NotFoundError } from '../utils/errors';
 
 export class EndpointService {
   constructor(private repository: EndpointRepository = endpointRepository) {}
 
   async createEndpoint(data: CreateEndpointInput): Promise<MonitoredEndpoint> {
+    // Two monitors on the same URL double every check and every alert.
+    const existing = await this.repository.findByUrl(data.url);
+    if (existing) {
+      throw new ConflictError(`An endpoint for '${data.url}' is already being monitored`);
+    }
     return this.repository.create(data);
   }
 
@@ -24,6 +29,12 @@ export class EndpointService {
 
   async updateEndpoint(id: string, data: UpdateEndpointInput): Promise<MonitoredEndpoint> {
     await this.getEndpointById(id); // Throws 404 if endpoint does not exist
+    if (data.url) {
+      const existing = await this.repository.findByUrl(data.url);
+      if (existing && existing.id !== id) {
+        throw new ConflictError(`An endpoint for '${data.url}' is already being monitored`);
+      }
+    }
     return this.repository.update(id, data);
   }
 

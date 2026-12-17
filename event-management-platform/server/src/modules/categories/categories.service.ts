@@ -62,6 +62,18 @@ export class CategoriesService {
 
   static async delete(id: string) {
     await this.getById(id);
+
+    // Event.categoryId is a required relation with no cascade, so deleting a
+    // category that still holds events fails at the database level and used to
+    // surface as a 500. Answer with a clear conflict instead.
+    const events = await prisma.event.count({ where: { categoryId: id } });
+    if (events > 0) {
+      throw new ConflictError(
+        `This category still has ${events} event(s). Move or delete them first.`,
+        'CATEGORY_HAS_EVENTS'
+      );
+    }
+
     return prisma.category.delete({ where: { id } });
   }
 }

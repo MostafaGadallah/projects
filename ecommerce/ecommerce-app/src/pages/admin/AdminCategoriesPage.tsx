@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Edit2, Trash2, FolderTree } from 'lucide-react';
+import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { Category } from '../../types';
 import { categoryService } from '../../services/category.service';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';

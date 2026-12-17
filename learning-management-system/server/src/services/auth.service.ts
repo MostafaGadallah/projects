@@ -1,3 +1,4 @@
+import { Role } from '../domain/enums';
 import { UserRepository } from '../repositories/user.repository';
 import { RegisterInput, LoginInput } from '../validators/auth.validator';
 import { hashPassword, comparePassword } from '../utils/password';
@@ -29,7 +30,7 @@ export class AuthService {
     const token = signToken({
       userId: user.id,
       email: user.email,
-      role: user.role,
+      role: user.role as Role,
     });
 
     return {
@@ -37,7 +38,7 @@ export class AuthService {
         id: user.id,
         name: user.name,
         email: user.email,
-        role: user.role,
+        role: user.role as Role,
         createdAt: user.createdAt,
       },
       token,
@@ -58,7 +59,7 @@ export class AuthService {
     const token = signToken({
       userId: user.id,
       email: user.email,
-      role: user.role,
+      role: user.role as Role,
     });
 
     return {
@@ -66,7 +67,7 @@ export class AuthService {
         id: user.id,
         name: user.name,
         email: user.email,
-        role: user.role,
+        role: user.role as Role,
         createdAt: user.createdAt,
       },
       token,
@@ -83,7 +84,7 @@ export class AuthService {
       id: user.id,
       name: user.name,
       email: user.email,
-      role: user.role,
+      role: user.role as Role,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };

@@ -66,8 +66,9 @@ $$\text{PENDING} \longrightarrow \text{CONFIRMED} \longrightarrow \text{ASSIGNED
 ```bash
 cd server
 npm install
+cp .env.example .env   # optional: the defaults already run
 npx prisma generate
-npx prisma db push
+npx prisma db push     # optional: npm run dev does this
 npm run dev
 ```
 
@@ -87,16 +88,40 @@ For Android Emulator or Web execution:
 
 ---
 
+## Live tracking
+
+Socket.IO runs on the same HTTP server. A socket authenticates with the same JWT
+as the REST API and then asks to watch one delivery:
+
+```js
+socket.emit('tracking:subscribe', { deliveryId });
+socket.on('tracking:update', (update) => { /* lat, lng, status, note */ });
+```
+
+Only the delivery's customer, its assigned driver and an admin are allowed into
+that delivery's room. When the courier submits a checkpoint through
+`POST /api/driver/deliveries/:id/tracking`, the server broadcasts
+`tracking:update` to the room, so the map moves without polling. If realtime is
+not running, the checkpoint is still stored and the REST endpoints still answer.
+
 ## Testing & Verification
 
 ### Backend Verification
 
 ```bash
 cd server
-npm run typecheck  # TypeScript compile check (0 errors)
+npm run typecheck  # TypeScript compile check
 npm run build      # Build dist/ outputs
-npm test           # Execute 10/10 automated integration tests
+npm test           # 33 jest integration tests (supertest against the Express app)
 ```
+
+`npm test` runs jest with a `globalSetup` that pushes the Prisma schema into a
+throwaway `prisma/test.db` (loaded through `.env.test`), so a run never touches
+the development database or its data. The suite covers registration and login
+for the three roles, the delivery lifecycle from `PENDING` to `DELIVERED`, the
+rejected illegal status jump, driver assignment and acceptance, GPS checkpoints,
+the public tracking lookup, cancellation rules, cross-customer access (403), the
+admin statistics, and the realtime broadcast below.
 
 ### Mobile Verification
 

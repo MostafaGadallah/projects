@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { Role } from '@prisma/client';
+import { Role } from '../domain/enums';
 import { ForbiddenError, UnauthorizedError } from '../utils/appError';
 
 export const requireRole = (...allowedRoles: Role[]) => {

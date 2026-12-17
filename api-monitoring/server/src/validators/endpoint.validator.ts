@@ -24,9 +24,9 @@ export const createEndpointSchema = z.object({
     .min(5, 'Interval must be at least 5 seconds')
     .default(60),
   isActive: z.boolean().optional().default(true),
-});
+}).strict();
 
-export const updateEndpointSchema = createEndpointSchema.partial();
+export const updateEndpointSchema = createEndpointSchema.partial().strict();
 
 export type CreateEndpointInput = z.infer<typeof createEndpointSchema>;
 export type UpdateEndpointInput = z.infer<typeof updateEndpointSchema>;

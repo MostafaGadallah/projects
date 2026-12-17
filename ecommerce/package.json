@@ -1,0 +1,14 @@
+{
+  "name": "ecommerce-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev:all": "node scripts/dev.mjs",
+    "dev:server": "npm --prefix ecommerce-server run dev",
+    "dev:client": "npm --prefix ecommerce-app run dev",
+    "build": "npm --prefix ecommerce-server run build && npm --prefix ecommerce-app run build",
+    "typecheck": "npm --prefix ecommerce-server run typecheck",
+    "seed": "npm --prefix ecommerce-server run seed"
+  }
+}

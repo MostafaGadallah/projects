@@ -106,6 +106,11 @@ AI_API_KEY=your_google_gemini_api_key_here
 AI_MODEL=gemini-2.5-flash
 ```
 
+`AI_API_KEY` is optional. Leave it empty and the API still analyzes a resume: it
+falls back to the offline analysis described below, which needs no account and no
+network. The response says which engine ran in `data.engine` (`local` or
+`gemini`).
+
 ### 3. Install Dependencies & Build
 From the workspace root:
 ```bash
@@ -228,6 +233,39 @@ Open `http://localhost:5173` in your browser to start analyzing resumes!
 ```
 
 ---
+
+## 🧪 Tests
+
+```bash
+cd server
+npm test        # vitest + supertest, 16 tests in 3 files
+```
+
+`tests/pdf.test.ts` exercises the PDF extraction directly: a text-based PDF
+yields its text, a scanned PDF with no text layer is refused with `PDF_NO_TEXT`,
+and a file that is not a PDF raises the controlled error rather than a crash.
+`tests/api.test.ts` drives the HTTP surface: the health route, a request with no
+file, a `.txt` upload refused with `INVALID_FILE_TYPE`, a real PDF analyzed end
+to end with the offline engine, and the shared 404 shape.
+`tests/local-ai.test.ts` covers the offline engine on its own: skills found on
+both sides, a skill the job description asks for and the resume never mentions,
+a partial match, case-insensitive matching that does not credit `JavaScript`
+for `Java`, the quoted evidence line, and the same output on every run.
+
+No database, Docker or hosted service is involved; the suite needs nothing but
+`npm install`.
+
+## 🧠 The two engines
+
+`src/services/ai/local-ai.service.ts` is the offline engine. It reads the resume
+text, looks for the skills the job description names, and reports what matched,
+what is missing and the line it found each skill on. It only compares names, so
+it makes no claim about seniority or quality, and it invents nothing.
+
+With `AI_API_KEY` set, `GeminiAIService` sends the resume and the job description
+to the configured model and validates the reply against the response schema.
+The offline engine stays in the code as the baseline and as the path the tests
+use, so the project runs with one command and no account.
 
 ## 🔒 Security & Privacy Considerations
 

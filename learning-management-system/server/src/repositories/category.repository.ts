@@ -33,6 +33,10 @@ export class CategoryRepository {
     });
   }
 
+  async countCourses(id: string): Promise<number> {
+    return prisma.course.count({ where: { categoryId: id } });
+  }
+
   async delete(id: string): Promise<Category> {
     return prisma.category.delete({
       where: { id },

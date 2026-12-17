@@ -30,8 +30,16 @@ export const getProductsQuerySchema = z.object({
     limit: z.string().optional(),
     search: z.string().optional(),
     category: z.string().optional(),
-    minPrice: z.string().optional(),
-    maxPrice: z.string().optional(),
+    // A non-numeric price used to reach Prisma as NaN and crash the endpoint
+    // with a 500, so the shape is checked here instead.
+    minPrice: z
+      .string()
+      .regex(/^\d+(\.\d+)?$/, 'minPrice must be a non-negative number')
+      .optional(),
+    maxPrice: z
+      .string()
+      .regex(/^\d+(\.\d+)?$/, 'maxPrice must be a non-negative number')
+      .optional(),
     sortBy: z.enum(['price-asc', 'price-desc', 'newest', 'name']).optional(),
   }),
 });

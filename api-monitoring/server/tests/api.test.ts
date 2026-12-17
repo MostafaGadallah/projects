@@ -1,10 +1,12 @@
-process.env.NODE_ENV = 'test';
+import './load-test-env';
 
+import http from 'http';
 import request from 'supertest';
 import app from '../src/app';
 import { prisma } from '../src/config/database';
 import { monitoringService } from '../src/services/monitoring.service';
 import { endpointRepository } from '../src/repositories/endpoint.repository';
+import { alertService, AlertService } from '../src/services/alert.service';
 
 interface TestResult {
   name: string;
@@ -27,6 +29,12 @@ async function main() {
 
   const server = app.listen(0);
   let testEndpointId = '';
+
+  // The suite owns prisma/test.db (see .env.test); clear it so repeated runs
+  // start from the same state and the development database is never touched.
+  await prisma.alertEvent.deleteMany();
+  await prisma.monitoringCheck.deleteMany();
+  await prisma.monitoredEndpoint.deleteMany();
 
   const runTest = async (name: string, fn: () => Promise<void>) => {
     try {
@@ -84,6 +92,46 @@ async function main() {
       testEndpointId = res.body.data.id;
     });
 
+    // Test 4a: Duplicate URL is refused
+    await runTest('POST /api/endpoints for a URL already monitored should return 409', async () => {
+      const res = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'Second monitor on the same URL', url: 'https://example.com' });
+      assert(res.status === 409, `Expected 409 conflict, got ${res.status}`);
+      assert(res.body.success === false, 'Expected success: false');
+    });
+
+    // Test 4b: Unknown fields are rejected instead of silently dropped
+    await runTest('POST /api/endpoints with an unknown field should return 400', async () => {
+      const res = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'Typo interval', url: 'https://example.net', intervalSeconds: 300 });
+      assert(res.status === 400, `Expected 400 for unknown field, got ${res.status}`);
+      assert(res.body.success === false, 'Expected success: false');
+    });
+
+    // Test 4c: PATCH with an unknown field is rejected too
+    await runTest('PATCH /api/endpoints/:id with an unknown field should return 400', async () => {
+      const res = await request(server)
+        .patch(`/api/endpoints/${testEndpointId}`)
+        .send({ intervalSeconds: 300 });
+      assert(res.status === 400, `Expected 400 for unknown field, got ${res.status}`);
+    });
+
+    // Test 4d: Updating a URL to one already monitored is refused
+    await runTest('PATCH /api/endpoints/:id onto a URL already monitored should return 409', async () => {
+      const other = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'Other Target', url: 'https://example.org', interval: 30 });
+      assert(other.status === 201, `Expected the second endpoint to be created, got ${other.status}`);
+      const res = await request(server)
+        .patch(`/api/endpoints/${testEndpointId}`)
+        .send({ url: 'https://example.org' });
+      assert(res.status === 409, `Expected 409 conflict, got ${res.status}`);
+      const cleanup = await request(server).delete(`/api/endpoints/${other.body.data.id}`);
+      assert(cleanup.status === 200, `Expected cleanup delete to succeed, got ${cleanup.status}`);
+    });
+
     // Test 5: List Endpoints
     await runTest('GET /api/endpoints should list endpoints including created endpoint', async () => {
       const res = await request(server).get('/api/endpoints');
@@ -133,6 +181,100 @@ async function main() {
       assert(res.status === 200, `Expected 200 OK, got ${res.status}`);
       assert(res.body.success === true, 'Expected success: true');
       assert(Array.isArray(res.body.data.items), 'Expected array of items');
+    });
+
+    // Test 10b: Alert transitions keep a validated type and JSON metadata
+    await runTest('alert transitions persist a validated type and object metadata', async () => {
+      const endpoint = await prisma.monitoredEndpoint.create({
+        data: { name: 'Alert Probe', url: 'https://example.com/health', interval: 60 },
+      });
+      const failed = await prisma.monitoringCheck.create({
+        data: { endpointId: endpoint.id, responseTime: 120, statusCode: 500, isSuccess: false, errorMessage: 'boom' },
+      });
+      await alertService.processCheckTransition(endpoint, failed);
+      const healthy = await prisma.monitoringCheck.create({
+        data: { endpointId: endpoint.id, responseTime: 80, statusCode: 200, isSuccess: true },
+      });
+      await alertService.processCheckTransition(endpoint, healthy);
+
+      const res = await request(server).get('/api/alerts');
+      assert(res.status === 200, `Expected 200 OK, got ${res.status}`);
+      const items = res.body.data.items;
+      const failure = items.find((a: any) => a.type === 'FAILURE');
+      const recovery = items.find((a: any) => a.type === 'RECOVERY');
+      assert(Boolean(failure), 'Expected a FAILURE alert');
+      assert(Boolean(recovery), 'Expected a RECOVERY alert');
+      assert(typeof failure.metadata === 'object' && failure.metadata !== null, 'Expected metadata as an object in the API');
+      assert(failure.metadata.statusCode === 500, `Expected metadata.statusCode 500, got ${failure.metadata.statusCode}`);
+      assert(failure.metadata.errorMessage === 'boom', 'Expected the error message in the metadata');
+      assert(recovery.metadata.statusCode === 200, 'Expected recovery metadata.statusCode 200');
+
+      // The column itself holds a JSON string, which is what keeps it portable.
+      const raw = await prisma.alertEvent.findFirst({ where: { endpointId: endpoint.id, type: 'FAILURE' } });
+      assert(typeof raw?.metadata === 'string', 'Expected the column to hold a JSON string');
+      assert(JSON.parse(raw!.metadata!).statusCode === 500, 'Expected parseable JSON in the column');
+    });
+
+    // Test 10d: a failed check records the request time, not the retry backoff
+    await runTest('a failed check does not count the retry backoff as latency', async () => {
+      const failing = http.createServer((_req, res) => {
+        res.statusCode = 500;
+        res.end('nope');
+      });
+      await new Promise<void>((resolve) => failing.listen(0, '127.0.0.1', () => resolve()));
+      const port = (failing.address() as { port: number }).port;
+
+      try {
+        // Created straight through the repository: the API refuses a localhost URL
+        // on purpose (SSRF guard), and this test needs a local target.
+        const endpoint = await prisma.monitoredEndpoint.create({
+          data: { name: 'Slow Failure Probe', url: `http://127.0.0.1:${port}/fail`, interval: 60 },
+        });
+
+        const check = await monitoringService.checkEndpoint(endpoint);
+
+        assert(check.isSuccess === false, 'Expected the check to fail');
+        assert(check.statusCode === 500, `Expected status 500, got ${check.statusCode}`);
+        // One retry means a 500ms sleep before the second attempt. The request
+        // itself answers at once, so the recorded latency must stay well under it.
+        assert(
+          check.responseTime < 400,
+          `Expected the request time without the retry sleep, got ${check.responseTime}ms`
+        );
+      } finally {
+        await new Promise<void>((resolve) => failing.close(() => resolve()));
+      }
+    });
+
+    // Test 10c: a restarted process still knows the last state from the database
+    await runTest('a restarted process reports the recovery instead of repeating the failure', async () => {
+      const endpoint = await prisma.monitoredEndpoint.create({
+        data: { name: 'Restart Probe', url: 'https://example.com/restart', interval: 60 },
+      });
+      const t0 = new Date(Date.now() - 30_000);
+      const t1 = new Date(Date.now() - 20_000);
+      const t2 = new Date(Date.now() - 10_000);
+      await prisma.monitoringCheck.create({
+        data: { endpointId: endpoint.id, responseTime: 120, statusCode: 503, isSuccess: false, errorMessage: 'down', checkedAt: t0 },
+      });
+      const stillDown = await prisma.monitoringCheck.create({
+        data: { endpointId: endpoint.id, responseTime: 130, statusCode: 503, isSuccess: false, errorMessage: 'down', checkedAt: t1 },
+      });
+
+      // A fresh service is what a restart looks like: no in-memory state at all.
+      const afterRestart = new AlertService();
+      await afterRestart.processCheckTransition(endpoint, stillDown);
+      const repeated = await prisma.alertEvent.count({ where: { endpointId: endpoint.id } });
+      assert(repeated === 0, `Expected no alert for a failure that was already known, got ${repeated}`);
+
+      const healthy = await prisma.monitoringCheck.create({
+        data: { endpointId: endpoint.id, responseTime: 80, statusCode: 200, isSuccess: true, checkedAt: t2 },
+      });
+      await afterRestart.processCheckTransition(endpoint, healthy);
+      const recovery = await prisma.alertEvent.findFirst({
+        where: { endpointId: endpoint.id, type: 'RECOVERY' },
+      });
+      assert(Boolean(recovery), 'Expected a RECOVERY alert after a restart');
     });
 
     // Test 11: Update Endpoint

@@ -2,8 +2,15 @@ import { beforeAll, afterAll } from 'vitest';
 import { prisma } from '../src/config/db';
 
 process.env.NODE_ENV = 'test';
-process.env.JWT_SECRET = 'test-secret-key-min-32-chars-long-12345';
-process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/social_media_db?schema=public';
+
+// Refuse to run against anything but the test database: cleanDatabase() wipes
+// every table, so pointing this at a development database would empty it.
+const databaseUrl = process.env.DATABASE_URL ?? '';
+if (!databaseUrl.includes('test.db')) {
+  throw new Error(
+    `Refusing to run the suite against DATABASE_URL="${databaseUrl}". It must be the test database from .env.test.`
+  );
+}
 
 export const cleanDatabase = async () => {
   try {

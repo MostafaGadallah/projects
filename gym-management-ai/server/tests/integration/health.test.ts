@@ -5,19 +5,17 @@ import { createApp } from '../../src/app.js';
 const app = createApp();
 
 describe('Health Check', () => {
-  it('GET /health should return health status', async () => {
+  it('reports healthy with the database up and no Redis configured', async () => {
     const response = await request(app).get('/health');
 
-    // Status may be degraded/unhealthy if DB/Redis aren't running,
-    // but the endpoint itself should always respond
-    expect(response.status).toBeLessThanOrEqual(503);
-    expect(response.body).toHaveProperty('status');
-    expect(response.body).toHaveProperty('timestamp');
-    expect(response.body).toHaveProperty('uptime');
-    expect(response.body).toHaveProperty('checks');
-    expect(response.body.checks).toHaveProperty('database');
-    expect(response.body.checks).toHaveProperty('redis');
-    expect(['healthy', 'degraded', 'unhealthy']).toContain(response.body.status);
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe('healthy');
+    expect(response.body.timestamp).toBeTypeOf('string');
+    expect(response.body.uptime).toBeTypeOf('number');
+    // SQLite needs no server, so the database check must really pass.
+    expect(response.body.checks.database.status).toBe('up');
+    // Redis is optional and not configured in tests: it must not degrade health.
+    expect(response.body.checks.redis.status).toBe('not_configured');
   });
 
   it('GET /api should return API info', async () => {
@@ -45,5 +43,18 @@ describe('Health Check', () => {
         message: 'The requested endpoint does not exist',
       },
     });
+  });
+});
+
+describe('route index', () => {
+  it('serves the documented route list at the path the API root advertises', async () => {
+    const root = await request(app).get('/api');
+    expect(root.body.data.documentation).toBe('/api/docs');
+
+    const docs = await request(app).get('/api/docs');
+    expect(docs.status).toBe(200);
+    const paths = docs.body.data.routes.map((route: { path: string }) => route.path);
+    expect(paths).toContain('/api/members');
+    expect(paths).toContain('/api/stats');
   });
 });

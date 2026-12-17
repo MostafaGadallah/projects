@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { userService, UserService } from '../services/user.service';
 import { sendSuccess } from '../utils/response';
 import { UnauthorizedError } from '../utils/errors';
+import { readPagination } from '../utils/pagination';
 
 export class UserController {
   constructor(private service: UserService = userService) {}
@@ -22,8 +23,7 @@ export class UserController {
 
   searchUsers = async (req: Request, res: Response) => {
     const q = req.query.q as string;
-    const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
-    const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
+    const { page, limit } = readPagination(req.query as Record<string, unknown>);
 
     const { users, pagination } = await this.service.searchUsers(q, page, limit);
     return sendSuccess(res, users, 200, pagination);

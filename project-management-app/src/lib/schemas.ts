@@ -73,7 +73,11 @@ export const taskSchema = z.object({
   description: z.string(),
   columnId: z.string().min(1, 'Please select a column'),
   priority: z.enum(['urgent', 'high', 'medium', 'low']),
-  dueDate: z.string(),
+  dueDate: z
+    .string()
+    .refine((value) => value === '' || !Number.isNaN(Date.parse(value)), {
+      message: 'Due date must be a real date',
+    }),
   labels: z.string(),
 });
 

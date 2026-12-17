@@ -72,3 +72,16 @@ export const getIO = (): Server<ClientToServerEvents, ServerToClientEvents, Inte
   }
   return io;
 };
+
+/**
+ * The server, or null when realtime has not been started (for example in a test
+ * that only drives the HTTP surface). Callers that want to broadcast from an
+ * HTTP route use this so a message posted over HTTP still reaches the room, and
+ * a process without sockets still answers.
+ */
+export const getIOIfReady = (): Server<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  InterServerEvents,
+  SocketData
+> | null => io;

@@ -25,6 +25,7 @@ export class AnalysisService {
     const validatedAnalysis = validateAIResponse(rawAnalysis);
 
     return {
+      engine: aiService.engine,
       fileName: file.originalname,
       fileSize: file.size,
       mimeType: file.mimetype,

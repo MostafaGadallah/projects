@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -17,3 +17,195 @@ datasource db {
 // WorkoutExercise, NutritionPlan, Meal, ProgressMeasurement,
 // ProgressPhoto, Conversation, ConversationParticipant, Message,
 // Notification, AuditLog, AIConversation, AIMessage
+
+// --- Members and the plans they are on -------------------------------------
+
+model MembershipPlan {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  priceCents   Int
+  durationDays Int
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  members       Member[]
+  subscriptions Subscription[]
+
+  @@map("membership_plans")
+}
+
+model Member {
+  id        String   @id @default(uuid())
+  fullName  String
+  email     String   @unique
+  phone     String?
+  status    String   @default("ACTIVE")
+  planId    String?
+  joinedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  plan MembershipPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  subscriptions Subscription[]
+  checkIns      CheckIn[]
+  coachLinks    CoachAssignment[]
+  workoutPlans  WorkoutPlan[]
+  measurements  ProgressMeasurement[]
+
+  @@index([status])
+  @@index([planId])
+  @@map("members")
+}
+
+// --- Staff and member accounts ---------------------------------------------
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  role         String   @default("RECEPTIONIST")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  coachAssignments CoachAssignment[]
+
+  @@index([role])
+  @@map("users")
+}
+
+// --- Subscriptions ---------------------------------------------------------
+
+model Subscription {
+  id          String    @id @default(uuid())
+  memberId    String
+  planId      String
+  status      String    @default("ACTIVE")
+  startDate   DateTime
+  endDate     DateTime
+  frozenFrom  DateTime?
+  frozenUntil DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  member   Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  plan     MembershipPlan @relation(fields: [planId], references: [id])
+  payments Payment[]
+
+  @@index([memberId])
+  @@index([status])
+  @@map("subscriptions")
+}
+
+// --- Attendance ------------------------------------------------------------
+
+model CheckIn {
+  id             String   @id @default(uuid())
+  memberId       String
+  subscriptionId String?
+  checkedInAt    DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, checkedInAt])
+  @@index([checkedInAt])
+  @@map("check_ins")
+}
+
+// --- Payments --------------------------------------------------------------
+
+model Payment {
+  id             String    @id @default(uuid())
+  subscriptionId String
+  amountCents    Int
+  method         String    @default("CASH")
+  status         String    @default("PAID")
+  reference      String    @unique
+  paidAt         DateTime  @default(now())
+  refundedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId])
+  @@index([status])
+  @@map("payments")
+}
+
+// --- Coach assignments -----------------------------------------------------
+
+model CoachAssignment {
+  id         String    @id @default(uuid())
+  coachId    String
+  memberId   String
+  assignedAt DateTime  @default(now())
+  endedAt    DateTime?
+  createdAt  DateTime  @default(now())
+
+  coach  User   @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([coachId])
+  @@index([memberId])
+  @@map("coach_assignments")
+}
+
+// --- Workout plans ---------------------------------------------------------
+
+model WorkoutPlan {
+  id          String   @id @default(uuid())
+  memberId    String
+  goal        String
+  daysPerWeek Int
+  status      String   @default("DRAFT")
+  engine      String   @default("local")
+  approvedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  member    Member            @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  exercises WorkoutExercise[]
+
+  @@index([memberId])
+  @@index([status])
+  @@map("workout_plans")
+}
+
+model WorkoutExercise {
+  id        String   @id @default(uuid())
+  planId    String
+  day       Int
+  position  Int
+  name      String
+  sets      Int
+  reps      String
+  createdAt DateTime @default(now())
+
+  plan WorkoutPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId, day, position])
+  @@map("workout_exercises")
+}
+
+// --- Progress measurements -------------------------------------------------
+
+model ProgressMeasurement {
+  id          String   @id @default(uuid())
+  memberId    String
+  weightKg    Float
+  bodyFatPct  Float?
+  waistCm     Float?
+  measuredAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, measuredAt])
+  @@map("progress_measurements")
+}

@@ -26,8 +26,13 @@ export type SortOption = 'newest' | 'oldest' | 'highest' | 'lowest';
 /**
  * Calculates total spending for a given list of transactions.
  */
+/** Money is summed in cents and handed back as a two-decimal number. */
+const roundToCents = (value: number): number => Math.round(value * 100) / 100;
+
 export const calculateTotalSpending = (transactions: Transaction[]): number => {
-  return transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  // Adding floats directly gives 30.299999999999997 for 10.1 + 20.2, which
+  // shows up in any total that is not passed through formatCurrency.
+  return roundToCents(transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0));
 };
 
 /**
@@ -225,9 +230,12 @@ export const filterTransactions = (
       if (!isDateInMonth(t.date, filter.month)) return false;
     }
 
-    // Date range filter
-    if (filter.startDate && t.date < filter.startDate) return false;
-    if (filter.endDate && t.date > filter.endDate) return false;
+    // Date range filter. A transaction may carry a full timestamp while the
+    // filter carries a plain date, and '2026-12-20T09:00' > '2026-12-20' as
+    // strings, which silently dropped everything saved on the end date.
+    const day = t.date.slice(0, 10);
+    if (filter.startDate && day < filter.startDate.slice(0, 10)) return false;
+    if (filter.endDate && day > filter.endDate.slice(0, 10)) return false;
 
     return true;
   });

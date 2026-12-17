@@ -278,7 +278,7 @@ describe('Developer API Gateway Platform - Integration Test Suite', () => {
     test('Scenario 19: Gateway Request WITH Invalid API Key Returns 401 Unauthorized', async () => {
       const res = await request
         .get(`/gateway/${projectAId}/demo-api/products`)
-        // .set('X-API-Key', 'sk_test_placelholder');
+        .set('X-API-Key', 'sk_live_invalid_key_for_this_test');
 
       expect(res.status).toBe(401);
       expect(res.body.error.code).toBe('INVALID_API_KEY');

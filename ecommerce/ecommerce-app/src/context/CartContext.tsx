@@ -47,8 +47,6 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setIsLoading(true);
       const updatedCart = await cartService.addItem(productId, quantity);
       setCart(updatedCart);
-    } catch (error) {
-      throw error;
     } finally {
       setIsLoading(false);
     }
@@ -59,8 +57,6 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setIsLoading(true);
       const updatedCart = await cartService.updateItemQuantity(cartItemId, quantity);
       setCart(updatedCart);
-    } catch (error) {
-      throw error;
     } finally {
       setIsLoading(false);
     }
@@ -71,8 +67,6 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setIsLoading(true);
       const updatedCart = await cartService.removeItem(cartItemId);
       setCart(updatedCart);
-    } catch (error) {
-      throw error;
     } finally {
       setIsLoading(false);
     }
@@ -83,8 +77,6 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setIsLoading(true);
       const updatedCart = await cartService.clearCart();
       setCart(updatedCart);
-    } catch (error) {
-      throw error;
     } finally {
       setIsLoading(false);
     }

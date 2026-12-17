@@ -3,7 +3,8 @@ import { postRepository, PostRepository } from '../repositories/post.repository'
 import { notificationRepository, NotificationRepository } from '../repositories/notification.repository';
 import { NotFoundError, ForbiddenError } from '../utils/errors';
 import { CreateCommentInput, UpdateCommentInput } from '../validators/comment.validator';
-import { NotificationType } from '@prisma/client';
+import { NOTIFICATION_TYPE } from '../domain/notification';
+import { socketManager } from '../sockets/socketManager';
 
 export class CommentService {
   constructor(
@@ -25,13 +26,14 @@ export class CommentService {
     });
 
     if (post.authorId !== userId) {
-      await this.notificationRepo.createNotification({
+      const notification = await this.notificationRepo.createNotification({
         recipientId: post.authorId,
         actorId: userId,
-        type: NotificationType.COMMENT,
+        type: NOTIFICATION_TYPE.COMMENT,
         postId: post.id,
         commentId: comment.id,
       });
+      socketManager.sendNotificationToUser(post.authorId, notification);
     }
 
     return comment;

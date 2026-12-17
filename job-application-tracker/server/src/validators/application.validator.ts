@@ -22,7 +22,13 @@ export const createApplicationSchema = z.object({
   appliedAt: z.string().optional(),
 });
 
-export const updateApplicationSchema = createApplicationSchema.partial().omit({ companyId: true });
+// A stage is changed through PATCH /applications/:id/status, which writes the
+// activity entry. Accepting status here answered 200 and changed nothing,
+// because the update never wrote it, so it is refused instead.
+export const updateApplicationSchema = createApplicationSchema
+  .partial()
+  .omit({ companyId: true, status: true })
+  .strict();
 
 export const changeStatusSchema = z.object({
   status: applicationStatusEnum,

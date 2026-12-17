@@ -110,6 +110,22 @@ mobile/
 
 ---
 
+## Testing
+
+```bash
+npm test
+```
+
+Vitest with an in-memory AsyncStorage mock (`tests/mocks/asyncStorage.ts`, wired
+through a `vitest.config.ts` alias), so the suite runs in Node with no simulator:
+
+- `tests/transactionSchema.test.ts` — the zod schema behind the add/edit form:
+  valid input, decimals, zero and negative amounts, more than two decimals, an
+  empty category, an unparseable date and an over-long note.
+- `tests/transactionStorage.test.ts` — the repository: newest-first inserts,
+  updates that stamp `updatedAt`, an update of an unknown id rejecting, deletes,
+  clearing, and recovery from corrupted or non-array payloads.
+
 ## Data Storage & Security
 
 - **Local Storage**: All expense data and theme settings are saved locally on the device using `@react-native-async-storage/async-storage`.

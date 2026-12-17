@@ -1,9 +1,26 @@
 import { prisma } from '../config/prisma';
 import { Quiz, Question, QuizAttempt } from '@prisma/client';
+import { fromJsonColumn, toJsonColumn } from '../domain/json';
+
+/** A question as the API uses it: options are an array, not a JSON string. */
+export type QuestionView = Omit<Question, 'options'> & { options: string[] };
+
+/** An attempt as the API uses it: answers are an object, not a JSON string. */
+export type AttemptView = Omit<QuizAttempt, 'submittedAnswers'> & {
+  submittedAnswers: Record<string, string>;
+};
+
+function toQuestionView(question: Question): QuestionView {
+  return { ...question, options: fromJsonColumn<string[]>(question.options) ?? [] };
+}
+
+function toAttemptView(attempt: QuizAttempt): AttemptView {
+  return { ...attempt, submittedAnswers: fromJsonColumn<Record<string, string>>(attempt.submittedAnswers) ?? {} };
+}
 
 export class QuizRepository {
   async findById(id: string) {
-    return prisma.quiz.findUnique({
+    const quiz = await prisma.quiz.findUnique({
       where: { id },
       include: {
         course: { select: { id: true, instructorId: true, isPublished: true } },
@@ -12,6 +29,9 @@ export class QuizRepository {
         },
       },
     });
+
+    if (!quiz) return null;
+    return { ...quiz, questions: quiz.questions.map(toQuestionView) };
   }
 
   async findByCourseId(courseId: string) {
@@ -38,14 +58,14 @@ export class QuizRepository {
     }>;
   }) {
     const { questions, ...quizData } = data;
-    return prisma.quiz.create({
+    const quiz = await prisma.quiz.create({
       data: {
         ...quizData,
         questions: questions
           ? {
               create: questions.map((q) => ({
                 questionText: q.questionText,
-                options: q.options,
+                options: toJsonColumn(q.options),
                 correctAnswer: q.correctAnswer,
                 points: q.points ?? 10,
               })),
@@ -56,6 +76,8 @@ export class QuizRepository {
         questions: true,
       },
     });
+
+    return { ...quiz, questions: quiz.questions.map(toQuestionView) };
   }
 
   async updateQuiz(
@@ -74,16 +96,21 @@ export class QuizRepository {
     });
   }
 
-  async addQuestion(quizId: string, data: { questionText: string; options: string[]; correctAnswer: string; points?: number }): Promise<Question> {
-    return prisma.question.create({
+  async addQuestion(
+    quizId: string,
+    data: { questionText: string; options: string[]; correctAnswer: string; points?: number }
+  ): Promise<QuestionView> {
+    const question = await prisma.question.create({
       data: {
         quizId,
         questionText: data.questionText,
-        options: data.options,
+        options: toJsonColumn(data.options),
         correctAnswer: data.correctAnswer,
         points: data.points ?? 10,
       },
     });
+
+    return toQuestionView(question);
   }
 
   async deleteQuestion(questionId: string): Promise<Question> {
@@ -100,8 +127,8 @@ export class QuizRepository {
     percentage: number;
     isPassed: boolean;
     submittedAnswers: Record<string, string>;
-  }): Promise<QuizAttempt> {
-    return prisma.quizAttempt.create({
+  }): Promise<AttemptView> {
+    const attempt = await prisma.quizAttempt.create({
       data: {
         quizId: data.quizId,
         studentId: data.studentId,
@@ -109,15 +136,19 @@ export class QuizRepository {
         maxScore: data.maxScore,
         percentage: data.percentage,
         isPassed: data.isPassed,
-        submittedAnswers: data.submittedAnswers,
+        submittedAnswers: toJsonColumn(data.submittedAnswers),
       },
     });
+
+    return toAttemptView(attempt);
   }
 
-  async findStudentAttempts(quizId: string, studentId: string): Promise<QuizAttempt[]> {
-    return prisma.quizAttempt.findMany({
+  async findStudentAttempts(quizId: string, studentId: string): Promise<AttemptView[]> {
+    const attempts = await prisma.quizAttempt.findMany({
       where: { quizId, studentId },
       orderBy: { submittedAt: 'desc' },
     });
+
+    return attempts.map(toAttemptView);
   }
 }

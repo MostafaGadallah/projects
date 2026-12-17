@@ -1,11 +1,12 @@
-import { AlertEvent, AlertType, Prisma } from '@prisma/client';
+import { AlertEvent } from '@prisma/client';
 import { prisma } from '../config/database';
+import { AlertMetadata, AlertType, serializeMetadata } from '../domain/alert';
 
 export interface CreateAlertInput {
   endpointId: string;
   type: AlertType;
   message: string;
-  metadata?: Prisma.InputJsonValue;
+  metadata?: AlertMetadata;
 }
 
 export class AlertRepository {
@@ -15,7 +16,7 @@ export class AlertRepository {
         endpointId: data.endpointId,
         type: data.type,
         message: data.message,
-        metadata: data.metadata ?? Prisma.DbNull,
+        metadata: serializeMetadata(data.metadata),
       },
     });
   }

@@ -1,3 +1,40 @@
+# Dependencies
 node_modules/
-.env
+.pnp
+.pnp.js
+
+# Build output
 dist/
+build/
+*.tsbuildinfo
+
+# Environment & secrets (keep the examples)
+.env
+.env.*
+!.env.example
+!.env.test
+*.pem
+*.key
+
+# Databases & local data
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+pgdata/
+
+# Tests & coverage
+coverage/
+.nyc_output/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

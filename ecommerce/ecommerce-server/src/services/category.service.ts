@@ -76,9 +76,20 @@ export class CategoryService {
   }
 
   static async delete(id: string) {
-    const existing = await prisma.category.findUnique({ where: { id } });
+    const existing = await prisma.category.findUnique({
+      where: { id },
+      include: { _count: { select: { products: true } } },
+    });
     if (!existing) {
       throw ApiError.notFound('Category not found');
+    }
+
+    // The schema cascades a category delete into its products, which would wipe
+    // products (and their reviews) without warning. Refuse instead.
+    if (existing._count.products > 0) {
+      throw ApiError.conflict(
+        `This category still has ${existing._count.products} product(s). Move or delete them first.`
+      );
     }
 
     return prisma.category.delete({ where: { id } });

@@ -1,4 +1,4 @@
-import { Role } from '@prisma/client';
+import { Role } from '../domain/enums';
 
 export interface AuthenticatedUser {
   userId: string;

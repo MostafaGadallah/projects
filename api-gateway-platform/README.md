@@ -65,7 +65,8 @@ api-gateway-platform/
 │   │   ├── utils/              # Crypto, hashing, response formatters
 │   │   └── server.ts           # Server entry point
 │   └── tests/
-│       └── gateway.test.ts     # 32 Supertest integration test scenarios
+│       ├── gateway.test.ts     # 32 Supertest scenarios: auth, keys, gateway, limits
+│       └── coverage.test.ts    # 13 more: ownership, policy, key deletion, suspensions
 ├── client/                     # React + TypeScript + Vite Frontend
 │   ├── src/
 │   │   ├── api/                # Axios API client modules & Gateway tester
@@ -90,47 +91,74 @@ api-gateway-platform/
 
 - Node.js 18+ and `npm`
 
-### Installation
+### One command
 
-1. **Install Root & Subproject Dependencies**:
-   ```bash
-   cd server && npm install
-   cd ../client && npm install
-   ```
+```bash
+npm run setup     # installs server + client, creates server/.env, applies the schema, seeds demo data
+npm run dev:all   # runs the API on :5000 and the portal on :3000 together
+```
 
-2. **Initialize Database & Seed Initial Data**:
-   ```bash
-   cd server
-   npx prisma db push
-   npx prisma db seed
-   ```
+Open `http://localhost:3000` and sign in with a seeded account:
 
-   *Seed Output Credentials:*
-   - **Developer**: `alex@developer.local` / `Password123!`
-   - **Admin**: `admin@gateway.local` / `Password123!`
+| Role | Email | Password |
+| --- | --- | --- |
+| Developer | `alex@developer.local` | `Password123!` |
+| Admin | `admin@gateway.local` | `Password123!` |
 
-3. **Start Development Environment**:
-   - Backend Server (Port 5000):
-     ```bash
-     cd server && npm run dev
-     ```
-   - Developer Portal Frontend (Port 3000):
-     ```bash
-     cd client && npm run dev
-     ```
+### Manual steps
 
-4. Open `http://localhost:3000` in your browser.
+If you would rather run each piece yourself:
+
+1. `cd server && npm install`, then `cd ../client && npm install`
+2. Copy `server/.env.example` to `server/.env`
+3. `cd server && npx prisma generate && npx prisma db push && npm run seed`
+4. `cd server && npm run dev`, and in a second terminal `cd client && npm run dev`
+5. Open `http://localhost:3000` in your browser.
 
 ---
 
 ## Testing & Verification
 
-Run backend integration test suite (32/32 tests pass):
+Run the backend integration suite (78 tests in 5 files, all green, on a
+separate test database, no `.env` needed):
 
 ```bash
 cd server
 npm test
 ```
+
+`admin-requests.test.ts` covers the admin request listing: real request rows
+rather than aggregate counts, filtering by project and by status, pagination with
+the page size capped, a non-HTTP status refused, and a non-admin caller refused.
+
+`admin-analytics.test.ts` covers the system-wide numbers on the admin portal over
+1200 seeded requests: every figure counts the whole table, so the success and
+error counts add up to the traffic count and the average latency is a real
+average rather than the newest thousand rows, and a developer is refused.
+
+`rate-limit-policy.test.ts` covers what a policy change does to counters that are
+already running: shortening the window starts a fresh window instead of leaving
+the client blocked for the rest of the old one, the shortened window is then
+enforced, and a raised limit applies inside the window it belongs to.
+
+`gateway.test.ts` walks the platform end to end: registration and login, project
+ownership, one-time key reveal, the proxied demo API with and without a key,
+rate-limit enforcement and isolation, request logs, usage analytics, revocation
+and the admin endpoints. `coverage.test.ts` adds what the scenario walk left
+out: another developer refused on a project update and delete, the admin project
+listing, writing and reading back a rate-limit policy with a zero window
+rejected, a deleted key no longer working at the gateway, a disabled project
+refusing a fresh key, an owner deleting the project, an admin suspension blocking
+the login and reactivation restoring it, the profile endpoint with a missing,
+garbage and valid token, an expired key refused at the gateway, the demo
+upstream echoing an unmapped path with a request id and answering 404 for a
+product that does not exist, the request log paging, and the global analytics
+refusing a developer, log filtering by status code, another developer refused
+on a project's logs, the usage summary, and a suspension taking effect on a token issued before it, and non-numeric query
+parameters falling back instead of crashing the admin and log endpoints, and the user status
+endpoint refusing a missing or unknown status instead of storing it, a policy
+switched off not limiting the calls, and a token signed with another secret
+being rejected.
 
 Run TypeScript typechecks:
 

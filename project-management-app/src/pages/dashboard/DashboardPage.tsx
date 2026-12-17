@@ -29,7 +29,11 @@ export const DashboardPage: React.FC = () => {
   const totalProjects = RECENT_PROJECTS_MOCK.length;
   const totalTasks = UPCOMING_TASKS_MOCK.length;
   const completedTasks = 18;
-  const dueSoonTasks = UPCOMING_TASKS_MOCK.filter((t) => getDaysRemaining(t.dueDate || '').isOverdue === false).length;
+  // A task with no due date is not "due soon"; counting the empty string as a
+  // date used to put every undated task in this number.
+  const dueSoonTasks = UPCOMING_TASKS_MOCK.filter(
+    (t) => Boolean(t.dueDate) && !getDaysRemaining(t.dueDate as string).isOverdue
+  ).length;
 
   const handleCreateProject = async (data: ProjectFormData) => {
     const created = await projectMockService.createProject(data);
