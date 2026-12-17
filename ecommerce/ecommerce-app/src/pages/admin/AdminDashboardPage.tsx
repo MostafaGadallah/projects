@@ -38,32 +38,43 @@ export const AdminDashboardPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [revenueLoading, setRevenueLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
 
   const fetchDashboardData = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+    setLoading(true);
+    setError(null);
+    setWarning(null);
 
-      const [overviewRes, revenueRes, topProdRes, statusRes, ordersRes] =
-        await Promise.all([
-          AnalyticsService.getOverview(),
-          AnalyticsService.getRevenue(dateRange),
-          AnalyticsService.getTopProducts(5),
-          AnalyticsService.getOrderStatus(),
-          orderService.getAllOrdersAdmin(),
-        ]);
+    const results = await Promise.allSettled([
+      AnalyticsService.getOverview(),
+      AnalyticsService.getRevenue(dateRange),
+      AnalyticsService.getTopProducts(5),
+      AnalyticsService.getOrderStatus(),
+      orderService.getAllOrdersAdmin(),
+    ]);
 
-      setOverview(overviewRes);
-      setRevenueData(revenueRes);
-      setTopProducts(topProdRes);
-      setStatusDist(statusRes);
-      setRecentOrders(ordersRes.slice(0, 5));
-    } catch (err: any) {
-      console.error('Failed to load admin analytics:', err);
-      setError(err?.message || 'Failed to connect to analytics server');
-    } finally {
-      setLoading(false);
+    const [overviewRes, revenueRes, topProdRes, statusRes, ordersRes] = results;
+    const failed = results.filter((r) => r.status === 'rejected');
+
+    if (overviewRes.status === 'fulfilled') setOverview(overviewRes.value);
+    if (revenueRes.status === 'fulfilled') setRevenueData(revenueRes.value);
+    if (topProdRes.status === 'fulfilled') setTopProducts(topProdRes.value);
+    if (statusRes.status === 'fulfilled') setStatusDist(statusRes.value);
+    if (ordersRes.status === 'fulfilled') setRecentOrders(ordersRes.value.slice(0, 5));
+
+    if (failed.length === results.length) {
+      const first = failed[0] as PromiseRejectedResult;
+      console.error('Failed to load admin analytics:', first.reason);
+      setError(first.reason?.message || 'Failed to connect to analytics server');
+    } else if (failed.length > 0) {
+      console.error('Some analytics calls failed:', failed);
+      setWarning(
+        failed.length === 1
+          ? 'One part of this page could not load. The rest is up to date.'
+          : `${failed.length} parts of this page could not load. The rest is up to date.`
+      );
     }
+    setLoading(false);
   };
 
   useEffect(() => {
@@ -126,6 +137,19 @@ export const AdminDashboardPage: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {warning && (
+        <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          <span>{warning}</span>
+          <button
+            onClick={fetchDashboardData}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Retry
+          </button>
+        </div>
+      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
