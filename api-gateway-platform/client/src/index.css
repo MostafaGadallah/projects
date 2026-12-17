@@ -8,9 +8,12 @@
   
   --text-primary: #f9fafb;
   --text-secondary: #9ca3af;
-  --text-muted: #6b7280;
+  --text-muted: #9ca3af;
   
   --accent-primary: #3b82f6;
+  /* fills that carry white text, and blue text on the dark surfaces */
+  --accent-strong: #1d4ed8;
+  --accent-text: #93c5fd;
   --accent-primary-hover: #2563eb;
   --accent-light: rgba(59, 130, 246, 0.15);
   
@@ -20,7 +23,7 @@
   --warning: #f59e0b;
   --warning-bg: rgba(245, 158, 11, 0.15);
   
-  --danger: #ef4444;
+  --danger: #f87171;
   --danger-bg: rgba(239, 68, 68, 0.15);
 
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -92,11 +95,11 @@ input, select, textarea {
 }
 
 .btn-primary {
-  background-color: var(--accent-primary);
+  background-color: var(--accent-strong);
   color: #ffffff;
 }
 .btn-primary:hover {
-  background-color: var(--accent-primary-hover);
+  background-color: #1e40af;
   transform: translateY(-1px);
 }
 
@@ -163,7 +166,7 @@ input, select, textarea {
 .badge-success { background: var(--success-bg); color: var(--success); }
 .badge-warning { background: var(--warning-bg); color: var(--warning); }
 .badge-danger { background: var(--danger-bg); color: var(--danger); }
-.badge-info { background: var(--accent-light); color: var(--accent-primary); }
+.badge-info { background: var(--accent-light); color: var(--accent-text); }
 
 .code-font {
   font-family: var(--font-mono);
@@ -221,4 +224,67 @@ input, select, textarea {
 
 .data-table tbody tr:hover {
   background-color: rgba(255, 255, 255, 0.02);
+}
+
+/* ---- Small screens ---------------------------------------------------
+   The shell was a fixed 260px sidebar plus a 260px content margin, which on a
+   390px phone left about 130px for the page: headings broke one word per
+   line and cards were clipped. Below 900px the sidebar goes off-canvas. */
+.mobile-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.sidebar-backdrop { display: none; }
+
+@media (max-width: 900px) {
+  .app-sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  }
+  .app-sidebar.open { transform: none; }
+  .app-main { margin-left: 0 !important; }
+  .mobile-toggle { display: inline-flex; }
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 95;
+  }
+  .tabs-row { overflow-x: auto; gap: 16px !important; }
+  .tabs-row > button { white-space: nowrap; min-height: 44px; }
+}
+
+/* 44px touch floor and a 12px text floor */
+.btn { min-height: 44px; }
+.btn-sm { min-height: 40px; }
+input, select, textarea { min-height: 44px; }
+
+/* sidebar links reach a 44px tap height */
+.app-sidebar a, .app-sidebar button { min-height: 44px; }
+
+@media (max-width: 700px) {
+  /* the top bar has the environment badge and the account chip on one line;
+     at 390px they overlapped, so the environment label gives up its space */
+  .header-env .badge { display: none; }
+  .header-env span { display: none; }
+  .header-env { gap: 0 !important; }
+}
+@media (max-width: 900px) {
+  /* workspace headers put a title, a status badge and a primary action on one
+     row; let them wrap instead of pushing the button off the edge */
+  .page-header, .project-header { flex-wrap: wrap; gap: 12px; }
+}
+
+@media (max-width: 900px) {
+  .project-header-action { width: 100%; justify-content: center; }
 }

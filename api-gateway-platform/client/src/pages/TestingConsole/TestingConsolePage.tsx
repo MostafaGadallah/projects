@@ -207,7 +207,7 @@ export const TestingConsolePage: React.FC = () => {
                   <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>{response.responseTimeMs} ms</span>
                 </div>
                 {response.requestId && (
-                  <span className="code-font" style={{ fontSize: '0.78rem', color: 'var(--accent-primary)' }}>
+                  <span className="code-font" style={{ fontSize: '0.78rem', color: 'var(--accent-text)' }}>
                     ID: {response.requestId}
                   </span>
                 )}

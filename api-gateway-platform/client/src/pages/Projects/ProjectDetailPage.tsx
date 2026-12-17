@@ -234,7 +234,7 @@ export const ProjectDetailPage: React.FC = () => {
             </p>
           </div>
 
-          <button onClick={() => setCreateKeyModalOpen(true)} className="btn btn-primary">
+          <button onClick={() => setCreateKeyModalOpen(true)} className="btn btn-primary project-header-action">
             <Plus size={18} />
             Generate API Key
           </button>
@@ -264,7 +264,7 @@ export const ProjectDetailPage: React.FC = () => {
       </div>
 
       {/* Workspace Navigation Tabs */}
-      <div style={{ borderBottom: '1px solid var(--border-color)', display: 'flex', gap: '24px' }}>
+      <div className="tabs-row" style={{ borderBottom: '1px solid var(--border-color)', display: 'flex', gap: '24px' }}>
         {[
           { id: 'overview', label: 'Overview', icon: Activity },
           { id: 'keys', label: `API Keys (${keys.length})`, icon: KeyRound },
@@ -365,7 +365,7 @@ export const ProjectDetailPage: React.FC = () => {
                   keys.map((k) => (
                     <tr key={k.id}>
                       <td style={{ fontWeight: 600 }}>{k.name}</td>
-                      <td className="code-font" style={{ color: 'var(--accent-primary)' }}>
+                      <td className="code-font" style={{ color: 'var(--accent-text)' }}>
                         {k.keyPrefix}••••••••
                       </td>
                       <td>
@@ -419,7 +419,7 @@ export const ProjectDetailPage: React.FC = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {Object.entries(usage?.methodBreakdown || {}).map(([method, count]) => (
                     <div key={method} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', backgroundColor: 'var(--bg-primary)', borderRadius: '4px' }}>
-                      <span className="code-font" style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>{method}</span>
+                      <span className="code-font" style={{ fontWeight: 600, color: 'var(--accent-text)' }}>{method}</span>
                       <span style={{ fontWeight: 600 }}>{count} requests</span>
                     </div>
                   ))}
@@ -489,7 +489,7 @@ export const ProjectDetailPage: React.FC = () => {
                       <td style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                         {new Date(log.requestTimestamp).toLocaleString()}
                       </td>
-                      <td className="code-font" style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>
+                      <td className="code-font" style={{ fontWeight: 600, color: 'var(--accent-text)' }}>
                         {log.method}
                       </td>
                       <td className="code-font" style={{ fontSize: '0.84rem' }}>
@@ -628,7 +628,7 @@ export const ProjectDetailPage: React.FC = () => {
                     <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>{consoleResponse.responseTimeMs} ms</span>
                   </div>
                   {consoleResponse.requestId && (
-                    <span className="code-font" style={{ fontSize: '0.78rem', color: 'var(--accent-primary)' }}>
+                    <span className="code-font" style={{ fontSize: '0.78rem', color: 'var(--accent-text)' }}>
                       ID: {consoleResponse.requestId}
                     </span>
                   )}
@@ -636,7 +636,7 @@ export const ProjectDetailPage: React.FC = () => {
 
                 {/* Rate limit headers breakdown */}
                 {(consoleResponse.rateLimitLimit || consoleResponse.rateLimitRemaining) && (
-                  <div style={{ display: 'flex', gap: '12px', fontSize: '0.8rem', backgroundColor: 'var(--accent-light)', padding: '8px 12px', borderRadius: '4px', color: 'var(--accent-primary)' }}>
+                  <div style={{ display: 'flex', gap: '12px', fontSize: '0.8rem', backgroundColor: 'var(--accent-light)', padding: '8px 12px', borderRadius: '4px', color: 'var(--accent-text)' }}>
                     <span>Limit: {consoleResponse.rateLimitLimit}</span>
                     <span>Remaining: {consoleResponse.rateLimitRemaining}</span>
                     <span>Reset: {consoleResponse.rateLimitReset}s</span>

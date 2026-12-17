@@ -53,7 +53,7 @@ export const Register: React.FC = () => {
               width: '48px',
               height: '48px',
               borderRadius: '12px',
-              backgroundColor: 'var(--accent-primary)',
+              backgroundColor: 'var(--accent-strong)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
