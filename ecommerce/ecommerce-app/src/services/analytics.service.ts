@@ -42,7 +42,7 @@ export const AnalyticsService = {
   },
 
   getRevenue: async (range: '7d' | '30d' | '90d' | '1y' = '30d'): Promise<RevenuePoint[]> => {
-    const res = await api.get('/admin/analytics/revenue', { params: { range } });
+    const res = await api.get('/admin/analytics/revenue', { params: { range: range.toUpperCase() } });
     return res.data.data;
   },
 
