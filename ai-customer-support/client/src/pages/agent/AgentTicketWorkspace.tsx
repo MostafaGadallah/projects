@@ -61,7 +61,12 @@ export const AgentTicketWorkspace: React.FC = () => {
       const [ticketRes, messagesRes, agentsRes] = await Promise.all([
         ticketsApi.getTicketById(id),
         messagesApi.getMessages(id),
-        adminApi.getUsers({ role: "AGENT" as any, limit: 100 }),
+        // the agent list only feeds the assignment picker and lives on an
+        // admin-only endpoint, so a 403 here must not blank the workspace for
+        // an agent: the ticket and its thread are the page.
+        adminApi
+          .getUsers({ role: "AGENT" as any, limit: 100 })
+          .catch(() => ({ data: { success: false, data: [] } } as any)),
       ]);
 
       if (ticketRes.data.success) {
@@ -71,7 +76,7 @@ export const AgentTicketWorkspace: React.FC = () => {
       if (messagesRes.data.success) {
         setMessages(messagesRes.data.data);
       }
-      if (agentsRes.data.success) {
+      if (agentsRes && agentsRes.data && agentsRes.data.success) {
         setAgents(agentsRes.data.data);
       }
     } catch (err) {
