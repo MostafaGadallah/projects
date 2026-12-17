@@ -12,7 +12,7 @@ export const Sidebar: React.FC = () => {
       {/* Student Links */}
       {user.role === 'STUDENT' && (
         <>
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-dark)', padding: '0.5rem 1rem', textTransform: 'uppercase' }}>
+          <div className="sidebar-label" style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-dark)', padding: '0.5rem 1rem', textTransform: 'uppercase' }}>
             Student Area
           </div>
           <NavLink to="/student" end className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
@@ -33,7 +33,7 @@ export const Sidebar: React.FC = () => {
       {/* Instructor Links */}
       {user.role === 'INSTRUCTOR' && (
         <>
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-dark)', padding: '0.5rem 1rem', textTransform: 'uppercase' }}>
+          <div className="sidebar-label" style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-dark)', padding: '0.5rem 1rem', textTransform: 'uppercase' }}>
             Instructor Console
           </div>
           <NavLink to="/instructor" end className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
@@ -54,7 +54,7 @@ export const Sidebar: React.FC = () => {
       {/* Admin Links */}
       {user.role === 'ADMIN' && (
         <>
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-dark)', padding: '0.5rem 1rem', textTransform: 'uppercase' }}>
+          <div className="sidebar-label" style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-dark)', padding: '0.5rem 1rem', textTransform: 'uppercase' }}>
             Administration
           </div>
           <NavLink to="/admin" end className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>

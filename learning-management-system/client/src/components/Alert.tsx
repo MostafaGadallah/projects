@@ -28,7 +28,7 @@ export const Alert: React.FC<AlertProps> = ({ type = 'error', message, onClose }
         return {
           bg: 'rgba(244, 63, 94, 0.15)',
           border: 'rgba(244, 63, 94, 0.3)',
-          color: 'var(--accent-rose)',
+          color: 'var(--danger-text)',
           icon: <AlertCircle size={18} />,
         };
     }

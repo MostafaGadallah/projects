@@ -98,7 +98,7 @@ export const QuizView: React.FC = () => {
       ) : (
         <div className="glass-card">
           <div style={{ marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--primary)', marginBottom: '0.25rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--primary-text)', marginBottom: '0.25rem' }}>
               <HelpCircle size={22} />
               <span className="badge badge-warning">Passing Threshold: {quiz.passingScore}%</span>
             </div>
