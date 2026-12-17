@@ -142,7 +142,11 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   rightIconWrapper: {
-    marginLeft: 8,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 4,
   },
   errorText: {
     marginTop: 4,

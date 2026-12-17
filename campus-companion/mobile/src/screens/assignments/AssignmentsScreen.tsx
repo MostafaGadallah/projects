@@ -262,6 +262,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     flex: 1,
+    minHeight: 44,
   },
   titleText: {
     flex: 1,
@@ -285,7 +286,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   deleteBtn: {
-    padding: 4,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modalOverlay: {
     flex: 1,

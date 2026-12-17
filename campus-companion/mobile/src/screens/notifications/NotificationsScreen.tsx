@@ -200,6 +200,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   deleteBtn: {
-    padding: 4,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

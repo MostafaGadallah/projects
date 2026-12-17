@@ -261,7 +261,10 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   deleteBtn: {
-    padding: 4,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modalOverlay: {
     flex: 1,

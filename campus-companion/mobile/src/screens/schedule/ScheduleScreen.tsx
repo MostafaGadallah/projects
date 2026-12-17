@@ -269,7 +269,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   dayChip: {
-    paddingVertical: 8,
+    minHeight: 44,
+    minWidth: 44,
+    paddingVertical: 10,
     paddingHorizontal: 10,
     borderRadius: 12,
     borderWidth: 1,
@@ -307,7 +309,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   deleteBtn: {
-    padding: 8,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modalOverlay: {
     flex: 1,

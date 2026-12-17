@@ -123,7 +123,7 @@ export function LoginScreen() {
             Don't have an account?{' '}
           </ThemedText>
           <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
-            <ThemedText type="link">Create Account</ThemedText>
+            <ThemedText type="link" style={styles.linkText}>Create Account</ThemedText>
           </TouchableOpacity>
         </View>
       </View>
@@ -132,6 +132,10 @@ export function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  linkText: {
+    minHeight: 44,
+    paddingVertical: 12,
+  },
   header: {
     alignItems: 'center',
     marginTop: 24,

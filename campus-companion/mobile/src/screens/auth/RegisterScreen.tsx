@@ -171,7 +171,7 @@ export function RegisterScreen() {
             Already have an account?{' '}
           </ThemedText>
           <TouchableOpacity onPress={() => router.push('/(auth)/login')}>
-            <ThemedText type="link">Sign In</ThemedText>
+            <ThemedText type="link" style={styles.linkText}>Sign In</ThemedText>
           </TouchableOpacity>
         </View>
       </View>
@@ -180,6 +180,10 @@ export function RegisterScreen() {
 }
 
 const styles = StyleSheet.create({
+  linkText: {
+    minHeight: 44,
+    paddingVertical: 12,
+  },
   header: {
     alignItems: 'center',
     marginTop: 16,

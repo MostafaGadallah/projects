@@ -91,12 +91,12 @@ export function AppButton({
   const getPadding = () => {
     switch (size) {
       case 'sm':
-        return { paddingVertical: spacing.two, paddingHorizontal: spacing.three };
+        return { minHeight: 44, justifyContent: 'center' as const, paddingVertical: spacing.two, paddingHorizontal: spacing.three };
       case 'lg':
-        return { paddingVertical: spacing.four, paddingHorizontal: spacing.six };
+        return { minHeight: 44, justifyContent: 'center' as const, paddingVertical: spacing.four, paddingHorizontal: spacing.six };
       case 'md':
       default:
-        return { paddingVertical: spacing.three, paddingHorizontal: spacing.four };
+        return { minHeight: 44, justifyContent: 'center' as const, paddingVertical: spacing.three, paddingHorizontal: spacing.four };
     }
   };
 
