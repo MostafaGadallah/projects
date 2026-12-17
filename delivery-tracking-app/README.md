@@ -74,6 +74,16 @@ npm run dev
 
 The REST API will run on `http://localhost:5000`.
 
+Public signup creates customers and drivers only. The first administrator is
+created from the command line:
+
+```bash
+npm run create-admin -- admin@example.com password123 "Admin Name"
+```
+
+After that, an administrator can create further accounts (including other
+administrators) with `POST /api/admin/users`.
+
 ### 2. Mobile Setup
 
 ```bash

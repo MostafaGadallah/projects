@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "start": "node dist/server.js",
     "test": "jest --runInBand",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "create-admin": "tsx scripts/create-admin.ts"
   },
   "keywords": [],
   "author": "",

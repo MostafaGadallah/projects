@@ -1,6 +1,7 @@
 import request from 'supertest';
 import app from '../src/app';
 import { prisma } from '../src/config/database';
+import { createAdminAndLogin } from './helpers';
 
 const api = request(app);
 
@@ -29,7 +30,7 @@ describe('health and authentication', () => {
     expect(res.body.data.status).toBe('healthy');
   });
 
-  it('registers a customer, a driver and an admin with a token each', async () => {
+  it('registers a customer and a driver with a token each', async () => {
     const res = await api.post('/api/auth/register').send(customer);
     expect(res.status).toBe(201);
     expect(res.body.data.user.email).toBe(customer.email);
@@ -48,10 +49,15 @@ describe('health and authentication', () => {
     driverToken = drv.body.data.token;
     driverId = drv.body.data.user.id;
 
-    const adm = await api.post('/api/auth/register').send(admin);
-    expect(adm.status).toBe(201);
-    expect(adm.body.data.user.role).toBe('ADMIN');
-    adminToken = adm.body.data.token;
+  });
+
+  it('creates an administrator outside public signup and refuses one through it', async () => {
+    const refused = await api.post('/api/auth/register').send(admin);
+    expect(refused.status).toBe(400);
+
+    const created = await createAdminAndLogin(admin.email, admin.password, admin.name);
+    expect(created.user.role).toBe('ADMIN');
+    adminToken = created.token;
   });
 
   it('refuses a second registration on the same email', async () => {

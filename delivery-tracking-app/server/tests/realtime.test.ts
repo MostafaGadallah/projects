@@ -3,6 +3,7 @@ import type { Server as HttpServer } from 'http';
 import request from 'supertest';
 import app from '../src/app';
 import { prisma } from '../src/config/database';
+import { createAdminAndLogin } from './helpers';
 import { deliveryRoom, initRealtime } from '../src/realtime/tracking';
 
 /**
@@ -41,12 +42,7 @@ afterAll(async () => {
 });
 
 it('broadcasts a driver checkpoint to the delivery room', async () => {
-  const admin = await api.post('/api/auth/register').send({
-    email: 'rt.admin@example.com',
-    password: 'password123',
-    name: 'RT Admin',
-    role: 'ADMIN',
-  });
+  const admin = await createAdminAndLogin('rt.admin@example.com', 'password123', 'RT Admin');
   const customer = await api.post('/api/auth/register').send({
     email: 'rt.customer@example.com',
     password: 'password123',
@@ -62,7 +58,7 @@ it('broadcasts a driver checkpoint to the delivery room', async () => {
     role: 'DRIVER',
   });
 
-  const adminToken = admin.body.data.token;
+  const adminToken = admin.token;
   const customerToken = customer.body.data.token;
   const driverToken = driver.body.data.token;
   const driverId = driver.body.data.user.id;

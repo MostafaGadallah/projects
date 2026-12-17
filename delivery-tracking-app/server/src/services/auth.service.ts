@@ -2,12 +2,25 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../config/database';
 import { env } from '../config/env';
-import { RegisterInput, LoginInput } from '../validators/auth.validator';
-import { ConflictError, UnauthorizedError, NotFoundError } from '../utils/errors';
+import { LoginInput } from '../validators/auth.validator';
+import { ConflictError, UnauthorizedError, NotFoundError, BadRequestError } from '../utils/errors';
 import { UserPayload, UserRole } from '../types';
 
 export class AuthService {
-  static async register(input: RegisterInput) {
+  static async register(
+    input: {
+      email: string;
+      password: string;
+      name: string;
+      phone?: string;
+      role?: UserRole;
+    },
+    options: { allowAdminRole?: boolean } = {}
+  ) {
+    if (input.role === 'ADMIN' && !options.allowAdminRole) {
+      throw new BadRequestError('Administrator accounts cannot be created from public signup');
+    }
+
     const existingUser = await prisma.user.findUnique({
       where: { email: input.email.toLowerCase() },
     });

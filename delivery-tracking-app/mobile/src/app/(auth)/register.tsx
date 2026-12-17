@@ -21,7 +21,7 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'CUSTOMER' | 'DRIVER' | 'ADMIN'>('CUSTOMER');
+  const [role, setRole] = useState<'CUSTOMER' | 'DRIVER'>('CUSTOMER');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -67,16 +67,23 @@ export default function RegisterScreen() {
         ) : null}
 
         <View style={styles.roleSelector}>
-          <Text style={styles.roleLabel}>Account Role</Text>
+          <Text style={styles.roleLabel}>I am</Text>
           <View style={styles.roleOptions}>
-            {(['CUSTOMER', 'DRIVER', 'ADMIN'] as const).map((r) => (
+            {(
+              [
+                { value: 'CUSTOMER', label: "I'm sending parcels" },
+                { value: 'DRIVER', label: "I'm delivering" },
+              ] as const
+            ).map((option) => (
               <TouchableOpacity
-                key={r}
-                style={[styles.roleChip, role === r && styles.roleChipActive]}
-                onPress={() => setRole(r)}
+                key={option.value}
+                style={[styles.roleChip, role === option.value && styles.roleChipActive]}
+                onPress={() => setRole(option.value)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: role === option.value }}
               >
-                <Text style={[styles.roleChipText, role === r && styles.roleChipTextActive]}>
-                  {r}
+                <Text style={[styles.roleChipText, role === option.value && styles.roleChipTextActive]}>
+                  {option.label}
                 </Text>
               </TouchableOpacity>
             ))}
