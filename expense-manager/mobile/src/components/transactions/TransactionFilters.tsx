@@ -75,7 +75,7 @@ export const TransactionFilters: React.FC<TransactionFiltersProps> = ({
                 <AppText
                   variant="caption"
                   medium
-                  color={isSelected ? theme.colors.primary : theme.colors.textSecondary}
+                  color={isSelected ? theme.colors.primaryText : theme.colors.textSecondary}
                 >
                   {opt.label}
                 </AppText>

@@ -83,6 +83,7 @@ export const SettingsScreen: React.FC<TabScreenProps<'Settings'>> = () => {
             </View>
 
             <Switch
+              style={styles.switch}
               value={mode === 'dark'}
               onValueChange={toggleTheme}
               trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
@@ -135,7 +136,7 @@ export const SettingsScreen: React.FC<TabScreenProps<'Settings'>> = () => {
                   <AppText
                     variant="bodySecondary"
                     bold={isSelected}
-                    color={isSelected ? theme.colors.primary : theme.colors.text}
+                    color={isSelected ? theme.colors.primaryText : theme.colors.text}
                   >
                     {c.label}
                   </AppText>
@@ -303,6 +304,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     marginHorizontal: -4,
+  },
+  switch: {
+    width: 44,
+    height: 24,
   },
   currencyChip: {
     minHeight: 44,

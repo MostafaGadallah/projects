@@ -71,7 +71,7 @@ export const DateSelector: React.FC<DateSelectorProps> = ({
           <AppText
             variant="bodySecondary"
             medium
-            color={value === today ? theme.colors.primary : theme.colors.textSecondary}
+            color={value === today ? theme.colors.primaryText : theme.colors.textSecondary}
           >
             Today
           </AppText>
@@ -91,7 +91,7 @@ export const DateSelector: React.FC<DateSelectorProps> = ({
           <AppText
             variant="bodySecondary"
             medium
-            color={value === yesterday ? theme.colors.primary : theme.colors.textSecondary}
+            color={value === yesterday ? theme.colors.primaryText : theme.colors.textSecondary}
           >
             Yesterday
           </AppText>
