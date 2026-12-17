@@ -161,7 +161,7 @@ export const NotificationsPage: React.FC = () => {
                       <p className="text-xs text-zinc-200 font-medium leading-relaxed">
                         {renderText(n)}
                       </p>
-                      <span className="text-[11px] text-zinc-500 mt-0.5">
+                      <span className="text-xs text-zinc-500 mt-0.5">
                         {formatDate(n.createdAt)}
                       </span>
                     </div>

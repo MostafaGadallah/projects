@@ -17,7 +17,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
         <input
           ref={ref}
-          className={`w-full px-3.5 py-2.5 bg-zinc-900/80 border rounded-xl text-zinc-100 placeholder-zinc-500 text-sm focus:outline-none transition-all duration-150 ${
+          className={`w-full min-h-11 px-3.5 py-2.5 bg-zinc-900/80 border rounded-xl text-zinc-100 placeholder-zinc-500 text-sm focus:outline-none transition-all duration-150 ${
             error
               ? 'border-red-500/80 focus:border-red-500 focus:ring-1 focus:ring-red-500'
               : 'border-zinc-800 focus:border-purple-500/80 focus:ring-1 focus:ring-purple-500/50'
