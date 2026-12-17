@@ -10,5 +10,8 @@
     "build": "npm --prefix ecommerce-server run build && npm --prefix ecommerce-app run build",
     "typecheck": "npm --prefix ecommerce-server run typecheck",
     "seed": "npm --prefix ecommerce-server run seed"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   }
 }

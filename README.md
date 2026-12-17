@@ -27,6 +27,9 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 
 ## Running a project
 
+Node 20 or newer. Every `package.json` in the repository declares it, and CI runs
+on Node 20.
+
 Every backend follows the same shape. Replace `server` with the actual folder name from the table above.
 
 ```bash
@@ -59,6 +62,7 @@ npm run dev
 `api-gateway-platform` and `ecommerce` wrap all of those steps in two root scripts: `npm run setup` then `npm run dev:all`.
 
 The seed scripts print the demo accounts they create. No real credentials or `.env` files are committed anywhere in this repository; only `.env.example` templates are.
+
 
 ## Repository layout
 

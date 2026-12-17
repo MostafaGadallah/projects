@@ -16,5 +16,8 @@
     "test": "npm --prefix server run test",
     "prisma:generate": "npm --prefix server run prisma:generate",
     "seed": "npm --prefix server run seed"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   }
 }

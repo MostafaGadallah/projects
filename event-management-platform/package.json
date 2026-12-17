@@ -11,5 +11,8 @@
     "typecheck": "npm --prefix server run typecheck",
     "test": "npm --prefix server run test",
     "seed": "npm --prefix server run seed"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   }
 }
