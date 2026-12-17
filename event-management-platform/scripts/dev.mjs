@@ -7,12 +7,12 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const targets = [
-  { name: 'api   ', color: '\x1b[36m', cwd: resolve(root, 'server') },
+  { name: 'api   ', color: '\x1b[36m', cwd: resolve(root, 'server'), args: ['dev'] },
   { name: 'client', color: '\x1b[35m', cwd: resolve(root, 'client') },
 ];
 
-const children = targets.map(({ name, color, cwd }) => {
-  const child = spawn('npm', ['run', 'dev'], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+const children = targets.map(({ name, color, cwd, args }) => {
+  const child = spawn('npm', ['run', ...args], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
   const pipe = (stream) => {
     stream.setEncoding('utf8');
     let buffer = '';
