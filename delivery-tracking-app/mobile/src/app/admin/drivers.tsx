@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     color: '#1F2937',
   },
   driverEmail: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#6B7280',
     marginTop: 2,
   },
@@ -188,11 +188,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEE2E2',
   },
   badgeText: {
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '700',
   },
   badgeTextActive: {
-    color: '#059669',
+    color: '#047857',
   },
   badgeTextInactive: {
     color: '#DC2626',
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   infoText: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#4B5563',
   },
   valText: {

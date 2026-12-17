@@ -95,8 +95,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   trackingLabel: {
-    fontSize: 11,
-    color: '#9CA3AF',
+    fontSize: 14,
+    color: '#6B7280',
     textTransform: 'uppercase',
     fontWeight: '600',
     letterSpacing: 0.5,
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   addressLabel: {
-    fontSize: 11,
+    fontSize: 14,
     color: '#6B7280',
     fontWeight: '500',
   },
@@ -161,15 +161,15 @@ const styles = StyleSheet.create({
     borderTopColor: '#F9FAFB',
   },
   packageDesc: {
-    fontSize: 12,
+    fontSize: 14,
     color: '#4B5563',
     fontWeight: '500',
     flex: 1,
     marginRight: 8,
   },
   dateText: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 14,
+    color: '#6B7280',
     fontWeight: '500',
   },
 });

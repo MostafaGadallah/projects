@@ -73,9 +73,11 @@ export default function CustomerDashboard() {
       <OfflineBanner visible={isOffline} onRetry={retrySession} />
 
       <View style={styles.topHeader}>
-        <View>
-          <Text style={styles.greetingText}>Welcome back 👋</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
+        <View style={styles.greetingBlock}>
+          <Text style={styles.greetingText}>Welcome back</Text>
+          <Text style={styles.userName} numberOfLines={2}>
+            {user?.name}
+          </Text>
         </View>
         <TouchableOpacity style={styles.profileBadge} onPress={() => router.push('/customer/profile')}>
           <Text style={styles.profileBadgeText}>{user?.name?.charAt(0).toUpperCase() || 'U'}</Text>
@@ -83,9 +85,9 @@ export default function CustomerDashboard() {
       </View>
 
       <View style={styles.statsGrid}>
-        <StatCard title="Active" value={activeCount} icon="🚚" accentColor="#2563EB" />
-        <StatCard title="Delivered" value={deliveredCount} icon="✅" accentColor="#10B981" />
-        <StatCard title="Cancelled" value={cancelledCount} icon="🚫" accentColor="#EF4444" />
+        <StatCard title="Active" value={activeCount} accentColor="#2563EB" />
+        <StatCard title="Delivered" value={deliveredCount} accentColor="#10B981" />
+        <StatCard title="Cancelled" value={cancelledCount} accentColor="#EF4444" />
       </View>
 
       <View style={styles.actionSection}>
@@ -107,8 +109,12 @@ export default function CustomerDashboard() {
       <View style={styles.recentSection}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Recent Deliveries</Text>
-          <TouchableOpacity onPress={() => router.push('/customer/deliveries')}>
-            <Text style={styles.seeAllText}>See All</Text>
+          <TouchableOpacity
+            style={styles.seeAllLink}
+            onPress={() => router.push('/customer/deliveries')}
+            accessibilityRole="button"
+          >
+            <Text style={styles.seeAllText}>See all</Text>
           </TouchableOpacity>
         </View>
 
@@ -158,13 +164,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
+  greetingBlock: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: 16,
+  },
   greetingText: {
     fontSize: 14,
     color: '#6B7280',
     fontWeight: '500',
   },
   userName: {
-    fontSize: 22,
+    fontSize: 20,
+    lineHeight: 26,
     fontWeight: '800',
     color: '#1F2937',
   },
@@ -183,7 +195,7 @@ const styles = StyleSheet.create({
   },
   statsGrid: {
     flexDirection: 'row',
-    marginHorizontal: -6,
+    gap: 12,
     marginBottom: 20,
   },
   actionSection: {
@@ -216,6 +228,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#2563EB',
   },
+  seeAllLink: {
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    paddingLeft: 12,
+  },
   emptyCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
@@ -234,7 +253,7 @@ const styles = StyleSheet.create({
     color: '#1F2937',
   },
   emptySub: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#6B7280',
     marginTop: 4,
     marginBottom: 12,

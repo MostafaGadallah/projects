@@ -63,9 +63,11 @@ export default function AdminDashboard() {
       <OfflineBanner visible={isOffline} onRetry={retrySession} />
 
       <View style={styles.topHeader}>
-        <View>
+        <View style={styles.greetingBlock}>
           <Text style={styles.roleTag}>ADMINISTRATION CONTROL</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
+          <Text style={styles.userName} numberOfLines={2}>
+            {user?.name}
+          </Text>
         </View>
         <TouchableOpacity style={styles.profileBadge} onPress={() => router.push('/admin/profile')}>
           <Text style={styles.profileBadgeText}>{user?.name?.charAt(0).toUpperCase() || 'A'}</Text>
@@ -75,13 +77,13 @@ export default function AdminDashboard() {
       <Text style={styles.sectionTitle}>Platform System Statistics</Text>
 
       <View style={styles.statsGrid}>
-        <StatCard title="Total Deliveries" value={stats?.totalDeliveries || 0} icon="📦" accentColor="#2563EB" />
-        <StatCard title="Active Deliveries" value={stats?.activeDeliveries || 0} icon="🚚" accentColor="#F59E0B" />
+        <StatCard title="Total Deliveries" value={stats?.totalDeliveries || 0} accentColor="#2563EB" />
+        <StatCard title="Active Deliveries" value={stats?.activeDeliveries || 0} accentColor="#F59E0B" />
       </View>
 
       <View style={styles.statsGrid}>
-        <StatCard title="Completed" value={stats?.deliveredCount || 0} icon="✅" accentColor="#10B981" />
-        <StatCard title="Active Drivers" value={stats?.totalDrivers || 0} icon="👤" accentColor="#8B5CF6" />
+        <StatCard title="Completed" value={stats?.deliveredCount || 0} accentColor="#10B981" />
+        <StatCard title="Active Drivers" value={stats?.totalDrivers || 0} accentColor="#8B5CF6" />
       </View>
 
       <View style={styles.actionSection}>
@@ -129,13 +131,19 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   roleTag: {
-    fontSize: 11,
+    fontSize: 14,
     color: '#7C3AED',
     fontWeight: '700',
     letterSpacing: 1,
   },
+  greetingBlock: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: 16,
+  },
   userName: {
-    fontSize: 22,
+    fontSize: 20,
+    lineHeight: 26,
     fontWeight: '800',
     color: '#1F2937',
   },
@@ -160,7 +168,7 @@ const styles = StyleSheet.create({
   },
   statsGrid: {
     flexDirection: 'row',
-    marginHorizontal: -6,
+    gap: 12,
     marginBottom: 4,
   },
   actionSection: {
@@ -184,7 +192,7 @@ const styles = StyleSheet.create({
     color: '#065F46',
   },
   sysSub: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#047857',
     marginTop: 2,
   },

@@ -136,7 +136,7 @@ export default function RegisterScreen() {
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>Already have an account? </Text>
-          <TouchableOpacity onPress={() => router.push('/(auth)/login')}>
+          <TouchableOpacity style={styles.linkTarget} onPress={() => router.push('/(auth)/login')} accessibilityRole="button">
             <Text style={styles.linkText}>Sign In</Text>
           </TouchableOpacity>
         </View>
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     borderColor: '#2563EB',
   },
   roleChipText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
     color: '#6B7280',
   },
@@ -215,8 +215,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   errorText: {
-    color: '#DC2626',
-    fontSize: 13,
+    color: '#B91C1C',
+    fontSize: 14,
     fontWeight: '500',
     textAlign: 'center',
   },
@@ -236,5 +236,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#2563EB',
     fontWeight: '700',
+  },
+  linkTarget: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
 });

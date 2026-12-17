@@ -33,7 +33,7 @@ export default function AdminProfileScreen() {
 
         <View style={styles.infoRow}>
           <Text style={styles.label}>Account Status</Text>
-          <Text style={[styles.value, { color: '#10B981' }]}>{user?.status || 'ACTIVE'}</Text>
+          <Text style={[styles.value, { color: '#047857' }]}>{user?.status || 'ACTIVE'}</Text>
         </View>
       </View>
 
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
     color: '#1F2937',
   },
   userRole: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: '#7C3AED',
     marginTop: 4,
@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   label: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 14,
+    color: '#6B7280',
     fontWeight: '600',
     textTransform: 'uppercase',
   },

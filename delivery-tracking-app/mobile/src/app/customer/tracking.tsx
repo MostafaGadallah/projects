@@ -165,8 +165,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   errorText: {
-    color: '#DC2626',
-    fontSize: 13,
+    color: '#B91C1C',
+    fontSize: 14,
     fontWeight: '500',
   },
   resultContainer: {
@@ -184,8 +184,8 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   resLabel: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 14,
+    color: '#6B7280',
     fontWeight: '600',
     textTransform: 'uppercase',
   },
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     color: '#1F2937',
   },
   coordTime: {
-    fontSize: 11,
+    fontSize: 14,
     color: '#6B7280',
     marginTop: 2,
   },

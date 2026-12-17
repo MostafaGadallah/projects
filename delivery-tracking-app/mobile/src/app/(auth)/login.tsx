@@ -90,7 +90,7 @@ export default function LoginScreen() {
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>Don't have an account? </Text>
-          <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
+          <TouchableOpacity style={styles.linkTarget} onPress={() => router.push('/(auth)/register')} accessibilityRole="button">
             <Text style={styles.linkText}>Register Now</Text>
           </TouchableOpacity>
         </View>
@@ -140,8 +140,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   errorText: {
-    color: '#DC2626',
-    fontSize: 13,
+    color: '#B91C1C',
+    fontSize: 14,
     fontWeight: '500',
     textAlign: 'center',
   },
@@ -161,5 +161,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#2563EB',
     fontWeight: '700',
+  },
+  linkTarget: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
 });

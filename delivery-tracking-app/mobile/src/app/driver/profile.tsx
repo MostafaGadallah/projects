@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     color: '#1F2937',
   },
   userRole: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: '#6B7280',
     marginTop: 4,
@@ -130,8 +130,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   label: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 14,
+    color: '#6B7280',
     fontWeight: '600',
     textTransform: 'uppercase',
   },

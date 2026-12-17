@@ -87,9 +87,11 @@ export default function DriverDashboard() {
       <OfflineBanner visible={isOffline} onRetry={retrySession} />
 
       <View style={styles.topHeader}>
-        <View>
+        <View style={styles.greetingBlock}>
           <Text style={styles.roleTag}>DRIVER PORTAL</Text>
-          <Text style={styles.userName}>{user?.name}</Text>
+          <Text style={styles.userName} numberOfLines={2}>
+            {user?.name}
+          </Text>
         </View>
         <TouchableOpacity style={styles.profileBadge} onPress={() => router.push('/driver/profile')}>
           <Text style={styles.profileBadgeText}>{user?.name?.charAt(0).toUpperCase() || 'D'}</Text>
@@ -126,15 +128,19 @@ export default function DriverDashboard() {
       </View>
 
       <View style={styles.statsGrid}>
-        <StatCard title="Active" value={activeDeliveries.length} icon="🚚" accentColor="#2563EB" />
-        <StatCard title="Completed" value={completedCount} icon="🏁" accentColor="#10B981" />
+        <StatCard title="Active" value={activeDeliveries.length} accentColor="#2563EB" />
+        <StatCard title="Completed" value={completedCount} accentColor="#10B981" />
       </View>
 
       <View style={styles.sectionContainer}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Active Assigned Orders</Text>
-          <TouchableOpacity onPress={() => router.push('/driver/assignments')}>
-            <Text style={styles.seeAllText}>View All</Text>
+          <TouchableOpacity
+            style={styles.seeAllLink}
+            onPress={() => router.push('/driver/assignments')}
+            accessibilityRole="button"
+          >
+            <Text style={styles.seeAllText}>View all</Text>
           </TouchableOpacity>
         </View>
 
@@ -180,13 +186,19 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   roleTag: {
-    fontSize: 11,
+    fontSize: 14,
     color: '#2563EB',
     fontWeight: '700',
     letterSpacing: 1,
   },
+  greetingBlock: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: 16,
+  },
   userName: {
-    fontSize: 22,
+    fontSize: 20,
+    lineHeight: 26,
     fontWeight: '800',
     color: '#1F2937',
   },
@@ -212,7 +224,7 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   availTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#374151',
     marginBottom: 10,
@@ -244,7 +256,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   chipText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: '#4B5563',
   },
@@ -253,7 +265,7 @@ const styles = StyleSheet.create({
   },
   statsGrid: {
     flexDirection: 'row',
-    marginHorizontal: -6,
+    gap: 12,
     marginBottom: 16,
   },
   sectionContainer: {
@@ -275,6 +287,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#2563EB',
   },
+  seeAllLink: {
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    paddingLeft: 12,
+  },
   emptyCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
@@ -293,7 +312,7 @@ const styles = StyleSheet.create({
     color: '#1F2937',
   },
   emptySub: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#6B7280',
     textAlign: 'center',
     marginTop: 4,

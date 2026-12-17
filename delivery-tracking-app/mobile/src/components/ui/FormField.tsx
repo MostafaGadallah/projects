@@ -25,7 +25,7 @@ export const FormField: React.FC<FormFieldProps> = ({
           error ? styles.inputError : null,
           style,
         ]}
-        placeholderTextColor="#9CA3AF"
+        placeholderTextColor="#6B7280"
         {...props}
       />
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
@@ -53,7 +53,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontSize: 15,
+    minHeight: 48,
+    fontSize: 16,
     color: '#1F2937',
   },
   inputError: {
@@ -61,8 +62,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF2F2',
   },
   errorText: {
-    color: '#DC2626',
-    fontSize: 12,
+    color: '#B91C1C',
+    fontSize: 14,
     marginTop: 4,
     fontWeight: '500',
   },

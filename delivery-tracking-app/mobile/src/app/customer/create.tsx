@@ -207,8 +207,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   errorText: {
-    color: '#DC2626',
-    fontSize: 13,
+    color: '#B91C1C',
+    fontSize: 14,
     fontWeight: '500',
   },
   formSection: {

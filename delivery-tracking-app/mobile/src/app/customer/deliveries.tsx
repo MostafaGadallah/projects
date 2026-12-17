@@ -64,23 +64,21 @@ export default function MyDeliveriesScreen() {
       </View>
 
       <View style={styles.tabsContainer}>
-        <FlatList
-          horizontal
-          data={STATUS_TABS}
-          keyExtractor={(item) => item.key}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tabsList}
-          renderItem={({ item }) => (
+        <View style={styles.tabsList}>
+          {STATUS_TABS.map((item) => (
             <TouchableOpacity
+              key={item.key}
               style={[styles.tab, activeTab === item.key && styles.activeTab]}
               onPress={() => setActiveTab(item.key)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: activeTab === item.key }}
             >
               <Text style={[styles.tabText, activeTab === item.key && styles.activeTabText]}>
                 {item.label}
               </Text>
             </TouchableOpacity>
-          )}
-        />
+          ))}
+        </View>
       </View>
 
       {loading && !refreshing ? (
@@ -139,22 +137,24 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E5E7EB',
   },
   tabsList: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     gap: 8,
   },
   tab: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    borderRadius: 12,
     backgroundColor: '#F3F4F6',
-    marginRight: 6,
   },
   activeTab: {
     backgroundColor: '#2563EB',
   },
   tabText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     color: '#4B5563',
   },

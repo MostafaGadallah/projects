@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   driverInfoText: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#4B5563',
   },
   driverNameVal: {
@@ -242,13 +242,14 @@ const styles = StyleSheet.create({
   },
   assignBtn: {
     backgroundColor: '#2563EB',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: 10,
   },
   assignBtnText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
   },
   modalOverlay: {
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
     color: '#1F2937',
   },
   modalSub: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#6B7280',
     marginBottom: 16,
   },
@@ -278,7 +279,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   noDriversText: {
-    color: '#9CA3AF',
+    color: '#6B7280',
     textAlign: 'center',
     padding: 16,
   },
@@ -304,7 +305,7 @@ const styles = StyleSheet.create({
     color: '#1E40AF',
   },
   driverItemSub: {
-    fontSize: 12,
+    fontSize: 14,
     color: '#6B7280',
     marginTop: 2,
   },

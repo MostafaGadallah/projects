@@ -227,8 +227,8 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   trackingLabel: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 14,
+    color: '#6B7280',
     fontWeight: '600',
     textTransform: 'uppercase',
   },
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   addressTitle: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
     color: '#6B7280',
     marginBottom: 2,
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     color: '#1F2937',
   },
   recipientSub: {
-    fontSize: 12,
+    fontSize: 14,
     color: '#4B5563',
     marginTop: 4,
   },
