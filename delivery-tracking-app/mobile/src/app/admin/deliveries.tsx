@@ -15,6 +15,7 @@ import { adminApi } from '../../api/admin';
 import { DeliveryCard } from '../../components/ui/DeliveryCard';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
 import { LoadingState, EmptyState, ErrorState } from '../../components/ui/Placeholders';
+import { TabBar } from '../../components/ui/TabBar';
 
 export default function AdminDeliveriesScreen() {
   const [deliveries, setDeliveries] = useState<any[]>([]);
@@ -193,6 +194,7 @@ export default function AdminDeliveriesScreen() {
           </View>
         </View>
       </Modal>
+      <TabBar role="ADMIN" active="deliveries" />
     </View>
   );
 }

@@ -15,6 +15,7 @@ import { DeliveryCard } from '../../components/ui/DeliveryCard';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
 import { LoadingState } from '../../components/ui/Placeholders';
 import { OfflineBanner } from '../../components/ui/OfflineBanner';
+import { TabBar } from '../../components/ui/TabBar';
 
 export default function CustomerDashboard() {
   const router = useRouter();
@@ -63,11 +64,12 @@ export default function CustomerDashboard() {
   }
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-    >
+    <View style={styles.screen}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
       <OfflineBanner visible={isOffline} onRetry={retrySession} />
 
       <View style={styles.topHeader}>
@@ -130,12 +132,18 @@ export default function CustomerDashboard() {
             />
           ))
         )}
-      </View>
-    </ScrollView>
+        </View>
+      </ScrollView>
+      <TabBar role="CUSTOMER" active="home" />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',

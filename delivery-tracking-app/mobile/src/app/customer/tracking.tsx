@@ -12,6 +12,7 @@ import { FormField } from '../../components/ui/FormField';
 import { PrimaryButton } from '../../components/ui/Buttons';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Timeline } from '../../components/ui/Timeline';
+import { TabBar } from '../../components/ui/TabBar';
 
 export default function PublicTrackingScreen() {
   const [trackingNumber, setTrackingNumber] = useState('');
@@ -46,6 +47,7 @@ export default function PublicTrackingScreen() {
   };
 
   return (
+    <View style={styles.screen}>
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -118,10 +120,16 @@ export default function PublicTrackingScreen() {
         ) : null}
       </ScrollView>
     </KeyboardAvoidingView>
+    <TabBar role="CUSTOMER" active="track" />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',

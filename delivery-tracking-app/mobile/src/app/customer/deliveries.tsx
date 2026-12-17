@@ -11,6 +11,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { deliveriesApi } from '../../api/deliveries';
 import { DeliveryCard } from '../../components/ui/DeliveryCard';
 import { LoadingState, EmptyState, ErrorState } from '../../components/ui/Placeholders';
+import { TabBar } from '../../components/ui/TabBar';
 
 const STATUS_TABS = [
   { key: 'ALL', label: 'All' },
@@ -111,6 +112,7 @@ export default function MyDeliveriesScreen() {
           )}
         />
       )}
+      <TabBar role="CUSTOMER" active="deliveries" />
     </View>
   );
 }

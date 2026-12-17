@@ -2,11 +2,13 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
+import { TabBar } from '../../components/ui/TabBar';
 
 export default function AdminProfileScreen() {
   const { user, logout, refreshUser } = useAuth();
 
   return (
+    <View style={styles.screen}>
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.headerCard}>
         <View style={styles.avatarCircle}>
@@ -40,10 +42,16 @@ export default function AdminProfileScreen() {
         <PrimaryButton title="Sign Out 🚪" onPress={logout} danger />
       </View>
     </ScrollView>
+    <TabBar role="ADMIN" active="profile" />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',

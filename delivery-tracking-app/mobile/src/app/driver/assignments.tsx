@@ -13,6 +13,7 @@ import { driverApi } from '../../api/driver';
 import { DeliveryCard } from '../../components/ui/DeliveryCard';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
 import { LoadingState, EmptyState, ErrorState } from '../../components/ui/Placeholders';
+import { TabBar } from '../../components/ui/TabBar';
 
 export default function DriverAssignmentsScreen() {
   const router = useRouter();
@@ -126,6 +127,7 @@ export default function DriverAssignmentsScreen() {
           )}
         />
       )}
+      <TabBar role="DRIVER" active="assignments" />
     </View>
   );
 }

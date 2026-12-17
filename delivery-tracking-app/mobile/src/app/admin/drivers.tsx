@@ -12,6 +12,7 @@ import { useFocusEffect } from 'expo-router';
 import { adminApi } from '../../api/admin';
 import { SecondaryButton } from '../../components/ui/Buttons';
 import { LoadingState, EmptyState, ErrorState } from '../../components/ui/Placeholders';
+import { TabBar } from '../../components/ui/TabBar';
 
 export default function AdminDriverManagementScreen() {
   const [drivers, setDrivers] = useState<any[]>([]);
@@ -125,6 +126,7 @@ export default function AdminDriverManagementScreen() {
           }}
         />
       )}
+      <TabBar role="ADMIN" active="drivers" />
     </View>
   );
 }

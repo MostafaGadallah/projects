@@ -1,10 +1,16 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { stackScreenOptions } from '../../lib/navigation';
+import { HeaderBackButton } from '../../components/ui/HeaderBackButton';
 
 export default function CustomerLayout() {
   return (
-    <Stack screenOptions={stackScreenOptions}>
+    <Stack
+      screenOptions={{
+        ...stackScreenOptions,
+        headerLeft: () => <HeaderBackButton fallback="/customer" />,
+      }}
+    >
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="deliveries" options={{ headerShown: false }} />
       <Stack.Screen name="tracking" options={{ headerShown: false }} />

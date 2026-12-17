@@ -17,6 +17,7 @@ import { DeliveryCard } from '../../components/ui/DeliveryCard';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
 import { LoadingState } from '../../components/ui/Placeholders';
 import { OfflineBanner } from '../../components/ui/OfflineBanner';
+import { TabBar } from '../../components/ui/TabBar';
 
 export default function DriverDashboard() {
   const router = useRouter();
@@ -77,6 +78,7 @@ export default function DriverDashboard() {
   }
 
   return (
+    <View style={styles.screen}>
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
@@ -153,10 +155,16 @@ export default function DriverDashboard() {
         )}
       </View>
     </ScrollView>
+    <TabBar role="DRIVER" active="home" />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',

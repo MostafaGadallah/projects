@@ -14,6 +14,7 @@ import { StatCard } from '../../components/ui/StatCard';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
 import { LoadingState } from '../../components/ui/Placeholders';
 import { OfflineBanner } from '../../components/ui/OfflineBanner';
+import { TabBar } from '../../components/ui/TabBar';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -53,6 +54,7 @@ export default function AdminDashboard() {
   }
 
   return (
+    <View style={styles.screen}>
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
@@ -102,10 +104,16 @@ export default function AdminDashboard() {
         <Text style={styles.sysSub}>REST API Services & Database Operational</Text>
       </View>
     </ScrollView>
+    <TabBar role="ADMIN" active="home" />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
   container: {
     flex: 1,
     backgroundColor: '#F9FAFB',
