@@ -78,9 +78,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="text-base font-bold tracking-tight text-white leading-none">
                   {APP_NAME}
                 </span>
-                <span className="text-xs uppercase font-semibold tracking-wider text-blue-400 mt-1">
-                  Enterprise
-                </span>
               </div>
             )}
           </NavLink>
@@ -168,10 +165,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="mt-auto p-3.5 rounded-xl bg-gradient-to-b from-slate-800/80 to-slate-800/40 border border-slate-700/50">
               <div className="flex items-center gap-2 text-xs font-semibold text-blue-400 mb-1">
                 <Sparkles className="w-4 h-4" />
-                <span>Enterprise Workspace</span>
+                <span>Workspace</span>
               </div>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Project management & interactive Kanban board view engine active.
+                Your projects and boards live here.
               </p>
             </div>
           )}
