@@ -1,10 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ticketsApi, categoriesApi, getErrorMessage } from "../../api/client";
+import { useAuth } from "../../context/AuthContext";
+import { UserRole } from "../../types";
 import { SupportTicket, TicketStatus, TicketPriority, Category } from "../../types";
 import { Ticket, Search, Filter, PlusCircle, RefreshCw } from "lucide-react";
 
 export const TicketList: React.FC = () => {
+  // Agents and admins work a ticket in the agent workspace; customers read the
+  // customer view. The list used to send everyone to the customer view, so the
+  // agent workspace was unreachable from the only list that links to tickets.
+  const { user } = useAuth();
+  const staffView = user?.role === UserRole.AGENT || user?.role === UserRole.ADMIN;
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [search, setSearch] = useState("");
@@ -160,7 +167,10 @@ export const TicketList: React.FC = () => {
                       <span style={{ fontWeight: 600, fontFamily: "monospace" }}>{t.ticketNumber}</span>
                     </td>
                     <td>
-                      <Link to={`/tickets/${t.id}`} style={{ fontWeight: 600, color: "#0f172a" }}>
+                      <Link
+                        to={staffView ? `/agent/tickets/${t.id}` : `/tickets/${t.id}`}
+                        style={{ fontWeight: 600, color: "#0f172a" }}
+                      >
                         {t.subject}
                       </Link>
                     </td>
