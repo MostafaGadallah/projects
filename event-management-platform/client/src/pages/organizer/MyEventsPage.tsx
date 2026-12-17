@@ -85,7 +85,7 @@ export const MyEventsPage: React.FC = () => {
         />
       ) : (
         <div className="table-container">
-          <table className="table">
+          <table className="table data-table--events">
             <thead>
               <tr>
                 <th>Event Title</th>
