@@ -74,24 +74,23 @@ export const Sidebar: React.FC = () => {
       {/* User Footer Profile & Logout */}
       {user && (
         <div className="flex flex-col gap-2 pt-4 border-t border-zinc-900">
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/80">
-            <div className="flex items-center gap-3 overflow-hidden">
+          <div className="flex flex-col gap-1.5 p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/80">
+            <div className="flex items-center gap-2 min-w-0">
               <Avatar src={user.avatarUrl} name={user.displayName} size="md" />
-              <div className="flex flex-col overflow-hidden text-left">
-                <span className="text-sm font-semibold text-zinc-100 truncate">
+              <div className="flex flex-1 items-center justify-between gap-1 min-w-0">
+                <span className="text-xs font-semibold text-zinc-100 whitespace-nowrap">
                   {user.displayName}
                 </span>
-                <span className="text-xs text-zinc-400 truncate">@{user.username}</span>
+                <button
+                  onClick={handleLogout}
+                  title="Logout"
+                  className="p-2 shrink-0 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
               </div>
             </div>
-
-            <button
-              onClick={handleLogout}
-              title="Logout"
-              className="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+            <span className="text-xs text-zinc-400 whitespace-nowrap">@{user.username}</span>
           </div>
         </div>
       )}

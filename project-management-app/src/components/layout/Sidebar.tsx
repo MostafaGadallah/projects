@@ -175,8 +175,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* User Profile & Logout Footer */}
-        <div className="p-3 border-t border-slate-800/80 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="p-2 border-t border-slate-800/80 flex flex-col gap-0.5">
+          <div className="flex items-center gap-2 min-w-0">
             <Avatar
               name={userName}
               src={user?.avatarUrl}
@@ -184,31 +184,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
               status="online"
             />
             {!isCollapsed && (
-              <div className="flex flex-col min-w-0">
-                <span className="text-xs font-semibold text-white truncate leading-tight">
+              <div className="flex flex-1 items-center justify-between gap-1 min-w-0">
+                <span className="text-xs font-semibold text-white whitespace-nowrap min-w-0">
                   {userName}
                 </span>
-                <span className="text-xs text-slate-400 truncate">
-                  {userEmail}
-                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={logout}
+                  title="Log out"
+                  aria-label="Log out"
+                  className="w-11 h-11 p-0 shrink-0 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-md"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </Button>
               </div>
             )}
           </div>
           {!isCollapsed && (
-            <div className="flex items-center gap-1">
-              <Badge variant="primary" size="sm" className="bg-blue-900/50 text-blue-300 border-blue-700/50 capitalize">
+            <div className="flex items-center justify-between gap-1 min-w-0">
+              <span className="text-[11px] leading-4 text-slate-400 whitespace-nowrap">
+                {userEmail}
+              </span>
+              <Badge variant="primary" size="sm" className="bg-blue-900/50 text-blue-300 border-blue-700/50 capitalize shrink-0 px-1">
                 {userRole}
               </Badge>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={logout}
-                title="Log out"
-                aria-label="Log out"
-                className="w-11 h-11 p-0 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-md"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-              </Button>
             </div>
           )}
         </div>
