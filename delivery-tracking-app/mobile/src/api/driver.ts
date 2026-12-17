@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { mapDeliveryResponse } from '../lib/statusHistory';
 
 export interface SubmitTrackingPayload {
   latitude: number;
@@ -15,7 +16,7 @@ export const driverApi = {
 
   getDeliveryById: async (id: string) => {
     const response = await apiClient.get(`/driver/deliveries/${id}`);
-    return response.data;
+    return mapDeliveryResponse(response.data);
   },
 
   acceptAssignment: async (id: string) => {

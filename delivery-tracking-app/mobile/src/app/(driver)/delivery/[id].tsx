@@ -13,8 +13,10 @@ import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { Timeline } from '../../../components/ui/Timeline';
 import { PrimaryButton, SecondaryButton } from '../../../components/ui/Buttons';
 import { LoadingState, ErrorState } from '../../../components/ui/Placeholders';
+import { withScreenErrorBoundary } from '../../../components/ui/ScreenErrorBoundary';
+import { errorMessage } from '../../../lib/apiError';
 
-export default function DriverDeliveryDetailsScreen() {
+function DriverDeliveryDetailsScreen() {
   const params = useLocalSearchParams() as { id?: string };
   const id = params.id;
   const router = useRouter();
@@ -34,7 +36,7 @@ export default function DriverDeliveryDetailsScreen() {
         setDelivery(res.data);
       }
     } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || 'Failed to load delivery details.');
+      setErrorMsg(errorMessage(err, 'Failed to load delivery details.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -59,7 +61,7 @@ export default function DriverDeliveryDetailsScreen() {
       Alert.alert('Status Updated ✅', `Delivery status is now ${nextStatus.replace(/_/g, ' ')}`);
       fetchDetails();
     } catch (err: any) {
-      Alert.alert('Error', err.response?.data?.message || 'Status transition failed.');
+      Alert.alert('Error', errorMessage(err, 'Status transition failed.'));
     } finally {
       setUpdating(false);
     }
@@ -82,7 +84,7 @@ export default function DriverDeliveryDetailsScreen() {
       Alert.alert('GPS Location Sent 📍', `Updated Lat: ${simulatedLat.toFixed(4)}, Lng: ${simulatedLng.toFixed(4)}`);
       fetchDetails();
     } catch (err: any) {
-      Alert.alert('Error', err.response?.data?.message || 'Failed to send location.');
+      Alert.alert('Error', errorMessage(err, 'Failed to send location.'));
     } finally {
       setUpdating(false);
     }
@@ -199,7 +201,7 @@ export default function DriverDeliveryDetailsScreen() {
 
       <View style={styles.sectionCard}>
         <Text style={styles.sectionTitle}>📊 Delivery Status History</Text>
-        <Timeline items={delivery.statusHistory || []} currentStatus={delivery.status} />
+        <Timeline items={delivery.timeline} currentStatus={delivery.status} />
       </View>
     </ScrollView>
   );
@@ -286,3 +288,5 @@ const styles = StyleSheet.create({
     color: '#1F2937',
   },
 });
+
+export default withScreenErrorBoundary(DriverDeliveryDetailsScreen, 'Could not load this delivery');

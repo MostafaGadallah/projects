@@ -13,8 +13,11 @@ import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { Timeline } from '../../../components/ui/Timeline';
 import { PrimaryButton, SecondaryButton } from '../../../components/ui/Buttons';
 import { LoadingState, ErrorState } from '../../../components/ui/Placeholders';
+import { withScreenErrorBoundary } from '../../../components/ui/ScreenErrorBoundary';
+import { formatMoney } from '../../../lib/format';
+import { errorMessage } from '../../../lib/apiError';
 
-export default function CustomerDeliveryDetailsScreen() {
+function CustomerDeliveryDetailsScreen() {
   const params = useLocalSearchParams() as { id?: string };
   const id = params.id;
   const router = useRouter();
@@ -34,7 +37,7 @@ export default function CustomerDeliveryDetailsScreen() {
         setDelivery(response.data);
       }
     } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || err.message || 'Failed to load delivery details.');
+      setErrorMsg(errorMessage(err, 'Failed to load delivery details.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -125,7 +128,7 @@ export default function CustomerDeliveryDetailsScreen() {
         {delivery.packageWeight ? (
           <Text style={styles.infoRow}>Weight: <Text style={styles.infoVal}>{delivery.packageWeight} kg</Text></Text>
         ) : null}
-        <Text style={styles.infoRow}>Delivery Fee: <Text style={styles.infoVal}>${delivery.deliveryFee.toFixed(2)}</Text></Text>
+        <Text style={styles.infoRow}>Delivery Fee: <Text style={styles.infoVal}>{formatMoney(delivery.deliveryFee)}</Text></Text>
 
         {delivery.driver ? (
           <View style={styles.driverBox}>
@@ -139,7 +142,7 @@ export default function CustomerDeliveryDetailsScreen() {
 
       <View style={styles.sectionCard}>
         <Text style={styles.sectionTitle}>📊 Delivery Timeline</Text>
-        <Timeline items={delivery.statusHistory || []} currentStatus={delivery.status} />
+        <Timeline items={delivery.timeline} currentStatus={delivery.status} />
       </View>
 
       {isCancellable ? (
@@ -261,3 +264,5 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
 });
+
+export default withScreenErrorBoundary(CustomerDeliveryDetailsScreen, 'Could not load this delivery');

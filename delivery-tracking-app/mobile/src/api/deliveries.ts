@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { mapDeliveryResponse } from '../lib/statusHistory';
 
 export interface CreateDeliveryPayload {
   pickupAddressText: string;
@@ -26,7 +27,7 @@ export const deliveriesApi = {
 
   getDeliveryById: async (id: string) => {
     const response = await apiClient.get(`/deliveries/${id}`);
-    return response.data;
+    return mapDeliveryResponse(response.data);
   },
 
   cancelDelivery: async (id: string, note?: string) => {
