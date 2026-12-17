@@ -17,7 +17,7 @@ export const CartPage: React.FC = () => {
   if (!cart || cart.items.length === 0) {
     return (
       <EmptyState
-        icon={<ShoppingBag style={{ width: '3.5rem', height: '3.5rem', color: 'var(--color-primary)' }} />}
+        icon={<ShoppingBag style={{ width: '3.5rem', height: '3.5rem', color: 'var(--color-link)' }} />}
         title="Your Shopping Cart is Empty"
         description="Explore our catalog to discover latest tech, fashion, and home accessories."
         actionLabel="Start Shopping"
@@ -30,7 +30,7 @@ export const CartPage: React.FC = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-text)' }}>
-          Shopping Cart ({cart.totalItems} items)
+          Shopping Cart ({cart.totalItems} {cart.totalItems === 1 ? 'item' : 'items'})
         </h1>
         <button onClick={clearCart} className="btn btn-secondary" style={{ fontSize: '0.8125rem' }}>
           <Trash2 style={{ width: '0.875rem', height: '0.875rem' }} /> Clear Cart
@@ -41,15 +41,15 @@ export const CartPage: React.FC = () => {
         {/* Cart Item List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', flex: 2 }}>
           {cart.items.map((item) => (
-            <div key={item.id} className="card" style={{ padding: '1.25rem', display: 'flex', gap: '1.25rem', alignItems: 'center' }}>
+            <div key={item.id} className="card cart-line" style={{ padding: '1.25rem' }}>
               <img
                 src={item.product.imageUrl}
                 alt={item.product.name}
                 style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--color-bg)' }}
               />
 
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                <Link to={`/products/${item.product.id}`} style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--color-text)', textDecoration: 'none' }}>
+              <div className="cart-line__title" style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                <Link to={`/products/${item.product.id}`} className="cart-line__name" style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--color-text)', textDecoration: 'none' }}>
                   {item.product.name}
                 </Link>
                 <span style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>
@@ -82,8 +82,8 @@ export const CartPage: React.FC = () => {
               </div>
 
               {/* Subtotal & Delete */}
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.375rem', minWidth: '90px' }}>
-                <span style={{ fontSize: '1.0625rem', fontWeight: 700, color: 'var(--color-primary)' }}>
+              <div className="cart-line__actions" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.375rem', minWidth: '90px', marginLeft: 'auto' }}>
+                <span style={{ fontSize: '1.0625rem', fontWeight: 700, color: 'var(--color-link)', whiteSpace: 'nowrap' }}>
                   {formatCurrency(item.subtotal)}
                 </span>
                 <button
@@ -97,7 +97,7 @@ export const CartPage: React.FC = () => {
             </div>
           ))}
 
-          <Link to="/products" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-primary)', fontSize: '0.875rem', fontWeight: 600, marginTop: '0.5rem' }}>
+          <Link to="/products" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-link)', fontSize: '0.875rem', fontWeight: 600, marginTop: '0.5rem' }}>
             <ArrowLeft style={{ width: '1rem', height: '1rem' }} /> Continue Shopping
           </Link>
         </div>
@@ -119,7 +119,7 @@ export const CartPage: React.FC = () => {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--color-border)', paddingTop: '0.875rem', fontSize: '1.125rem', fontWeight: 700, color: 'var(--color-text)' }}>
               <span>Grand Total:</span>
-              <span style={{ color: 'var(--color-primary)' }}>{formatCurrency(cart.totalAmount)}</span>
+              <span style={{ color: 'var(--color-link)' }}>{formatCurrency(cart.totalAmount)}</span>
             </div>
           </div>
 

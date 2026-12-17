@@ -61,15 +61,12 @@ export const CheckoutPage: React.FC = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', maxWidth: '1000px', margin: '0 auto', width: '100%' }}>
       <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-text)' }}>Checkout</h1>
 
-      {/* Simulated Payment Banner */}
-      <div style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', border: '1px solid rgba(99, 102, 241, 0.3)', borderRadius: 'var(--radius-lg)', padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
-        <ShieldCheck style={{ width: '1.5rem', height: '1.5rem', color: 'var(--color-primary)', flexShrink: 0 }} />
-        <div>
-          <h4 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--color-text)' }}>Simulated Checkout Mode</h4>
-          <p style={{ fontSize: '0.8125rem', color: 'var(--color-text-muted)' }}>
-            No real payment processing is required. Order totals and stock deduction are calculated securely on the server.
-          </p>
-        </div>
+      {/* Payment expectation, in the customer's words */}
+      <div style={{ backgroundColor: 'var(--color-primary-light)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)', padding: '0.875rem 1.25rem', display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
+        <ShieldCheck style={{ width: '1.25rem', height: '1.25rem', color: 'var(--color-link)', flexShrink: 0 }} />
+        <p style={{ fontSize: '0.875rem', color: 'var(--color-text)' }}>
+          Cash on delivery. No card needed, and the total is confirmed when the order is placed.
+        </p>
       </div>
 
       {errorMsg && (
@@ -83,14 +80,14 @@ export const CheckoutPage: React.FC = () => {
         {/* Shipping Information Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="card" style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--color-text)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Truck style={{ width: '1.25rem', height: '1.25rem', color: 'var(--color-primary)' }} /> Shipping Details
+            <Truck style={{ width: '1.25rem', height: '1.25rem', color: 'var(--color-link)' }} /> Shipping Details
           </h3>
 
           <div>
             <label className="input-label">Street Address</label>
             <input
               type="text"
-              placeholder="123 Tech Boulevard, Suite 400"
+              placeholder="14 El-Nasr St, Nasr City"
               {...register('shippingAddress')}
               className="input-field"
             />
@@ -100,20 +97,20 @@ export const CheckoutPage: React.FC = () => {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div>
               <label className="input-label">City / Region</label>
-              <input type="text" placeholder="San Francisco" {...register('city')} className="input-field" />
+              <input type="text" placeholder="Cairo" {...register('city')} className="input-field" />
               {errors.city && <p className="input-error">{errors.city.message}</p>}
             </div>
 
             <div>
               <label className="input-label">Phone Number</label>
-              <input type="text" placeholder="+1 (555) 019-2834" {...register('phone')} className="input-field" />
+              <input type="text" placeholder="+20 100 000 0000" {...register('phone')} className="input-field" />
               {errors.phone && <p className="input-error">{errors.phone.message}</p>}
             </div>
           </div>
 
           <div>
             <label className="input-label">Delivery Notes (Optional)</label>
-            <textarea rows={2} placeholder="Gate code, apartment instructions..." {...register('notes')} className="input-field" />
+            <textarea rows={2} placeholder="Building, floor or landmark" {...register('notes')} className="input-field" />
           </div>
 
           <button type="submit" disabled={isSubmitting} className="btn btn-primary" style={{ width: '100%', padding: '0.875rem', fontSize: '1rem', marginTop: '0.5rem' }}>
@@ -148,7 +145,7 @@ export const CheckoutPage: React.FC = () => {
               <span>Shipping:</span>
               <span style={{ color: 'var(--color-success)' }}>FREE</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--color-border)', paddingTop: '0.75rem', fontSize: '1.125rem', fontWeight: 800, color: 'var(--color-primary)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--color-border)', paddingTop: '0.75rem', fontSize: '1.125rem', fontWeight: 800, color: 'var(--color-link)' }}>
               <span>Total:</span>
               <span>{formatCurrency(cart.totalAmount)}</span>
             </div>
