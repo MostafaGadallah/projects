@@ -71,10 +71,20 @@ export const CourseForm: React.FC = () => {
     setSuccess(null);
     try {
       if (isEditMode && id) {
-        await courseApi.updateCourse(id, data);
+        await courseApi.updateCourse(id, {
+          title: data.title ?? '',
+          description: data.description ?? '',
+          categoryId: data.categoryId ?? '',
+          isPublished: data.isPublished,
+        });
         setSuccess('Course updated successfully!');
       } else {
-        const created = await courseApi.createCourse(data);
+        const created = await courseApi.createCourse({
+          title: data.title ?? '',
+          description: data.description ?? '',
+          categoryId: data.categoryId ?? '',
+          isPublished: data.isPublished,
+        });
         setSuccess('Course created successfully!');
         navigate(`/instructor/courses/${created.id}/edit`);
       }
