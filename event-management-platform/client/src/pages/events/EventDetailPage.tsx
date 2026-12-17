@@ -123,7 +123,7 @@ export const EventDetailPage: React.FC = () => {
 
   return (
     <div style={{ maxWidth: '840px', margin: '0 auto' }} className="flex flex-col gap-6">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-indigo-600">
+      <Link to="/" className="link-row inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-indigo-600">
         <ArrowLeft size={16} /> Back to Events
       </Link>
 
