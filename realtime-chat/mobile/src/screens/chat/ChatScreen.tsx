@@ -329,6 +329,11 @@ const styles = StyleSheet.create({
   messagesList: {
     paddingHorizontal: 16,
     paddingVertical: 16,
+    // On the web build the window can be any width; cap the reading column so a
+    // message line never runs the full width of a desktop screen.
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
   },
   bubbleWrapper: {
     flexDirection: 'row',
