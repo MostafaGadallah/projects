@@ -12,6 +12,8 @@ export interface ThemeColors {
   primary: string;
   primaryLight: string;
   primaryDark: string;
+  primaryText: string;
+  errorFill: string;
   secondary: string;
   accent: string;
   error: string;

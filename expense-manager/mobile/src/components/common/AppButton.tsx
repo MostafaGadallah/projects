@@ -64,7 +64,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
         };
       case 'danger':
         return {
-          backgroundColor: theme.colors.error,
+          backgroundColor: theme.colors.errorFill,
           borderWidth: 0,
         };
       case 'ghost':
@@ -86,7 +86,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
       case 'danger':
         return '#FFFFFF';
       case 'secondary':
-        return theme.colors.primary;
+        return theme.colors.primaryText;
       case 'outline':
       case 'ghost':
         return theme.colors.text;
