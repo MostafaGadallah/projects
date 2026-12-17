@@ -126,7 +126,7 @@ export const AdminDashboardPage: React.FC = () => {
             <button
               key={r}
               onClick={() => handleRangeChange(r)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
+              className={`px-3 min-h-[44px] text-xs font-semibold rounded-md transition ${
                 dateRange === r
                   ? 'bg-[var(--color-primary)] text-white shadow-sm'
                   : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
