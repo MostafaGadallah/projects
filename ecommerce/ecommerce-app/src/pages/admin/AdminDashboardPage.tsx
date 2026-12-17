@@ -228,7 +228,7 @@ export const AdminDashboardPage: React.FC = () => {
               <h3 className="font-semibold text-[var(--color-text)]">Recent Customer Activity</h3>
               <p className="text-xs text-[var(--color-text-muted)]">Latest completed and active orders</p>
             </div>
-            <Link to="/admin/orders" className="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+            <Link to="/admin/orders" className="text-xs font-semibold text-[var(--color-link)] hover:underline">
               Manage All Orders →
             </Link>
           </div>
@@ -258,7 +258,7 @@ export const AdminDashboardPage: React.FC = () => {
                       <td className="py-3">
                         <Badge status={o.status} />
                       </td>
-                      <td className="py-3 text-right font-bold text-indigo-600">
+                      <td className="py-3 text-right font-bold text-[var(--color-link)]">
                         {formatCurrency(o.totalAmount)}
                       </td>
                     </tr>

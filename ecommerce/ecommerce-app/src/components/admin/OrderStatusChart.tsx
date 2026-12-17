@@ -32,7 +32,7 @@ export const OrderStatusChart: React.FC<OrderStatusChartProps> = ({ distribution
           <h3 className="font-semibold text-[var(--color-text)]">Order Status Distribution</h3>
           <p className="text-xs text-[var(--color-text-muted)]">Breakdown of orders by current status</p>
         </div>
-        <span className="text-xs font-bold text-gray-700 bg-[var(--color-surface-hover)] px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
+        <span className="text-xs font-bold text-[var(--color-text)] bg-[var(--color-surface-hover)] px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
           {totalOrders} Total Orders
         </span>
       </div>
@@ -51,7 +51,7 @@ export const OrderStatusChart: React.FC<OrderStatusChartProps> = ({ distribution
               <div key={statusKey} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className={`font-medium ${config.color}`}>{config.label}</span>
-                  <span className="text-gray-600 font-medium">
+                  <span className="text-[var(--color-text-muted)] font-medium">
                     {count} <span className="text-[var(--color-text-muted)]">({percentage}%)</span>
                   </span>
                 </div>

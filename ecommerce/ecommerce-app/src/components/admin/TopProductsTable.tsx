@@ -61,7 +61,7 @@ export const TopProductsTable: React.FC<TopProductsTableProps> = ({ products, lo
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 text-right font-medium text-gray-700">{item.unitsSold}</td>
+                  <td className="py-3 text-right font-medium text-[var(--color-text)]">{item.unitsSold}</td>
                   <td className="py-3 text-right font-medium text-[var(--color-text-muted)]">{item.ordersCount}</td>
                   <td className="py-3 text-right font-bold text-indigo-300">
                     ${item.revenue.toLocaleString()}

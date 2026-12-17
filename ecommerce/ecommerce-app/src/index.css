@@ -312,3 +312,14 @@ button {
     display: none;
   }
 }
+
+/* Touch targets: inputs, selects and standalone text links clear 44px. */
+.input-field {
+  min-height: 44px;
+}
+
+.link-row {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

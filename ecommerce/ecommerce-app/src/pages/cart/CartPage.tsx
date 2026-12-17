@@ -97,7 +97,7 @@ export const CartPage: React.FC = () => {
             </div>
           ))}
 
-          <Link to="/products" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-link)', fontSize: '0.875rem', fontWeight: 600, marginTop: '0.5rem' }}>
+          <Link to="/products" className="link-row" style={{ gap: '0.5rem', color: 'var(--color-link)', fontSize: '0.875rem', fontWeight: 600, marginTop: '0.5rem' }}>
             <ArrowLeft style={{ width: '1rem', height: '1rem' }} /> Continue Shopping
           </Link>
         </div>
