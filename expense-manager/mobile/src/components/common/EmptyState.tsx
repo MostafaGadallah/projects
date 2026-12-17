@@ -33,7 +33,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           { backgroundColor: theme.colors.primaryLight },
         ]}
       >
-        <Ionicons name={icon} size={40} color={theme.colors.primary} />
+        <Ionicons name={icon} size={40} color={theme.colors.primaryText} />
       </View>
       <AppText variant="title" style={styles.title} align="center">
         {title}

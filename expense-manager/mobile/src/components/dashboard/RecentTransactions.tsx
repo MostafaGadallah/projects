@@ -28,8 +28,14 @@ export const RecentTransactions: React.FC<RecentTransactionsProps> = ({
           Recent Expenses
         </AppText>
         {transactions.length > 0 && (
-          <TouchableOpacity onPress={onViewAllPress} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <AppText variant="bodySecondary" color={theme.colors.primary} medium>
+          <TouchableOpacity
+            onPress={onViewAllPress}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            style={styles.viewAllButton}
+            accessibilityRole="button"
+            accessibilityLabel="View all expenses"
+          >
+            <AppText variant="bodySecondary" color={theme.colors.primaryText} medium>
               View All
             </AppText>
           </TouchableOpacity>
@@ -59,6 +65,11 @@ export const RecentTransactions: React.FC<RecentTransactionsProps> = ({
 const styles = StyleSheet.create({
   container: {
     marginBottom: 20,
+  },
+  viewAllButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
   headerRow: {
     flexDirection: 'row',

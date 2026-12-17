@@ -23,7 +23,7 @@ export const TransactionCard: React.FC<TransactionCardProps> = ({
   const category = getCategoryById(transaction.categoryId);
 
   return (
-    <TouchableOpacity
+    <View
       style={[
         styles.card,
         {
@@ -32,11 +32,14 @@ export const TransactionCard: React.FC<TransactionCardProps> = ({
           borderRadius: theme.borderRadius.lg,
         },
       ]}
-      activeOpacity={0.7}
-      onPress={() => onPress && onPress(transaction)}
-      accessibilityRole="button"
-      accessibilityLabel={`Expense of ${formatCurrency(transaction.amount)} for ${category.name}`}
     >
+      <TouchableOpacity
+        style={styles.pressArea}
+        activeOpacity={0.7}
+        onPress={() => onPress && onPress(transaction)}
+        accessibilityRole="button"
+        accessibilityLabel={`Expense of ${formatCurrency(transaction.amount)} for ${category.name}`}
+      >
       <View style={[styles.iconContainer, { backgroundColor: category.color }]}>
         <Ionicons name={category.icon} size={22} color="#FFFFFF" />
       </View>
@@ -59,22 +62,20 @@ export const TransactionCard: React.FC<TransactionCardProps> = ({
         <AppText variant="price" style={styles.amountText}>
           -{formatCurrency(transaction.amount)}
         </AppText>
-        {onDelete && (
-          <TouchableOpacity
-            style={styles.deleteButton}
-            onPress={(e) => {
-              e.stopPropagation && e.stopPropagation();
-              onDelete(transaction);
-            }}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityRole="button"
-            accessibilityLabel="Delete expense"
-          >
-            <Ionicons name="trash-outline" size={18} color={theme.colors.textMuted} />
-          </TouchableOpacity>
-        )}
       </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+
+      {onDelete && (
+        <TouchableOpacity
+          style={styles.deleteButton}
+          onPress={() => onDelete(transaction)}
+          accessibilityRole="button"
+          accessibilityLabel={`Delete expense ${transaction.note || category.name}`}
+        >
+          <Ionicons name="trash-outline" size={18} color={theme.colors.textSecondary} />
+        </TouchableOpacity>
+      )}
+    </View>
   );
 };
 
@@ -124,8 +125,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
+  pressArea: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   deleteButton: {
-    marginTop: 4,
-    padding: 2,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 4,
   },
 });

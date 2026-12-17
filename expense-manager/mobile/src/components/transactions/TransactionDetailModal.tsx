@@ -54,6 +54,8 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
                   onPress={onClose}
                   style={styles.closeBtn}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close expense details"
                 >
                   <Ionicons name="close" size={22} color={theme.colors.textMuted} />
                 </TouchableOpacity>
@@ -155,7 +157,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   closeBtn: {
-    padding: 4,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   catLabel: {
     letterSpacing: 0.5,
