@@ -16,7 +16,7 @@ import {
   TopProduct,
   OrderStatusDistribution,
 } from '../../services/analytics.service.js';
-import { formatCurrency, formatDate } from '../../utils/formatters.js';
+import { formatCurrency, formatOrderNumber, formatDate } from '../../utils/formatters.js';
 import { Badge } from '../../components/common/Badge.js';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.js';
 import { RevenueChart } from '../../components/admin/RevenueChart.js';
@@ -98,10 +98,10 @@ export const AdminDashboardPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="bg-rose-50 border border-rose-200 rounded-xl p-6 text-center max-w-lg mx-auto my-12">
-        <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-3" />
-        <h3 className="font-bold text-rose-800 text-lg">Analytics Error</h3>
-        <p className="text-sm text-rose-600 mb-4">{error}</p>
+      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-6 text-center max-w-lg mx-auto my-12">
+        <AlertCircle className="w-12 h-12 text-rose-300 mx-auto mb-3" />
+        <h3 className="font-bold text-[var(--color-text)] text-lg">Analytics Error</h3>
+        <p className="text-sm text-[var(--color-text-muted)] mb-4">{error}</p>
         <button
           onClick={fetchDashboardData}
           className="inline-flex items-center gap-2 bg-rose-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-rose-700 transition"
@@ -121,15 +121,15 @@ export const AdminDashboardPage: React.FC = () => {
           <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Real-time revenue metrics, order trends, and top performers</p>
         </div>
 
-        <div className="flex items-center bg-gray-100 p-1 rounded-lg border border-gray-200 self-start sm:self-auto">
+        <div className="flex items-center bg-[var(--color-surface)] p-1 rounded-lg border border-[var(--color-border)] self-start sm:self-auto">
           {(['7d', '30d', '90d', '1y'] as DateRange[]).map((r) => (
             <button
               key={r}
               onClick={() => handleRangeChange(r)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
                 dateRange === r
-                  ? 'bg-white text-indigo-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-[var(--color-primary)] text-white shadow-sm'
+                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
               }`}
             >
               {r.toUpperCase()}
@@ -139,12 +139,12 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {warning && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
           <span>{warning}</span>
           <button
             onClick={fetchDashboardData}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-amber-200 hover:bg-amber-500/20"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Retry
           </button>
@@ -153,55 +153,55 @@ export const AdminDashboardPage: React.FC = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+        <div className="bg-[var(--color-surface)] p-4 rounded-xl border border-[var(--color-border)] shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-300 flex items-center justify-center font-bold">
             <DollarSign className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-xs text-gray-500">Total Revenue</span>
-            <h3 className="text-lg font-bold text-gray-900">
+            <span className="text-xs text-[var(--color-text-muted)]">Total Revenue</span>
+            <h3 className="text-lg font-bold text-[var(--color-text)]">
               {formatCurrency(overview?.totalRevenue || 0)}
             </h3>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+        <div className="bg-[var(--color-surface)] p-4 rounded-xl border border-[var(--color-border)] shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-300 flex items-center justify-center font-bold">
             <ShoppingBag className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-xs text-gray-500">Total Orders</span>
-            <h3 className="text-lg font-bold text-gray-900">{overview?.totalOrders || 0}</h3>
+            <span className="text-xs text-[var(--color-text-muted)]">Total Orders</span>
+            <h3 className="text-lg font-bold text-[var(--color-text)]">{overview?.totalOrders || 0}</h3>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center font-bold">
+        <div className="bg-[var(--color-surface)] p-4 rounded-xl border border-[var(--color-border)] shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-cyan-500/10 text-cyan-300 flex items-center justify-center font-bold">
             <Users className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-xs text-gray-500">Total Customers</span>
-            <h3 className="text-lg font-bold text-gray-900">{overview?.totalCustomers || 0}</h3>
+            <span className="text-xs text-[var(--color-text-muted)]">Total Customers</span>
+            <h3 className="text-lg font-bold text-[var(--color-text)]">{overview?.totalCustomers || 0}</h3>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+        <div className="bg-[var(--color-surface)] p-4 rounded-xl border border-[var(--color-border)] shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-300 flex items-center justify-center font-bold">
             <Package className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-xs text-gray-500">Total Products</span>
-            <h3 className="text-lg font-bold text-gray-900">{overview?.totalProducts || 0}</h3>
+            <span className="text-xs text-[var(--color-text-muted)]">Total Products</span>
+            <h3 className="text-lg font-bold text-[var(--color-text)]">{overview?.totalProducts || 0}</h3>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+        <div className="bg-[var(--color-surface)] p-4 rounded-xl border border-[var(--color-border)] shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-purple-500/10 text-purple-300 flex items-center justify-center font-bold">
             <TrendingUp className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-xs text-gray-500">Avg Order Value</span>
-            <h3 className="text-lg font-bold text-gray-900">
+            <span className="text-xs text-[var(--color-text-muted)]">Avg Order Value</span>
+            <h3 className="text-lg font-bold text-[var(--color-text)]">
               {formatCurrency(overview?.averageOrderValue || 0)}
             </h3>
           </div>
@@ -222,11 +222,11 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <TopProductsTable products={topProducts} />
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div className="bg-[var(--color-surface)] rounded-xl shadow-sm border border-[var(--color-border)] p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-semibold text-gray-900">Recent Customer Activity</h3>
-              <p className="text-xs text-gray-500">Latest completed and active orders</p>
+              <h3 className="font-semibold text-[var(--color-text)]">Recent Customer Activity</h3>
+              <p className="text-xs text-[var(--color-text-muted)]">Latest completed and active orders</p>
             </div>
             <Link to="/admin/orders" className="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
               Manage All Orders →
@@ -234,14 +234,14 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
 
           {recentOrders.length === 0 ? (
-            <div className="h-44 flex items-center justify-center text-gray-400 text-sm">
+            <div className="h-44 flex items-center justify-center text-[var(--color-text-muted)] text-sm">
               No recent orders found
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-gray-100 text-gray-400 font-medium">
+                  <tr className="border-b border-[var(--color-border)] text-[var(--color-text-muted)] font-medium">
                     <th className="pb-3">Order ID</th>
                     <th className="pb-3">Customer</th>
                     <th className="pb-3">Date</th>
@@ -252,9 +252,9 @@ export const AdminDashboardPage: React.FC = () => {
                 <tbody className="divide-y divide-gray-50">
                   {recentOrders.map((o) => (
                     <tr key={o.id} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="py-3 font-semibold text-gray-800">#{o.id.slice(0, 8)}</td>
-                      <td className="py-3 text-gray-700">{o.user?.name || o.userId}</td>
-                      <td className="py-3 text-gray-400">{formatDate(o.createdAt)}</td>
+                      <td className="py-3 font-semibold text-[var(--color-text)]">{formatOrderNumber(o.id)}</td>
+                      <td className="py-3 text-[var(--color-text-muted)]">{o.user?.name || o.userId}</td>
+                      <td className="py-3 text-[var(--color-text-muted)]">{formatDate(o.createdAt)}</td>
                       <td className="py-3">
                         <Badge status={o.status} />
                       </td>
