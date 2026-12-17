@@ -67,7 +67,14 @@ export default function CustomerDashboard() {
   }
 
   if (errorMsg && deliveries.length === 0) {
-    return <ErrorState message={errorMsg} onRetry={fetchDashboardData} />;
+    return (
+      <View style={styles.screen}>
+        <View style={styles.offlineWrapper}>
+          <OfflineBanner visible={isOffline} onRetry={retrySession} />
+        </View>
+        <ErrorState message={errorMsg} onRetry={fetchDashboardData} />
+      </View>
+    );
   }
 
   return (
@@ -93,8 +100,8 @@ export default function CustomerDashboard() {
 
       <View style={styles.statsGrid}>
         <StatCard title="Active" value={activeCount} accentColor="#2563EB" />
-        <StatCard title="Delivered" value={deliveredCount} accentColor="#10B981" />
-        <StatCard title="Cancelled" value={cancelledCount} accentColor="#EF4444" />
+        <StatCard title="Delivered" value={deliveredCount} accentColor="#047857" />
+        <StatCard title="Cancelled" value={cancelledCount} accentColor="#B91C1C" />
       </View>
 
       <View style={styles.actionSection}>
@@ -153,6 +160,10 @@ export default function CustomerDashboard() {
 }
 
 const styles = StyleSheet.create({
+  offlineWrapper: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
   screen: {
     flex: 1,
     backgroundColor: '#F9FAFB',

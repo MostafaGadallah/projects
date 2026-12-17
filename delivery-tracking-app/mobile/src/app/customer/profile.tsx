@@ -33,7 +33,7 @@ export default function CustomerProfileScreen() {
 
         <View style={styles.infoRow}>
           <Text style={styles.label}>Account Status</Text>
-          <Text style={[styles.value, { color: user?.status === 'ACTIVE' ? '#10B981' : '#EF4444' }]}>
+          <Text style={[styles.value, { color: user?.status === 'ACTIVE' ? '#047857' : '#B91C1C' }]}>
             {user?.status}
           </Text>
         </View>

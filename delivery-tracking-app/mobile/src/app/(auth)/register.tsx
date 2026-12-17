@@ -215,6 +215,8 @@ const styles = StyleSheet.create({
   },
   roleChip: {
     flex: 1,
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 10,
     borderRadius: 12,
     borderWidth: 1,

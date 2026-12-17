@@ -44,7 +44,7 @@ export default function DriverProfileScreen() {
 
         <View style={styles.infoRow}>
           <Text style={styles.label}>Current Availability</Text>
-          <Text style={[styles.value, { color: profile?.availabilityStatus === 'AVAILABLE' ? '#10B981' : '#F59E0B' }]}>
+          <Text style={[styles.value, { color: profile?.availabilityStatus === 'AVAILABLE' ? '#047857' : '#B45309' }]}>
             {profile?.availabilityStatus || 'OFFLINE'}
           </Text>
         </View>

@@ -114,11 +114,12 @@ export default function PublicTrackingScreen() {
               <View style={styles.locationCard}>
                 <Text style={styles.locationTitle}>Latest checkpoint</Text>
                 <Text style={styles.coordText}>
-                  Lat: {trackingData.latestLocation.latitude.toFixed(4)}, Lng:{' '}
-                  {trackingData.latestLocation.longitude.toFixed(4)}
+                  {trackingData.latestLocation.note || 'Courier checkpoint recorded'}
                 </Text>
                 <Text style={styles.coordTime}>
-                  Updated {formatRelative(trackingData.latestLocation.recordedAt)}
+                  Updated {formatRelative(trackingData.latestLocation.recordedAt)} ·{' '}
+                  {trackingData.latestLocation.latitude.toFixed(3)},{' '}
+                  {trackingData.latestLocation.longitude.toFixed(3)}
                 </Text>
               </View>
             ) : null}

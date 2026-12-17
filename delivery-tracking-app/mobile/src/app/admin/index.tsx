@@ -57,7 +57,14 @@ export default function AdminDashboard() {
   }
 
   if (errorMsg && !stats) {
-    return <ErrorState message={errorMsg} onRetry={fetchStats} />;
+    return (
+      <View style={styles.screen}>
+        <View style={styles.offlineWrapper}>
+          <OfflineBanner visible={isOffline} onRetry={retrySession} />
+        </View>
+        <ErrorState message={errorMsg} onRetry={fetchStats} />
+      </View>
+    );
   }
 
   return (
@@ -85,12 +92,12 @@ export default function AdminDashboard() {
 
       <View style={styles.statsGrid}>
         <StatCard title="Total Deliveries" value={stats?.totalDeliveries || 0} accentColor="#2563EB" />
-        <StatCard title="Active Deliveries" value={stats?.activeDeliveries || 0} accentColor="#F59E0B" />
+        <StatCard title="Active Deliveries" value={stats?.activeDeliveries || 0} accentColor="#B45309" />
       </View>
 
       <View style={styles.statsGrid}>
-        <StatCard title="Completed" value={stats?.deliveredCount || 0} accentColor="#10B981" />
-        <StatCard title="Active Drivers" value={stats?.totalDrivers || 0} accentColor="#8B5CF6" />
+        <StatCard title="Completed" value={stats?.deliveredCount || 0} accentColor="#047857" />
+        <StatCard title="Active Drivers" value={stats?.totalDrivers || 0} accentColor="#6D28D9" />
       </View>
 
       <View style={styles.actionSection}>
@@ -119,6 +126,10 @@ export default function AdminDashboard() {
 }
 
 const styles = StyleSheet.create({
+  offlineWrapper: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
   screen: {
     flex: 1,
     backgroundColor: '#F9FAFB',

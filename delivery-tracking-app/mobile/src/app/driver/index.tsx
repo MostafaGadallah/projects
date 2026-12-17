@@ -81,7 +81,14 @@ export default function DriverDashboard() {
   }
 
   if (errorMsg && deliveries.length === 0) {
-    return <ErrorState message={errorMsg} onRetry={fetchData} />;
+    return (
+      <View style={styles.screen}>
+        <View style={styles.offlineWrapper}>
+          <OfflineBanner visible={isOffline} onRetry={retrySession} />
+        </View>
+        <ErrorState message={errorMsg} onRetry={fetchData} />
+      </View>
+    );
   }
 
   return (
@@ -136,7 +143,7 @@ export default function DriverDashboard() {
 
       <View style={styles.statsGrid}>
         <StatCard title="Active" value={activeDeliveries.length} accentColor="#2563EB" />
-        <StatCard title="Completed" value={completedCount} accentColor="#10B981" />
+        <StatCard title="Completed" value={completedCount} accentColor="#047857" />
       </View>
 
       <View style={styles.sectionContainer}>
@@ -174,6 +181,10 @@ export default function DriverDashboard() {
 }
 
 const styles = StyleSheet.create({
+  offlineWrapper: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
   screen: {
     flex: 1,
     backgroundColor: '#F9FAFB',
@@ -242,6 +253,8 @@ const styles = StyleSheet.create({
   },
   chip: {
     flex: 1,
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 10,
     borderRadius: 12,
     backgroundColor: '#F3F4F6',

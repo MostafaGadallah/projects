@@ -15,6 +15,7 @@ import { adminApi } from '../../api/admin';
 import { DeliveryCard } from '../../components/ui/DeliveryCard';
 import { PrimaryButton, SecondaryButton } from '../../components/ui/Buttons';
 import { LoadingState, EmptyState, ErrorState } from '../../components/ui/Placeholders';
+import { FormField } from '../../components/ui/FormField';
 import { TabBar } from '../../components/ui/TabBar';
 
 export default function AdminDeliveriesScreen() {
@@ -23,6 +24,8 @@ export default function AdminDeliveriesScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [query, setQuery] = useState('');
 
   // Driver Assignment Modal State
   const [modalVisible, setModalVisible] = useState(false);
@@ -96,6 +99,20 @@ export default function AdminDeliveriesScreen() {
     }
   };
 
+  const visibleDeliveries = deliveries.filter((item) => {
+    const matchesStatus = statusFilter === 'ALL' || item.status === statusFilter;
+    const needle = query.trim().toLowerCase();
+    const matchesQuery =
+      !needle ||
+      item.trackingNumber.toLowerCase().includes(needle) ||
+      (item.recipientName || '').toLowerCase().includes(needle);
+    return matchesStatus && matchesQuery;
+  });
+
+  const activeCount = deliveries.filter((item) =>
+    ['PENDING', 'CONFIRMED', 'ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY'].includes(item.status)
+  ).length;
+
   if (loading && !refreshing) {
     return <LoadingState message="Loading platform deliveries..." />;
   }
@@ -107,14 +124,51 @@ export default function AdminDeliveriesScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>All Platform Deliveries</Text>
+        <Text style={styles.title}>All deliveries</Text>
+        <Text style={styles.count}>
+          {deliveries.length} orders · {activeCount} active
+        </Text>
+        <FormField
+          label="Search"
+          placeholder="Search tracking code or recipient"
+          value={query}
+          onChangeText={setQuery}
+          inputMode="search"
+          autoComplete="off"
+        />
+        <View style={styles.filters}>
+          {[
+            { key: 'ALL', label: 'All' },
+            { key: 'PENDING', label: 'Pending' },
+            { key: 'IN_TRANSIT', label: 'In transit' },
+            { key: 'DELIVERED', label: 'Delivered' },
+            { key: 'CANCELLED', label: 'Cancelled' },
+          ].map((item) => (
+            <TouchableOpacity
+              key={item.key}
+              style={[styles.filterChip, statusFilter === item.key && styles.filterChipActive]}
+              onPress={() => setStatusFilter(item.key)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: statusFilter === item.key }}
+            >
+              <Text
+                style={[styles.filterChipText, statusFilter === item.key && styles.filterChipTextActive]}
+              >
+                {item.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       </View>
 
-      {deliveries.length === 0 ? (
-        <EmptyState title="No Deliveries Found" message="No customer deliveries exist in the system yet." />
+      {visibleDeliveries.length === 0 ? (
+        <EmptyState
+          title="No deliveries match"
+          message="Nothing matches this filter. Clear the search or pick another status."
+        />
       ) : (
         <FlatList
-          data={deliveries}
+          data={visibleDeliveries}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.listContent}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -127,12 +181,18 @@ export default function AdminDeliveriesScreen() {
                   Driver: <Text style={styles.driverNameVal}>{item.driver?.name || 'Unassigned'}</Text>
                 </Text>
                 {['PENDING', 'CONFIRMED', 'ASSIGNED'].includes(item.status) ? (
-                  <TouchableOpacity style={styles.assignBtn} onPress={() => openAssignModal(item)}>
+                  <TouchableOpacity
+                    style={styles.assignBtn}
+                    onPress={() => openAssignModal(item)}
+                    accessibilityRole="button"
+                  >
                     <Text style={styles.assignBtnText}>
-                      {item.driverId ? 'Reassign Driver' : 'Assign Driver'}
+                      {item.driverId ? 'Reassign' : 'Assign'}
                     </Text>
                   </TouchableOpacity>
-                ) : null}
+                ) : (
+                  <Text style={styles.noAction}>No action</Text>
+                )}
               </View>
             </View>
           )}
@@ -211,9 +271,44 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E5E7EB',
   },
   title: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '800',
     color: '#1F2937',
+  },
+  count: {
+    fontSize: 14,
+    color: '#4B5563',
+    marginTop: 2,
+  },
+  filters: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 4,
+  },
+  filterChip: {
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: '#F3F4F6',
+  },
+  filterChipActive: {
+    backgroundColor: '#2563EB',
+  },
+  filterChipText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#374151',
+  },
+  filterChipTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  noAction: {
+    fontSize: 14,
+    color: '#4B5563',
   },
   listContent: {
     padding: 16,
