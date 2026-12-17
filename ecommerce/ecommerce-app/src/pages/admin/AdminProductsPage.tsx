@@ -162,7 +162,7 @@ export const AdminProductsPage: React.FC = () => {
         <LoadingSpinner message="Loading products list..." />
       ) : (
         <div className="card" style={{ padding: '1rem', overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
+          <table style={{ width: '100%', minWidth: '760px', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
                 <th style={{ padding: '0.75rem' }}>Product</th>
