@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 3000,
+    port: 3103,
     proxy: {
       // '^/api/' rather than '/api': a plain '/api' prefix also swallowed the
       // client's own /api-docs route, so the API Documentation page 404'd.

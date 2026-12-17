@@ -46,6 +46,6 @@ Done. Demo accounts created by the seed:
   Admin      admin@gateway.local   /  Password123!
 
 Start everything with:  npm run dev:all
-  API      http://localhost:5000
-  Portal   http://localhost:3000
+  API      http://localhost:5103
+  Portal   http://localhost:3103
 `);

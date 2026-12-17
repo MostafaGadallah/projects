@@ -93,7 +93,7 @@ npm install
 npm run build
 npm run dev
 ```
-The client app will be accessible at `http://localhost:5173`.
+The client app will be accessible at `http://localhost:3110`.
 
 ---
 

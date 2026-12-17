@@ -40,7 +40,7 @@ npm run dev
 
 That is the whole setup: no `.env`, no database to install, no schema step. On
 first run `npm run dev` creates `prisma/dev.db` from the schema and starts the
-API on port 5000 (`/api/health` answers). `.env.example` lists the variables you
+API on its own port (5101-5114; `/api/health` answers). `.env.example` lists the variables you
 can override in an optional `.env`; in development a missing `DATABASE_URL`
 falls back to that SQLite file and a missing JWT secret to a dev-only value,
 while `NODE_ENV=production` refuses to start without real ones. Where a project

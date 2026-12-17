@@ -95,7 +95,7 @@ the CORS origin (`CLIENT_URL`).
 ```bash
 cd client
 npm install
-npm run dev                   # http://localhost:5173
+npm run dev                   # http://localhost:3113
 ```
 
 The client talks to `http://localhost:5113` and keeps the JWT in local storage;

@@ -98,7 +98,7 @@ npm run setup     # installs server + client, creates server/.env, applies the s
 npm run dev:all   # runs the API on :5103 and the portal on :3000 together
 ```
 
-Open `http://localhost:3000` and sign in with a seeded account:
+Open `http://localhost:3103` and sign in with a seeded account:
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ If you would rather run each piece yourself:
 2. Copy `server/.env.example` to `server/.env`
 3. `cd server && npx prisma generate && npx prisma db push && npm run seed`
 4. `cd server && npm run dev`, and in a second terminal `cd client && npm run dev`
-5. Open `http://localhost:3000` in your browser.
+5. Open `http://localhost:3103` in your browser.
 
 ---
 

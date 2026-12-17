@@ -5,7 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 5173,
+    port: 3111,
     proxy: {
       // The client calls /api/*; forward it to the Express server in dev so
       //  works without a separate origin or CORS setup.

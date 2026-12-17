@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    port: 5173,
+    port: 3113,
     proxy: {
       // The client calls /api/*; forward it to the Express server in dev so the
       // documented `npm run dev` flow needs no extra environment variable.

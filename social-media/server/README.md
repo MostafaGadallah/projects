@@ -214,7 +214,7 @@ PORT=5113
 NODE_ENV=development
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/social_media_db?schema=public"
 JWT_SECRET="super-secret-jwt-key-change-this-in-production-min-32-chars"
-CLIENT_URL="http://localhost:5173"
+CLIENT_URL="http://localhost:3113"
 ```
 
 ---

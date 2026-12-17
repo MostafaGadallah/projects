@@ -102,7 +102,7 @@ npm install
 npm run dev
 ```
 
-The frontend application runs on `http://localhost:5173` and proxies API requests to `http://localhost:5111`.
+The frontend application runs on `http://localhost:3111` and proxies API requests to `http://localhost:5111`.
 
 ---
 

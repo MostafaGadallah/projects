@@ -68,7 +68,7 @@ AI_MODEL="gpt-4o-mini"
 AI_MAX_TOKENS=500
 AI_TEMPERATURE=0.7
 
-CLIENT_URL="http://localhost:5173"
+CLIENT_URL="http://localhost:3101"
 ```
 
 ---

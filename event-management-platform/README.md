@@ -134,7 +134,7 @@ npm install
 npm run dev
 ```
 
-The Vite dev server starts at `http://localhost:5173`.
+The Vite dev server starts at `http://localhost:3108`.
 
 ---
 

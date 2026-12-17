@@ -15,7 +15,7 @@ This project is a full-featured, enterprise-ready E-commerce application featuri
 
 ```bash
 npm run setup     # installs both apps, creates the server .env, pushes the schema, seeds 15 products
-npm run dev:all   # API on :5107 and storefront on :5173, one terminal
+npm run dev:all   # API on :5107 and storefront on :3107, one terminal
 ```
 
 Seeded accounts:
@@ -188,7 +188,7 @@ npm install
 PORT=5107
 DATABASE_URL="file:./dev.db"
 JWT_SECRET="production-super-secret-jwt-key-2026-ecommerce"
-CLIENT_URL="http://localhost:5173"
+CLIENT_URL="http://localhost:3107"
 NODE_ENV="development"
 ```
 
@@ -250,7 +250,7 @@ login still works.
 cd ecommerce-app
 npm run dev
 ```
-*Frontend runs at: `http://localhost:5173`*
+*Frontend runs at: `http://localhost:3107`*
 
 ---
 
