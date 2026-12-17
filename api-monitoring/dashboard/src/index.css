@@ -293,10 +293,15 @@ input:checked + .slider:before {
     min-height: 64px;
     flex-wrap: wrap;
   }
-  .nav-left { gap: 12px !important; min-width: 0; flex: 1 1 auto; }
+  .nav-left { gap: 8px !important; min-width: 0; flex: 1 1 100%; flex-wrap: wrap; }
   .nav-brand-text { font-size: 1rem !important; }
-  .app-nav { overflow-x: auto; max-width: 100%; padding: 8px 0; }
-  .app-nav a { white-space: nowrap; }
+  .app-nav {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: space-between;
+    padding: 0 0 8px;
+  }
+  .app-nav a { white-space: nowrap; flex: 1 1 0; justify-content: center; }
   .page-container, main { padding: 16px !important; }
   .card, .stat-card { min-width: 0; }
 }
@@ -320,6 +325,45 @@ input:checked + .slider:before {
 .custom-table td.cell-nowrap { white-space: nowrap; }
 @media (max-width: 900px) {
   .custom-table { min-width: 780px; }
+}
+
+/* Under 700px a 6-column table cannot be read even when it scrolls, so each
+   row becomes a labelled block: no clipped URLs, no one-word-per-line text. */
+@media (max-width: 700px) {
+  .custom-table { min-width: 0; }
+  .custom-table thead { display: none; }
+  .custom-table, .custom-table tbody, .custom-table tr, .custom-table td { display: block; width: 100%; }
+  .custom-table tr {
+    border: 1px solid var(--bg-card-border);
+    border-radius: var(--radius-md);
+    padding: 6px 2px;
+    margin-bottom: 10px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .custom-table td {
+    border-bottom: none;
+    padding: 7px 12px;
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+  }
+  .custom-table td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .custom-table td.cell-url a {
+    max-width: 100%;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+  .custom-table td.cell-msg, .custom-table td.cell-nowrap { min-width: 0; white-space: normal; }
 }
 
 /* The toggle pill stays 40x22 but its touch target reaches 44px */
