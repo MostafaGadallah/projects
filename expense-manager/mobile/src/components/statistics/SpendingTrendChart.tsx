@@ -81,7 +81,7 @@ export const SpendingTrendChart: React.FC<SpendingTrendChartProps> = ({
           <View key={bar.dateStr + idx} style={styles.columnContainer}>
             {bar.total > 0 ? (
               <AppText variant="caption" style={styles.barTooltip}>
-                ${Math.round(bar.total)}
+                {bar.total >= 1000 ? `${(bar.total / 1000).toFixed(1)}k` : Math.round(bar.total)}
               </AppText>
             ) : null}
             <View style={styles.barTrack}>
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   barTooltip: {
-    fontSize: 10,
+    fontSize: 12,
     marginBottom: 4,
   },
   barTrack: {
