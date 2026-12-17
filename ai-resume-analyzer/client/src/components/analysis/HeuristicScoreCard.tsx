@@ -8,7 +8,7 @@ export function HeuristicScoreCard({ score }: Props) {
   if (score === undefined || score === null) return null;
 
   const scoreColor =
-    score >= 75 ? '#16a34a' : score >= 50 ? '#d97706' : '#dc2626';
+    score >= 75 ? '#16a34a' : score >= 50 ? '#d97706' : '#b91c1c';
   const scoreBg =
     score >= 75 ? '#f0fdf4' : score >= 50 ? '#fffbeb' : '#fef2f2';
 

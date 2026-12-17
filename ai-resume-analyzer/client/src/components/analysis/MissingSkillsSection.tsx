@@ -91,7 +91,7 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#7f1d1d',
   },
   importanceBadge: {
-    fontSize: '0.7rem',
+    fontSize: '0.75rem',
     fontWeight: '700',
     padding: '0.15rem 0.5rem',
     borderRadius: '4px',
@@ -104,7 +104,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   emptyText: {
     fontSize: '0.9rem',
-    color: '#94a3b8',
+    color: '#64748b',
     margin: 0,
   },
 };
