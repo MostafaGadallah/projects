@@ -663,3 +663,13 @@ a:hover {
   .top-header { padding: 0 1rem; }
   .page-title { font-size: 1.05rem; }
 }
+
+/* ---- Tables and filter rows on a phone --------------------------------
+   .table is width:100%, so inside an overflow-x container it shrank instead of
+   scrolling: ticket numbers broke mid-number and the filters collapsed to a
+   chevron each. */
+@media (max-width: 900px) {
+  .table { min-width: 620px; }
+  .form-select { min-width: 140px; }
+  .form-input { min-width: 160px; }
+}
