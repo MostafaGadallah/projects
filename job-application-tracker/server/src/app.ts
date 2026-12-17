@@ -13,7 +13,15 @@ export const app: Express = express();
 
 // Security and utility middleware
 app.use(helmet());
-app.use(cors());
+// The web client runs on its own port (3110 under `npm run dev:all`);
+// CLIENT_URL in .env overrides it, and 127.0.0.1 is the same client.
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3110";
+app.use(
+  cors({
+    origin: [CLIENT_URL, CLIENT_URL.replace("//localhost", "//127.0.0.1")],
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

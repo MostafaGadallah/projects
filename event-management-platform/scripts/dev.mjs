@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const targets = [
   { name: 'api   ', color: '\x1b[36m', cwd: resolve(root, 'server'), args: ['dev'] },
-  { name: 'client', color: '\x1b[35m', cwd: resolve(root, 'client') },
+  { name: 'client', color: '\x1b[35m', cwd: resolve(root, 'client'), args: ['dev', '--', '--port', '3108'] },
 ];
 
 const children = targets.map(({ name, color, cwd, args }) => {

@@ -11,6 +11,7 @@ export const env = {
     (process.env.NODE_ENV === 'production' ? '' : 'file:./dev.db'),
   JWT_SECRET: process.env.JWT_SECRET || 'fallback-super-secret-jwt-key',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
+  CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:3111',
 };
 
 // Prisma reads DATABASE_URL straight from the process, so the resolved value

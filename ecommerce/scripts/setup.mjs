@@ -46,6 +46,6 @@ Done. Seeded accounts:
   Customer  customer@ecommerce.com  /  Customer123!
 
 Start everything with:  npm run dev:all
-  API         http://localhost:5000
-  Storefront  http://localhost:5173
+  API         http://localhost:5107
+  Storefront  http://localhost:3107
 `);

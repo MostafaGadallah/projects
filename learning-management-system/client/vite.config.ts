@@ -9,7 +9,7 @@ export default defineConfig({
     proxy: {
       // The client calls /api/*; forward it to the Express server in dev so
       //  works without a separate origin or CORS setup.
-      '/api': { target: 'http://localhost:5000', changeOrigin: true },
+      '/api': { target: 'http://localhost:5111', changeOrigin: true },
     },
   },
 })

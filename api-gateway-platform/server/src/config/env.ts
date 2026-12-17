@@ -8,7 +8,7 @@ export const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',
   DATABASE_URL: process.env.DATABASE_URL || 'file:./dev.db',
   JWT_SECRET: process.env.JWT_SECRET || 'fallback-secret-for-development-only-2026',
-  CORS_ORIGIN: process.env.CORS_ORIGIN || '*',
+  CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:3103',
   DEFAULT_RATE_LIMIT_REQUESTS: Number(process.env.DEFAULT_RATE_LIMIT_REQUESTS || 100),
   DEFAULT_RATE_LIMIT_WINDOW_SECONDS: Number(process.env.DEFAULT_RATE_LIMIT_WINDOW_SECONDS || 60),
 };

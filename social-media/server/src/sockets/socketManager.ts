@@ -12,7 +12,7 @@ export class SocketManager {
   public init(httpServer: HttpServer): SocketIOServer {
     this.io = new SocketIOServer(httpServer, {
       cors: {
-        origin: env.NODE_ENV === 'production' ? env.CLIENT_URL : true,
+        origin: [env.CLIENT_URL, env.CLIENT_URL.replace('//localhost', '//127.0.0.1')],
         credentials: true,
       },
     });

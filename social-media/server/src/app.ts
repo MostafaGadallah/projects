@@ -19,7 +19,9 @@ export const createApp = (): Application => {
   app.use(helmet());
   app.use(
     cors({
-      origin: env.NODE_ENV === 'production' ? env.CLIENT_URL : true,
+      // The web client runs on its own port (3113 under `npm run dev:all`);
+      // CLIENT_URL in .env overrides it, and 127.0.0.1 is the same client.
+      origin: [env.CLIENT_URL, env.CLIENT_URL.replace('//localhost', '//127.0.0.1')],
       credentials: true,
     })
   );

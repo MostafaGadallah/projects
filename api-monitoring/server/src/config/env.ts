@@ -14,6 +14,8 @@ const envSchema = z.object({
   // Defaults to a local SQLite file so `npm install && npm run db:setup && npm run dev`
   // works with no database server to install. Set it to a postgres:// URL to move.
   DATABASE_URL: z.string().min(1).default('file:./dev.db'),
+  // The dashboard's own dev origin (3104 under `npm run dev:all`).
+  CLIENT_URL: z.string().default('http://localhost:3104'),
   MONITOR_REQUEST_TIMEOUT_MS: z
     .string()
     .default('10000')

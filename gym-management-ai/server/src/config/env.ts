@@ -17,7 +17,12 @@ const envSchema = z.object({
   // Redis
   // Optional. When it is unset the app runs without Redis and the health
   // check reports it as not_configured instead of failing.
-  REDIS_URL: z.string().url().startsWith('redis://').optional(),
+  // Empty means "no Redis": .env.example ships REDIS_URL= blank, so an empty
+  // string has to be treated as unset rather than as an invalid URL.
+  REDIS_URL: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().url().startsWith('redis://').optional()
+  ),
 
   // JWT
   JWT_ACCESS_SECRET: isProdEnv
@@ -30,7 +35,7 @@ const envSchema = z.object({
   JWT_REFRESH_EXPIRY: z.string().default('7d'),
 
   // CORS
-  CORS_ORIGIN: z.string().url().default('http://localhost:5173'),
+  CORS_ORIGIN: z.string().url().default('http://localhost:3109'),
 
   // AI Provider
   AI_PROVIDER: z.enum(['openai', 'anthropic', 'mock']).default('mock'),

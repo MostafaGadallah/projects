@@ -16,7 +16,7 @@ const envSchema = z.object({
   JWT_SECRET: isProduction
     ? z.string().min(8, 'JWT_SECRET must be at least 8 characters long')
     : z.string().min(8).default('dev-only-jwt-secret-change-me'),
-  CLIENT_URL: z.string().default('http://localhost:5173'),
+  CLIENT_URL: z.string().default('http://localhost:3107'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 });
 

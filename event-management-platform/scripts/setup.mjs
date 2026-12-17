@@ -49,8 +49,8 @@ Done. Seeded accounts (password for all: Password123!):
   Attendee   hassan@events.local
 
 Start everything with:  npm run dev:all
-  API     http://localhost:5000
-  Client  http://localhost:5173
+  API     http://localhost:5108
+  Client  http://localhost:3108
 
 Integration tests run against their own database:  npm test
 `);
