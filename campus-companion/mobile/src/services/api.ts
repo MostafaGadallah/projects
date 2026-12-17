@@ -50,6 +50,24 @@ apiClient.interceptors.response.use(
   }
 );
 
+// The API answers every list as { success, data: { <resource>: [...] } }, while the
+// screens read `res.data` as the array itself. Normalise here so a populated account
+// is not rendered as an empty one.
+const unwrapList = <T,>(payload: unknown, key: string): T[] => {
+  if (Array.isArray(payload)) return payload as T[];
+  if (payload && typeof payload === 'object' && Array.isArray((payload as Record<string, unknown>)[key])) {
+    return (payload as Record<string, T[]>)[key];
+  }
+  return [];
+};
+
+const unwrapOne = <T,>(payload: unknown, key: string): T => {
+  if (payload && typeof payload === 'object' && (payload as Record<string, unknown>)[key]) {
+    return (payload as Record<string, T>)[key];
+  }
+  return payload as T;
+};
+
 // Auth Service API
 export const authApi = {
   login: async (credentials: { email: string; password: string }) => {
@@ -82,11 +100,11 @@ export const profileApi = {
 export const coursesApi = {
   getCourses: async () => {
     const res = await apiClient.get<ApiResponse<Course[]>>('/courses');
-    return res.data;
+    return { ...res.data, data: unwrapList<Course>(res.data?.data, 'courses') };
   },
   getCourseById: async (id: string) => {
     const res = await apiClient.get<ApiResponse<Course>>(`/courses/${id}`);
-    return res.data;
+    return { ...res.data, data: unwrapOne<Course>(res.data?.data, 'course') };
   },
   createCourse: async (data: Partial<Course>) => {
     const res = await apiClient.post<ApiResponse<Course>>('/courses', data);
@@ -102,7 +120,7 @@ export const coursesApi = {
 export const assignmentsApi = {
   getAssignments: async () => {
     const res = await apiClient.get<ApiResponse<Assignment[]>>('/assignments');
-    return res.data;
+    return { ...res.data, data: unwrapList<Assignment>(res.data?.data, 'assignments') };
   },
   getAssignmentById: async (id: string) => {
     const res = await apiClient.get<ApiResponse<Assignment>>(`/assignments/${id}`);
@@ -126,7 +144,7 @@ export const assignmentsApi = {
 export const examsApi = {
   getExams: async () => {
     const res = await apiClient.get<ApiResponse<Exam[]>>('/exams');
-    return res.data;
+    return { ...res.data, data: unwrapList<Exam>(res.data?.data, 'exams') };
   },
   getExamById: async (id: string) => {
     const res = await apiClient.get<ApiResponse<Exam>>(`/exams/${id}`);
@@ -151,7 +169,7 @@ export const scheduleApi = {
   getSchedule: async (dayOfWeek?: string | number) => {
     const params = dayOfWeek !== undefined ? { dayOfWeek } : {};
     const res = await apiClient.get<ApiResponse<ScheduleItem[]>>('/schedule', { params });
-    return res.data;
+    return { ...res.data, data: unwrapList<ScheduleItem>(res.data?.data, 'schedule') };
   },
   getScheduleById: async (id: string) => {
     const res = await apiClient.get<ApiResponse<ScheduleItem>>(`/schedule/${id}`);
@@ -176,7 +194,7 @@ export const notesApi = {
   getNotes: async (courseId?: string) => {
     const params = courseId ? { courseId } : {};
     const res = await apiClient.get<ApiResponse<Note[]>>('/notes', { params });
-    return res.data;
+    return { ...res.data, data: unwrapList<Note>(res.data?.data, 'notes') };
   },
   getNoteById: async (id: string) => {
     const res = await apiClient.get<ApiResponse<Note>>(`/notes/${id}`);

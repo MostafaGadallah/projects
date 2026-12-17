@@ -72,7 +72,7 @@ export function HomeScreen() {
         <View style={styles.header}>
           <View>
             <ThemedText type="title">
-              Hello, {user?.name ? user.name.split(' ')[0] : 'Student'}! 👋
+              Hello, {user?.name ? user.name.split(' ')[0] : 'Student'}!
             </ThemedText>
             <ThemedText type="default" themeColor="textSecondary">
               {user?.major || 'Campus Academic Dashboard'}
