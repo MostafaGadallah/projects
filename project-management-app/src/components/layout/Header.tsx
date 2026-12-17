@@ -30,7 +30,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
       case ROUTES.PROJECTS:
         return [{ label: 'Projects', path: ROUTES.PROJECTS }];
       case ROUTES.PROFILE:
-        return [{ label: 'Profile Settings', path: ROUTES.PROFILE }];
+        return [{ label: 'Profile', path: ROUTES.PROFILE }];
       default:
         return [{ label: 'Workspace', path: ROUTES.DASHBOARD }];
     }

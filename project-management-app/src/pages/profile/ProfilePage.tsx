@@ -97,7 +97,7 @@ export const ProfilePage: React.FC = () => {
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Session</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400">Signing out clears this browser's copy of your workspace.</p>
           </div>
-          <Button variant="secondary" onClick={logout} className="h-11">
+          <Button variant="secondary" onClick={logout} className="h-11 whitespace-nowrap shrink-0">
             <LogOut className="w-4 h-4" /> Sign out
           </Button>
         </CardContent>
