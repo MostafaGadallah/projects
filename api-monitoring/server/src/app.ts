@@ -16,7 +16,14 @@ export const createApp = (): Express => {
 
   // Security & Middleware
   app.use(helmet());
-  app.use(cors());
+  // The dashboard runs on its own port (3104 under `npm run dev:all`);
+  // CLIENT_URL in .env overrides it, and 127.0.0.1 is the same dashboard.
+  app.use(
+    cors({
+      origin: [env.CLIENT_URL, env.CLIENT_URL.replace('//localhost', '//127.0.0.1')],
+      credentials: true,
+    })
+  );
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 

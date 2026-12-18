@@ -75,7 +75,7 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#0f172a',
   },
   categoryBadge: {
-    fontSize: '0.7rem',
+    fontSize: '0.75rem',
     fontWeight: '600',
     color: '#475569',
     backgroundColor: '#e2e8f0',
@@ -89,7 +89,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   emptyText: {
     fontSize: '0.9rem',
-    color: '#94a3b8',
+    color: '#64748b',
     margin: 0,
   },
 };

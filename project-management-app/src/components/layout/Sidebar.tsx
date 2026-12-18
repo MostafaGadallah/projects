@@ -78,9 +78,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="text-base font-bold tracking-tight text-white leading-none">
                   {APP_NAME}
                 </span>
-                <span className="text-[10px] uppercase font-semibold tracking-wider text-blue-400 mt-1">
-                  Enterprise
-                </span>
               </div>
             )}
           </NavLink>
@@ -91,7 +88,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             size="sm"
             onClick={onToggleCollapse}
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden lg:flex w-7 h-7 p-0 text-slate-400 hover:text-white hover:bg-slate-800 rounded-md"
+            className="hidden lg:flex w-11 h-11 p-0 text-slate-400 hover:text-white hover:bg-slate-800 rounded-md"
           >
             {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </Button>
@@ -102,7 +99,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Main Navigation */}
           <div className="flex flex-col gap-1">
             {!isCollapsed && (
-              <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              <span className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
                 Main Menu
               </span>
             )}
@@ -116,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   to={item.path}
                   onClick={onCloseMobile}
                   className={cn(
-                    'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group relative',
+                    'flex items-center gap-3 px-3 min-h-[44px] py-2.5 rounded-lg text-sm font-medium transition-all group relative',
                     isActive
                       ? 'bg-blue-600/15 text-blue-400 border border-blue-500/30'
                       : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
@@ -139,10 +136,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {!isCollapsed && (
             <div className="flex flex-col gap-1 pt-2 border-t border-slate-800/60">
               <div className="px-3 flex items-center justify-between mb-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Recent Projects
                 </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
                   {RECENT_PROJECTS_MOCK.length}
                 </span>
               </div>
@@ -151,13 +148,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   key={project.id}
                   to={ROUTES.PROJECT_DETAIL(project.id)}
                   onClick={onCloseMobile}
-                  className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
+                  className="flex items-center justify-between px-3 min-h-[44px] py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
                 >
                   <div className="flex items-center gap-2.5 truncate">
                     <span className="w-2 h-2 rounded-full bg-indigo-400 shrink-0" />
                     <span className="truncate">{project.name}</span>
                   </div>
-                  <span className="text-[10px] text-slate-500 uppercase font-mono">{project.key}</span>
+                  <span className="text-xs text-slate-500 uppercase font-mono">{project.key}</span>
                 </NavLink>
               ))}
             </div>
@@ -168,18 +165,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="mt-auto p-3.5 rounded-xl bg-gradient-to-b from-slate-800/80 to-slate-800/40 border border-slate-700/50">
               <div className="flex items-center gap-2 text-xs font-semibold text-blue-400 mb-1">
                 <Sparkles className="w-4 h-4" />
-                <span>Enterprise Workspace</span>
+                <span>Workspace</span>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                Project management & interactive Kanban board view engine active.
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Your projects and boards live here.
               </p>
             </div>
           )}
         </div>
 
         {/* User Profile & Logout Footer */}
-        <div className="p-3 border-t border-slate-800/80 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="p-2 border-t border-slate-800/80 flex flex-col gap-0.5">
+          <div className="flex items-center gap-2 min-w-0">
             <Avatar
               name={userName}
               src={user?.avatarUrl}
@@ -187,31 +184,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
               status="online"
             />
             {!isCollapsed && (
-              <div className="flex flex-col min-w-0">
-                <span className="text-xs font-semibold text-white truncate leading-tight">
+              <div className="flex flex-1 items-center justify-between gap-1 min-w-0">
+                <span className="text-xs font-semibold text-white whitespace-nowrap min-w-0">
                   {userName}
                 </span>
-                <span className="text-[11px] text-slate-400 truncate">
-                  {userEmail}
-                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={logout}
+                  title="Log out"
+                  aria-label="Log out"
+                  className="w-11 h-11 p-0 shrink-0 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-md"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </Button>
               </div>
             )}
           </div>
           {!isCollapsed && (
-            <div className="flex items-center gap-1">
-              <Badge variant="primary" size="sm" className="bg-blue-900/50 text-blue-300 border-blue-700/50 capitalize">
+            <div className="flex items-center justify-between gap-1 min-w-0">
+              <span className="text-[11px] leading-4 text-slate-400 whitespace-nowrap">
+                {userEmail}
+              </span>
+              <Badge variant="primary" size="sm" className="bg-blue-900/50 text-blue-300 border-blue-700/50 capitalize shrink-0 px-1">
                 {userRole}
               </Badge>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={logout}
-                title="Log out"
-                aria-label="Log out"
-                className="w-7 h-7 p-0 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-md"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-              </Button>
             </div>
           )}
         </div>

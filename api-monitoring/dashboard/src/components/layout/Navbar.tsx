@@ -16,6 +16,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onRefresh }) => {
 
   return (
     <header
+      className="app-navbar"
       style={{
         background: 'rgba(15, 23, 42, 0.9)',
         backdropFilter: 'blur(16px)',
@@ -30,7 +31,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onRefresh }) => {
         justifyContent: 'space-between',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
+      <div className="nav-left" style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div
             style={{
@@ -48,12 +49,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onRefresh }) => {
           >
             📡
           </div>
-          <span style={{ fontSize: '1.15rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
-            Pulse<span style={{ color: 'var(--primary)' }}>Monitor</span>
+          <span className="nav-brand-text" style={{ fontSize: '1.15rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
+            Pulse<span style={{ color: 'var(--primary-text)' }}>Monitor</span>
           </span>
         </Link>
 
-        <nav style={{ display: 'flex', gap: '8px' }}>
+        <nav className="app-nav" style={{ display: 'flex', gap: '8px' }}>
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
             return (

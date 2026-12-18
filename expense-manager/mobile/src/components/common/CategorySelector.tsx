@@ -52,7 +52,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
           numberOfLines={1}
           style={[
             styles.itemText,
-            isSelected && { color: theme.colors.primary, fontWeight: '600' },
+            isSelected && { color: theme.colors.primaryText, fontWeight: '600' },
           ]}
         >
           {cat.name}

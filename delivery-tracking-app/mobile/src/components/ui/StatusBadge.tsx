@@ -1,32 +1,25 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { statusLabel, statusStyle } from '../../lib/status';
 
 interface StatusBadgeProps {
   status: string;
-  size?: 'small' | 'medium' | 'large';
+  size?: 'small' | 'large';
 }
 
-const statusColors: Record<string, { bg: string; text: string }> = {
-  PENDING: { bg: '#FEF3C7', text: '#D97706' },
-  CONFIRMED: { bg: '#DBEAFE', text: '#2563EB' },
-  ASSIGNED: { bg: '#E0E7FF', text: '#4F46E5' },
-  PICKED_UP: { bg: '#F3E8FF', text: '#7C3AED' },
-  IN_TRANSIT: { bg: '#DDD6FE', text: '#6D28D9' },
-  OUT_FOR_DELIVERY: { bg: '#E0F2FE', text: '#0284C7' },
-  DELIVERED: { bg: '#D1FAE5', text: '#059669' },
-  CANCELLED: { bg: '#FEE2E2', text: '#DC2626' },
-  FAILED: { bg: '#FEE2E2', text: '#991B1B' },
-};
-
-export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'medium' }) => {
-  const config = statusColors[status] || { bg: '#F3F4F6', text: '#4B5563' };
-
-  const formattedText = status.replace(/_/g, ' ');
+export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'small' }) => {
+  const palette = statusStyle(status);
 
   return (
-    <View style={[styles.badge, { backgroundColor: config.bg }, styles[size]]}>
-      <Text style={[styles.text, { color: config.text }, styles[`text_${size}`]]}>
-        {formattedText}
+    <View
+      style={[
+        styles.badge,
+        size === 'large' ? styles.badgeLarge : styles.badgeSmall,
+        { backgroundColor: palette.background },
+      ]}
+    >
+      <Text style={[styles.text, { color: palette.text }]} numberOfLines={1}>
+        {statusLabel(status)}
       </Text>
     </View>
   );
@@ -34,39 +27,20 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'medium
 
 const styles = StyleSheet.create({
   badge: {
-    borderRadius: 12,
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  small: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
     borderRadius: 8,
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
   },
-  medium: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+  badgeSmall: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
-  large: {
-    paddingHorizontal: 14,
+  badgeLarge: {
+    paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
   },
   text: {
     fontWeight: '700',
-    fontSize: 12,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  text_small: {
-    fontSize: 10,
-  },
-  text_medium: {
-    fontSize: 12,
-  },
-  text_large: {
     fontSize: 14,
   },
 });

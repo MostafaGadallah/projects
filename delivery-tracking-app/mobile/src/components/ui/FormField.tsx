@@ -4,12 +4,14 @@ import { View, Text, TextInput, StyleSheet, TextInputProps } from 'react-native'
 interface FormFieldProps extends TextInputProps {
   label: string;
   error?: string;
+  helper?: string;
   required?: boolean;
 }
 
 export const FormField: React.FC<FormFieldProps> = ({
   label,
   error,
+  helper,
   required = false,
   style,
   ...props
@@ -20,15 +22,16 @@ export const FormField: React.FC<FormFieldProps> = ({
         {label} {required && <Text style={styles.asterisk}>*</Text>}
       </Text>
       <TextInput
-        style={[
-          styles.input,
-          error ? styles.inputError : null,
-          style,
-        ]}
-        placeholderTextColor="#9CA3AF"
+        style={[styles.input, error ? styles.inputError : null, style]}
+        placeholderTextColor="#6B7280"
+        accessibilityLabel={label}
         {...props}
       />
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {error ? (
+        <Text style={styles.errorText}>{error}</Text>
+      ) : helper ? (
+        <Text style={styles.helperText}>{helper}</Text>
+      ) : null}
     </View>
   );
 };
@@ -44,7 +47,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   asterisk: {
-    color: '#DC2626',
+    color: '#B91C1C',
   },
   input: {
     backgroundColor: '#F9FAFB',
@@ -53,17 +56,23 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontSize: 15,
+    minHeight: 48,
+    fontSize: 16,
     color: '#1F2937',
   },
   inputError: {
-    borderColor: '#EF4444',
+    borderColor: '#B91C1C',
     backgroundColor: '#FEF2F2',
   },
   errorText: {
-    color: '#DC2626',
-    fontSize: 12,
+    color: '#B91C1C',
+    fontSize: 14,
     marginTop: 4,
-    fontWeight: '500',
+    fontWeight: '600',
+  },
+  helperText: {
+    color: '#4B5563',
+    fontSize: 14,
+    marginTop: 4,
   },
 });

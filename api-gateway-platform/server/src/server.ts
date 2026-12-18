@@ -1,12 +1,13 @@
 import { createApp } from './app';
 import { env } from './config/env';
+import { listenWithFallback } from './utils/listen';
 
 const app = createApp();
 
-const server = app.listen(env.PORT, () => {
-  console.log(`🚀 Developer API Gateway server running on port ${env.PORT}`);
-  console.log(`📡 Healthcheck available at http://localhost:${env.PORT}/health`);
-  console.log(`⚡ Gateway endpoint format: http://localhost:${env.PORT}/gateway/:projectId/*`);
+const server = listenWithFallback(app, env.PORT, (port) => {
+  console.log(`🚀 Developer API Gateway server running on port ${port}`);
+  console.log(`📡 Healthcheck available at http://localhost:${port}/health`);
+  console.log(`⚡ Gateway endpoint format: http://localhost:${port}/gateway/:projectId/*`);
 });
 
 const gracefulShutdown = () => {

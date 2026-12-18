@@ -61,7 +61,12 @@ export const AgentTicketWorkspace: React.FC = () => {
       const [ticketRes, messagesRes, agentsRes] = await Promise.all([
         ticketsApi.getTicketById(id),
         messagesApi.getMessages(id),
-        adminApi.getUsers({ role: "AGENT" as any, limit: 100 }),
+        // the agent list only feeds the assignment picker and lives on an
+        // admin-only endpoint, so a 403 here must not blank the workspace for
+        // an agent: the ticket and its thread are the page.
+        adminApi
+          .getUsers({ role: "AGENT" as any, limit: 100 })
+          .catch(() => ({ data: { success: false, data: [] } } as any)),
       ]);
 
       if (ticketRes.data.success) {
@@ -71,7 +76,7 @@ export const AgentTicketWorkspace: React.FC = () => {
       if (messagesRes.data.success) {
         setMessages(messagesRes.data.data);
       }
-      if (agentsRes.data.success) {
+      if (agentsRes && agentsRes.data && agentsRes.data.success) {
         setAgents(agentsRes.data.data);
       }
     } catch (err) {
@@ -176,7 +181,7 @@ export const AgentTicketWorkspace: React.FC = () => {
         <Link to="/agent/tickets" className="btn btn-secondary btn-sm" style={{ marginBottom: "1rem" }}>
           <ArrowLeft size={16} /> Back to Queue
         </Link>
-        <div className="card" style={{ color: "#ef4444", padding: "1.5rem" }}>
+        <div className="card" style={{ color: "#c53030", padding: "1.5rem" }}>
           {error || "Ticket not found."}
         </div>
       </div>
@@ -321,7 +326,7 @@ export const AgentTicketWorkspace: React.FC = () => {
                 <div style={{ display: "flex", alignItems: "center", gap: "0.375rem", fontSize: "0.75rem", color: "#64748b", marginBottom: "0.25rem" }}>
                   {isAI ? (
                     <>
-                      <Bot size={14} color="#0284c7" /> <strong style={{ color: "#0284c7" }}>AI Support Bot</strong>
+                      <Bot size={14} color="#0369a1" /> <strong style={{ color: "#0369a1" }}>AI Support Bot</strong>
                     </>
                   ) : (
                     <>

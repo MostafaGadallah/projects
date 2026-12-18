@@ -71,10 +71,20 @@ export const CourseForm: React.FC = () => {
     setSuccess(null);
     try {
       if (isEditMode && id) {
-        await courseApi.updateCourse(id, data);
+        await courseApi.updateCourse(id, {
+          title: data.title ?? '',
+          description: data.description ?? '',
+          categoryId: data.categoryId ?? '',
+          isPublished: data.isPublished,
+        });
         setSuccess('Course updated successfully!');
       } else {
-        const created = await courseApi.createCourse(data);
+        const created = await courseApi.createCourse({
+          title: data.title ?? '',
+          description: data.description ?? '',
+          categoryId: data.categoryId ?? '',
+          isPublished: data.isPublished,
+        });
         setSuccess('Course created successfully!');
         navigate(`/instructor/courses/${created.id}/edit`);
       }
@@ -176,7 +186,7 @@ export const CourseForm: React.FC = () => {
             </div>
 
             <div className="form-group" style={{ flexDirection: 'row', alignItems: 'center', gap: '0.75rem', margin: '1rem 0' }}>
-              <input type="checkbox" id="isPublished" {...register('isPublished')} style={{ width: '18px', height: '18px', accentColor: 'var(--primary)' }} />
+              <input type="checkbox" id="isPublished" {...register('isPublished')} style={{ width: '20px', height: '20px', accentColor: 'var(--primary)' }} />
               <label htmlFor="isPublished" className="form-label" style={{ marginBottom: 0, cursor: 'pointer' }}>
                 Publish Course (Make visible in student course catalog)
               </label>

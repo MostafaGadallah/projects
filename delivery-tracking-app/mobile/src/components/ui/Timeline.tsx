@@ -1,16 +1,14 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { StatusBadge } from './StatusBadge';
+import { formatDateTime } from '../../lib/format';
+import type { TimelineItem } from '../../lib/statusHistory';
 
-export interface TimelineItem {
-  status: string;
-  note?: string | null;
-  timestamp: string;
-}
+export type { TimelineItem };
 
 interface TimelineProps {
   items: TimelineItem[];
-  currentStatus: string;
+  currentStatus?: string;
 }
 
 export const Timeline: React.FC<TimelineProps> = ({ items }) => {
@@ -27,32 +25,22 @@ export const Timeline: React.FC<TimelineProps> = ({ items }) => {
       {items.map((item, index) => {
         const isLatest = index === 0;
         const isLast = index === items.length - 1;
-        const formattedDate = new Date(item.timestamp).toLocaleString(undefined, {
-          month: 'short',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        });
 
         return (
-          <View key={index} style={styles.itemRow}>
+          <View key={`${item.status}-${item.timestamp}-${index}`} style={styles.itemRow}>
             <View style={styles.leftColumn}>
-              <View
-                style={[
-                  styles.nodeDot,
-                  isLatest ? styles.activeDot : styles.inactiveDot,
-                ]}
-              />
+              <View style={[styles.nodeDot, isLatest ? styles.activeDot : styles.inactiveDot]} />
               {!isLast && <View style={styles.connectingLine} />}
             </View>
 
             <View style={styles.rightColumn}>
               <View style={styles.itemHeader}>
                 <StatusBadge status={item.status} size="small" />
-                <Text style={styles.timeText}>{formattedDate}</Text>
+                <Text style={styles.timeText}>{formatDateTime(item.timestamp)}</Text>
               </View>
 
               {item.note ? <Text style={styles.noteText}>{item.note}</Text> : null}
+              {item.actor ? <Text style={styles.actorText}>{item.actor}</Text> : null}
             </View>
           </View>
         );
@@ -63,14 +51,14 @@ export const Timeline: React.FC<TimelineProps> = ({ items }) => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 8,
+    paddingVertical: 4,
   },
   emptyContainer: {
     padding: 16,
     alignItems: 'center',
   },
   emptyText: {
-    color: '#9CA3AF',
+    color: '#4B5563',
     fontSize: 14,
   },
   itemRow: {
@@ -86,7 +74,7 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    marginTop: 2,
+    marginTop: 6,
   },
   activeDot: {
     backgroundColor: '#2563EB',
@@ -94,7 +82,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   inactiveDot: {
-    backgroundColor: '#9CA3AF',
+    backgroundColor: '#6B7280',
   },
   connectingLine: {
     width: 2,
@@ -108,22 +96,28 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: '#E5E7EB',
   },
   itemHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
   },
   timeText: {
-    fontSize: 11,
-    color: '#6B7280',
+    fontSize: 14,
+    color: '#4B5563',
     fontWeight: '500',
   },
   noteText: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#374151',
     marginTop: 6,
-    lineHeight: 18,
+    lineHeight: 20,
+  },
+  actorText: {
+    fontSize: 14,
+    color: '#4B5563',
+    marginTop: 2,
   },
 });

@@ -98,9 +98,9 @@ cp .env.example server/.env
 
 Fill in your configuration:
 ```env
-PORT=5000
+PORT=5102
 NODE_ENV=development
-CLIENT_URL=http://localhost:5173
+CLIENT_URL=http://localhost:3102
 
 AI_API_KEY=your_google_gemini_api_key_here
 AI_MODEL=gemini-2.5-flash
@@ -133,7 +133,7 @@ In a second terminal, start frontend client:
 cd client
 npm run dev
 ```
-Open `http://localhost:5173` in your browser to start analyzing resumes!
+Open `http://localhost:3102` in your browser to start analyzing resumes!
 
 ---
 

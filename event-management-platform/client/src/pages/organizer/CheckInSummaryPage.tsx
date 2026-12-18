@@ -36,7 +36,7 @@ export const CheckInSummaryPage: React.FC = () => {
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto' }} className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <Link to="/organizer/events" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-indigo-600">
+        <Link to="/organizer/events" className="link-row inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-indigo-600">
           <ArrowLeft size={16} /> Back to My Events
         </Link>
         <Link to={`/organizer/scanner?eventId=${eventId}`} className="btn btn-primary btn-sm">

@@ -6,6 +6,7 @@ export interface ThemeColors {
   primary: string;
   primaryLight: string;
   primaryDark: string;
+  primaryText: string;
   background: string;
   surface: string;
   surfaceSelected: string;
@@ -23,7 +24,8 @@ export interface ThemeColors {
 
 export const Colors: { light: ThemeColors; dark: ThemeColors } = {
   light: {
-    primary: '#208AEF',
+    primary: '#1167BE',
+    primaryText: '#1167BE',
     primaryLight: '#E6F2FE',
     primaryDark: '#1765B2',
     background: '#F8F9FA',
@@ -32,16 +34,17 @@ export const Colors: { light: ThemeColors; dark: ThemeColors } = {
     backgroundElement: '#F0F0F3',
     text: '#1A202C',
     textSecondary: '#4A5568',
-    textMuted: '#A0AEC0',
+    textMuted: '#5F6B7A',
     border: '#E2E8F0',
     card: '#FFFFFF',
     success: '#38A169',
     warning: '#DD6B20',
-    error: '#E53E3E',
+    error: '#C53030',
     info: '#3182CE',
   },
   dark: {
     primary: '#3B9EFF',
+    primaryText: '#7CBBFF',
     primaryLight: '#1E3A5F',
     primaryDark: '#1765B2',
     background: '#121212',
@@ -50,7 +53,7 @@ export const Colors: { light: ThemeColors; dark: ThemeColors } = {
     backgroundElement: '#212225',
     text: '#F7FAFC',
     textSecondary: '#A0AEC0',
-    textMuted: '#718096',
+    textMuted: '#A0AEC0',
     border: '#2D3748',
     card: '#1E1E1E',
     success: '#48BB78',

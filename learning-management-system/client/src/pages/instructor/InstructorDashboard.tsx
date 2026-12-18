@@ -45,7 +45,7 @@ export const InstructorDashboard: React.FC = () => {
       {/* Metrics Cards */}
       <div className="dashboard-grid">
         <div className="glass-card" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-          <div style={{ padding: '1rem', background: 'var(--primary-light)', borderRadius: 'var(--radius-md)', color: 'var(--primary)' }}>
+          <div style={{ padding: '1rem', background: 'var(--primary-light)', borderRadius: 'var(--radius-md)', color: 'var(--primary-text)' }}>
             <FolderPlus size={28} />
           </div>
           <div>

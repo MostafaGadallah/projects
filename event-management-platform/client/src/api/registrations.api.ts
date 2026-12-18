@@ -19,7 +19,9 @@ export const registrationsApi = {
   },
 
   getMyRegistrations: async (): Promise<Registration[]> => {
-    const res = await api.get<ApiResponse<Registration[]>>('/me/registrations');
+    // The server mounts this router at /api/me/registrations and registers the handler at '/me',
+    // so the reachable path is /me/registrations/me.
+    const res = await api.get<ApiResponse<Registration[]>>('/me/registrations/me');
     return res.data.data!;
   },
 };

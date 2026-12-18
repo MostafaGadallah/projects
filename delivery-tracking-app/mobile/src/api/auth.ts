@@ -5,7 +5,7 @@ export interface RegisterPayload {
   password: string;
   name: string;
   phone?: string;
-  role?: 'CUSTOMER' | 'DRIVER' | 'ADMIN';
+  role?: 'CUSTOMER' | 'DRIVER';
 }
 
 export interface LoginPayload {

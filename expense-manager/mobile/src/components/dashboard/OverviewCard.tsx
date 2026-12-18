@@ -101,11 +101,16 @@ export const OverviewCard: React.FC<OverviewCardProps> = ({
           </View>
 
           {onAnalyticsPress && (
-            <TouchableOpacity onPress={onAnalyticsPress} style={styles.analyticsLink}>
-              <AppText variant="caption" color={theme.colors.primary} medium>
+            <TouchableOpacity
+              onPress={onAnalyticsPress}
+              style={styles.analyticsLink}
+              accessibilityRole="button"
+              accessibilityLabel="View analytics"
+            >
+              <AppText variant="caption" color={theme.colors.primaryText} medium>
                 View Analytics
               </AppText>
-              <Ionicons name="chevron-forward" size={14} color={theme.colors.primary} />
+              <Ionicons name="chevron-forward" size={14} color={theme.colors.primaryText} />
             </TouchableOpacity>
           )}
         </View>
@@ -192,6 +197,8 @@ const styles = StyleSheet.create({
   analyticsLink: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 44,
+    paddingHorizontal: 4,
   },
   divider: {
     height: 1,

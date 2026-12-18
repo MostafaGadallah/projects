@@ -37,7 +37,7 @@ export const MainLayout: React.FC = () => {
           </div>
           <div>
             <div className="brand-name">Support AI</div>
-            <div style={{ fontSize: "0.7rem", color: "#94a3b8" }}>Enterprise Support Platform</div>
+            <div style={{ fontSize: "0.78rem", color: "#94a3b8" }}>Enterprise Support Platform</div>
           </div>
         </div>
 
@@ -203,8 +203,8 @@ export const MainLayout: React.FC = () => {
         <header className="top-header">
           <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
             <button
-              className="btn btn-secondary btn-sm"
-              style={{ display: "none" }}
+              className="btn btn-secondary btn-sm mobile-menu-btn"
+              aria-label="Open navigation"
               onClick={() => setMobileOpen(!mobileOpen)}
             >
               {mobileOpen ? <X size={20} /> : <Menu size={20} />}

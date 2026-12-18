@@ -112,7 +112,7 @@ export const AgentDashboard: React.FC = () => {
 
       {/* Needs Attention Alert List */}
       {escalatedTickets.length > 0 && (
-        <div className="card" style={{ borderLeft: "4px solid #ef4444" }}>
+        <div className="card" style={{ borderLeft: "4px solid #c53030" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#9f1239", fontWeight: 700, marginBottom: "0.75rem" }}>
             <AlertTriangle size={20} /> Priority Escalations Requiring Immediate Action
           </div>
@@ -168,7 +168,7 @@ export const AgentDashboard: React.FC = () => {
             Loading queue...
           </div>
         ) : error ? (
-          <div style={{ color: "#ef4444", padding: "1rem" }}>{error}</div>
+          <div style={{ color: "#c53030", padding: "1rem" }}>{error}</div>
         ) : (
           <div className="table-container">
             <table className="table">
@@ -204,7 +204,7 @@ export const AgentDashboard: React.FC = () => {
                       </span>
                     </td>
                     <td style={{ fontSize: "0.8125rem", color: "#64748b" }}>
-                      {t.assignedAgent ? t.assignedAgent.name : <em style={{ color: "#ef4444" }}>Unassigned</em>}
+                      {t.assignedAgent ? t.assignedAgent.name : <em style={{ color: "#c53030" }}>Unassigned</em>}
                     </td>
                     <td>
                       <Link to={`/agent/tickets/${t.id}`} className="btn btn-secondary btn-sm">

@@ -3,11 +3,13 @@ import { AdminController } from '../controllers/admin.controller';
 import { authenticate, requireRole } from '../middleware/auth.middleware';
 import { validateRequest } from '../middleware/validation.middleware';
 import { assignDriverSchema, updateDriverStatusSchema } from '../validators/delivery.validator';
+import { adminCreateUserSchema } from '../validators/auth.validator';
 
 const router = Router();
 
 router.use(authenticate, requireRole('ADMIN'));
 
+router.post('/users', validateRequest(adminCreateUserSchema), AdminController.createUser);
 router.get('/stats', AdminController.getPlatformStats);
 router.get('/drivers', AdminController.listDrivers);
 router.get('/drivers/:id', AdminController.getDriverById);

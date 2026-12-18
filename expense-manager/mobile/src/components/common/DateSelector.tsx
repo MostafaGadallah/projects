@@ -13,6 +13,15 @@ interface DateSelectorProps {
   error?: string;
 }
 
+// The third chip must never repeat the "Today"/"Yesterday" presets, so it
+// always shows the calendar date it currently holds.
+const formatChipLabel = (dateString: string): string => {
+  if (!dateString) return 'Pick a date';
+  const parsed = new Date(dateString.includes('T') ? dateString : `${dateString}T00:00:00`);
+  if (isNaN(parsed.getTime())) return dateString;
+  return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
+
 export const DateSelector: React.FC<DateSelectorProps> = ({
   value,
   onChange,
@@ -62,7 +71,7 @@ export const DateSelector: React.FC<DateSelectorProps> = ({
           <AppText
             variant="bodySecondary"
             medium
-            color={value === today ? theme.colors.primary : theme.colors.textSecondary}
+            color={value === today ? theme.colors.primaryText : theme.colors.textSecondary}
           >
             Today
           </AppText>
@@ -82,7 +91,7 @@ export const DateSelector: React.FC<DateSelectorProps> = ({
           <AppText
             variant="bodySecondary"
             medium
-            color={value === yesterday ? theme.colors.primary : theme.colors.textSecondary}
+            color={value === yesterday ? theme.colors.primaryText : theme.colors.textSecondary}
           >
             Yesterday
           </AppText>
@@ -128,7 +137,7 @@ export const DateSelector: React.FC<DateSelectorProps> = ({
                 : theme.colors.textSecondary
             }
           >
-            {value ? formatDateDisplay(value) : 'Custom'}
+            {value ? formatChipLabel(value) : 'Pick a date'}
           </AppText>
         </TouchableOpacity>
       </View>
@@ -214,6 +223,7 @@ const styles = StyleSheet.create({
   },
   presetChip: {
     flex: 1,
+    minHeight: 44,
     paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',

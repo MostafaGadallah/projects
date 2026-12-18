@@ -2,9 +2,10 @@ import app from './app';
 import { env } from './config/env';
 import { prisma } from './config/prisma';
 import { initRealtime } from './realtime/socket';
+import { listenWithFallback } from './utils/listen';
 
-const server = app.listen(env.PORT, () => {
-  console.log(`[Server] Real-time Chat API running on port ${env.PORT} in ${env.NODE_ENV} mode`);
+const server = listenWithFallback(app, env.PORT, (port) => {
+  console.log(`[Server] Real-time Chat API running on port ${port} in ${env.NODE_ENV} mode`);
 });
 
 // Initialize Socket.IO attached to existing HTTP server

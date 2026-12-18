@@ -75,7 +75,7 @@ export const StatCard: React.FC<StatCardProps> = ({
           <Ionicons
             name={icon}
             size={18}
-            color={iconColor || theme.colors.primary}
+            color={iconColor || theme.colors.primaryText}
           />
         </View>
       </View>

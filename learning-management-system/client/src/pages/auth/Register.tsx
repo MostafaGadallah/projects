@@ -53,7 +53,7 @@ export const Register: React.FC = () => {
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
       <div className="glass-card" style={{ width: '100%', maxWidth: '480px', padding: '2.5rem' }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div style={{ display: 'inline-flex', padding: '0.75rem', background: 'var(--primary-light)', borderRadius: 'var(--radius-full)', color: 'var(--primary)', marginBottom: '0.75rem' }}>
+          <div style={{ display: 'inline-flex', padding: '0.75rem', background: 'var(--primary-light)', borderRadius: 'var(--radius-full)', color: 'var(--primary-text)', marginBottom: '0.75rem' }}>
             <BookOpen size={36} />
           </div>
           <h2>Create Account</h2>

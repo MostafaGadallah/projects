@@ -69,7 +69,7 @@ export const InterviewList: React.FC = () => {
                     <h3 style={{ fontSize: "1.05rem", fontWeight: 700, color: "var(--text-main)" }}>
                       {int.application?.positionTitle || "Position"}
                     </h3>
-                    <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "2px 8px", borderRadius: "10px", background: "rgba(99, 102, 241, 0.15)", color: "#818cf8" }}>
+                    <span style={{ fontSize: "0.8rem", fontWeight: 700, padding: "2px 8px", borderRadius: "10px", background: "rgba(99, 102, 241, 0.15)", color: "#818cf8" }}>
                       {int.type}
                     </span>
                   </div>

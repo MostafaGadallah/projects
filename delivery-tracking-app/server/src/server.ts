@@ -2,11 +2,12 @@ import app from './app';
 import { env } from './config/env';
 import { prisma } from './config/database';
 import { initRealtime } from './realtime/tracking';
+import { listenWithFallback } from './utils/listen';
 
 const PORT = env.PORT || 5000;
 
-const server = app.listen(PORT, () => {
-  console.log(`🚀 Delivery Tracking Server running on port ${PORT} [${env.NODE_ENV}]`);
+const server = listenWithFallback(app, PORT, (port) => {
+  console.log(`🚀 Delivery Tracking Server running on port ${port} [${env.NODE_ENV}]`);
 });
 
 initRealtime(server);

@@ -1,10 +1,20 @@
 import { Request, Response, NextFunction } from 'express';
 import { DriverService } from '../services/driver.service';
+import { AuthService } from '../services/auth.service';
 import { prisma } from '../config/database';
 import { sendSuccess } from '../utils/response';
 import { deliveryListQuerySchema } from '../validators/delivery.validator';
 
 export class AdminController {
+  static async createUser(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const result = await AuthService.register(req.body, { allowAdminRole: true });
+      sendSuccess(res, result, 'User created successfully', 201);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   static async listDrivers(_req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const drivers = await DriverService.listDrivers();

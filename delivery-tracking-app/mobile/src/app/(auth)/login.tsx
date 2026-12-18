@@ -13,6 +13,8 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { FormField } from '../../components/ui/FormField';
 import { PrimaryButton } from '../../components/ui/Buttons';
+import { errorMessage as describeError } from '../../lib/apiError';
+import { isValidEmail } from '../../lib/validation';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -22,12 +24,19 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+
+  const validate = () => {
+    const next: { email?: string; password?: string } = {};
+    if (!email.trim()) next.email = 'Enter your email address.';
+    else if (!isValidEmail(email)) next.email = 'That email address does not look right.';
+    if (!password) next.password = 'Enter your password.';
+    setFieldErrors(next);
+    return Object.keys(next).length === 0;
+  };
 
   const handleLogin = async () => {
-    if (!email.trim() || !password.trim()) {
-      setErrorMessage('Please enter both email and password.');
-      return;
-    }
+    if (!validate()) return;
 
     try {
       setLoading(true);
@@ -35,8 +44,7 @@ export default function LoginScreen() {
       await login({ email: email.trim(), password });
       // Navigation is handled automatically by root layout listening to AuthContext role
     } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || 'Login failed. Please check credentials.';
-      setErrorMessage(msg);
+      setErrorMessage(describeError(err, 'Sign in failed. Check your details and try again.'));
     } finally {
       setLoading(false);
     }
@@ -49,7 +57,7 @@ export default function LoginScreen() {
     >
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <Text style={styles.logoIcon}>🚚</Text>
+          <Text style={styles.logoIcon}></Text>
           <Text style={styles.title}>Delivery Tracker</Text>
           <Text style={styles.subtitle}>Sign in to manage and track your deliveries</Text>
         </View>
@@ -66,8 +74,12 @@ export default function LoginScreen() {
             placeholder="e.g. john@example.com"
             keyboardType="email-address"
             autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            inputMode="email"
             value={email}
             onChangeText={setEmail}
+            error={fieldErrors.email}
             required
           />
 
@@ -75,8 +87,11 @@ export default function LoginScreen() {
             label="Password"
             placeholder="Enter password"
             secureTextEntry
+            autoComplete="current-password"
+            textContentType="password"
             value={password}
             onChangeText={setPassword}
+            error={fieldErrors.password}
             required
           />
 
@@ -90,7 +105,7 @@ export default function LoginScreen() {
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>Don't have an account? </Text>
-          <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
+          <TouchableOpacity style={styles.linkTarget} onPress={() => router.push('/(auth)/register')} accessibilityRole="button">
             <Text style={styles.linkText}>Register Now</Text>
           </TouchableOpacity>
         </View>
@@ -140,8 +155,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   errorText: {
-    color: '#DC2626',
-    fontSize: 13,
+    color: '#B91C1C',
+    fontSize: 14,
     fontWeight: '500',
     textAlign: 'center',
   },
@@ -161,5 +176,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#2563EB',
     fontWeight: '700',
+  },
+  linkTarget: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
 });

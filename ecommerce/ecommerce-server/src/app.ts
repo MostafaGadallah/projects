@@ -18,9 +18,12 @@ const app: Express = express();
 
 // Security and utility middleware
 app.use(helmet());
+// The storefront runs on its own port (3107 under `npm run dev:all`), so the
+// allowed origin has to be that one, not the old Vite default. CLIENT_URL in
+// .env overrides it; the 127.0.0.1 spelling is the same client.
 app.use(
   cors({
-    origin: env.CLIENT_URL || 'http://localhost:5173',
+    origin: [env.CLIENT_URL, env.CLIENT_URL.replace('//localhost', '//127.0.0.1')],
     credentials: true,
   })
 );

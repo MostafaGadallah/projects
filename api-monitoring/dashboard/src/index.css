@@ -8,6 +8,8 @@
 
   --primary: #6366f1;
   --primary-hover: #4f46e5;
+  /* indigo that still reads at 4.5:1 on the dark surfaces, for text */
+  --primary-text: #a5b4fc;
   --primary-glow: rgba(99, 102, 241, 0.35);
 
   --accent-purple: #a855f7;
@@ -17,7 +19,7 @@
   --success-bg: rgba(16, 185, 129, 0.12);
   --success-border: rgba(16, 185, 129, 0.3);
 
-  --danger: #ef4444;
+  --danger: #f87171;
   --danger-bg: rgba(239, 68, 68, 0.12);
   --danger-border: rgba(239, 68, 68, 0.3);
 
@@ -26,7 +28,7 @@
 
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
-  --text-dim: #64748b;
+  --text-dim: #94a3b8;
 
   --font-family: 'Inter', system-ui, -apple-system, sans-serif;
   --radius-sm: 8px;
@@ -278,3 +280,96 @@ input:checked + .slider {
 input:checked + .slider:before {
   transform: translateX(18px);
 }
+
+/* ---- Small screens ---------------------------------------------------
+   The navbar is a fixed 64px row with 32px padding and a 32px gap, so at
+   390px the third nav item ran off the right edge, and the tables kept
+   squeezing their columns instead of scrolling. */
+@media (max-width: 700px) {
+  .app-navbar {
+    padding: 0 12px !important;
+    gap: 8px;
+    height: auto !important;
+    min-height: 64px;
+    flex-wrap: wrap;
+  }
+  .nav-left { gap: 8px !important; min-width: 0; flex: 1 1 100%; flex-wrap: wrap; }
+  .nav-brand-text { font-size: 1rem !important; }
+  .app-nav {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: space-between;
+    padding: 0 0 8px;
+  }
+  .app-nav a { white-space: nowrap; flex: 1 1 0; justify-content: center; }
+  .page-container, main { padding: 16px !important; }
+  .card, .stat-card { min-width: 0; }
+}
+
+@media (max-width: 900px) {
+  table { min-width: 620px; }
+  .table-wrapper, .table-container { overflow-x: auto; }
+}
+
+/* 12px floor for the smallest labels and a 44px touch minimum */
+:root { --text-dim: #94a3b8; }
+.btn { min-height: 44px; }
+.app-nav a { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Readable table cells instead of clipped or one-word-per-line text */
+.custom-table td.cell-url a {
+  display: inline-block; max-width: 340px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom;
+}
+.custom-table td.cell-msg { min-width: 260px; }
+.custom-table td.cell-nowrap { white-space: nowrap; }
+@media (max-width: 900px) {
+  .custom-table { min-width: 780px; }
+}
+
+/* Under 700px a 6-column table cannot be read even when it scrolls, so each
+   row becomes a labelled block: no clipped URLs, no one-word-per-line text. */
+@media (max-width: 700px) {
+  .custom-table { min-width: 0; }
+  .custom-table thead { display: none; }
+  .custom-table, .custom-table tbody, .custom-table tr, .custom-table td { display: block; width: 100%; }
+  .custom-table tr {
+    border: 1px solid var(--bg-card-border);
+    border-radius: var(--radius-md);
+    padding: 6px 2px;
+    margin-bottom: 10px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .custom-table td {
+    border-bottom: none;
+    padding: 7px 12px;
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+  }
+  .custom-table td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .custom-table td.cell-url a {
+    max-width: 100%;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+  .custom-table td.cell-msg, .custom-table td.cell-nowrap { min-width: 0; white-space: normal; }
+}
+
+/* The toggle pill stays 40x22 but its touch target reaches 44px */
+.switch::after { content: ''; position: absolute; inset: -11px -4px; }
+
+/* Indigo #6366F1 as *text* is only 4.35:1 on the dark cards; links use the
+   lighter tint and keep the brand indigo for fills. */
+a[href="/"] { min-height: 44px; display: inline-flex; align-items: center; }
+.link-tap { display: inline-flex; align-items: center; min-height: 44px; }

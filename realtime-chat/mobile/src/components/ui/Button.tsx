@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   primary: {
-    backgroundColor: '#6366F1',
+    backgroundColor: '#4F46E5',
   },
   secondary: {
     backgroundColor: '#1E293B',
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     color: '#F8FAFC',
   },
   outlineText: {
-    color: '#6366F1',
+    color: '#A5B4FC',
   },
   dangerText: {
     color: '#FFFFFF',

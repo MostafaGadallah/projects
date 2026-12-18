@@ -106,6 +106,7 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#64748b',
   },
   resetButton: {
+    minHeight: '44px',
     padding: '0.6rem 1.1rem',
     fontSize: '0.9rem',
     fontWeight: '600',

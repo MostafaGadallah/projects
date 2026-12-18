@@ -64,7 +64,7 @@ export const ContactList: React.FC = () => {
                 </div>
 
                 {c.company && (
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.82rem", color: "var(--primary)", marginTop: "8px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.82rem", color: "var(--primary-text)", marginTop: "8px" }}>
                     <Building2 size={14} /> {c.company.name}
                   </div>
                 )}

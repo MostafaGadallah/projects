@@ -11,16 +11,16 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ data, loading }) => 
 
   if (loading) {
     return (
-      <div className="h-64 flex items-center justify-center bg-gray-50 rounded-xl animate-pulse">
-        <span className="text-gray-400 font-medium">Loading sales trend...</span>
+      <div className="h-64 flex items-center justify-center bg-[var(--color-surface)] rounded-xl animate-pulse">
+        <span className="text-[var(--color-text-muted)] font-medium">Loading sales trend...</span>
       </div>
     );
   }
 
   if (!data || data.length === 0) {
     return (
-      <div className="h-64 flex items-center justify-center bg-gray-50 rounded-xl">
-        <span className="text-gray-400 font-medium">No sales data recorded for this period</span>
+      <div className="h-64 flex items-center justify-center bg-[var(--color-surface)] rounded-xl">
+        <span className="text-[var(--color-text-muted)] font-medium">No sales data recorded for this period</span>
       </div>
     );
   }
@@ -46,17 +46,17 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ data, loading }) => 
   const areaPoints = `${getX(0)},${chartHeight - padding} ${points} ${getX(data.length - 1)},${chartHeight - padding}`;
 
   return (
-    <div className="relative bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+    <div className="relative bg-[var(--color-surface)] rounded-xl shadow-sm border border-[var(--color-border)] p-5">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="font-semibold text-gray-900">Revenue & Sales Trend</h3>
-          <p className="text-xs text-gray-500">Aggregated revenue performance over time</p>
+          <h3 className="font-semibold text-[var(--color-text)]">Revenue &amp; Sales Trend</h3>
+          <p className="text-xs text-[var(--color-text-muted)]">Aggregated revenue performance over time</p>
         </div>
         {hoveredPoint && (
-          <div className="text-right text-xs bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-lg">
-            <span className="font-medium text-gray-600">{hoveredPoint.date}: </span>
-            <span className="font-bold text-indigo-600">${hoveredPoint.revenue.toLocaleString()}</span>
-            <span className="text-gray-500 ml-2">({hoveredPoint.orders} orders)</span>
+          <div className="text-right text-xs bg-[var(--color-primary-light)] border border-[var(--color-border)] px-3 py-1.5 rounded-lg">
+            <span className="font-medium text-[var(--color-text-muted)]">{hoveredPoint.date}: </span>
+            <span className="font-bold text-[var(--color-link)]">{formatCurrency(hoveredPoint.revenue)}</span>
+            <span className="text-[var(--color-text-muted)] ml-2">({hoveredPoint.orders} orders)</span>
           </div>
         )}
       </div>
@@ -84,15 +84,15 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ data, loading }) => 
                   y1={y}
                   x2={chartWidth - padding}
                   y2={y}
-                  stroke="#f3f4f6"
+                  stroke="#334155"
                   strokeDasharray="4 4"
                 />
                 <text
                   x={padding - 8}
                   y={y + 4}
                   textAnchor="end"
-                  fill="#9ca3af"
-                  fontSize="10"
+                  fill="#94a3b8"
+                  fontSize="11"
                 >
                   ${val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}
                 </text>
@@ -126,7 +126,7 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ data, loading }) => 
                   cy={cy}
                   r={isHovered ? 6 : 4}
                   fill={isHovered ? '#4338ca' : '#6366f1'}
-                  stroke="#ffffff"
+                  stroke="#0f172a"
                   strokeWidth="2"
                   onMouseEnter={() => setHoveredPoint(d)}
                   onMouseLeave={() => setHoveredPoint(null)}
@@ -137,8 +137,8 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ data, loading }) => 
                     x={cx}
                     y={chartHeight - 12}
                     textAnchor="middle"
-                    fill="#9ca3af"
-                    fontSize="9"
+                    fill="#94a3b8"
+                    fontSize="10"
                   >
                     {d.date.slice(5)}
                   </text>

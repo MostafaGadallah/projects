@@ -4,6 +4,9 @@ A production-grade, enterprise-ready AI Customer Support Platform combining trad
 
 ---
 
+`.env.test` is committed on purpose. It holds test-only values, a file database and a
+placeholder secret, and never a real one. On a host it becomes an ordinary secret.
+
 ## 🌟 Application Architecture
 
 ```text
@@ -58,7 +61,7 @@ npm run db:push
 npm run db:seed
 npm run dev
 ```
-Backend runs on `http://localhost:5000`.
+Backend runs on `http://localhost:5101`.
 
 ### 2. Frontend Setup (`client/`)
 ```bash
@@ -66,7 +69,7 @@ cd client
 npm install
 npm run dev
 ```
-Frontend runs on `http://localhost:5173`.
+Frontend runs on `http://localhost:3101`.
 
 ---
 

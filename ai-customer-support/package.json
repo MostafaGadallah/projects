@@ -1,0 +1,13 @@
+{
+  "name": "ai-customer-support",
+  "private": true,
+  "description": "ai-customer-support: one command to set up, one to run",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev:all": "node scripts/dev.mjs",
+    "test": "npm --prefix server run test"
+  }
+}

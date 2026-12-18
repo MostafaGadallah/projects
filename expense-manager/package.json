@@ -1,0 +1,13 @@
+{
+  "name": "expense-manager",
+  "private": true,
+  "description": "expense-manager: one command to set up, one to run",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev:all": "node scripts/dev.mjs",
+    "test": "npm --prefix mobile run test"
+  }
+}

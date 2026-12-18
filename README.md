@@ -27,6 +27,9 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 
 ## Running a project
 
+Node 20 or newer. Every `package.json` in the repository declares it, and CI runs
+on Node 20.
+
 Every backend follows the same shape. Replace `server` with the actual folder name from the table above.
 
 ```bash
@@ -37,7 +40,7 @@ npm run dev
 
 That is the whole setup: no `.env`, no database to install, no schema step. On
 first run `npm run dev` creates `prisma/dev.db` from the schema and starts the
-API on port 5000 (`/api/health` answers). `.env.example` lists the variables you
+API on its own port (5101-5114; `/api/health` answers). `.env.example` lists the variables you
 can override in an optional `.env`; in development a missing `DATABASE_URL`
 falls back to that SQLite file and a missing JWT secret to a dev-only value,
 while `NODE_ENV=production` refuses to start without real ones. Where a project
@@ -56,9 +59,17 @@ npm install
 npm run dev
 ```
 
-`api-gateway-platform` and `ecommerce` wrap all of those steps in two root scripts: `npm run setup` then `npm run dev:all`.
+Every project now wraps all of those steps in two root scripts: `npm run setup` then
+`npm run dev:all`. Each web client gets its own dev port, so two projects can run
+at the same time.
+
+In a container it is one command: `docker compose up` inside the project's server
+folder (or the project root for the client-only one). [docs/deploy.md](docs/deploy.md)
+says what a hosted deployment needs for each project: Railway for the fourteen
+servers, with a volume for the SQLite file, and Vercel for the static front-ends.
 
 The seed scripts print the demo accounts they create. No real credentials or `.env` files are committed anywhere in this repository; only `.env.example` templates are.
+
 
 ## Repository layout
 

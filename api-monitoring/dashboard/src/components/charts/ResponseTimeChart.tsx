@@ -65,7 +65,7 @@ export const ResponseTimeChart: React.FC<ResponseTimeChartProps> = ({ checks, he
           return (
             <g key={i}>
               <line x1={padding.left} y1={y} x2={width - padding.right} y2={y} stroke="rgba(255, 255, 255, 0.06)" strokeDasharray="4 4" />
-              <text x={padding.left - 8} y={y + 4} textAnchor="end" fill="var(--text-dim)" fontSize="10">
+              <text x={padding.left - 8} y={y + 4} textAnchor="end" fill="var(--text-dim)" fontSize="12">
                 {labelVal}ms
               </text>
             </g>
@@ -122,7 +122,7 @@ export const ResponseTimeChart: React.FC<ResponseTimeChartProps> = ({ checks, he
           <div>
             <strong>{hoveredPoint.check.responseTime} ms</strong> ({hoveredPoint.check.statusCode || 'Err'})
           </div>
-          <div style={{ color: 'var(--text-dim)', fontSize: '0.7rem' }}>
+          <div style={{ color: 'var(--text-dim)', fontSize: '0.75rem' }}>
             {new Date(hoveredPoint.check.checkedAt).toLocaleTimeString()}
           </div>
         </div>

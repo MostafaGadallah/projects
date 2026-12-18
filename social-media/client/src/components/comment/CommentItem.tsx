@@ -50,9 +50,9 @@ export const CommentItem: React.FC<CommentItemProps> = ({ comment, onCommentDele
             >
               {comment.author.displayName}
             </Link>
-            <span className="text-[11px] text-zinc-500">@{comment.author.username}</span>
-            <span className="text-[11px] text-zinc-600">•</span>
-            <span className="text-[11px] text-zinc-500">{formatDate(comment.createdAt)}</span>
+            <span className="text-xs text-zinc-500">@{comment.author.username}</span>
+            <span className="text-xs text-zinc-600">•</span>
+            <span className="text-xs text-zinc-500">{formatDate(comment.createdAt)}</span>
           </div>
 
           {isOwner && (

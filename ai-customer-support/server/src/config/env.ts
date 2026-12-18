@@ -4,7 +4,7 @@ import { z } from "zod";
 dotenv.config();
 
 const envSchema = z.object({
-  PORT: z.string().default("5000"),
+  PORT: z.string().default("5101"),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   DATABASE_URL: z.string().default("file:./dev.db"),
   JWT_SECRET: z.string().default("default-development-jwt-secret-do-not-use-in-prod"),
@@ -14,7 +14,7 @@ const envSchema = z.object({
   AI_MODEL: z.string().default("gpt-4o-mini"),
   AI_MAX_TOKENS: z.string().transform(val => parseInt(val, 10)).default("500"),
   AI_TEMPERATURE: z.string().transform(val => parseFloat(val)).default("0.7"),
-  CLIENT_URL: z.string().default("http://localhost:5173"),
+  CLIENT_URL: z.string().default("http://localhost:3101"),
 });
 
 export const env = envSchema.parse(process.env);

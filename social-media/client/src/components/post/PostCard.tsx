@@ -98,7 +98,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostDeleted, onPostU
       <div className="flex items-center justify-between">
         <Link
           to={`/profile/${post.author.username}`}
-          className="flex items-center gap-3 group overflow-hidden"
+          className="flex items-center gap-3 group overflow-hidden min-h-11"
         >
           <Avatar src={post.author.avatarUrl} name={post.author.displayName} size="md" />
           <div className="flex flex-col text-left overflow-hidden">
@@ -118,7 +118,8 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostDeleted, onPostU
           <div className="relative">
             <button
               onClick={() => setShowMenu(!showMenu)}
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
+              aria-label="Post options"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
             >
               <MoreVertical className="w-4 h-4" />
             </button>
@@ -196,7 +197,8 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostDeleted, onPostU
         {/* Like Button */}
         <button
           onClick={handleLikeToggle}
-          className={`flex items-center gap-1.5 transition-colors ${
+          aria-label={isLiked ? 'Unlike this post' : 'Like this post'}
+          className={`flex items-center gap-1.5 min-h-11 -my-1 px-1 rounded-lg transition-colors ${
             isLiked ? 'text-rose-500' : 'hover:text-rose-400'
           }`}
         >
@@ -207,7 +209,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostDeleted, onPostU
         {/* Comment Link */}
         <Link
           to={`/posts/${post.id}`}
-          className="flex items-center gap-1.5 hover:text-purple-400 transition-colors"
+          className="flex items-center gap-1.5 min-h-11 -my-1 px-1 rounded-lg hover:text-purple-400 transition-colors"
         >
           <MessageSquare className="w-4 h-4" />
           <span>{post.commentCount}</span>

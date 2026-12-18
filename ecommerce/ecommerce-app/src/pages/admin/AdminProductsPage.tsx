@@ -162,7 +162,7 @@ export const AdminProductsPage: React.FC = () => {
         <LoadingSpinner message="Loading products list..." />
       ) : (
         <div className="card" style={{ padding: '1rem', overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
+          <table className="admin-table admin-table--products" style={{ width: '100%', minWidth: '760px', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
                 <th style={{ padding: '0.75rem' }}>Product</th>
@@ -180,17 +180,17 @@ export const AdminProductsPage: React.FC = () => {
                     <span style={{ fontWeight: 600, color: 'var(--color-text)' }}>{p.name}</span>
                   </td>
                   <td style={{ padding: '0.75rem', color: 'var(--color-text-muted)' }}>{p.category?.name || 'N/A'}</td>
-                  <td style={{ padding: '0.75rem', fontWeight: 700, color: 'var(--color-primary)' }}>{formatCurrency(p.price)}</td>
+                  <td style={{ padding: '0.75rem', fontWeight: 700, color: 'var(--color-link)' }}>{formatCurrency(p.price)}</td>
                   <td style={{ padding: '0.75rem' }}>
                     <span style={{ fontWeight: 600, color: p.stock <= 0 ? 'var(--color-danger)' : 'var(--color-text)' }}>
                       {p.stock} units
                     </span>
                   </td>
                   <td style={{ padding: '0.75rem', textAlign: 'right' }}>
-                    <button onClick={() => openEditModal(p)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginRight: '0.75rem' }} title="Edit">
+                    <button onClick={() => openEditModal(p)} style={{ width: '44px', height: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginRight: '0.25rem' }} title="Edit">
                       <Edit2 style={{ width: '1rem', height: '1rem' }} />
                     </button>
-                    <button onClick={() => handleDelete(p.id)} style={{ background: 'none', border: 'none', color: 'var(--color-danger)', cursor: 'pointer' }} title="Delete">
+                    <button onClick={() => handleDelete(p.id)} style={{ width: '44px', height: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--color-danger)', cursor: 'pointer' }} title="Delete">
                       <Trash2 style={{ width: '1rem', height: '1rem' }} />
                     </button>
                   </td>

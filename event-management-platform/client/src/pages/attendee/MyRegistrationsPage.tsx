@@ -118,7 +118,7 @@ export const MyRegistrationsPage: React.FC = () => {
                   {!isCancelled && (
                     <button
                       onClick={() => handleCancel(event.id)}
-                      className="btn btn-secondary btn-sm text-rose-600 hover:bg-rose-50"
+                      className="btn btn-secondary btn-sm text-danger-strong hover:bg-rose-50"
                     >
                       <XCircle size={16} /> Cancel
                     </button>

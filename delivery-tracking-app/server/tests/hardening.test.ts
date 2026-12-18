@@ -1,6 +1,7 @@
 import request from 'supertest';
 import app from '../src/app';
 import { prisma } from '../src/config/database';
+import { createAdminAndLogin } from './helpers';
 
 const api = request(app);
 
@@ -14,12 +15,11 @@ const register = async (body: Record<string, unknown>) => {
 };
 
 beforeAll(async () => {
-  const admin = await register({
-    email: 'hardening.admin@example.com',
-    password: 'password123',
-    name: 'Hardening Admin',
-    role: 'ADMIN',
-  });
+  const admin = await createAdminAndLogin(
+    'hardening.admin@example.com',
+    'password123',
+    'Hardening Admin'
+  );
   adminToken = admin.token;
 
   const driver = await register({
@@ -134,5 +134,68 @@ describe('driver status updates', () => {
       .send({ availabilityStatus: 'BUSY' });
     expect(res.status).toBe(200);
     expect(res.body.data.availabilityStatus).toBe('BUSY');
+  });
+});
+
+describe('account creation policy', () => {
+  it('refuses an administrator account through public signup', async () => {
+    const res = await api.post('/api/auth/register').send({
+      email: 'sneaky.admin@example.com',
+      password: 'password123',
+      name: 'Sneaky Admin',
+      role: 'ADMIN',
+    });
+
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(res.body)).toMatch(/public signup/i);
+
+    const created = await prisma.user.findUnique({ where: { email: 'sneaky.admin@example.com' } });
+    expect(created).toBeNull();
+  });
+
+  it('creates a driver account through public signup', async () => {
+    const driver = await register({
+      email: 'policy.driver@example.com',
+      password: 'password123',
+      name: 'Policy Driver',
+      role: 'DRIVER',
+    });
+    expect(driver.user.id).toEqual(expect.any(String));
+  });
+
+  it('lets an administrator create another administrator', async () => {
+    const res = await api
+      .post('/api/admin/users')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        email: 'second.admin@example.com',
+        password: 'password123',
+        name: 'Second Admin',
+        role: 'ADMIN',
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.user.role).toBe('ADMIN');
+  });
+
+  it('refuses a customer creating accounts', async () => {
+    const customer = await register({
+      email: 'policy.customer@example.com',
+      password: 'password123',
+      name: 'Policy Customer',
+      role: 'CUSTOMER',
+    });
+
+    const res = await api
+      .post('/api/admin/users')
+      .set('Authorization', `Bearer ${customer.token}`)
+      .send({
+        email: 'escalated.admin@example.com',
+        password: 'password123',
+        name: 'Escalated Admin',
+        role: 'ADMIN',
+      });
+
+    expect(res.status).toBe(403);
   });
 });

@@ -66,7 +66,7 @@ export const Dashboard: React.FC = () => {
   return (
     <div className="animate-fade-in" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
       {/* Page Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div className="page-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
           <h1 style={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--text-main)" }}>Dashboard</h1>
           <p style={{ fontSize: "0.9rem", color: "var(--text-muted)", marginTop: "2px" }}>
@@ -138,7 +138,7 @@ export const Dashboard: React.FC = () => {
           <div className="glass-panel" style={{ padding: "20px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
               <h3 style={{ fontSize: "1.05rem", fontWeight: 700, color: "var(--text-main)" }}>Upcoming Interviews</h3>
-              <Link to="/interviews" style={{ fontSize: "0.82rem", color: "var(--primary)", fontWeight: 600, display: "flex", alignItems: "center", gap: "2px" }}>
+              <Link to="/interviews" style={{ fontSize: "0.82rem", color: "var(--primary-text)", fontWeight: 600, display: "flex", alignItems: "center", gap: "2px" }}>
                 View All <ArrowUpRight size={14} />
               </Link>
             </div>
@@ -156,7 +156,7 @@ export const Dashboard: React.FC = () => {
                       <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#c084fc" }}>
                         {new Date(int.scheduledAt).toLocaleDateString()}
                       </span>
-                      <div style={{ fontSize: "0.75rem", color: "var(--text-subtle)" }}>{int.type}</div>
+                      <div style={{ fontSize: "0.8rem", color: "var(--text-subtle)" }}>{int.type}</div>
                     </div>
                   </div>
                 ))}
@@ -168,7 +168,7 @@ export const Dashboard: React.FC = () => {
           <div className="glass-panel" style={{ padding: "20px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
               <h3 style={{ fontSize: "1.05rem", fontWeight: 700, color: "var(--text-main)" }}>Pending Tasks</h3>
-              <Link to="/tasks" style={{ fontSize: "0.82rem", color: "var(--primary)", fontWeight: 600, display: "flex", alignItems: "center", gap: "2px" }}>
+              <Link to="/tasks" style={{ fontSize: "0.82rem", color: "var(--primary-text)", fontWeight: 600, display: "flex", alignItems: "center", gap: "2px" }}>
                 View All <ArrowUpRight size={14} />
               </Link>
             </div>
@@ -186,7 +186,7 @@ export const Dashboard: React.FC = () => {
                       )}
                     </div>
                     {task.dueDate && (
-                      <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>{new Date(task.dueDate).toLocaleDateString()}</span>
+                      <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>{new Date(task.dueDate).toLocaleDateString()}</span>
                     )}
                   </div>
                 ))}
@@ -201,7 +201,7 @@ export const Dashboard: React.FC = () => {
             <h3 style={{ fontSize: "1.05rem", fontWeight: 700, color: "var(--text-main)", display: "flex", alignItems: "center", gap: "8px" }}>
               <ActivityIcon size={18} color="var(--primary)" /> Recent Activity
             </h3>
-            <Link to="/activity" style={{ fontSize: "0.82rem", color: "var(--primary)", fontWeight: 600 }}>
+            <Link to="/activity" style={{ fontSize: "0.82rem", color: "var(--primary-text)", fontWeight: 600 }}>
               View History
             </Link>
           </div>
@@ -218,7 +218,7 @@ export const Dashboard: React.FC = () => {
                       <strong>{act.action.replace(/_/g, " ")}</strong>
                       {act.metadata?.positionTitle && ` - ${act.metadata.positionTitle}`}
                     </p>
-                    <span style={{ fontSize: "0.75rem", color: "var(--text-subtle)" }}>
+                    <span style={{ fontSize: "0.8rem", color: "var(--text-subtle)" }}>
                       {new Date(act.createdAt).toLocaleString()}
                     </span>
                   </div>

@@ -4,6 +4,9 @@ A full-stack, production-oriented **Learning Management System (LMS)** built wit
 
 ---
 
+`.env.test` is committed on purpose. It holds test-only values, a file database and a
+placeholder secret, and never a real one. On a host it becomes an ordinary secret.
+
 ## Architecture Overview
 
 The system follows a clean, modular architecture separating concerns across client and server:
@@ -99,7 +102,7 @@ npm install
 npm run dev
 ```
 
-The frontend application runs on `http://localhost:5173` and proxies API requests to `http://localhost:5000`.
+The frontend application runs on `http://localhost:3111` and proxies API requests to `http://localhost:5111`.
 
 ---
 

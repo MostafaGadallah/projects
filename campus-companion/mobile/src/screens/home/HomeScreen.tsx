@@ -72,7 +72,7 @@ export function HomeScreen() {
         <View style={styles.header}>
           <View>
             <ThemedText type="title">
-              Hello, {user?.name ? user.name.split(' ')[0] : 'Student'}! 👋
+              Hello, {user?.name ? user.name.split(' ')[0] : 'Student'}!
             </ThemedText>
             <ThemedText type="default" themeColor="textSecondary">
               {user?.major || 'Campus Academic Dashboard'}
@@ -158,7 +158,7 @@ export function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <ThemedText type="subtitle">Today's Schedule</ThemedText>
-            <TouchableOpacity onPress={() => router.push('/(tabs)/schedule')}>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/schedule')} style={styles.viewAll}>
               <ThemedText type="link">View All</ThemedText>
             </TouchableOpacity>
           </View>
@@ -190,7 +190,7 @@ export function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <ThemedText type="subtitle">Upcoming Assignments</ThemedText>
-            <TouchableOpacity onPress={() => router.push('/(tabs)/assignments')}>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/assignments')} style={styles.viewAll}>
               <ThemedText type="link">View All</ThemedText>
             </TouchableOpacity>
           </View>
@@ -237,6 +237,11 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  viewAll: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
   container: {
     gap: 16,
     paddingBottom: 24,

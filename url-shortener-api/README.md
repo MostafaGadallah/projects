@@ -3,12 +3,15 @@
 Turns a long URL into a short code and redirects `/<code>` to the original.
 Express 5 + TypeScript + Prisma, SQLite by default.
 
+`.env.test` is committed on purpose. It holds test-only values, a file database and a
+placeholder secret, and never a real one. On a host it becomes an ordinary secret.
+
 ## Running it
 
 ```bash
 npm install
 npm run db:setup     # prisma generate + prisma db push, creates prisma/dev.db
-npm run dev          # http://localhost:5000
+npm run dev          # http://localhost:5114
 ```
 
 No database server, Docker or hosted service: the schema ships with SQLite and

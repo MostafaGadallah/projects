@@ -100,7 +100,7 @@ export const AdminDashboard: React.FC = () => {
         </div>
 
         <div className="table-container">
-          <table className="table">
+          <table className="table data-table--categories">
             <thead>
               <tr>
                 <th>Category Name</th>
@@ -118,7 +118,7 @@ export const AdminDashboard: React.FC = () => {
                   <td>
                     <button
                       onClick={() => handleDeleteCategory(c.id)}
-                      className="btn btn-secondary btn-sm text-rose-600 hover:bg-rose-50"
+                      className="btn btn-secondary btn-sm text-danger-strong hover:bg-rose-50"
                     >
                       <Trash2 size={14} /> Delete
                     </button>

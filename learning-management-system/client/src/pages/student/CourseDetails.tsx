@@ -62,7 +62,7 @@ export const CourseDetails: React.FC = () => {
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-color)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ padding: '0.6rem', background: 'var(--bg-input)', borderRadius: 'var(--radius-full)', color: 'var(--primary)' }}>
+            <div style={{ padding: '0.6rem', background: 'var(--bg-input)', borderRadius: 'var(--radius-full)', color: 'var(--primary-text)' }}>
               <UserIcon size={20} />
             </div>
             <div>
@@ -102,7 +102,7 @@ export const CourseDetails: React.FC = () => {
                   border: '1px solid var(--border-color)',
                 }}
               >
-                <div style={{ fontWeight: 700, color: 'var(--primary)', minWidth: '24px' }}>
+                <div style={{ fontWeight: 700, color: 'var(--primary-text)', minWidth: '24px' }}>
                   {idx + 1}
                 </div>
                 <div style={{ flex: 1 }}>

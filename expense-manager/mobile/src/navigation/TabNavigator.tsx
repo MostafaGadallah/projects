@@ -23,8 +23,8 @@ export const TabNavigator: React.FC = () => {
           backgroundColor: theme.colors.tabBar,
           borderTopColor: theme.colors.tabBarBorder,
           borderTopWidth: 1,
-          height: Platform.OS === 'ios' ? 88 : 64,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 10,
+          height: Platform.OS === 'ios' ? 88 : 72,
+          paddingBottom: Platform.OS === 'ios' ? 28 : 12,
           paddingTop: 8,
           elevation: 8,
           shadowColor: '#000',
@@ -36,7 +36,9 @@ export const TabNavigator: React.FC = () => {
         tabBarInactiveTintColor: theme.colors.tabBarInactive,
         tabBarLabelStyle: {
           fontSize: 12,
+          lineHeight: 16,
           fontWeight: '500',
+          marginTop: 2,
         },
       }}
     >

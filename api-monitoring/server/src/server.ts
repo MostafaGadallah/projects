@@ -2,14 +2,15 @@ import { app } from './app';
 import { env } from './config/env';
 import { verifyDatabaseConnection, prisma } from './config/database';
 import { monitoringWorker } from './workers/monitoring.worker';
+import { listenWithFallback } from './utils/listen';
 
 const startServer = async (): Promise<void> => {
   // Verify Database Connection at startup
   const isDbConnected = await verifyDatabaseConnection();
 
-  const server = app.listen(env.PORT, () => {
-    console.log(`🚀 Server running on port ${env.PORT} in ${env.NODE_ENV} mode`);
-    console.log(`   Health check: http://localhost:${env.PORT}/api/health`);
+  const server = listenWithFallback(app, env.PORT, (port) => {
+    console.log(`🚀 Server running on port ${port} in ${env.NODE_ENV} mode`);
+    console.log(`   Health check: http://localhost:${port}/api/health`);
   });
 
   // Start background monitoring worker if DB is ready

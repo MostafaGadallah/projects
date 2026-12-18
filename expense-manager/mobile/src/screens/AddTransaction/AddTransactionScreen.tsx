@@ -59,6 +59,8 @@ export const AddTransactionScreen: React.FC<RootStackScreenProps<'AddTransaction
           onPress={() => navigation.goBack()}
           style={styles.backButton}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
           <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
@@ -157,8 +159,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   backButton: {
-    marginRight: 12,
-    padding: 4,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
   },
   headerTitle: {
     fontSize: 24,

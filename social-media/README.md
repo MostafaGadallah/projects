@@ -9,6 +9,9 @@ channel.
 | `server/` | Express 5 + TypeScript + Prisma + SQLite + Socket.IO |
 | `client/` | React 19 + Vite + TypeScript + Tailwind CSS 4 + React Router |
 
+`.env.test` is committed on purpose. It holds test-only values, a file database and a
+placeholder secret, and never a real one. On a host it becomes an ordinary secret.
+
 ## How the server is organised
 
 Requests go through four layers, so no controller touches Prisma directly:
@@ -80,7 +83,7 @@ updates its bell without polling.
 cd server
 npm install
 npx prisma db push     # optional: npm run dev does this
-npm run dev                   # http://localhost:5000
+npm run dev                   # http://localhost:5113
 ```
 
 No database server, Docker or hosted service is required: the schema ships with
@@ -92,10 +95,10 @@ the CORS origin (`CLIENT_URL`).
 ```bash
 cd client
 npm install
-npm run dev                   # http://localhost:5173
+npm run dev                   # http://localhost:3113
 ```
 
-The client talks to `http://localhost:5000` and keeps the JWT in local storage;
+The client talks to `http://localhost:5113` and keeps the JWT in local storage;
 protected routes redirect to `/login` when it is missing.
 
 ## Tests

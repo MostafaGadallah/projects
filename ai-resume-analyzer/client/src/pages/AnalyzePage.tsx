@@ -286,7 +286,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   charCounter: {
     fontSize: '0.8rem',
-    color: '#94a3b8',
+    color: '#64748b',
   },
   dropzone: {
     position: 'relative',
@@ -319,7 +319,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   dropzoneSubtext: {
     fontSize: '0.8rem',
-    color: '#94a3b8',
+    color: '#64748b',
   },
   filePreview: {
     display: 'flex',
@@ -342,13 +342,14 @@ const styles: Record<string, React.CSSProperties> = {
   },
   fileMeta: {
     fontSize: '0.8rem',
-    color: '#3b82f6',
+    color: '#1d4ed8',
   },
   removeButton: {
+    minHeight: 44,
     padding: '0.35rem 0.75rem',
     fontSize: '0.85rem',
     fontWeight: '500',
-    color: '#dc2626',
+    color: '#b91c1c',
     backgroundColor: '#fef2f2',
     border: '1px solid #fecaca',
     borderRadius: '6px',
@@ -376,7 +377,7 @@ const styles: Record<string, React.CSSProperties> = {
     transition: 'background-color 0.2s ease',
   },
   submitButtonDisabled: {
-    backgroundColor: '#94a3b8',
+    backgroundColor: '#64748b',
     cursor: 'not-allowed',
   },
   buttonLoadingContent: {
@@ -409,7 +410,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   errorText: {
     fontSize: '0.85rem',
-    color: '#dc2626',
+    color: '#b91c1c',
     margin: '0.25rem 0 0 0',
   },
   errorAlert: {

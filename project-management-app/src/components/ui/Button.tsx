@@ -40,8 +40,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizes = {
-      sm: 'h-8 px-3 text-xs gap-1.5 rounded-md',
-      md: 'h-10 px-4 text-sm gap-2 rounded-lg',
+      sm: 'h-11 px-3.5 text-sm gap-1.5 rounded-md',
+      md: 'h-11 px-4 text-sm gap-2 rounded-lg',
       lg: 'h-12 px-6 text-base gap-2.5 rounded-lg',
     };
 

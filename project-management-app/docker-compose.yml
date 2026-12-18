@@ -1,0 +1,7 @@
+services:
+  app:
+    build: .
+    ports:
+      - "5115:5115"
+    environment:
+      PORT: "5115"

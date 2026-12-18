@@ -1,11 +1,12 @@
 import app from './app';
 import { env } from './config/env';
+import { listenWithFallback } from './utils/listen';
 
-const server = app.listen(env.PORT, () => {
+const server = listenWithFallback(app, env.PORT, (port) => {
   console.log(`=================================================`);
   console.log(`🚀 Event Management Platform API is running!`);
-  console.log(`📡 Server listening on http://localhost:${env.PORT}`);
-  console.log(`🏥 Health check: http://localhost:${env.PORT}/api/health`);
+  console.log(`📡 Server listening on http://localhost:${port}`);
+  console.log(`🏥 Health check: http://localhost:${port}/api/health`);
   console.log(`=================================================`);
 });
 

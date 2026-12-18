@@ -82,7 +82,7 @@ export const CategoryChart: React.FC<CategoryChartProps> = ({ categories }) => {
               <AppText variant="caption">
                 {cat.count} {cat.count === 1 ? 'expense' : 'expenses'}
               </AppText>
-              <AppText variant="caption" bold color={theme.colors.primary}>
+              <AppText variant="caption" bold color={theme.colors.primaryText}>
                 {cat.percentage}%
               </AppText>
             </View>

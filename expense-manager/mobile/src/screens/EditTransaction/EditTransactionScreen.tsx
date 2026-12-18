@@ -14,6 +14,7 @@ import { useExpenses } from '../../context/ExpenseContext';
 import { useTheme } from '../../context/ThemeContext';
 import { RootStackScreenProps } from '../../navigation/types';
 import { Ionicons } from '@expo/vector-icons';
+import { getGlobalCurrencySymbol } from '../../utils/currency';
 import { ErrorState } from '../../components/common/ErrorState';
 
 export const EditTransactionScreen: React.FC<RootStackScreenProps<'EditTransaction'>> = ({
@@ -104,6 +105,8 @@ export const EditTransactionScreen: React.FC<RootStackScreenProps<'EditTransacti
           onPress={() => navigation.goBack()}
           style={styles.backButton}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
           <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
@@ -114,6 +117,8 @@ export const EditTransactionScreen: React.FC<RootStackScreenProps<'EditTransacti
           onPress={() => setShowDeleteConfirm(true)}
           style={styles.deleteIconButton}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          accessibilityRole="button"
+          accessibilityLabel="Delete expense"
         >
           <Ionicons name="trash-outline" size={22} color={theme.colors.error} />
         </TouchableOpacity>
@@ -132,7 +137,7 @@ export const EditTransactionScreen: React.FC<RootStackScreenProps<'EditTransacti
         name="amount"
         render={({ field: { onChange, onBlur, value } }) => (
           <AppInput
-            label="Amount ($)"
+            label={`Amount (${getGlobalCurrencySymbol()})`}
             placeholder="0.00"
             keyboardType="decimal-pad"
             value={value}
@@ -232,7 +237,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   backButton: {
-    padding: 4,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
   },
   headerTitle: {
     fontSize: 24,
@@ -240,7 +249,10 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   deleteIconButton: {
-    padding: 4,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   errorBanner: {
     padding: 12,

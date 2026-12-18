@@ -25,7 +25,7 @@ export const ColumnHeader: React.FC<ColumnHeaderProps> = ({
       <div className="flex items-center gap-2 min-w-0">
         <button
           {...dragHandleProps}
-          className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-grab active:cursor-grabbing rounded-md shrink-0"
+          className="w-11 h-11 -m-3 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-grab active:cursor-grabbing rounded-md shrink-0"
           aria-label="Drag column"
         >
           <GripVertical className="w-3.5 h-3.5" />
@@ -33,7 +33,7 @@ export const ColumnHeader: React.FC<ColumnHeaderProps> = ({
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 truncate">
           {column.title}
         </h3>
-        <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 shrink-0">
+        <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 shrink-0">
           {tasksCount}
         </span>
       </div>
@@ -44,7 +44,7 @@ export const ColumnHeader: React.FC<ColumnHeaderProps> = ({
           size="sm"
           onClick={() => onAddTask(column.id)}
           aria-label="Add task to column"
-          className="w-7 h-7 p-0 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 rounded-md"
+          className="w-11 h-11 p-0 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 rounded-md"
         >
           <Plus className="w-3.5 h-3.5" />
         </Button>
@@ -54,7 +54,7 @@ export const ColumnHeader: React.FC<ColumnHeaderProps> = ({
           size="sm"
           onClick={() => onEditColumn(column)}
           aria-label="Edit column"
-          className="w-7 h-7 p-0 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 rounded-md"
+          className="w-11 h-11 p-0 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 rounded-md"
         >
           <Edit2 className="w-3.5 h-3.5" />
         </Button>
@@ -64,7 +64,7 @@ export const ColumnHeader: React.FC<ColumnHeaderProps> = ({
           size="sm"
           onClick={() => onDeleteColumn(column.id)}
           aria-label="Delete column"
-          className="w-7 h-7 p-0 text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-md"
+          className="w-11 h-11 p-0 text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-md"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </Button>

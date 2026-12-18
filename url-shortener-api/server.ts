@@ -1,8 +1,9 @@
 import app from './src/app';
 import { env } from './src/config/env';
+import { listenWithFallback } from './utils/listen';
 
-const server = app.listen(env.PORT, () => {
-  console.log(`[server]: Server is running at http://localhost:${env.PORT} in ${env.NODE_ENV} mode`);
+const server = listenWithFallback(app, env.PORT, (port) => {
+  console.log(`[server]: Server is running at http://localhost:${port} in ${env.NODE_ENV} mode`);
 });
 
 const gracefulShutdown = (signal: string) => {

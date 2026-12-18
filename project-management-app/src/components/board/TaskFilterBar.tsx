@@ -37,12 +37,12 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
           placeholder="Filter tasks by title or content..."
           value={filters.searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full h-8 pl-8 pr-3 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full h-11 sm:h-8 pl-8 pr-3 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         {filters.searchQuery && (
           <button
             onClick={() => onSearchChange('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            className="absolute right-0 w-11 h-11 flex items-center justify-center top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -53,7 +53,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
       <select
         value={filters.selectedPriority}
         onChange={(e) => onPriorityChange(e.target.value as TaskPriority | 'all')}
-        className="h-8 px-2.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+        className="h-11 sm:h-8 px-2.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
       >
         <option value="all">All Priorities</option>
         <option value="urgent">Urgent</option>
@@ -66,7 +66,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
       <select
         value={filters.selectedColumnId}
         onChange={(e) => onColumnChange(e.target.value)}
-        className="h-8 px-2.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+        className="h-11 sm:h-8 px-2.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
       >
         <option value="all">All Columns</option>
         {columns.map((col) => (
@@ -81,7 +81,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
         <select
           value={filters.selectedLabel}
           onChange={(e) => onLabelChange(e.target.value)}
-          className="h-8 px-2.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+          className="h-11 sm:h-8 px-2.5 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
         >
           <option value="all">All Labels</option>
           {availableLabels.map((lbl) => (

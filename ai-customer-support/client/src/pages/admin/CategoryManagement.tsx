@@ -105,7 +105,7 @@ export const CategoryManagement: React.FC = () => {
             Loading categories...
           </div>
         ) : error ? (
-          <div style={{ color: "#ef4444", padding: "1rem" }}>{error}</div>
+          <div style={{ color: "#c53030", padding: "1rem" }}>{error}</div>
         ) : (
           <div className="table-container">
             <table className="table">

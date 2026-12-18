@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     shadowColor: '#DC2626',
   },
   disabledBtn: {
-    backgroundColor: '#9CA3AF',
+    backgroundColor: '#6B7280',
     shadowOpacity: 0,
     elevation: 0,
   },

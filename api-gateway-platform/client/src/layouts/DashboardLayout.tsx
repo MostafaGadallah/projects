@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
@@ -11,6 +11,8 @@ import {
   User as UserIcon,
   ChevronDown,
   Shield,
+  Menu,
+  X,
 } from 'lucide-react';
 import { Badge } from '../components/Badge';
 
@@ -19,6 +21,9 @@ export const DashboardLayout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+
+  useEffect(() => { setNavOpen(false); }, [location.pathname]);
 
   const navItems = [
     { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -39,7 +44,9 @@ export const DashboardLayout: React.FC = () => {
   return (
     <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--bg-primary)' }}>
       {/* Sidebar Navigation */}
+      {navOpen && <div className="sidebar-backdrop" onClick={() => setNavOpen(false)} />}
       <aside
+        className={'app-sidebar' + (navOpen ? ' open' : '')}
         style={{
           width: '260px',
           backgroundColor: 'var(--bg-surface)',
@@ -137,8 +144,8 @@ export const DashboardLayout: React.FC = () => {
                   width: '32px',
                   height: '32px',
                   borderRadius: '50%',
-                  backgroundColor: 'var(--accent-light)',
-                  color: 'var(--accent-primary)',
+                  backgroundColor: 'rgba(59, 130, 246, 0.22)',
+                  color: 'var(--accent-text)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -153,7 +160,7 @@ export const DashboardLayout: React.FC = () => {
                 <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {user?.name}
                 </div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {user?.email}
                 </div>
               </div>
@@ -170,7 +177,7 @@ export const DashboardLayout: React.FC = () => {
       </aside>
 
       {/* Main Content Workspace */}
-      <div style={{ marginLeft: '260px', flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div className="app-main" style={{ marginLeft: '260px', flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         {/* Top bar */}
         <header
           style={{
@@ -186,14 +193,21 @@ export const DashboardLayout: React.FC = () => {
             zIndex: 90,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div className="header-env" style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <button
+              className="mobile-toggle"
+              onClick={() => setNavOpen((v) => !v)}
+              aria-label={navOpen ? 'Close navigation' : 'Open navigation'}
+            >
+              {navOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
             <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
               Environment:
             </span>
             <span className="badge badge-success">Local Development</span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div className="header-user" style={{ display: 'flex', alignItems: 'center', gap: '16px', flexShrink: 0 }}>
             <Badge status={user?.role} label={user?.role} />
             <div style={{ position: 'relative' }}>
               <button

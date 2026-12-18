@@ -102,13 +102,13 @@ export const EventsPage: React.FC = () => {
       </div>
 
       {/* Category Pills Filter */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2">
+      <div className="chip-row" role="group" aria-label="Filter by category">
         <button
           onClick={() => {
             setSelectedCategory('');
             setPage(1);
           }}
-          className={`btn btn-sm ${selectedCategory === '' ? 'btn-primary' : 'btn-secondary'}`}
+          className={`chip ${selectedCategory === '' ? 'btn-primary' : 'btn-secondary'}`}
         >
           All Categories
         </button>
@@ -119,7 +119,7 @@ export const EventsPage: React.FC = () => {
               setSelectedCategory(cat.id);
               setPage(1);
             }}
-            className={`btn btn-sm ${selectedCategory === cat.id ? 'btn-primary' : 'btn-secondary'}`}
+            className={`chip ${selectedCategory === cat.id ? 'btn-primary' : 'btn-secondary'}`}
           >
             {cat.name}
           </button>

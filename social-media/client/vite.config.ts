@@ -5,5 +5,13 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    port: 3113,
+    proxy: {
+      // The client calls /api/*; forward it to the Express server in dev so the
+      // documented `npm run dev` flow needs no extra environment variable.
+      '/api': { target: 'http://localhost:5113', changeOrigin: true },
+    },
+  },
 })
 

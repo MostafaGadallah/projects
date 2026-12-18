@@ -1,9 +1,10 @@
 import app from './app';
 import { env } from './config/env';
 import { prisma } from './config/prisma';
+import { listenWithFallback } from './utils/listen';
 
-const server = app.listen(env.PORT, () => {
-  console.log(`[LMS Backend] Server running on port ${env.PORT} in ${env.NODE_ENV} mode`);
+const server = listenWithFallback(app, env.PORT, (port) => {
+  console.log(`[LMS Backend] Server running on port ${port} in ${env.NODE_ENV} mode`);
 });
 
 const gracefulShutdown = async (signal: string) => {

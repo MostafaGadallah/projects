@@ -12,9 +12,11 @@ export const createApp = (): Express => {
 
   // Security & Middleware
   app.use(helmet());
+  // The client runs on its own port (3102 under `npm run dev:all`); CLIENT_URL
+  // in .env overrides it, and 127.0.0.1 is the same client.
   app.use(
     cors({
-      origin: env.CLIENT_URL,
+      origin: [env.CLIENT_URL, env.CLIENT_URL.replace('//localhost', '//127.0.0.1')],
       credentials: true,
     })
   );

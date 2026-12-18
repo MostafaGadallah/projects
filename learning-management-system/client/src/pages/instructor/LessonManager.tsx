@@ -125,7 +125,7 @@ export const LessonManager: React.FC<{ courseId: string }> = ({ courseId }) => {
                 border: '1px solid var(--border-color)',
               }}
             >
-              <div style={{ fontWeight: 700, color: 'var(--primary)', minWidth: '24px' }}>{idx + 1}</div>
+              <div style={{ fontWeight: 700, color: 'var(--primary-text)', minWidth: '24px' }}>{idx + 1}</div>
               <div style={{ flex: 1 }}>
                 <h4 style={{ fontSize: '1rem' }}>{lesson.title}</h4>
                 <p className="text-muted" style={{ fontSize: '0.8rem', display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>

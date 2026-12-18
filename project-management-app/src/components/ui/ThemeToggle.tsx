@@ -12,7 +12,7 @@ export const ThemeToggle: React.FC = () => {
       size="sm"
       onClick={toggleTheme}
       aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
-      className="w-9 h-9 p-0 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg"
+      className="w-11 h-11 p-0 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg"
     >
       {resolvedTheme === 'dark' ? (
         <Sun className="w-4 h-4 text-amber-400 transition-transform duration-200 hover:rotate-45" />

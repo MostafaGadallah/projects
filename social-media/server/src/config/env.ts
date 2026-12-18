@@ -9,7 +9,7 @@ dotenv.config();
 const isProduction = process.env.NODE_ENV === 'production';
 
 const envSchema = z.object({
-  PORT: z.string().default('5000').transform((val) => parseInt(val, 10)),
+  PORT: z.string().default('5113').transform((val) => parseInt(val, 10)),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   DATABASE_URL: isProduction
     ? z.string().min(1, 'DATABASE_URL is required in production')
@@ -17,7 +17,7 @@ const envSchema = z.object({
   JWT_SECRET: isProduction
     ? z.string().min(16, 'JWT_SECRET must be at least 16 characters long')
     : z.string().min(16).default('dev-only-jwt-secret-change-me'),
-  CLIENT_URL: z.string().default('http://localhost:5173'),
+  CLIENT_URL: z.string().default('http://localhost:3113'),
 });
 
 const _env = envSchema.safeParse(process.env);

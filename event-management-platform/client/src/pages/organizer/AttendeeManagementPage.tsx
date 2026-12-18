@@ -51,7 +51,7 @@ export const AttendeeManagementPage: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link to="/organizer/events" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-indigo-600">
+      <Link to="/organizer/events" className="link-row inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-indigo-600">
         <ArrowLeft size={16} /> Back to My Events
       </Link>
 

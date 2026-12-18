@@ -35,13 +35,13 @@ export const Navbar: React.FC = () => {
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <UserIcon size={18} className="text-muted" />
-              <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{user.name}</span>
+              <span className="navbar-user-name" style={{ fontWeight: 600, fontSize: '0.9rem' }}>{user.name}</span>
               <span className={`badge ${getRoleBadgeClass(user.role)}`}>{user.role}</span>
             </div>
 
             <button onClick={handleLogout} className="btn btn-secondary btn-sm" title="Log Out">
               <LogOut size={16} />
-              <span>Log Out</span>
+              <span className="btn-label">Log Out</span>
             </button>
           </>
         ) : (

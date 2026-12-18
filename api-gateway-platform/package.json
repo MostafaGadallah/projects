@@ -6,7 +6,7 @@
     "setup": "node scripts/setup.mjs",
     "dev:all": "node scripts/dev.mjs",
     "dev": "npm --prefix server run dev",
-    "dev:client": "npm --prefix client run dev",
+    "dev:client": "npm --prefix client run dev -- --port 3103",
     "build": "npm --prefix server run build && npm --prefix client run build",
     "build:server": "npm --prefix server run build",
     "build:client": "npm --prefix client run build",
@@ -16,5 +16,8 @@
     "test": "npm --prefix server run test",
     "prisma:generate": "npm --prefix server run prisma:generate",
     "seed": "npm --prefix server run seed"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   }
 }

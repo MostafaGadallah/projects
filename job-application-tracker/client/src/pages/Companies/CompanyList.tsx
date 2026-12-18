@@ -105,7 +105,7 @@ export const CompanyList: React.FC = () => {
                 </div>
 
                 {c.industry && (
-                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--primary)", background: "var(--primary-light)", padding: "2px 8px", borderRadius: "10px", display: "inline-block", marginBottom: "12px" }}>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--primary-text)", background: "var(--primary-light)", padding: "2px 8px", borderRadius: "10px", display: "inline-block", marginBottom: "12px" }}>
                     {c.industry}
                   </span>
                 )}
@@ -125,7 +125,7 @@ export const CompanyList: React.FC = () => {
                 </span>
 
                 {c.website && (
-                  <a href={c.website} target="_blank" rel="noreferrer" style={{ fontSize: "0.8rem", color: "var(--primary)", display: "flex", alignItems: "center", gap: "4px", fontWeight: 600 }}>
+                  <a href={c.website} target="_blank" rel="noreferrer" style={{ fontSize: "0.8rem", color: "var(--primary-text)", display: "flex", alignItems: "center", gap: "4px", fontWeight: 600 }}>
                     Website <ExternalLink size={12} />
                   </a>
                 )}

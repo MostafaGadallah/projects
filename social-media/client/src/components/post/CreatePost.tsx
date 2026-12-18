@@ -100,7 +100,7 @@ export const CreatePost: React.FC<CreatePostProps> = ({ onPostCreated }) => {
             <button
               type="button"
               onClick={() => setShowImageUrlInput(!showImageUrlInput)}
-              className={`p-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors ${
+              className={`min-h-11 px-2.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors ${
                 showImageUrlInput
                   ? 'bg-purple-600/20 text-purple-400'
                   : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'

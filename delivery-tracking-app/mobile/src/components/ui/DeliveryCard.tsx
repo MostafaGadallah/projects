@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { StatusBadge } from './StatusBadge';
+import { formatDate } from '../../lib/format';
 
 export interface DeliveryCardData {
   id: string;
@@ -20,17 +21,13 @@ interface DeliveryCardProps {
 }
 
 export const DeliveryCard: React.FC<DeliveryCardProps> = ({ delivery, onPress }) => {
-  const formattedDate = new Date(delivery.createdAt).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const formattedDate = formatDate(delivery.createdAt);
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85}>
       <View style={styles.header}>
         <View style={styles.trackingContainer}>
-          <Text style={styles.trackingLabel}>Tracking Code</Text>
+          <Text style={styles.trackingLabel}>Tracking code</Text>
           <Text style={styles.trackingNumber}>{delivery.trackingNumber}</Text>
         </View>
         <StatusBadge status={delivery.status} size="small" />
@@ -64,7 +61,7 @@ export const DeliveryCard: React.FC<DeliveryCardProps> = ({ delivery, onPress })
 
       <View style={styles.footer}>
         <Text style={styles.packageDesc} numberOfLines={1}>
-          📦 {delivery.packageDescription}
+          {delivery.packageDescription}
         </Text>
         <Text style={styles.dateText}>{formattedDate}</Text>
       </View>
@@ -95,9 +92,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   trackingLabel: {
-    fontSize: 11,
-    color: '#9CA3AF',
-    textTransform: 'uppercase',
+    fontSize: 14,
+    color: '#6B7280',
     fontWeight: '600',
     letterSpacing: 0.5,
   },
@@ -142,7 +138,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   addressLabel: {
-    fontSize: 11,
+    fontSize: 14,
     color: '#6B7280',
     fontWeight: '500',
   },
@@ -161,15 +157,15 @@ const styles = StyleSheet.create({
     borderTopColor: '#F9FAFB',
   },
   packageDesc: {
-    fontSize: 12,
+    fontSize: 14,
     color: '#4B5563',
     fontWeight: '500',
     flex: 1,
     marginRight: 8,
   },
   dateText: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 14,
+    color: '#6B7280',
     fontWeight: '500',
   },
 });

@@ -176,7 +176,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
         </SortableContext>
 
         {/* Add Column Placeholder Card */}
-        <div className="w-80 shrink-0 h-40 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center p-4 bg-slate-50/40 dark:bg-slate-900/30">
+        <div className="w-[85vw] sm:w-80 shrink-0 h-40 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center p-4 bg-slate-50/40 dark:bg-slate-900/30">
           <Button
             variant="outline"
             size="sm"

@@ -114,16 +114,16 @@ export const ProjectsPage: React.FC = () => {
             placeholder="Filter projects..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-9 pl-9 pr-3 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full h-11 sm:h-9 pl-9 pr-3 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center h-11 px-4 rounded-lg text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 selectedCategory === cat
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'
@@ -181,7 +181,7 @@ export const ProjectsPage: React.FC = () => {
                           setIsModalOpen(true);
                         }}
                         aria-label="Edit project"
-                        className="w-7 h-7 p-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-md"
+                        className="w-11 h-11 p-0 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-md"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </Button>
@@ -193,7 +193,7 @@ export const ProjectsPage: React.FC = () => {
                           setDeletingProject(project);
                         }}
                         aria-label="Delete project"
-                        className="w-7 h-7 p-0 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-md"
+                        className="w-11 h-11 p-0 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-md"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>
@@ -211,7 +211,7 @@ export const ProjectsPage: React.FC = () => {
                 {/* Progress Bar & Meta */}
                 <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800/80">
                   <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <div className="flex justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
                       <span>Task Resolution</span>
                       <span>{project.progressPercentage}%</span>
                     </div>
@@ -224,7 +224,7 @@ export const ProjectsPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-xs text-slate-400">
                       Updated {formatDate(project.updatedAt)}
                     </span>
                     <Link to={ROUTES.PROJECT_DETAIL(project.id)}>

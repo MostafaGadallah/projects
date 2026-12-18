@@ -50,9 +50,9 @@ export const TaskActivity: React.FC<TaskActivityProps> = ({ taskId }) => {
                   {activity.userName}
                 </span>{' '}
                 {activity.action}
-                {activity.details && <span className="text-slate-500 font-mono text-[11px] ml-1">({activity.details})</span>}
+                {activity.details && <span className="text-slate-500 font-mono text-xs ml-1">({activity.details})</span>}
               </p>
-              <span className="text-[10px] text-slate-400">
+              <span className="text-xs text-slate-400">
                 {formatDate(activity.createdAt)}
               </span>
             </div>

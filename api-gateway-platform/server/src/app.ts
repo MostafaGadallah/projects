@@ -12,7 +12,9 @@ export const createApp = (): Express => {
   app.use(helmet());
   app.use(
     cors({
-      origin: env.CORS_ORIGIN,
+      // The portal runs on its own port (3103 under `npm run dev:all`);
+      // CORS_ORIGIN in .env overrides it, and 127.0.0.1 is the same portal.
+      origin: [env.CORS_ORIGIN, env.CORS_ORIGIN.replace('//localhost', '//127.0.0.1')],
       credentials: true,
     })
   );

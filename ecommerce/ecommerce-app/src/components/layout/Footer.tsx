@@ -8,7 +8,7 @@ export const Footer: React.FC = () => {
       <div style={{ borderBottom: '1px solid var(--color-border)', padding: '2rem 1.5rem' }}>
         <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
-            <Truck style={{ width: '2rem', height: '2rem', color: 'var(--color-primary)' }} />
+            <Truck style={{ width: '2rem', height: '2rem', color: 'var(--color-link)' }} />
             <div>
               <h5 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--color-text)' }}>Fast Express Shipping</h5>
               <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>On all orders above $50</p>
@@ -43,7 +43,7 @@ export const Footer: React.FC = () => {
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '2rem' }}>
           <div style={{ maxWidth: '320px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-              <ShoppingBag style={{ width: '1.5rem', height: '1.5rem', color: 'var(--color-primary)' }} />
+              <ShoppingBag style={{ width: '1.5rem', height: '1.5rem', color: 'var(--color-link)' }} />
               <span style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--color-text)' }}>APEXSTORE</span>
             </div>
             <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', lineHeight: 1.6 }}>

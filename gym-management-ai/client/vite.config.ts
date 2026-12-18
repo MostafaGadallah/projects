@@ -16,15 +16,27 @@ export default defineConfig({
       '@types': path.resolve(__dirname, './src/types'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // The chart library is the heaviest dependency; keeping it in its own
+        // chunk keeps the app bundle small and cacheable.
+        manualChunks: {
+          charts: ['recharts'],
+          react: ['react', 'react-dom', 'react-router'],
+        },
+      },
+    },
+  },
   server: {
-    port: 5173,
+    port: 3109,
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        target: 'http://localhost:5109',
         changeOrigin: true,
       },
       '/socket.io': {
-        target: 'http://localhost:3000',
+        target: 'http://localhost:5109',
         ws: true,
       },
     },

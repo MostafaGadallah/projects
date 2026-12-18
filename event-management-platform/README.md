@@ -6,6 +6,9 @@ The platform provides role-based access control (`ATTENDEE`, `ORGANIZER`, `ADMIN
 
 ---
 
+`.env.test` is committed on purpose. It holds test-only values, a file database and a
+placeholder secret, and never a real one. On a host it becomes an ordinary secret.
+
 ## Key Features
 
 ### 1. Authentication & Security (RBAC)
@@ -98,7 +101,7 @@ event-management-platform/
     │   ├── App.tsx               # App routing configuration
     │   └── main.tsx
     ├── package.json
-    └── vite.config.ts            # Proxy setup for http://localhost:5000
+    └── vite.config.ts            # Proxy setup for http://localhost:5108
 ```
 
 ---
@@ -119,7 +122,7 @@ npx prisma db push     # optional: npm run dev does this
 npm run dev
 ```
 
-The Express API server starts at `http://localhost:5000`. Health check: `http://localhost:5000/api/health`.
+The Express API server starts at `http://localhost:5108`. Health check: `http://localhost:5108/api/health`.
 
 ### 2. Frontend Setup & Client Start
 
@@ -131,7 +134,7 @@ npm install
 npm run dev
 ```
 
-The Vite dev server starts at `http://localhost:5173`.
+The Vite dev server starts at `http://localhost:3108`.
 
 ---
 

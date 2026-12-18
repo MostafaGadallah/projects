@@ -114,7 +114,7 @@ export const AdminCategoriesPage: React.FC = () => {
         <LoadingSpinner message="Loading categories..." />
       ) : (
         <div className="card" style={{ padding: '1rem', overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
+          <table className="admin-table admin-table--categories" style={{ width: '100%', minWidth: '760px', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
                 <th style={{ padding: '0.75rem' }}>Category Name</th>
@@ -130,12 +130,12 @@ export const AdminCategoriesPage: React.FC = () => {
                   <td style={{ padding: '0.75rem', fontWeight: 600, color: 'var(--color-text)' }}>{c.name}</td>
                   <td style={{ padding: '0.75rem', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>{c.slug}</td>
                   <td style={{ padding: '0.75rem', color: 'var(--color-text-muted)' }}>{c.description || '—'}</td>
-                  <td style={{ padding: '0.75rem', fontWeight: 600, color: 'var(--color-primary)' }}>{c._count?.products || 0} items</td>
+                  <td style={{ padding: '0.75rem', fontWeight: 600, color: 'var(--color-link)' }}>{c._count?.products || 0} items</td>
                   <td style={{ padding: '0.75rem', textAlign: 'right' }}>
-                    <button onClick={() => openEditModal(c)} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginRight: '0.75rem' }}>
+                    <button onClick={() => openEditModal(c)} style={{ width: '44px', height: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', marginRight: '0.25rem' }}>
                       <Edit2 style={{ width: '1rem', height: '1rem' }} />
                     </button>
-                    <button onClick={() => handleDelete(c.id)} style={{ background: 'none', border: 'none', color: 'var(--color-danger)', cursor: 'pointer' }}>
+                    <button onClick={() => handleDelete(c.id)} style={{ width: '44px', height: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: 'var(--color-danger)', cursor: 'pointer' }}>
                       <Trash2 style={{ width: '1rem', height: '1rem' }} />
                     </button>
                   </td>

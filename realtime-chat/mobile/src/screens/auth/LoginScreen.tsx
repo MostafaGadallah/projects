@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   linkText: {
-    color: '#6366F1',
+    color: '#A5B4FC',
     fontWeight: '600',
     fontSize: 14,
   },

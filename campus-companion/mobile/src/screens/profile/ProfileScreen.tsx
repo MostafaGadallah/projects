@@ -121,6 +121,9 @@ export function ProfileScreen() {
                   {
                     backgroundColor: isSelected ? colors.primary : colors.surfaceSelected,
                     borderRadius: borderRadius.md,
+                    minHeight: 44,
+                    alignItems: 'center',
+                    justifyContent: 'center',
                     paddingHorizontal: spacing.four,
                     paddingVertical: spacing.two,
                   },

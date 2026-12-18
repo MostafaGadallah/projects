@@ -126,7 +126,7 @@ export const ProductDetailPage: React.FC = () => {
         {/* Product Details & Actions */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {product.category && (
-            <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--color-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--color-link)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               {product.category.name}
             </span>
           )}
@@ -137,28 +137,36 @@ export const ProductDetailPage: React.FC = () => {
 
           {/* Rating Summary */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
-                  style={{
-                    width: '1.125rem',
-                    height: '1.125rem',
-                    fill: star <= (product.rating || 5) ? '#f59e0b' : 'none',
-                    color: star <= (product.rating || 5) ? '#f59e0b' : 'var(--color-text-dim)',
-                  }}
-                />
-              ))}
-            </div>
-            <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>
-              {product.rating ? `${product.rating} / 5` : 'No reviews yet'}
-            </span>
+            {product.rating ? (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      style={{
+                        width: '1.125rem',
+                        height: '1.125rem',
+                        fill: star <= Math.round(product.rating) ? '#f59e0b' : 'none',
+                        color: star <= Math.round(product.rating) ? '#f59e0b' : 'var(--color-text-dim)',
+                      }}
+                    />
+                  ))}
+                </div>
+                <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text)' }}>
+                  {product.rating.toFixed(1)} / 5
+                </span>
+              </>
+            ) : (
+              <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text-muted)' }}>
+                No reviews yet
+              </span>
+            )}
             <span style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>
               ({reviews.length} customer reviews)
             </span>
           </div>
 
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--color-primary)' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--color-link)' }}>
             {formatCurrency(product.price)}
           </div>
 
@@ -227,7 +235,7 @@ export const ProductDetailPage: React.FC = () => {
         {isAuthenticated ? (
           <div className="card" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
             <h4 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--color-text)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <MessageSquarePlus style={{ width: '1.125rem', height: '1.125rem', color: 'var(--color-primary)' }} /> Write a Product Review
+              <MessageSquarePlus style={{ width: '1.125rem', height: '1.125rem', color: 'var(--color-link)' }} /> Write a Product Review
             </h4>
 
             {reviewError && (
@@ -277,7 +285,7 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         ) : (
           <div className="card" style={{ padding: '1.25rem', marginBottom: '2rem', textAlign: 'center', color: 'var(--color-text-muted)' }}>
-            Please <Link to="/login" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>log in</Link> to write a review for this product.
+            Please <Link to="/login" style={{ color: 'var(--color-link)', fontWeight: 600 }}>log in</Link> to write a review for this product.
           </div>
         )}
 

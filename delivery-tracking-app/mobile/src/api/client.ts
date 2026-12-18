@@ -1,7 +1,7 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5106/api';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -10,6 +10,13 @@ export const apiClient = axios.create({
   },
   timeout: 15000,
 });
+
+let unauthorizedHandler: (() => void) | null = null;
+
+/** AuthContext registers here so a 401 can end the session in one place. */
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler;
+}
 
 apiClient.interceptors.request.use(
   async (config) => {
@@ -29,10 +36,12 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (error.response && error.response.status === 401) {
-      // Handle unauthorized error - clear token if needed
+    // Only a real 401 ends the session. A dropped connection, a timeout or a
+    // 5xx must leave the stored token alone.
+    if (error?.response?.status === 401) {
       await AsyncStorage.removeItem('auth_token');
       await AsyncStorage.removeItem('user_data');
+      unauthorizedHandler?.();
     }
     return Promise.reject(error);
   }

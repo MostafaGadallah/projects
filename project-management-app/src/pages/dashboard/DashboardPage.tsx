@@ -78,7 +78,7 @@ export const DashboardPage: React.FC = () => {
         </div>
       }
     >
-      {/* Milestone 1 Architecture Banner */}
+      {/* What the account is working on right now */}
       <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-blue-600/10 via-indigo-600/10 to-purple-600/10 border border-blue-200 dark:border-blue-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
@@ -86,16 +86,19 @@ export const DashboardPage: React.FC = () => {
           </div>
           <div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Workspace Core Active
+              {totalProjects} projects active, {dueSoonTasks} tasks due this week
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Interactive Kanban matrix, live task card reordering, and project directory enabled.
+              Pick up where you left off, or open the project directory to see everything.
             </p>
           </div>
         </div>
-        <Badge variant="primary" size="md" className="shrink-0">
-          All Milestones Verified
-        </Badge>
+        <Link
+          to={ROUTES.PROJECTS}
+          className="shrink-0 inline-flex items-center gap-1.5 h-11 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold"
+        >
+          Open board <ArrowUpRight className="w-4 h-4" />
+        </Link>
       </div>
 
       {/* KPI Cards Grid */}
@@ -205,7 +208,7 @@ export const DashboardPage: React.FC = () => {
                 >
                   <div className="flex flex-col gap-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      <span className="px-1.5 py-0.5 text-xs font-mono font-bold rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                         {project.key}
                       </span>
                       <Link
@@ -223,7 +226,7 @@ export const DashboardPage: React.FC = () => {
                   <div className="flex items-center gap-6 shrink-0">
                     {/* Progress Bar */}
                     <div className="w-32 flex flex-col gap-1">
-                      <div className="flex justify-between text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                      <div className="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-400">
                         <span>Progress</span>
                         <span>{project.progressPercentage}%</span>
                       </div>
@@ -268,7 +271,7 @@ export const DashboardPage: React.FC = () => {
                       </h5>
                       {getPriorityBadge(task.priority)}
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1">
                       <span className="flex items-center gap-1 font-medium">
                         <Clock className="w-3.5 h-3.5 text-slate-400" />
                         {formatDate(task.dueDate || '')}

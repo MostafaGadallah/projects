@@ -51,7 +51,7 @@ export const LoginPage: React.FC = () => {
         </div>
 
         {errorMsg && (
-          <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 'var(--radius-md)', padding: '0.875rem', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.625rem', color: 'var(--color-danger)', fontSize: '0.875rem' }}>
+          <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 'var(--radius-md)', padding: '0.875rem', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.625rem', color: '#FCA5A5', fontSize: '0.875rem' }}>
             <AlertCircle style={{ width: '1.25rem', height: '1.25rem', flexShrink: 0 }} />
             <span>{errorMsg}</span>
           </div>
@@ -96,7 +96,7 @@ export const LoginPage: React.FC = () => {
 
         <div style={{ borderTop: '1px solid var(--color-border)', marginTop: '1.75rem', paddingTop: '1.25rem', textAlign: 'center', fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>
           Don't have an account?{' '}
-          <Link to="/register" style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
+          <Link to="/register" style={{ color: 'var(--color-link)', fontWeight: 600 }}>
             Create an account
           </Link>
         </div>

@@ -74,7 +74,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
           {task.labelIds.map((label) => (
             <span
               key={label}
-              className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+              className="px-1.5 py-0.5 text-xs font-medium rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
             >
               {label}
             </span>
@@ -90,7 +90,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
                 onDeleteTask(task.id);
               }}
               aria-label="Delete task"
-              className="p-1 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-md transition-colors"
+              className="w-11 h-11 -m-3 flex items-center justify-center text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-md transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -99,7 +99,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             {...attributes}
             {...listeners}
             onClick={(e) => e.stopPropagation()}
-            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-grab active:cursor-grabbing rounded-md"
+            className="w-11 h-11 -m-3 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-grab active:cursor-grabbing rounded-md"
             aria-label="Drag task"
           >
             <GripVertical className="w-3.5 h-3.5" />
@@ -120,7 +120,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
       )}
 
       {/* Bottom Footer Details */}
-      <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400">
+      <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400">
         {daysInfo ? (
           <span
             className={`flex items-center gap-1 font-medium ${

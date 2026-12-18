@@ -8,6 +8,7 @@ import { calculateCategoryTotals, CategorySummary } from '../../utils/calculatio
 import { formatCurrency } from '../../utils/currency';
 import { TabScreenProps } from '../../navigation/types';
 import { Ionicons } from '@expo/vector-icons';
+import { EmptyState } from '../../components/common/EmptyState';
 
 export const CategoriesScreen: React.FC<TabScreenProps<'Categories'>> = ({ navigation }) => {
   const { transactions } = useExpenses();
@@ -54,7 +55,7 @@ export const CategoriesScreen: React.FC<TabScreenProps<'Categories'>> = ({ navig
           <AppText variant="caption">
             {item.count} {item.count === 1 ? 'transaction' : 'transactions'}
           </AppText>
-          <AppText variant="caption" bold color={theme.colors.primary}>
+          <AppText variant="caption" bold color={theme.colors.primaryText}>
             {item.percentage}% of total
           </AppText>
         </View>
@@ -85,13 +86,23 @@ export const CategoriesScreen: React.FC<TabScreenProps<'Categories'>> = ({ navig
         </AppText>
       </View>
 
-      <FlatList
-        data={categorySummaries}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.categoryId}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-      />
+      {categorySummaries.length === 0 ? (
+        <EmptyState
+          title="No spending to break down yet"
+          description="Add your first expense and its share of the total will show up here."
+          icon="pie-chart-outline"
+          actionLabel="Add Expense"
+          onAction={() => navigation.navigate('AddTransaction')}
+        />
+      ) : (
+        <FlatList
+          data={categorySummaries}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.categoryId}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </ScreenContainer>
   );
 };

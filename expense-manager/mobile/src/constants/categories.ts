@@ -5,14 +5,14 @@ export const DEFAULT_CATEGORIES: Category[] = [
     id: 'food',
     name: 'Food & Dining',
     icon: 'restaurant-outline',
-    color: '#FF6B6B',
+    color: '#E03131',
     description: 'Groceries, restaurants, fast food, coffee',
   },
   {
     id: 'transport',
     name: 'Transport',
     icon: 'car-outline',
-    color: '#4D96FF',
+    color: '#2F6FE0',
     description: 'Fuel, public transit, rideshare, parking',
   },
   {
@@ -26,35 +26,35 @@ export const DEFAULT_CATEGORIES: Category[] = [
     id: 'bills',
     name: 'Bills & Utilities',
     icon: 'receipt-outline',
-    color: '#FF9F43',
+    color: '#B25900',
     description: 'Electricity, water, internet, phone subscriptions',
   },
   {
     id: 'education',
     name: 'Education',
     icon: 'book-outline',
-    color: '#2EC4B6',
+    color: '#0B7A70',
     description: 'Courses, books, tuition, certifications',
   },
   {
     id: 'health',
     name: 'Health & Fitness',
     icon: 'fitness-outline',
-    color: '#EE5253',
+    color: '#D93A3B',
     description: 'Medical, pharmacy, gym, wellness',
   },
   {
     id: 'entertainment',
     name: 'Entertainment',
     icon: 'film-outline',
-    color: '#10AC84',
+    color: '#087A5E',
     description: 'Movies, games, streaming, events',
   },
   {
     id: 'other',
     name: 'Other',
     icon: 'ellipsis-horizontal-circle-outline',
-    color: '#8395A7',
+    color: '#5F6F80',
     description: 'Miscellaneous expenses',
   },
 ];
@@ -73,7 +73,7 @@ export const getCategoryById = (id: string): Category => {
       id: 'other',
       name: 'Other',
       icon: 'ellipsis-horizontal-circle-outline',
-      color: '#8395A7',
+      color: '#5F6F80',
     }
   );
 };

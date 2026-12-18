@@ -74,7 +74,7 @@ export const AppInput: React.FC<AppInputProps> = ({
           <Ionicons
             name={leftIcon}
             size={20}
-            color={error ? theme.colors.error : isFocused ? theme.colors.primary : theme.colors.textMuted}
+            color={error ? theme.colors.error : isFocused ? theme.colors.primaryText : theme.colors.textMuted}
             style={styles.leftIcon}
           />
         )}
@@ -135,12 +135,17 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    minHeight: 44,
     paddingVertical: 10,
   },
   leftIcon: {
     marginRight: 8,
   },
   rightIcon: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginLeft: 8,
     padding: 4,
   },

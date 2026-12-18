@@ -206,7 +206,7 @@ export const ConversationsListScreen: React.FC<ConversationsListScreenProps> = (
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={handleRefresh}
-            tintColor="#6366F1"
+            tintColor="#4F46E5"
           />
         }
         ListEmptyComponent={
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#94A3B8',
     marginLeft: 8,
   },
   messageText: {
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#6366F1',
+    backgroundColor: '#4F46E5',
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 5,
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
   },
   noUsersText: {
-    color: '#64748B',
+    color: '#94A3B8',
     textAlign: 'center',
     paddingVertical: 20,
   },

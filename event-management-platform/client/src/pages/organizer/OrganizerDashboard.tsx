@@ -41,7 +41,7 @@ export const OrganizerDashboard: React.FC = () => {
           <h1 className="text-2xl font-extrabold text-slate-900">Organizer Dashboard</h1>
           <p className="text-sm text-slate-600">Overview of your events, registrations, and check-in metrics</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link to="/organizer/scanner" className="btn btn-secondary">
             <QrCode size={18} /> Check-In Scanner
           </Link>
@@ -101,7 +101,7 @@ export const OrganizerDashboard: React.FC = () => {
           <p className="text-sm text-slate-500 py-4 text-center">No events created yet. Click "Create New Event" to get started.</p>
         ) : (
           <div className="table-container">
-            <table className="table">
+            <table className="table data-table--events">
               <thead>
                 <tr>
                   <th>Event Title</th>

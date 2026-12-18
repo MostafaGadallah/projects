@@ -33,5 +33,8 @@
     "web": "expo start --web",
     "test": "vitest run"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  }
 }

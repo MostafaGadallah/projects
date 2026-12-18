@@ -4,6 +4,9 @@ A full-stack, production-grade logistics and delivery tracking platform built wi
 
 ---
 
+`.env.test` is committed on purpose. It holds test-only values, a file database and a
+placeholder secret, and never a real one. On a host it becomes an ordinary secret.
+
 ## Architecture Overview
 
 ```text
@@ -72,7 +75,17 @@ npx prisma db push     # optional: npm run dev does this
 npm run dev
 ```
 
-The REST API will run on `http://localhost:5000`.
+The REST API will run on `http://localhost:5106`.
+
+Public signup creates customers and drivers only. The first administrator is
+created from the command line:
+
+```bash
+npm run create-admin -- admin@example.com password123 "Admin Name"
+```
+
+After that, an administrator can create further accounts (including other
+administrators) with `POST /api/admin/users`.
 
 ### 2. Mobile Setup
 

@@ -95,10 +95,10 @@ api-gateway-platform/
 
 ```bash
 npm run setup     # installs server + client, creates server/.env, applies the schema, seeds demo data
-npm run dev:all   # runs the API on :5000 and the portal on :3000 together
+npm run dev:all   # runs the API on :5103 and the portal on :3000 together
 ```
 
-Open `http://localhost:3000` and sign in with a seeded account:
+Open `http://localhost:3103` and sign in with a seeded account:
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ If you would rather run each piece yourself:
 2. Copy `server/.env.example` to `server/.env`
 3. `cd server && npx prisma generate && npx prisma db push && npm run seed`
 4. `cd server && npm run dev`, and in a second terminal `cd client && npm run dev`
-5. Open `http://localhost:3000` in your browser.
+5. Open `http://localhost:3103` in your browser.
 
 ---
 
@@ -185,7 +185,7 @@ cd client && npm run build
 ## Example Gateway Request via cURL
 
 ```bash
-curl -X GET http://localhost:5000/gateway/YOUR_PROJECT_ID/demo-api/products \
+curl -X GET http://localhost:5103/gateway/YOUR_PROJECT_ID/demo-api/products \
   -H "X-API-Key: sk_live_your_api_key_here"
 ```
 

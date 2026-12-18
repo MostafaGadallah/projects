@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#94A3B8',
     textAlign: 'center',
     marginTop: 8,
   },

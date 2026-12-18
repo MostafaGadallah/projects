@@ -122,7 +122,7 @@ export const QuizManager: React.FC<{ courseId: string }> = ({ courseId }) => {
                 borderRadius: 'var(--radius-md)',
                 border: '1px solid var(--border-color)',
                 display: 'flex',
-                justify: 'space-between',
+                justifyContent: 'space-between',
                 alignItems: 'center',
               }}
             >

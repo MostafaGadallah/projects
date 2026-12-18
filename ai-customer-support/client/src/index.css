@@ -17,7 +17,8 @@
   --bg-sidebar-active: #334155;
 
   --text-main: #0f172a;
-  --text-muted: #64748b;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
   --text-light: #94a3b8;
   --text-white: #ffffff;
   
@@ -171,7 +172,7 @@ a:hover {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-full);
-  background-color: #3b82f6;
+  background-color: #2563eb;
   color: white;
   display: flex;
   align-items: center;
@@ -263,6 +264,8 @@ a:hover {
   cursor: pointer;
   transition: all 0.15s ease;
   border: 1px solid transparent;
+  /* 44px touch floor: the primitives were 38px tall (29px for .btn-sm) */
+  min-height: 44px;
 }
 
 .btn-primary {
@@ -305,7 +308,11 @@ a:hover {
 .btn-sm {
   padding: 0.375rem 0.75rem;
   font-size: 0.8125rem;
+  min-height: 44px;
 }
+
+/* icon-only buttons and table actions keep a 44x44 target */
+.btn-icon { min-width: 44px; min-height: 44px; padding: 0.375rem; }
 
 /* Forms & Inputs */
 .form-group {
@@ -330,6 +337,7 @@ a:hover {
   background-color: var(--bg-surface);
   color: var(--text-main);
   transition: border-color 0.15s ease;
+  min-height: 44px;
 }
 
 .form-input:focus, .form-select:focus, .form-textarea:focus {
@@ -631,14 +639,59 @@ a:hover {
   to { transform: translateY(0); opacity: 1; }
 }
 
-@media (max-width: 768px) {
-  .app-container {
-    flex-direction: column;
-  }
-  .sidebar {
-    width: 100%;
-  }
+@media (max-width: 900px) {
   .page-content {
     padding: 1rem;
   }
+}
+
+/* ---- Responsive shell -------------------------------------------------
+   At 768px the sidebar only stacked, so on a phone the whole nav sat above
+   the content and the menu button was hidden inline, leaving no way back to
+   it. Under 900px the sidebar is off-canvas and the button brings it in. */
+.mobile-menu-btn { display: none; }
+
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 84%;
+    max-width: 300px;
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .main-content-wrapper { width: 100%; }
+  .mobile-menu-btn { display: inline-flex !important; align-items: center; }
+  .top-header { padding: 0 1rem; }
+  .page-title { font-size: 1.05rem; }
+}
+
+/* ---- Tables and filter rows on a phone --------------------------------
+   .table is width:100%, so inside an overflow-x container it shrank instead of
+   scrolling: ticket numbers broke mid-number and the filters collapsed to a
+   chevron each. */
+@media (max-width: 900px) {
+  .table { min-width: 620px; }
+  .form-select { min-width: 140px; }
+  .form-input { min-width: 160px; }
+}
+
+/* Anything that is still a bare button or select inside a table row or a
+   filter bar gets the same 44px target. */
+table button, .filters button, .tabs button, .pagination button { min-height: 44px; min-width: 44px; }
+select, input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="date"], input[type="number"] { min-height: 44px; }
+
+/* subject links inside tables are the primary way into a ticket; give them a
+   44px row target rather than a 17px text line */
+table a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 700px) {
+  /* the thread header puts its title next to a two-line explainer; on a phone
+     the two overlapped, so the row wraps instead */
+  .ticket-thread-header, div[style*="justify-content: space-between"] { flex-wrap: wrap !important; }
 }

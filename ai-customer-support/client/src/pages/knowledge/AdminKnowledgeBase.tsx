@@ -184,7 +184,7 @@ export const AdminKnowledgeBase: React.FC = () => {
       <div className="card" style={{ padding: "1rem" }}>
         <div style={{ display: "grid", gridTemplateColumns: "3fr 1fr auto", gap: "0.75rem" }}>
           <div style={{ position: "relative" }}>
-            <Search size={18} style={{ position: "absolute", left: "0.75rem", top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }} />
+            <Search size={18} style={{ position: "absolute", left: "0.75rem", top: "50%", transform: "translateY(-50%)", color: "#64748b" }} />
             <input
               type="text"
               className="form-input"
@@ -220,7 +220,7 @@ export const AdminKnowledgeBase: React.FC = () => {
             Loading articles...
           </div>
         ) : error ? (
-          <div style={{ color: "#ef4444", padding: "1rem" }}>{error}</div>
+          <div style={{ color: "#c53030", padding: "1rem" }}>{error}</div>
         ) : articles.length === 0 ? (
           <div className="empty-state">
             <BookOpen className="empty-state-icon" size={48} />

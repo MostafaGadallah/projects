@@ -30,7 +30,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
       case ROUTES.PROJECTS:
         return [{ label: 'Projects', path: ROUTES.PROJECTS }];
       case ROUTES.PROFILE:
-        return [{ label: 'Profile Settings', path: ROUTES.PROFILE }];
+        return [{ label: 'Profile', path: ROUTES.PROFILE }];
       default:
         return [{ label: 'Workspace', path: ROUTES.DASHBOARD }];
     }
@@ -47,7 +47,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
           size="sm"
           onClick={onOpenMobileSidebar}
           aria-label="Open navigation menu"
-          className="lg:hidden w-9 h-9 p-0 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="lg:hidden w-11 h-11 p-0 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           <Menu className="w-5 h-5" />
         </Button>
@@ -81,7 +81,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
             readOnly
             className="w-full h-9 pl-9 pr-12 text-xs rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 placeholder:text-slate-400 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/50"
           />
-          <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded shadow-xs">
+          <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-xs font-mono font-semibold text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded shadow-xs">
             ⌘K
           </kbd>
         </div>
@@ -100,7 +100,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
           variant="ghost"
           size="sm"
           aria-label="Notifications"
-          className="relative w-9 h-9 p-0 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg"
+          className="relative w-11 h-11 p-0 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 rounded-lg"
         >
           <Bell className="w-4 h-4" />
           <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-blue-600 ring-2 ring-white dark:ring-slate-900" />
@@ -110,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
         <ThemeToggle />
 
         {/* User Profile Quick Link */}
-        <Link to={ROUTES.PROFILE} className="ml-1 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-full">
+        <Link to={ROUTES.PROFILE} className="ml-1 w-11 h-11 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-full">
           <Avatar
             name={userName}
             src={user?.avatarUrl}

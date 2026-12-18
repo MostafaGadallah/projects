@@ -69,10 +69,15 @@ export const MyTicketsPage: React.FC = () => {
               <div key={t.id} className="card p-6 flex flex-col justify-between border-l-4 border-l-indigo-600">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="font-mono text-xs font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded">
-                      {t.ticketCode}
+                    <span
+                      className="font-mono text-xs font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded truncate"
+                      title={t.ticketCode}
+                    >
+                      ...{t.ticketCode.slice(-6)}
                     </span>
-                    <TicketStatusBadge status={t.status} />
+                    <span className="shrink-0">
+                      <TicketStatusBadge status={t.status} />
+                    </span>
                   </div>
 
                   <h3 className="text-lg font-bold text-slate-900 mb-2">{event?.title || 'Event'}</h3>

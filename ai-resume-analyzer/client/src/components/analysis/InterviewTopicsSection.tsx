@@ -66,7 +66,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   emptyText: {
     fontSize: '0.9rem',
-    color: '#94a3b8',
+    color: '#64748b',
     margin: 0,
   },
 };

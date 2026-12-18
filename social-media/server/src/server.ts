@@ -4,6 +4,7 @@ import { env } from './config/env';
 import { logger } from './config/logger';
 import { prisma } from './config/db';
 import { socketManager } from './sockets/socketManager';
+import { listenServerWithFallback } from './utils/listen';
 
 const app = createApp();
 const server = http.createServer(app);
@@ -13,8 +14,8 @@ socketManager.init(server);
 
 const startServer = async () => {
   try {
-    server.listen(env.PORT, () => {
-      logger.info(`🚀 Server running on port ${env.PORT} in ${env.NODE_ENV} mode`);
+    listenServerWithFallback(server, env.PORT, (port) => {
+      logger.info(`🚀 Server running on port ${port} in ${env.NODE_ENV} mode`);
     });
   } catch (error) {
     logger.error('Failed to start server:', error);

@@ -73,7 +73,7 @@ export const PublicKnowledgeBase: React.FC = () => {
         </p>
 
         <div style={{ maxWidth: "600px", margin: "0 auto", position: "relative" }}>
-          <Search size={20} style={{ position: "absolute", left: "1rem", top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }} />
+          <Search size={20} style={{ position: "absolute", left: "1rem", top: "50%", transform: "translateY(-50%)", color: "#64748b" }} />
           <input
             type="text"
             className="form-input"
@@ -119,7 +119,7 @@ export const PublicKnowledgeBase: React.FC = () => {
           Searching knowledge base...
         </div>
       ) : error ? (
-        <div className="card" style={{ color: "#ef4444" }}>{error}</div>
+        <div className="card" style={{ color: "#c53030" }}>{error}</div>
       ) : articles.length === 0 ? (
         <div className="empty-state card">
           <BookOpen className="empty-state-icon" size={48} />
@@ -145,7 +145,7 @@ export const PublicKnowledgeBase: React.FC = () => {
               </div>
 
               <div style={{ marginTop: "1.25rem", paddingTop: "1rem", borderTop: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+                <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
                   Updated {new Date(art.updatedAt).toLocaleDateString()}
                 </span>
                 <Link to={`/knowledge/article/${art.slug}`} className="btn btn-secondary btn-sm">

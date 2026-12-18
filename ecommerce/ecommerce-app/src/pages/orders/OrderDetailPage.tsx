@@ -7,6 +7,7 @@ import { formatCurrency, formatDate } from '../../utils/formatters';
 import { Badge } from '../../components/common/Badge';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { ErrorMessage } from '../../components/common/ErrorMessage';
+import { formatOrderNumber } from '../../utils/formatters';
 
 export const OrderDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -46,7 +47,7 @@ export const OrderDetailPage: React.FC = () => {
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border)', paddingBottom: '1.25rem', gap: '1rem' }}>
           <div>
             <span style={{ fontSize: '0.8125rem', color: 'var(--color-text-dim)', textTransform: 'uppercase' }}>Official Receipt</span>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-text)' }}>Order #{order.id}</h2>
+            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-text)' }}>Order {formatOrderNumber(order.id)}</h2>
             <div style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.375rem', marginTop: '0.25rem' }}>
               <Calendar style={{ width: '0.875rem', height: '0.875rem' }} /> {formatDate(order.createdAt)}
             </div>
@@ -59,7 +60,7 @@ export const OrderDetailPage: React.FC = () => {
 
         {/* Shipping Address */}
         <div style={{ backgroundColor: 'var(--color-bg)', padding: '1.25rem', borderRadius: 'var(--radius-md)', display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-          <MapPin style={{ width: '1.25rem', height: '1.25rem', color: 'var(--color-primary)', marginTop: '0.125rem' }} />
+          <MapPin style={{ width: '1.25rem', height: '1.25rem', color: 'var(--color-link)', marginTop: '0.125rem' }} />
           <div>
             <h5 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--color-text)', marginBottom: '0.25rem' }}>Shipping Address</h5>
             <p style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', lineHeight: 1.5 }}>{order.shippingAddress}</p>
@@ -98,7 +99,7 @@ export const OrderDetailPage: React.FC = () => {
             <span>Shipping:</span>
             <span style={{ color: 'var(--color-success)' }}>FREE</span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--color-border)', paddingTop: '0.75rem', fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-primary)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--color-border)', paddingTop: '0.75rem', fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-link)' }}>
             <span>Total Paid:</span>
             <span>{formatCurrency(order.totalAmount)}</span>
           </div>

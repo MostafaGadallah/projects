@@ -69,7 +69,7 @@ export const SettingsScreen: React.FC<TabScreenProps<'Settings'>> = () => {
                 <Ionicons
                   name={mode === 'dark' ? 'moon' : 'sunny'}
                   size={20}
-                  color={theme.colors.primary}
+                  color={theme.colors.primaryText}
                 />
               </View>
               <View>
@@ -83,6 +83,7 @@ export const SettingsScreen: React.FC<TabScreenProps<'Settings'>> = () => {
             </View>
 
             <Switch
+              style={styles.switch}
               value={mode === 'dark'}
               onValueChange={toggleTheme}
               trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
@@ -135,7 +136,7 @@ export const SettingsScreen: React.FC<TabScreenProps<'Settings'>> = () => {
                   <AppText
                     variant="bodySecondary"
                     bold={isSelected}
-                    color={isSelected ? theme.colors.primary : theme.colors.text}
+                    color={isSelected ? theme.colors.primaryText : theme.colors.text}
                   >
                     {c.label}
                   </AppText>
@@ -164,7 +165,7 @@ export const SettingsScreen: React.FC<TabScreenProps<'Settings'>> = () => {
           <View style={styles.settingRow}>
             <View style={styles.settingLeft}>
               <View style={[styles.iconBox, { backgroundColor: theme.colors.primaryLight }]}>
-                <Ionicons name="server-outline" size={20} color={theme.colors.primary} />
+                <Ionicons name="server-outline" size={20} color={theme.colors.primaryText} />
               </View>
               <View>
                 <AppText variant="subtitle" style={styles.settingLabel}>
@@ -222,7 +223,7 @@ export const SettingsScreen: React.FC<TabScreenProps<'Settings'>> = () => {
           <View style={styles.settingRow}>
             <View style={styles.settingLeft}>
               <View style={[styles.iconBox, { backgroundColor: theme.colors.primaryLight }]}>
-                <Ionicons name="information-circle-outline" size={20} color={theme.colors.primary} />
+                <Ionicons name="information-circle-outline" size={20} color={theme.colors.primaryText} />
               </View>
               <View>
                 <AppText variant="subtitle" style={styles.settingLabel}>
@@ -275,6 +276,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 44,
+    paddingVertical: 8,
   },
   settingLeft: {
     flexDirection: 'row',
@@ -302,7 +305,13 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     marginHorizontal: -4,
   },
+  switch: {
+    width: 44,
+    height: 24,
+  },
   currencyChip: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1.5,

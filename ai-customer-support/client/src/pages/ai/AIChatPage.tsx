@@ -172,7 +172,7 @@ export const AIChatPage: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <Bot size={14} color="#0284c7" /> <strong style={{ color: "#0284c7" }}>AI Assistant</strong>
+                      <Bot size={14} color="#0369a1" /> <strong style={{ color: "#0369a1" }}>AI Assistant</strong>
                     </>
                   )}
                   <span>• {msg.timestamp}</span>

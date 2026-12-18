@@ -115,7 +115,7 @@ export const TicketDetails: React.FC = () => {
         <Link to="/customer/tickets" className="btn btn-secondary btn-sm" style={{ marginBottom: "1rem" }}>
           <ArrowLeft size={16} /> Back to Tickets
         </Link>
-        <div className="card" style={{ color: "#ef4444", padding: "1.5rem" }}>
+        <div className="card" style={{ color: "#c53030", padding: "1.5rem" }}>
           {error || "Ticket not found or access denied."}
         </div>
       </div>
@@ -246,8 +246,8 @@ export const TicketDetails: React.FC = () => {
                 >
                   {isAI ? (
                     <>
-                      <Bot size={14} color="#0284c7" />
-                      <strong style={{ color: "#0284c7" }}>AI Assistant</strong>
+                      <Bot size={14} color="#0369a1" />
+                      <strong style={{ color: "#0369a1" }}>AI Assistant</strong>
                     </>
                   ) : (
                     <>

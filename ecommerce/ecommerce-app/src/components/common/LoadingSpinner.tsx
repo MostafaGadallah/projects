@@ -12,7 +12,7 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
 }) => {
   const content = (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', gap: '0.75rem' }}>
-      <Loader2 style={{ animation: 'spin 1s linear infinite', width: '2.5rem', height: '2.5rem', color: 'var(--color-primary)' }} />
+      <Loader2 style={{ animation: 'spin 1s linear infinite', width: '2.5rem', height: '2.5rem', color: 'var(--color-link)' }} />
       <p style={{ color: 'var(--color-text-muted)', fontSize: '0.875rem', fontWeight: 500 }}>{message}</p>
       <style>{`
         @keyframes spin {

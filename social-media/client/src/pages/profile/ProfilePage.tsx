@@ -167,11 +167,11 @@ export const ProfilePage: React.FC = () => {
               <div className="flex items-center gap-6 pt-4 border-t border-zinc-800/60 text-xs">
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-zinc-100">{profileUser.postsCount || 0}</span>
-                  <span className="text-zinc-400">Posts</span>
+                  <span className="text-zinc-400">{(profileUser.postsCount || 0) === 1 ? 'Post' : 'Posts'}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-zinc-100">{followersCount}</span>
-                  <span className="text-zinc-400">Followers</span>
+                  <span className="text-zinc-400">{followersCount === 1 ? 'Follower' : 'Followers'}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-zinc-100">{profileUser.followingCount || 0}</span>

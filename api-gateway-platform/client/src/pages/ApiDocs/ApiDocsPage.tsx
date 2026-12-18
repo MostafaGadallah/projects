@@ -26,7 +26,7 @@ export const ApiDocsPage: React.FC = () => {
           Every request through the gateway must include your project API key in the custom <code>X-API-Key</code> request header. API keys format is <code>sk_live_&lt;32-hex-chars&gt;</code>.
         </p>
 
-        <CodeBlock code={`curl -X GET http://localhost:5000/gateway/PROJECT_ID/demo-api/products \\\n  -H "X-API-Key: sk_live_your_secret_key_here"`} />
+        <CodeBlock code={`curl -X GET http://localhost:5103/gateway/PROJECT_ID/demo-api/products \\\n  -H "X-API-Key: sk_live_your_secret_key_here"`} />
       </div>
 
       {/* Gateway Endpoint Routing */}
