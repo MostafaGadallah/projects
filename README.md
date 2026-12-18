@@ -20,7 +20,7 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`learning-management-system`](learning-management-system) | Courses, lessons, enrolment and progress tracking | Express, Prisma, SQLite, React | yes | 2 (33 tests) |
 | [`job-application-tracker`](job-application-tracker) | Job applications, stages and reminders | Express, Prisma, SQLite, React | yes | 1 (17 tests) |
 | [`realtime-chat`](realtime-chat) | Chat with rooms, presence and message history over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 2 (19 tests) |
-| [`campus-companion`](campus-companion) | Campus services API with an Expo mobile client | Express, Prisma, Expo | yes | 1 (16 tests) |
+| [`campus-companion`](campus-companion) | Campus services API with an Expo mobile client | Express, Prisma, SQLite, Expo | yes | 2 (54 tests) |
 | [`url-shortener-api`](url-shortener-api) | URL shortener API: slug generation, redirects, click counts | Express, Prisma, SQLite | yes | 2 (22 tests) |
 | [`project-management-app`](project-management-app) | Kanban-style project board (frontend only) | React, Vite, Tailwind | yes | 3 (21 tests) |
 | [`expense-manager`](expense-manager) | Expense tracking mobile app (frontend only) | React Native, Expo | yes | 3 (26 tests) |
@@ -45,11 +45,6 @@ can override in an optional `.env`; in development a missing `DATABASE_URL`
 falls back to that SQLite file and a missing JWT secret to a dev-only value,
 while `NODE_ENV=production` refuses to start without real ones. Where a project
 ships a seed script, run it once with `npx prisma db seed`.
-
-The one exception is `campus-companion`: its server is on the Prisma ORM 8
-early-access packages and needs a PostgreSQL 15+ database you host yourself, so
-it uses `npx prisma db init --db "$DATABASE_URL"` and `npx prisma db sign`
-instead of `db push`. Its README has the details.
 
 Web clients run separately:
 

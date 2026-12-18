@@ -47,12 +47,6 @@ a volume the SQLite file is lost on every deploy, which is why the volume and th
 | social-media | `server` | 5113 |
 | url-shortener-api | repository root of that folder | 5114 |
 
-**campus-companion is the exception.** It runs on the Prisma ORM 8 early-access
-packages against PostgreSQL, so it needs a Postgres service rather than a volume.
-On Railway: add a Postgres plugin, set `DATABASE_URL` from it, and run
-`npx prisma db init --db "$DATABASE_URL"` once. Its `docker-compose.yml` already
-wires a `db` service so the same setup works locally.
-
 ## Front-ends on Vercel
 
 | Project | Client folder | Framework preset | Env |

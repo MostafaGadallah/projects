@@ -1,119 +1,60 @@
 import { prisma } from '../config/prisma';
 import { CreateNoteInput, UpdateNoteInput } from '../validation/note.validation';
-import { CustomError } from '../middleware/errorHandler';
+import { httpError } from '../utils/errors';
+import { requireCourseMember } from './access';
 
-const mockNoteStore = new Map<string, any>();
+const courseSummary = { select: { id: true, code: true, title: true } };
 
 export async function getUserNotes(userId: string, courseId?: string) {
-  try {
-    const notes = await prisma.note.findMany({
-      where: {
-        userId,
-        ...(courseId ? { courseId } : {}),
-      },
-      include: {
-        course: {
-          select: { id: true, code: true, title: true },
-        },
-      },
-      orderBy: { updatedAt: 'desc' },
-    });
-    if (notes && notes.length > 0) return notes;
-  } catch (error) {
-    // Fallback
-  }
-
-  const list = Array.from(mockNoteStore.values()).filter((n) => n.userId === userId);
-  if (courseId) {
-    return list.filter((n) => n.courseId === courseId);
-  }
-  return list;
+  return prisma.note.findMany({
+    where: { userId, ...(courseId ? { courseId } : {}) },
+    include: { course: courseSummary },
+    orderBy: { updatedAt: 'desc' },
+  });
 }
 
 export async function getNoteById(userId: string, noteId: string) {
-  try {
-    const note = await prisma.note.findFirst({
-      where: { id: noteId, userId },
-      include: {
-        course: {
-          select: { id: true, code: true, title: true },
-        },
-      },
-    });
-    if (note) return note;
-  } catch (error) {
-    // Fallback
-  }
+  const note = await prisma.note.findFirst({
+    where: { id: noteId, userId },
+    include: { course: courseSummary },
+  });
 
-  const mock = mockNoteStore.get(noteId);
-  if (!mock || mock.userId !== userId) {
-    const err: CustomError = new Error('Note not found');
-    err.statusCode = 404;
-    throw err;
-  }
-  return mock;
+  if (!note) throw httpError(404, 'Note not found');
+  return note;
 }
 
 export async function createNote(userId: string, input: CreateNoteInput) {
-  try {
-    const note = await prisma.note.create({
-      data: {
-        userId,
-        courseId: input.courseId || null,
-        title: input.title,
-        content: input.content,
-      },
-      include: {
-        course: {
-          select: { id: true, code: true, title: true },
-        },
-      },
-    });
-    return note;
-  } catch (dbError) {
-    const newNote = {
-      id: `note_${Date.now()}`,
+  // A note can be filed against a course only if you are in that course.
+  if (input.courseId) await requireCourseMember(userId, input.courseId);
+
+  return prisma.note.create({
+    data: {
       userId,
       courseId: input.courseId || null,
       title: input.title,
       content: input.content,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    mockNoteStore.set(newNote.id, newNote);
-    return newNote;
-  }
+    },
+    include: { course: courseSummary },
+  });
 }
 
 export async function updateNote(userId: string, noteId: string, input: UpdateNoteInput) {
-  try {
-    const note = await prisma.note.update({
-      where: { id: noteId, userId },
-      data: {
-        ...(input.title ? { title: input.title } : {}),
-        ...(input.content ? { content: input.content } : {}),
-        ...(input.courseId !== undefined ? { courseId: input.courseId } : {}),
-      },
-    });
-    return note;
-  } catch (error) {
-    const existing = mockNoteStore.get(noteId);
-    if (!existing || existing.userId !== userId) {
-      const err: CustomError = new Error('Note not found');
-      err.statusCode = 404;
-      throw err;
-    }
-    const updated = { ...existing, ...input, updatedAt: new Date().toISOString() };
-    mockNoteStore.set(noteId, updated);
-    return updated;
-  }
+  await getNoteById(userId, noteId);
+  if (input.courseId) await requireCourseMember(userId, input.courseId);
+
+  return prisma.note.update({
+    where: { id: noteId },
+    data: {
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(input.content !== undefined ? { content: input.content } : {}),
+      ...(input.courseId !== undefined ? { courseId: input.courseId } : {}),
+    },
+    include: { course: courseSummary },
+  });
 }
 
 export async function deleteNote(userId: string, noteId: string) {
-  try {
-    await prisma.note.delete({ where: { id: noteId, userId } });
-  } catch (error) {
-    mockNoteStore.delete(noteId);
-  }
+  await getNoteById(userId, noteId);
+  await prisma.note.delete({ where: { id: noteId } });
   return { success: true, message: 'Note deleted successfully' };
 }

@@ -47,9 +47,10 @@ export async function createAssignment(req: AuthenticatedRequest, res: Response,
 
 export async function updateAssignment(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
+    const userId = req.user!.id;
     const { id } = req.params;
     const validatedData = updateAssignmentValidationSchema.parse(req.body);
-    const assignment = await assignmentService.updateAssignment(id as string, validatedData);
+    const assignment = await assignmentService.updateAssignment(userId, id as string, validatedData);
     res.status(200).json({
       success: true,
       data: { assignment },
@@ -61,8 +62,9 @@ export async function updateAssignment(req: AuthenticatedRequest, res: Response,
 
 export async function deleteAssignment(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
+    const userId = req.user!.id;
     const { id } = req.params;
-    const result = await assignmentService.deleteAssignment(id as string);
+    const result = await assignmentService.deleteAssignment(userId, id as string);
     res.status(200).json({
       success: true,
       data: result,

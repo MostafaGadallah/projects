@@ -48,9 +48,10 @@ export async function createScheduleEvent(req: AuthenticatedRequest, res: Respon
 
 export async function updateScheduleEvent(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
+    const userId = req.user!.id;
     const { id } = req.params;
     const validatedData = updateScheduleEventValidationSchema.parse(req.body);
-    const event = await scheduleService.updateScheduleEvent(id as string, validatedData);
+    const event = await scheduleService.updateScheduleEvent(userId, id as string, validatedData);
     res.status(200).json({
       success: true,
       data: { event },
@@ -62,8 +63,9 @@ export async function updateScheduleEvent(req: AuthenticatedRequest, res: Respon
 
 export async function deleteScheduleEvent(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
+    const userId = req.user!.id;
     const { id } = req.params;
-    const result = await scheduleService.deleteScheduleEvent(id as string);
+    const result = await scheduleService.deleteScheduleEvent(userId, id as string);
     res.status(200).json({
       success: true,
       data: result,

@@ -1,5 +1,6 @@
 import app from './app';
 import { config } from './config/env';
+import { prisma } from './config/prisma';
 import { listenWithFallback } from './utils/listen';
 
 const server = listenWithFallback(app, config.port, (port) => {
@@ -11,7 +12,16 @@ const server = listenWithFallback(app, config.port, (port) => {
   console.log(`=================================`);
 });
 
-// Handle uncaught exceptions and rejections
+async function shutdown(signal: string): Promise<void> {
+  console.log(`\n${signal} received, closing the database and the server`);
+  server.close();
+  await prisma.$disconnect();
+  process.exit(0);
+}
+
+process.on('SIGINT', () => void shutdown('SIGINT'));
+process.on('SIGTERM', () => void shutdown('SIGTERM'));
+
 process.on('unhandledRejection', (reason: Error) => {
   console.error('Unhandled Rejection:', reason);
 });

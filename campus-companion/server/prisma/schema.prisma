@@ -1,3 +1,12 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
 model User {
   id           String   @id @default(uuid())
   email        String   @unique
@@ -8,12 +17,13 @@ model User {
   yearOfStudy  Int?
   avatarUrl    String?
   createdAt    DateTime @default(now())
-  updatedAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
 
-  enrollments   Enrollment[]
-  assignments   Assignment[]
-  notes         Note[]
-  notifications Notification[]
+  enrollments    Enrollment[]
+  assignments    Assignment[]
+  notes          Note[]
+  notifications  Notification[]
+  scheduleEvents ScheduleEvent[]
 
   @@map("users")
 }
@@ -28,7 +38,7 @@ model Course {
   color       String?  @default("#208AEF")
   credits     Int?     @default(3)
   createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
 
   enrollments    Enrollment[]
   assignments    Assignment[]
@@ -63,9 +73,9 @@ model Assignment {
   description String?
   dueDate     DateTime
   isCompleted Boolean  @default(false)
-  priority    String   @default("medium") // low, medium, high
+  priority    String   @default("medium")
   createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
 
   course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
   user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -84,7 +94,7 @@ model Exam {
   location        String?
   durationMinutes Int?     @default(60)
   createdAt       DateTime @default(now())
-  updatedAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
 
   course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
@@ -94,17 +104,20 @@ model Exam {
 
 model ScheduleEvent {
   id        String   @id @default(uuid())
+  userId    String?
   courseId  String?
   title     String
-  dayOfWeek Int      // 0 = Sunday, 1 = Monday, etc.
-  startTime String   // HH:mm
-  endTime   String   // HH:mm
+  dayOfWeek Int
+  startTime String
+  endTime   String
   location  String?
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
   course Course? @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@index([courseId])
   @@map("schedule_events")
 }
@@ -116,7 +129,7 @@ model Note {
   title     String
   content   String
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   course Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
@@ -131,7 +144,7 @@ model Notification {
   userId    String
   title     String
   body      String
-  type      String   @default("general") // assignment, exam, schedule, general
+  type      String   @default("general")
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
 
