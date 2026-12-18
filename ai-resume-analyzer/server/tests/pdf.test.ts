@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { pdfService } from '../src/services/pdf.service';
 import { ApiError } from '../src/utils/apiError';
 
@@ -62,5 +62,24 @@ describe('pdf extraction', () => {
 
   it('reports a controlled error for a file that is not a PDF', async () => {
     await expect(pdfService.extractText(Buffer.from('not a pdf at all'))).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('never writes the resume text to the log, only its size', async () => {
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => {
+      logged.push(args.map((arg) => String(arg)).join(' '));
+    });
+
+    try {
+      await pdfService.extractText(Buffer.from(textPdf));
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(logged.length).toBeGreaterThan(0);
+    const joined = logged.join('\n');
+    expect(joined).not.toContain('Mostafa Mahmoud Gadallah');
+    expect(joined).not.toContain('Backend Engineer');
+    expect(joined).toMatch(/length/i);
   });
 });

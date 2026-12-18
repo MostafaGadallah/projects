@@ -20,13 +20,25 @@ export class GeminiAIService implements AIService {
       );
     }
 
-    const prompt = buildAnalysisPrompt(resumeText, jobDescription);
-    const model = env.AI_MODEL || 'gemini-2.5-flash';
+    // A 5 MB PDF can carry far more text than a model should be asked to read
+    // in one call, so the resume is cut to the configured cap first.
+    const maxChars = env.AI_MAX_RESUME_CHARS;
+    const resumeForModel = resumeText.length > maxChars ? resumeText.slice(0, maxChars) : resumeText;
+    if (resumeForModel.length < resumeText.length) {
+      console.warn(
+        `[AI Service] resume text cut from ${resumeText.length} to ${resumeForModel.length} characters for the model`
+      );
+    }
+
+    const prompt = buildAnalysisPrompt(resumeForModel, jobDescription);
+    const model = env.AI_MODEL || 'gemini-3.6-flash';
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.AI_API_KEY}`;
 
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
+        // A provider that never answers must not hold the request open forever.
+        signal: AbortSignal.timeout(env.AI_TIMEOUT_MS),
         headers: {
           'Content-Type': 'application/json',
         },
@@ -45,7 +57,7 @@ export class GeminiAIService implements AIService {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error(`[AI Provider API Error ${response.status}]:`, errorText);
+        console.error(`[AI Provider API Error ${response.status}]:`, errorText.slice(0, 300));
         if (response.status === 429) {
           throw new ApiError(
             429,
@@ -96,7 +108,17 @@ export class GeminiAIService implements AIService {
       }
     } catch (err: unknown) {
       if (err instanceof ApiError) throw err;
-      console.error('[AI Service Request Exception]:', err);
+
+      const name = (err as { name?: string } | null)?.name;
+      if (name === 'TimeoutError' || name === 'AbortError') {
+        throw new ApiError(
+          504,
+          'AI_TIMEOUT',
+          'The AI service did not answer in time. Please try again.'
+        );
+      }
+
+      console.error('[AI Service Request Exception]:', err instanceof Error ? err.message : err);
       throw new ApiError(
         502,
         'AI_SERVICE_FAILURE',

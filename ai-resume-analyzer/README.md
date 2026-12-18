@@ -102,8 +102,13 @@ PORT=5102
 NODE_ENV=development
 CLIENT_URL=http://localhost:3102
 
-AI_API_KEY=your_google_gemini_api_key_here
-AI_MODEL=gemini-2.5-flash
+AI_API_KEY=
+AI_MODEL=gemini-3.6-flash
+AI_TIMEOUT_MS=30000
+AI_MAX_RESUME_CHARS=40000
+RATE_LIMIT_WINDOW_MS=900000
+RATE_LIMIT_MAX=10
+TRUST_PROXY=0
 ```
 
 `AI_API_KEY` is optional. Leave it empty and the API still analyzes a resume: it
@@ -221,7 +226,7 @@ Open `http://localhost:3102` in your browser to start analyzing resumes!
 }
 ```
 
-- **Error Response (400 / 429 / 500)**:
+- **Error Response (400 / 429 / 502 / 504)**:
 ```json
 {
   "success": false,
@@ -238,7 +243,7 @@ Open `http://localhost:3102` in your browser to start analyzing resumes!
 
 ```bash
 cd server
-npm test        # vitest + supertest, 16 tests in 3 files
+npm test        # vitest + supertest, 29 tests in 5 files
 ```
 
 `tests/pdf.test.ts` exercises the PDF extraction directly: a text-based PDF
@@ -251,6 +256,15 @@ to end with the offline engine, and the shared 404 shape.
 both sides, a skill the job description asks for and the resume never mentions,
 a partial match, case-insensitive matching that does not credit `JavaScript`
 for `Java`, the quoted evidence line, and the same output on every run.
+`tests/rate-limit.test.ts` drives the limiter with a tiny window: the allowed
+calls, the 429 with its `Retry-After`, a fresh window afterwards, and a forged
+`X-Forwarded-For` that must not buy a new bucket.
+`tests/ai-provider.test.ts` stands in a fake `fetch` for the model client: a
+provider that never answers becomes a 504, an error status a 502 without the
+provider body, a reply that is not JSON and an empty reply are refused, a long
+resume is cut to `AI_MAX_RESUME_CHARS`, and no key at all is a configuration
+error. `tests/pdf.test.ts` also checks that the resume text never reaches the
+log.
 
 No database, Docker or hosted service is involved; the suite needs nothing but
 `npm install`.
@@ -263,16 +277,21 @@ what is missing and the line it found each skill on. It only compares names, so
 it makes no claim about seniority or quality, and it invents nothing.
 
 With `AI_API_KEY` set, `GeminiAIService` sends the resume and the job description
-to the configured model and validates the reply against the response schema.
+to the configured model and validates the reply against the response schema. The
+call has a deadline (`AI_TIMEOUT_MS`, 30 seconds by default, answering 504
+`AI_TIMEOUT` when it passes), and the resume is cut to `AI_MAX_RESUME_CHARS`
+characters first, because a 5 MB PDF can hold far more text than one model call
+should read. The offline engine reads the whole document, since comparing skill
+names costs nothing.
 The offline engine stays in the code as the baseline and as the path the tests
 use, so the project runs with one command and no account.
 
 ## 🔒 Security & Privacy Considerations
 
-1. **In-Memory Buffer Processing**: Uploaded PDF resumes are processed exclusively in memory buffers (`multer.memoryStorage()`). Resumes are never saved to disk or written to a database.
+1. **In-Memory Buffer Processing**: Uploaded PDF resumes are processed exclusively in memory buffers (`multer.memoryStorage()`). Resumes are never saved to disk or written to a database, and the logs carry the text length only, never the text.
 2. **Untrusted Input Handling**: Rigorous MIME type and extension validation preventing malicious file uploads.
 3. **No Credential Exposure**: AI API keys reside strictly on the backend server in environment variables.
-4. **Rate Limiting**: Rate-limiting middleware protects expensive AI processing endpoints against automated spam.
+4. **Rate Limiting**: Analysis requests are limited per caller (`RATE_LIMIT_MAX` per `RATE_LIMIT_WINDOW_MS`, 10 per 15 minutes by default) with `X-RateLimit-*` and `Retry-After` headers. The bucket is keyed on the address Express resolved, never on a header the client controls; behind a proxy, set `TRUST_PROXY` to the number of hops you trust.
 5. **Sanitized Errors**: Public error responses present clean domain error messages without revealing internal stack traces.
 
 ---

@@ -61,11 +61,9 @@ export class PdfService {
     // Normalize text
     const cleanedText = this.normalizeText(rawText || '');
 
+    // Only the length is logged. The resume itself is somebody's personal data
+    // and the README promises it is never written anywhere.
     console.log(`[PdfService] Extracted text length: ${cleanedText.length}`);
-    if (cleanedText.length > 0) {
-      const preview = cleanedText.slice(0, 100).replace(/\n/g, ' ');
-      console.log(`[PdfService] Text preview (first 100 chars): "${preview}..."`);
-    }
 
     // Validate that non-empty text exists
     if (cleanedText.length === 0 || !/[a-zA-Z0-9]/.test(cleanedText)) {
