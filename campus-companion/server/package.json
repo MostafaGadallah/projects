@@ -9,7 +9,7 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:setup": "prisma generate && prisma db push",
+    "db:setup": "prisma generate && tsx scripts/prepare-db.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

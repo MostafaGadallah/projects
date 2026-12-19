@@ -169,7 +169,7 @@ ecommerce/
 ```bash
 cd ecommerce-server
 npm install
-npx prisma db push     # optional: npm run dev does this
+npm run prisma:push    # optional: npm run dev does this
 npm run seed
 ```
 

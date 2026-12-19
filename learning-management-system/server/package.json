@@ -14,7 +14,7 @@
     "prisma:format": "prisma format",
     "test": "vitest run",
     "postinstall": "prisma generate",
-    "db:setup": "prisma generate && prisma db push"
+    "db:setup": "prisma generate && tsx scripts/prepare-db.ts"
   },
   "keywords": [],
   "author": "",
