@@ -7,6 +7,7 @@ import { prisma } from '../src/config/database';
 import { monitoringService } from '../src/services/monitoring.service';
 import { endpointRepository } from '../src/repositories/endpoint.repository';
 import { alertService, AlertService } from '../src/services/alert.service';
+import { MonitoringWorker } from '../src/workers/monitoring.worker';
 
 interface TestResult {
   name: string;
@@ -296,6 +297,109 @@ async function main() {
     await runTest('GET /api/endpoints/:id on deleted endpoint should return 404', async () => {
       const res = await request(server).get(`/api/endpoints/${testEndpointId}`);
       assert(res.status === 404, `Expected 404 Not Found, got ${res.status}`);
+    });
+    // Worker scheduling, driven with fakes so nothing leaves the process.
+    const fakeEndpoint = (over: Record<string, unknown> = {}) => ({
+      id: 'worker-endpoint-1',
+      userId: 'worker-user-1',
+      name: 'Worker target',
+      url: 'https://example.com/health',
+      method: 'GET',
+      interval: 300,
+      isActive: true,
+      lastCheckedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...over,
+    });
+
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 25));
+
+    await runTest('the worker checks a due endpoint once and skips it until its interval elapses', async () => {
+      let checks = 0;
+      const repository = { findAll: async () => [fakeEndpoint()] } as any;
+      const service = {
+        checkEndpoint: async () => {
+          checks += 1;
+          return { isSuccess: true, statusCode: 200, responseTime: 5 };
+        },
+      } as any;
+
+      const worker = new MonitoringWorker(repository, service);
+      await worker.tick();
+      await settle();
+      await worker.tick();
+      await settle();
+
+      assert(checks === 1, `Expected the endpoint to be checked once, got ${checks}`);
+    });
+
+    await runTest('the worker never polls a paused endpoint', async () => {
+      let checks = 0;
+      const repository = { findAll: async () => [fakeEndpoint({ isActive: false })] } as any;
+      const service = {
+        checkEndpoint: async () => {
+          checks += 1;
+          return { isSuccess: true, statusCode: 200, responseTime: 5 };
+        },
+      } as any;
+
+      const worker = new MonitoringWorker(repository, service);
+      await worker.tick();
+      await settle();
+
+      assert(checks === 0, `Expected no checks for a paused endpoint, got ${checks}`);
+    });
+
+    await runTest('a slow check is not started a second time while it is still running', async () => {
+      let checks = 0;
+      let release: () => void = () => {};
+      const repository = { findAll: async () => [fakeEndpoint({ interval: 1 })] } as any;
+      const service = {
+        checkEndpoint: async () => {
+          checks += 1;
+          await new Promise<void>((resolve) => {
+            release = resolve;
+          });
+          return { isSuccess: true, statusCode: 200, responseTime: 900 };
+        },
+      } as any;
+
+      const worker = new MonitoringWorker(repository, service);
+      await worker.tick();
+      await worker.tick();
+      await worker.tick();
+      await settle();
+
+      assert(checks === 1, `Expected one in-flight check, got ${checks}`);
+      release();
+      await settle();
+    });
+
+    await runTest('a failing endpoint does not stop the worker checking the others', async () => {
+      const checked: string[] = [];
+      const repository = {
+        findAll: async () => [
+          fakeEndpoint({ id: 'worker-a', name: 'breaks', url: 'https://example.com/a' }),
+          fakeEndpoint({ id: 'worker-b', name: 'answers', url: 'https://example.com/b' }),
+        ],
+      } as any;
+      const service = {
+        checkEndpoint: async (endpoint: { id: string }) => {
+          checked.push(endpoint.id);
+          if (endpoint.id === 'worker-a') {
+            throw new Error('network down');
+          }
+          return { isSuccess: true, statusCode: 200, responseTime: 7 };
+        },
+      } as any;
+
+      const worker = new MonitoringWorker(repository, service);
+      await worker.tick();
+      await settle();
+
+      assert(checked.length === 2, `Expected both endpoints to be attempted, got ${checked.length}`);
+      assert(checked.includes('worker-b'), 'Expected the healthy endpoint to be checked after the failure');
     });
   } finally {
     if (server.listening) {

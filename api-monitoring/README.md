@@ -144,7 +144,12 @@ state machine, including a restart: the previous state is read from the stored
 check, so a failure that was already known does not alert twice and a recovery
 after a restart is still reported. A failed check records the time the request
 took, not the backoff sleep between its retries, so a failure does not read as
-half a second of latency on the dashboard. It runs against its own `prisma/test.db` (configured in
+half a second of latency on the dashboard. Four more drive the worker itself
+with a fake repository and a fake check, so no request leaves the process: a due
+endpoint is checked once and then skipped until its interval elapses, a paused
+endpoint is never polled, a slow check is not started a second time while it is
+still in flight, and one failing endpoint does not stop the worker from checking
+the others. It runs against its own `prisma/test.db` (configured in
 `.env.test`), so your development database is never opened or cleared:
 
 ```bash
@@ -159,25 +164,33 @@ Expected output:
  RUNNING BACKEND AUTOMATED TEST SUITE
 ========================================
 
-  ✓ GET /api/health should return 200 OK
+  ✓ GET /api/health should return 200 OK with status UP
   ✓ POST /api/endpoints with invalid payload should return 400
   ✓ POST /api/endpoints with private IP / localhost should be blocked (SSRF)
   ✓ POST /api/endpoints should create a new endpoint
-  ✓ GET /api/endpoints should list endpoints
+  ✓ POST /api/endpoints for a URL already monitored should return 409
+  ✓ POST /api/endpoints with an unknown field should return 400
+  ✓ PATCH /api/endpoints/:id with an unknown field should return 400
+  ✓ PATCH /api/endpoints/:id onto a URL already monitored should return 409
+  ✓ GET /api/endpoints should list endpoints including created endpoint
   ✓ GET /api/endpoints/:id should return endpoint details
   ✓ Monitoring Service should execute check and persist check result
   ✓ GET /api/endpoints/:id/stats should return computed metrics
   ✓ GET /api/analytics/overview should return system metrics
   ✓ GET /api/alerts should return alert event pagination
   ✓ alert transitions persist a validated type and object metadata
-  ✓ a restarted process reports the recovery instead of repeating the failure
   ✓ a failed check does not count the retry backoff as latency
+  ✓ a restarted process reports the recovery instead of repeating the failure
   ✓ PATCH /api/endpoints/:id should update endpoint interval
   ✓ DELETE /api/endpoints/:id should remove endpoint
   ✓ GET /api/endpoints/:id on deleted endpoint should return 404
+  ✓ the worker checks a due endpoint once and skips it until its interval elapses
+  ✓ the worker never polls a paused endpoint
+  ✓ a slow check is not started a second time while it is still running
+  ✓ a failing endpoint does not stop the worker checking the others
 
 ========================================
- TEST SUMMARY: 20 PASSED, 0 FAILED
+ TEST SUMMARY: 24 PASSED, 0 FAILED
 ========================================
 ```
 
