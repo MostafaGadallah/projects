@@ -171,7 +171,7 @@ When testing on a physical mobile device, update `mobile/src/constants/api.ts` w
 
 ```bash
 cd server
-npm test        # vitest + supertest, 19 tests
+npm test        # vitest + supertest + socket.io-client, 28 tests
 ```
 
 The suite runs against `prisma/test.db`, recreated by a vitest global setup from
@@ -182,6 +182,15 @@ another user, a second request reusing it instead of duplicating it, the
 conversation appearing in both members' lists, sending and listing messages, an
 empty message rejected with 400, a third user kept out of the conversation on
 both read and write, and the shared 404 shape.
+
+Two files drive the realtime side with connected clients rather than mocks: a
+message posted over HTTP still reaches the room, and `tests/socket-access.test.ts`
+proves the handshake refuses a socket with no token or a forged one, that a user
+outside the conversation can neither join its room, post into it nor read its
+history, that a message one member sends arrives at the other and is stored with
+the sender taken from the token, and that an empty message never reaches the
+database. A client that emits the instant it connects is answered too: the
+socket handlers are registered before the connection handler awaits anything.
 
 `npm run build` compiles cleanly and `npx tsc --noEmit` in `mobile/` checks the
 client. `npx tsx server/src/verify-socket.ts` still exists as a manual check of
