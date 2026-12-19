@@ -5,7 +5,7 @@ placeholder secret, and never a real one. On a host it becomes an ordinary secre
 
 ## Description
 
-A modern, production-oriented real-time messaging application built with Node.js, Express, Socket.IO, PostgreSQL, Prisma, and React Native (Expo). Features layered server architecture, JWT socket handshake authentication, multi-device presence tracking, debounced typing indicators, read receipts, and real-time message broadcasting with database persistence.
+A modern, production-oriented real-time messaging application built with Node.js, Express, Socket.IO, SQLite, Prisma, and React Native (Expo). Features layered server architecture, JWT socket handshake authentication, multi-device presence tracking, debounced typing indicators, read receipts, and real-time message broadcasting with database persistence.
 
 ## Architecture & Realtime Design
 
@@ -20,16 +20,16 @@ Express REST API & Socket.IO Engine
             ↓
   Services & Repositories
             ↓
-    PostgreSQL (Prisma)
+    SQLite (Prisma)
 ```
 
 - **Shared HTTP Server**: Socket.IO is attached directly to the Express HTTP server instance in `server.ts`. REST API endpoints and Socket.IO events coexist on port `5000`.
 - **JWT Socket Authentication**: Connections authenticate during handshake via `handshake.auth.token` or `headers.authorization`. Sockets are attached with typed user data (`AuthenticatedSocket.user`), and sender identity is strictly derived from authenticated socket state.
 - **Multi-Device Presence**: `PresenceTracker` tracks active socket IDs per user (`Map<userId, Set<socketId>>`). `userOnline` is broadcast on first socket connection, and `userOffline` is broadcast only after the user's last socket disconnects.
 - **Room Authorization**: Conversation rooms use predictable names (`conversation:<conversationId>`). Room joining (`joinConversation`) requires verified membership via `conversationService.verifyMembership()`.
-- **Message Delivery & Persistence**: `sendMessage` socket events are validated via Zod, persisted to PostgreSQL via `messageService.createMessage()`, and broadcast instantly to the room as `receiveMessage`.
+- **Message Delivery & Persistence**: `sendMessage` socket events are validated via Zod, persisted to SQLite via `messageService.createMessage()`, and broadcast instantly to the room as `receiveMessage`.
 - **Typing Indicators**: Lightweight, non-persisted `typing` and `stopTyping` events broadcast to room members with client-side debouncing and auto-clear timeouts.
-- **Read Receipts**: `messageRead` socket event updates `readAt` timestamp in PostgreSQL and broadcasts read receipts to room members.
+- **Read Receipts**: `messageRead` socket event updates `readAt` timestamp in SQLite and broadcasts read receipts to room members.
 
 ---
 
@@ -54,7 +54,7 @@ Express REST API & Socket.IO Engine
 ### Backend
 - **Runtime**: Node.js & TypeScript
 - **Framework**: Express.js & Socket.IO (`v4.8`)
-- **Database**: PostgreSQL & Prisma ORM (`v6.4`)
+- **Database**: SQLite & Prisma ORM (`v6.4`); PostgreSQL is a two-line switch (below)
 - **Authentication**: JWT (`jsonwebtoken`) & `bcrypt`
 - **Validation**: Zod
 - **Security**: Helmet, CORS
@@ -127,11 +127,17 @@ realtime-chat/
 ```env
 PORT=5112
 NODE_ENV=development
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/realtime_chat?schema=public"
+DATABASE_URL="file:./dev.db"
 JWT_SECRET="super-secret-jwt-key-change-this-in-production-12345"
 JWT_EXPIRES_IN="7d"
 CORS_ORIGIN="*"
 ```
+
+The database is a local SQLite file (`server/prisma/dev.db`), created by
+`npm run prisma:push`, so no database server is needed. To move to PostgreSQL,
+set `provider = "postgresql"` in `server/prisma/schema.prisma` and point
+`DATABASE_URL` at your database: the schema uses no enum, JSON column or
+`mode: 'insensitive'` search, so nothing else changes.
 
 ---
 
