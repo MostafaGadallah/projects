@@ -71,7 +71,7 @@ src/
 
 ### Prerequisites
 
-- Node.js (v18+ recommended)
+- Node.js (v20 or newer; `engines` in `package.json` enforces it)
 - npm or yarn
 
 ### Installation

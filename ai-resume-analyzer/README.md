@@ -86,8 +86,11 @@ ai-resume-analyzer/
 
 ## ⚡ Quick Start & Local Setup
 
+From the project root, the two commands that do all of it: `npm run setup` then
+`npm run dev:all` (API and client together, each on its own port).
+
 ### 1. Prerequisites
-- Node.js 18+ installed on your machine.
+- Node.js 20 or newer installed on your machine (`engines` in `package.json` enforces it).
 - An AI API key (e.g., Google Gemini API Key).
 
 ### 2. Environment Setup

@@ -108,8 +108,11 @@ event-management-platform/
 
 ## Quick Start & Local Running
 
+From the project root, the two commands that do all of it: `npm run setup` then
+`npm run dev:all` (API and client together, each on its own port).
+
 ### Prerequisites
-- Node.js (v18+)
+- Node.js (v20 or newer; `engines` in `package.json` enforces it)
 - npm
 
 ### 1. Backend Setup & Server Start

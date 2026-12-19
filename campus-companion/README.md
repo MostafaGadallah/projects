@@ -8,6 +8,9 @@ schedule, notifications and a small AI study helper. Two parts:
 
 ## Server
 
+From the project root, the same thing in two commands: `npm run setup` then
+`npm run dev:all` (the API and the Expo dev server together).
+
 ```bash
 cd server
 npm install

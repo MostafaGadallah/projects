@@ -162,7 +162,7 @@ ecommerce/
 ## 7. Installation & Setup
 
 ### Prerequisites
-- **Node.js**: v18+ or v20+
+- **Node.js**: 20 or newer (`engines` in every `package.json` enforces it)
 - **npm**: v9+ or v10+
 
 ### Step 1: Install Server Dependencies & Seed Database

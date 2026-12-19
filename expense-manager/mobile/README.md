@@ -88,7 +88,7 @@ mobile/
 
 ### Prerequisites
 
-- Node.js (v18+)
+- Node.js (v20 or newer; `engines` in `package.json` enforces it)
 - Expo Go app on mobile OR Android Studio emulator / iOS simulator
 
 ### Installation

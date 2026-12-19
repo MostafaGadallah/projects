@@ -72,8 +72,11 @@ placeholder secret, and never a real one. On a host it becomes an ordinary secre
 
 ## 🚀 Getting Started
 
+From the project root, the two commands that do all of it: `npm run setup` then
+`npm run dev:all` (API and client together, each on its own port).
+
 ### Prerequisites
-- **Node.js**: v18.0.0 or higher
+- **Node.js**: 20 or newer (`engines` in `package.json` enforces it)
 
 No database server and no Docker: the schema ships with SQLite and the data
 file is created on setup.

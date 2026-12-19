@@ -8,6 +8,9 @@ architecture, the screen-by-screen features and the roadmap.
 
 ## Run it
 
+From the project root, the same thing in two commands: `npm run setup` then
+`npm run dev:all` (the Expo dev server).
+
 ```bash
 cd mobile
 npm install

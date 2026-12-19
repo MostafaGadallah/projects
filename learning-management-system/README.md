@@ -70,6 +70,9 @@ learning-management-system/
 
 ## Quick Start & Local Setup
 
+From the project root, the two commands that do all of it: `npm run setup` then
+`npm run dev:all` (API and client together, each on its own port).
+
 ### 1. Backend Setup
 
 ```bash

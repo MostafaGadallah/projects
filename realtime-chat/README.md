@@ -143,6 +143,9 @@ set `provider = "postgresql"` in `server/prisma/schema.prisma` and point
 
 ## Installation & Running Guide
 
+From the project root, the same thing in two commands: `npm run setup` then
+`npm run dev:all` (the API and the Expo dev server together).
+
 ### 1. Backend Setup
 
 ```bash

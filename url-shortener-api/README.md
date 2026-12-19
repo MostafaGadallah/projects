@@ -8,6 +8,9 @@ placeholder secret, and never a real one. On a host it becomes an ordinary secre
 
 ## Running it
 
+From the project root, the same thing in two commands: `npm run setup` then
+`npm run dev:all` (the server on its own).
+
 ```bash
 npm install
 npm run db:setup     # prisma generate + prisma db push, creates prisma/dev.db

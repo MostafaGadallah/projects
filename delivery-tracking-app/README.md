@@ -64,6 +64,9 @@ $$\text{PENDING} \longrightarrow \text{CONFIRMED} \longrightarrow \text{ASSIGNED
 
 ## Project Setup & Running Locally
 
+From the project root, the same thing in two commands: `npm run setup` then
+`npm run dev:all` (the API and the Expo dev server together).
+
 ### 1. Server Setup
 
 ```bash

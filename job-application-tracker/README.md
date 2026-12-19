@@ -71,6 +71,9 @@ job-application-tracker/
 
 ## Getting Started
 
+From the project root, the two commands that do all of it: `npm run setup` then
+`npm run dev:all` (API and client together, each on its own port).
+
 ### Prerequisites
 - Node.js (v20+)
 - npm
