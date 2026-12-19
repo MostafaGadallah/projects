@@ -170,3 +170,22 @@ export interface ApiResponse<T> {
   message?: string;
   data: T;
 }
+
+export interface AnalyticsSummary {
+  totals: {
+    applications: number;
+    companies: number;
+    activeApplications: number;
+  };
+  byStatus: Record<ApplicationStatus, number>;
+  rates: {
+    responseRate: number;
+    offerRate: number;
+  };
+  workload: {
+    upcomingInterviews: number;
+    openTasks: number;
+    overdueTasks: number;
+    pendingReminders: number;
+  };
+}

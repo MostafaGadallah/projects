@@ -1,6 +1,6 @@
 # Job Application Tracker
 
-A production-oriented full-stack application for tracking and managing the complete job-search lifecycle, built with Node.js, Express, TypeScript, Prisma ORM, PostgreSQL, React, and Vite.
+A production-oriented full-stack application for tracking and managing the complete job-search lifecycle, built with Node.js, Express, TypeScript, Prisma ORM, SQLite, React, and Vite.
 
 ---
 
@@ -16,7 +16,7 @@ placeholder secret, and never a real one. On a host it becomes an ordinary secre
 - **Task & Reminder Manager**: Actionable task manager with priority badges (`LOW`, `MEDIUM`, `HIGH`, `URGENT`), due dates, and completion status.
 - **Contacts & Notes**: Dedicated recruiter & referral contact directory and note-taking per application.
 - **Audit Activity Log**: Automated real-time event stream logging application creations, status changes, interview scheduling, and task completions.
-- **Job Search Analytics**: Metrics dashboard reporting response rates, offer conversion rates, and pipeline stage distribution funnel charts.
+- **Job Search Analytics**: `GET /api/analytics/summary` aggregates the dashboard in the database for the signed-in user: counts per pipeline stage, response and offer conversion rates, and the work still open (upcoming interviews, open and overdue tasks, pending reminders). The web client renders it without downloading the applications.
 
 ---
 
@@ -72,7 +72,7 @@ job-application-tracker/
 ## Getting Started
 
 ### Prerequisites
-- Node.js (v18+)
+- Node.js (v20+)
 - npm
 
 ### 1. Backend Setup
@@ -128,6 +128,7 @@ VITE_API_URL=http://localhost:5110/api
 - `GET /api/interviews` - List scheduled interviews
 - `GET /api/tasks` - List tasks (`PATCH /api/tasks/:id/complete` to complete)
 - `GET /api/activity` - Fetch audit log stream
+- `GET /api/analytics/summary` - Per-user analytics: totals, applications per stage, response and offer rates, open work
 
 ---
 
@@ -135,7 +136,7 @@ VITE_API_URL=http://localhost:5110/api
 
 ```bash
 cd server
-npm test        # vitest + supertest, 17 tests
+npm test        # vitest + supertest, 22 tests
 ```
 
 The suite runs against `prisma/test.db`, which a vitest global setup recreates
@@ -145,7 +146,10 @@ short password and the wrong password), `/auth/me` with and without a token,
 company creation and per-user isolation of the company list, application
 creation with its default `SAVED` status, the status transition to `INTERVIEW`,
 a rejected status outside the allowed values, another user being unable to read
-the application, deletion followed by a 404, and the shared 404 shape.
+the application, deletion followed by a 404, and the shared 404 shape. It also
+covers `/analytics/summary`: the empty account, the stage counts and the two
+rates, per-user isolation, and the open-work counts (a scheduled interview in
+the future but not one in the past, open and overdue tasks, pending reminders).
 
 ## Production Deployment Considerations
 

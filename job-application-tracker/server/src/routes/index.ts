@@ -8,6 +8,7 @@ import noteRoutes from "./note.routes";
 import taskRoutes from "./task.routes";
 import reminderRoutes from "./reminder.routes";
 import activityRoutes from "./activity.routes";
+import analyticsRoutes from "./analytics.routes";
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.use("/notes", noteRoutes);
 router.use("/tasks", taskRoutes);
 router.use("/reminders", reminderRoutes);
 router.use("/activity", activityRoutes);
+router.use("/analytics", analyticsRoutes);
 
 export default router;
