@@ -58,6 +58,13 @@ Every project now wraps all of those steps in two root scripts: `npm run setup` 
 `npm run dev:all`. Each web client gets its own dev port, so two projects can run
 at the same time.
 
+Each server answers a health route on its own port, which is what a deploy or a
+reviewer should probe: `/api/health` for ecommerce, event-management-platform,
+api-monitoring, learning-management-system, job-application-tracker,
+campus-companion, url-shortener-api, social-media, ai-resume-analyzer and
+realtime-chat; `/health` for api-gateway-platform, ai-customer-support,
+delivery-tracking-app and gym-management-ai.
+
 In a container it is one command: `docker compose up` inside the project's server
 folder (or the project root for the client-only one). [docs/deploy.md](docs/deploy.md)
 says what a hosted deployment needs for each project: Railway for the fourteen
