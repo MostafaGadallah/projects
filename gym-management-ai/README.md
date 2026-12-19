@@ -42,34 +42,24 @@ Redis is optional.
 
 ### Setup
 
+From the project root, two commands:
+
 ```bash
-# 1. Create the SQLite database and the Prisma client (no server, no Docker)
-cd server && npm install && npx prisma db push
-
-# 2. Install backend dependencies
-cd server
-npm install
-
-# 3. Run database migrations
-npx prisma migrate dev
-
-# 4. Seed initial data
-npx prisma db seed
-
-# 5. Start backend dev server
-npm run dev
-
-# 6. Install frontend dependencies (in another terminal)
-cd client
-npm install
-
-# 7. Start frontend dev server
-npm run dev
+npm run setup     # installs the server and the client
+npm run dev:all   # API on http://localhost:5109, client on http://localhost:3109
 ```
+
+The API creates `server/prisma/dev.db` on first start, so there is no migration
+step and no database server to install. `npm run seed` inside `server/` adds the
+demo data (coaches, members, sessions); it creates the database too if it is
+missing.
 
 ### Environment Variables
 
-Copy `.env.example` to `.env` in the `server/` directory and update values as needed.
+No `.env` is needed in development: a missing `DATABASE_URL` falls back to that
+SQLite file and a missing JWT secret to a dev-only value, while
+`NODE_ENV=production` refuses to start without real ones. Copy
+`server/.env.example` to `server/.env` only to change the port or a secret.
 
 ## Project Structure
 
