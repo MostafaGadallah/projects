@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { applicationApi } from "../../api/application.api";
+import { analyticsApi } from "../../api/analytics.api";
 import { interviewApi } from "../../api/interview.api";
 import { taskApi } from "../../api/task.api";
 import { activityApi } from "../../api/activity.api";
-import { JobApplication, Interview, Task, ActivityLog } from "../../types";
+import { AnalyticsSummary, Interview, Task, ActivityLog } from "../../types";
 import { LoadingSpinner } from "../../components/common/LoadingSpinner";
 import { Badge } from "../../components/common/Badge";
 import {
@@ -20,7 +20,7 @@ import {
 
 export const Dashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
-  const [applications, setApplications] = useState<JobApplication[]>([]);
+  const [summary, setSummary] = useState<AnalyticsSummary | null>(null);
   const [interviews, setInterviews] = useState<Interview[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [activities, setActivities] = useState<ActivityLog[]>([]);
@@ -29,14 +29,14 @@ export const Dashboard: React.FC = () => {
     const fetchDashboardData = async () => {
       try {
         setLoading(true);
-        const [appRes, intRes, taskRes, actRes] = await Promise.all([
-          applicationApi.getAll({ limit: 100 }),
+        const [summaryRes, intRes, taskRes, actRes] = await Promise.all([
+          analyticsApi.getSummary(),
           interviewApi.getAll({ status: "SCHEDULED", limit: 5 }),
           taskApi.getAll({ status: "PENDING", limit: 5 }),
           activityApi.getAll({ limit: 8 }),
         ]);
 
-        setApplications(appRes.data || []);
+        setSummary(summaryRes.data);
         setInterviews(intRes.data || []);
         setTasks(taskRes.data || []);
         setActivities(actRes.data || []);
@@ -54,14 +54,13 @@ export const Dashboard: React.FC = () => {
     return <LoadingSpinner message="Loading dashboard overview..." />;
   }
 
-  const totalCount = applications.length;
-  const activeCount = applications.filter((a) =>
-    ["APPLIED", "SCREENING", "INTERVIEW", "TECHNICAL"].includes(a.status)
-  ).length;
-  const interviewCount = applications.filter((a) =>
-    ["INTERVIEW", "TECHNICAL"].includes(a.status)
-  ).length;
-  const offerCount = applications.filter((a) => a.status === "OFFER").length;
+  const byStatus = summary?.byStatus;
+  const totalCount = summary?.totals.applications ?? 0;
+  const activeCount = byStatus
+    ? byStatus.APPLIED + byStatus.SCREENING + byStatus.INTERVIEW + byStatus.TECHNICAL
+    : 0;
+  const interviewCount = byStatus ? byStatus.INTERVIEW + byStatus.TECHNICAL : 0;
+  const offerCount = byStatus?.OFFER ?? 0;
 
   return (
     <div className="animate-fade-in" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
