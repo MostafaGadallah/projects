@@ -136,7 +136,7 @@ VITE_API_URL=http://localhost:5110/api
 
 ```bash
 cd server
-npm test        # vitest + supertest, 22 tests
+npm test        # vitest + supertest, 30 tests
 ```
 
 The suite runs against `prisma/test.db`, which a vitest global setup recreates
@@ -150,6 +150,11 @@ the application, deletion followed by a 404, and the shared 404 shape. It also
 covers `/analytics/summary`: the empty account, the stage counts and the two
 rates, per-user isolation, and the open-work counts (a scheduled interview in
 the future but not one in the past, open and overdue tasks, pending reminders).
+A third file checks the tenant boundary on every resource: a second account
+reading, updating, completing, dismissing or deleting the first account's
+interviews, tasks, reminders, notes and contacts gets a 404, list filters by
+another account's ids return nothing, and a record cannot be created against
+another account's application.
 
 ## Production Deployment Considerations
 
