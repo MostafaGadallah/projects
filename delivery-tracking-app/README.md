@@ -128,7 +128,7 @@ not running, the checkpoint is still stored and the REST endpoints still answer.
 cd server
 npm run typecheck  # TypeScript compile check
 npm run build      # Build dist/ outputs
-npm test           # 33 jest integration tests (supertest against the Express app)
+npm test           # 38 jest integration tests (supertest against the Express app)
 ```
 
 `npm test` runs jest with a `globalSetup` that pushes the Prisma schema into a
