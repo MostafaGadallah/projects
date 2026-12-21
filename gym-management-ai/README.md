@@ -266,7 +266,7 @@ count. It is a demo seed and it clears the tables it owns first.
 
 ```bash
 cd server
-npm test        # vitest + supertest, 112 tests
+npm test        # vitest + supertest, 113 tests
 ```
 
 The integration tests push the schema into `prisma/test.db` themselves, so a
