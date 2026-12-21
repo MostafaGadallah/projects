@@ -144,4 +144,9 @@ admin statistics, and the realtime broadcast below.
 ```bash
 cd mobile
 npx tsc --noEmit   # TypeScript compile check (0 errors)
+npm test           # 31 jest unit tests over the mobile helpers in src/lib
 ```
+
+The mobile suite covers the API error mapping, the status labels and their
+history, role checks, the form validation rules and the date formatting. It is
+separate from the backend suite, so run it from `mobile/`.
