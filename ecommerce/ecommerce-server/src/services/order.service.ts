@@ -230,18 +230,41 @@ export class OrderService {
       items: { include: { product: { select: { id: true, name: true } } } },
     } as const;
 
-    // Cancelling returns the reserved stock; checkout had taken it out.
+    // Cancelling returns the reserved stock; checkout had taken it out. The
+    // status move is a single conditional statement, so of two cancellations
+    // that both read a cancellable status only one restores the stock. It is
+    // not an interactive transaction: with SQLite two of those wait on each
+    // other's write lock and both fail.
     if (status === 'CANCELLED') {
-      return prisma.$transaction(async (tx) => {
-        for (const item of order.items) {
-          await tx.product.update({
-            where: { id: item.productId },
-            data: { stock: { increment: item.quantity } },
-          });
-        }
-
-        return tx.order.update({ where: { id: orderId }, data: { status }, include });
+      const claimed = await prisma.order.updateMany({
+        where: { id: orderId, status: { in: CANCELLABLE_STAGES } },
+        data: { status },
       });
+
+      if (claimed.count === 0) {
+        throw ApiError.conflict(
+          `This order is already ${order.status.toLowerCase()} and can no longer be cancelled`
+        );
+      }
+
+      try {
+        await prisma.$transaction(
+          order.items.map((item) =>
+            prisma.product.update({
+              where: { id: item.productId },
+              data: { stock: { increment: item.quantity } },
+            })
+          )
+        );
+      } catch (error) {
+        await prisma.order.updateMany({
+          where: { id: orderId, status: 'CANCELLED' },
+          data: { status: order.status },
+        });
+        throw error;
+      }
+
+      return prisma.order.findUniqueOrThrow({ where: { id: orderId }, include });
     }
 
     return prisma.order.update({ where: { id: orderId }, data: { status }, include });
