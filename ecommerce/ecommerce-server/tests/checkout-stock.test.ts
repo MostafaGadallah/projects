@@ -113,3 +113,32 @@ describe('a cart read before the last unit was sold', () => {
     expect(await prisma.order.count({ where: { items: { some: { productId } } } })).toBe(1);
   });
 });
+
+describe('two checkouts that arrive together', () => {
+  it('sells the single unit once and refuses the other shopper', async () => {
+    const raceCategory = (await prisma.category.findFirst({ where: { slug: 'race' } }))!;
+    const product = await request(app).post('/api/products').set(auth(adminToken)).send({
+      name: 'Raced Unit',
+      slug: 'raced-unit',
+      description: 'One unit, two checkouts at the same moment',
+      price: 30,
+      stock: 1,
+      imageUrl: 'https://example.com/r.png',
+      categoryId: raceCategory.id,
+    });
+    const racedId = product.body.data?.id ?? (await prisma.product.findFirst({ where: { slug: 'raced-unit' } }))!.id;
+
+    const fill = async (token: string) => {
+      await request(app).delete('/api/cart').set(auth(token));
+      await request(app).post('/api/cart/items').set(auth(token)).send({ productId: racedId, quantity: 1 }).expect(200);
+    };
+    await fill(firstToken);
+    await fill(secondToken);
+
+    const answers = await Promise.all([checkout(firstToken), checkout(secondToken)]);
+
+    expect(answers.map((res) => res.status).sort()).toEqual([201, 400]);
+    expect((await prisma.product.findUnique({ where: { id: racedId } }))!.stock).toBe(0);
+    expect(await prisma.order.count({ where: { items: { some: { productId: racedId } } } })).toBe(1);
+  });
+});

@@ -19,8 +19,27 @@ export interface CreateOrderParams {
   notes?: string;
 }
 
+// SQLite runs one write transaction at a time. Two checkouts that arrive
+// together used to hold each other's lock until both timed out and answered
+// 500, so checkouts now run one after the other and the second one sees the
+// stock the first one left.
+let checkoutQueue: Promise<unknown> = Promise.resolve();
+
+const queueCheckout = <T>(work: () => Promise<T>): Promise<T> => {
+  const run = checkoutQueue.then(work, work);
+  checkoutQueue = run.then(
+    () => undefined,
+    () => undefined
+  );
+  return run;
+};
+
 export class OrderService {
   static async checkout(userId: string, data: CreateOrderParams) {
+    return queueCheckout(() => OrderService.checkoutOnce(userId, data));
+  }
+
+  private static async checkoutOnce(userId: string, data: CreateOrderParams) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { name: true, email: true },
