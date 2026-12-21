@@ -51,6 +51,14 @@ afterAll(async () => {
 });
 
 describe('POST /api/payments', () => {
+  it('takes one payment when two arrive together for the same subscription', async () => {
+    const body = { subscriptionId, amountCents: plan.priceCents, method: 'CARD' };
+    const answers = await Promise.all([post('/api/payments', body), post('/api/payments', body)]);
+
+    expect(answers.map((res) => res.status).sort()).toEqual([201, 409]);
+    expect(await prisma.payment.count({ where: { subscriptionId, status: 'PAID' } })).toBe(1);
+  });
+
   it('records a payment with a reference and the method', async () => {
     const res = await post('/api/payments', {
       subscriptionId,
