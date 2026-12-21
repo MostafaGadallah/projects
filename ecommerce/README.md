@@ -328,8 +328,8 @@ To verify the project build and end-to-end integration:
 cd ecommerce-server
 npx tsc --noEmit
 
-# Run Phase 2 integration test suite
-node scratch/test_analytics.js
+# Run the backend test suite (4 files, 71 tests)
+npm test
 
 # Verify frontend production bundle build
 cd ../ecommerce-app
