@@ -187,6 +187,10 @@ export class DriverService {
   }
 
   static async reassignDriver(deliveryId: string, adminUserId: string, input: AssignDriverInput) {
+    return runInQueue(deliveryId, () => DriverService.reassignOnce(deliveryId, adminUserId, input));
+  }
+
+  private static async reassignOnce(deliveryId: string, adminUserId: string, input: AssignDriverInput) {
     const delivery = await prisma.delivery.findUnique({
       where: { id: deliveryId },
     });
@@ -298,6 +302,16 @@ export class DriverService {
   }
 
   static async respondToAssignment(
+    deliveryId: string,
+    driverUserId: string,
+    action: 'ACCEPT' | 'REJECT'
+  ) {
+    return runInQueue(deliveryId, () =>
+      DriverService.respondOnce(deliveryId, driverUserId, action)
+    );
+  }
+
+  private static async respondOnce(
     deliveryId: string,
     driverUserId: string,
     action: 'ACCEPT' | 'REJECT'
