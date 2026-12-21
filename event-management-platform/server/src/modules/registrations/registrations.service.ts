@@ -2,8 +2,31 @@ import { prisma } from '../../config/prisma';
 import { generateTicketCode } from '../../utils/qr';
 import { NotFoundError, BadRequestError, ConflictError, ForbiddenError } from '../../utils/errors';
 
+// SQLite answers one write transaction at a time, so two registrations that
+// arrive together used to hold each other's lock until both timed out and
+// answered 500. Registrations for one event now run one after the other: the
+// second one reaches the capacity check after the first has committed.
+const eventQueues = new Map<string, Promise<unknown>>();
+
+const withEventQueue = <T>(eventId: string, work: () => Promise<T>): Promise<T> => {
+  const previous = eventQueues.get(eventId) ?? Promise.resolve();
+  const run = previous.then(work, work);
+  eventQueues.set(
+    eventId,
+    run.then(
+      () => undefined,
+      () => undefined
+    )
+  );
+  return run;
+};
+
 export class RegistrationsService {
   static async registerForEvent(userId: string, eventId: string) {
+    return withEventQueue(eventId, () => RegistrationsService.registerOnce(userId, eventId));
+  }
+
+  private static async registerOnce(userId: string, eventId: string) {
     return prisma.$transaction(async (tx) => {
       // 1. Lock/Fetch Event details
       const event = await tx.event.findUnique({
