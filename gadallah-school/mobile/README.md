@@ -9,12 +9,12 @@ them.
 ```bash
 cd mobile
 npm install
-cp .env.example .env          # EXPO_PUBLIC_API_URL=http://YOUR-LAN-IP:4000/api
+cp .env.example .env          # EXPO_PUBLIC_API_URL=http://192.168.100.24:4000/api
 npx expo start                # scan the QR code with Expo Go
 ```
 
 On a phone, `localhost` means the phone itself, so point `EXPO_PUBLIC_API_URL`
-at your computer's LAN address (for example `http://192.168.1.20:4000/api`) and
+at your computer's LAN address (for example `http://192.168.100.24:4000/api`) and
 make sure the API is running with `HOST=0.0.0.0`.
 
 Other scripts:
