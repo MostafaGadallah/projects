@@ -23,7 +23,9 @@ export function ClassDetailScreen() {
   const classId: number = route.params.classId;
   const { me, can } = useAuth();
 
-  const staff = me?.access.scope === 'all' || me?.access.scope === 'classes';
+  // A floor supervisor follows the classes assigned to them, roster included;
+  // a parent sees their own child, not every child in the room.
+  const staff = ['all', 'classes', 'assigned'].includes(me?.access.scope ?? '');
   const canManage = can('academic.manage');
 
   const klass = useApi(() => api.classes.get(classId), [classId]);
