@@ -1,6 +1,7 @@
 'use strict';
 
 const db = require('../db/connection');
+const access = require('./access');
 const HttpError = require('../utils/http-error');
 const validate = require('../utils/validate');
 const audit = require('../utils/audit');
@@ -28,6 +29,12 @@ function decorate(row) {
   };
 }
 
+function isBusInvoice(row) {
+  if (!row || !row.fee_id) return false;
+  const fee = db.prepare('SELECT target_kind FROM fees WHERE id = ?').get(row.fee_id);
+  return Boolean(fee && fee.target_kind === 'bus');
+}
+
 function scopeClause(actor) {
   if (actor.scope === 'all') return { sql: '1 = 1', params: [] };
   if (actor.scope === 'children') {
@@ -53,6 +60,11 @@ function listInvoices(actor, query) {
     clauses.push('i.status = ?');
     params.push(validate.oneOf(query.status, STATUSES, 'status'));
   }
+  if (access.readsBusOnly(actor)) {
+    // Bus supervisor: the invoices the bus fee created, nothing else the school
+    // billed. Manually created invoices carry no fee_id and stay out of it.
+    clauses.push("i.fee_id IN (SELECT id FROM fees WHERE target_kind = 'bus')");
+  }
   if (query.overdue === 'true') {
     clauses.push("i.status IN ('unpaid', 'partial') AND i.due_date < ?");
     params.push(new Date().toISOString().slice(0, 10));
@@ -77,6 +89,10 @@ function getInvoice(actor, id) {
     if (!owns) throw HttpError.forbidden('الفاتورة دي بتاعة أسرة تانية');
   } else if (actor.scope !== 'all') {
     throw HttpError.forbidden('المصروفات متاحة للإدارة ولولي أمر الطالب');
+  }
+
+  if (access.readsBusOnly(actor) && !isBusInvoice(row)) {
+    throw HttpError.forbidden('الفاتورة دي مش من رسوم الباص');
   }
 
   const payments = db

@@ -10,6 +10,7 @@
 // which stays on the invoice as base_amount_cents.
 
 const db = require('../db/connection');
+const access = require('./access');
 const HttpError = require('../utils/http-error');
 const validate = require('../utils/validate');
 const audit = require('../utils/audit');
@@ -26,15 +27,21 @@ const feeSelect = `
   FROM fees f
 `;
 
-function getFee(id) {
+function getFee(actor, id) {
   const fee = db.prepare(`${feeSelect} WHERE f.id = ?`).get(validate.id(id, 'id'));
   if (!fee) throw HttpError.notFound('مفيش رسم بالرقم ده');
+  // The bus supervisor reads the bus fee; the school's other fees are not theirs
+  // to read, even though invoices.read is what let them in the door.
+  if (access.readsBusOnly(actor) && fee.target_kind !== 'bus') {
+    throw HttpError.forbidden('الرسوم دي مش بتاعة الباص');
+  }
   return fee;
 }
 
 function listFees(actor, query) {
   const clauses = [];
   const params = [];
+  if (access.readsBusOnly(actor)) clauses.push("f.target_kind = 'bus'");
   if (query && query.year_id) {
     clauses.push('f.academic_year_id = ?');
     params.push(validate.id(query.year_id, 'year_id'));
@@ -83,7 +90,7 @@ function createFee(actor, payload) {
     for (const studentId of payload.student_ids) insert.run(id, validate.id(studentId, 'student_id'));
   }
   audit.record(actor.userId, 'fee.create', 'fees', id, { target_kind: targetKind, amount_cents: amountCents });
-  return getFee(id);
+  return getFee(actor, id);
 }
 
 // Who a fee lands on.
@@ -123,7 +130,7 @@ function amountFor(studentId, fee, subscriptionCents) {
 }
 
 function generate(actor, feeId) {
-  const fee = getFee(feeId);
+  const fee = getFee(actor, feeId);
   if (fee.target_kind === 'bus' && !actor.can('bus.manage') && !actor.can('fees.manage')) {
     throw HttpError.forbidden('إدارة رسوم الباص محتاجة صلاحية مسؤول الباص');
   }
@@ -166,7 +173,7 @@ function generate(actor, feeId) {
 }
 
 function addAdjustment(actor, feeId, payload) {
-  const fee = getFee(feeId);
+  const fee = getFee(actor, feeId);
   validate.requireFields(payload, ['student_id', 'kind', 'value']);
   const kind = validate.oneOf(payload.kind, ADJUSTMENTS, 'kind');
   const value = validate.integer(payload.value, 'value', { min: 1, max: 100000000 });
@@ -207,7 +214,7 @@ function addAdjustment(actor, feeId, payload) {
 }
 
 function listAdjustments(actor, feeId) {
-  const fee = getFee(feeId);
+  const fee = getFee(actor, feeId);
   return db
     .prepare(
       `SELECT a.id, a.student_id, u.full_name AS student, a.kind, a.value, a.reason, a.created_at

@@ -3,6 +3,7 @@ import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import { api } from '../../api/endpoints';
+import type { AuditEntry } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
 import { AppBar } from '../../components/AppBar';
 import { Badge } from '../../components/Badge';
@@ -20,9 +21,15 @@ import { colors, font, spacing } from '../../theme';
 export function DashboardScreen() {
   const navigation = useNavigation<any>();
   const { me, can } = useAuth();
+  // A role that may read the school's numbers is not automatically allowed to
+  // read its change log, so the card and its request both wait for the key.
+  const mayAudit = can('audit.read');
   const stats = useApi(() => api.admin.stats(), []);
   const today = useApi(() => api.attendance.sessions({ date: todayISO() }), []);
-  const audit = useApi(() => api.admin.audit({ limit: 5 }), []);
+  const audit = useApi(
+    () => (mayAudit ? api.admin.audit({ limit: 5 }) : Promise.resolve({ logs: [] as AuditEntry[] })),
+    [mayAudit]
+  );
   useRefreshOnFocus(stats.reload);
   useRefreshOnFocus(today.reload);
 
@@ -116,19 +123,25 @@ export function DashboardScreen() {
         })}
       </Card>
 
-      <SectionHeader title="آخر التغييرات" />
-      <Card>
-        {(audit.data?.logs ?? []).length === 0 ? <Text style={styles.muted}>لسه مفيش حاجة متسجلة.</Text> : null}
-        {(audit.data?.logs ?? []).map((entry, index, all) => (
-          <ListRow
-            key={entry.id}
-            title={entry.action.replace(/\./g, ' ')}
-            subtitle={entry.actor ?? 'النظام'}
-            meta={timeLabel(entry.created_at)}
-            last={index === all.length - 1}
-          />
-        ))}
-      </Card>
+      {mayAudit ? (
+        <>
+          <SectionHeader title="آخر التغييرات" />
+          <Card>
+            {(audit.data?.logs ?? []).length === 0 ? (
+              <Text style={styles.muted}>لسه مفيش حاجة متسجلة.</Text>
+            ) : null}
+            {(audit.data?.logs ?? []).map((entry, index, all) => (
+              <ListRow
+                key={entry.id}
+                title={entry.action.replace(/\./g, ' ')}
+                subtitle={entry.actor ?? 'النظام'}
+                meta={timeLabel(entry.created_at)}
+                last={index === all.length - 1}
+              />
+            ))}
+          </Card>
+        </>
+      ) : null}
     </Screen>
   );
 }

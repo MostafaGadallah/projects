@@ -29,6 +29,7 @@ import { InvoiceDetailScreen } from '../screens/shared/InvoiceDetailScreen';
 import { InvoiceFormScreen } from '../screens/shared/InvoiceFormScreen';
 import { InvoicesScreen } from '../screens/shared/InvoicesScreen';
 import { StudentAttendanceScreen } from '../screens/shared/StudentAttendanceScreen';
+import { AttendanceHistoryScreen } from '../screens/shared/AttendanceHistoryScreen';
 import { AdjustmentScreen } from '../screens/shared/AdjustmentScreen';
 import { BusRosterScreen } from '../screens/admin/BusRosterScreen';
 import { FeeFormScreen } from '../screens/admin/FeeFormScreen';
@@ -151,6 +152,7 @@ export function AppNavigator() {
       <Stack.Screen name="InvoiceForm" component={InvoiceFormScreen} />
       <Stack.Screen name="SessionDetail" component={SessionDetailScreen} />
       <Stack.Screen name="StudentAttendance" component={StudentAttendanceScreen} />
+      <Stack.Screen name="AttendanceHistory" component={AttendanceHistoryScreen} />
       <Stack.Screen name="FeeForm" component={FeeFormScreen} />
       <Stack.Screen name="BusRoster" component={BusRosterScreen} />
       <Stack.Screen name="Adjustment" component={AdjustmentScreen} />

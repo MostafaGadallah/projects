@@ -13,7 +13,7 @@ router.get('/', requirePermission('invoices.read'), (req, res) => {
 });
 
 router.get('/:id', requirePermission('invoices.read'), (req, res) => {
-  res.json({ data: fees.getFee(req.params.id) });
+  res.json({ data: fees.getFee(req.actor, req.params.id) });
 });
 
 router.post('/', requirePermission('invoices.read'), (req, res) => {

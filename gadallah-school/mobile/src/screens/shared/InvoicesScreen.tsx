@@ -96,7 +96,7 @@ export function InvoicesScreen() {
                 subtitle={`${feeTargetLabel(fee)} · ${fee.invoice_count} فاتورة · ${fee.unpaid_count} لسه متدفعتش`}
                 meta={money(fee.amount_cents / 100, fee.currency)}
                 right={
-                  can('fees.manage') ? (
+                  can('fees.manage') || (can('bus.manage') && fee.target_kind === 'bus') ? (
                     <Button
                       title="اعمل الفواتير"
                       small

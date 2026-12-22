@@ -122,6 +122,23 @@ export type StudentAttendanceRow = {
   recorded_by: string | null;
 };
 
+// One recorded day for one student, as the office and the family read it.
+// `counts` is the calendar's answer: a closed day or a weekend never becomes an
+// absence, whatever the session row says.
+export type StudentAttendanceHistoryRow = {
+  session_id: number;
+  status: StudentAttendanceStatus;
+  minutes_late: number | null;
+  note: string | null;
+  recorded_at: string | null;
+  session_date: string;
+  opens_at: string;
+  closes_at: string;
+  label: string | null;
+  class_name: string | null;
+  counts: boolean;
+};
+
 export type SessionRoster = {
   session: Session;
   class_name: string | null;

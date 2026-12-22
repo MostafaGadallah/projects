@@ -13,7 +13,7 @@ INSERT OR IGNORE INTO permissions (key, description) VALUES
   ('classes.read',      'قراءة الفصول وموادها في النطاق المسموح'),
   ('attendance.read',   'قراءة حضور المدرسين في النطاق المسموح'),
   ('attendance.manage', 'فتح حصص الحضور وإلغاؤها'),
-  ('attendance.record', 'تسجيل حضورك وانصرافك في حصتك'),
+  ('attendance.record', 'كتابة الحضور: حضورك وانصرافك في حصتك، وحضور الطلاب في نطاقك'),
   ('attendance.students.read', 'قراءة حضور الطلاب في النطاق المسموح'),
   ('content.read',      'قراءة مكتبة المواد في النطاق المسموح'),
   ('content.manage',    'إضافة المواد وتعديلها للفصول في النطاق المسموح'),
@@ -33,7 +33,7 @@ UPDATE permissions SET description = 'قراءة الأولاد المرتبطي
 UPDATE permissions SET description = 'قراءة الفصول وموادها في النطاق المسموح' WHERE key = 'classes.read';
 UPDATE permissions SET description = 'قراءة حضور المدرسين في النطاق المسموح' WHERE key = 'attendance.read';
 UPDATE permissions SET description = 'فتح حصص الحضور وإلغاؤها' WHERE key = 'attendance.manage';
-UPDATE permissions SET description = 'تسجيل حضورك وانصرافك في حصتك' WHERE key = 'attendance.record';
+UPDATE permissions SET description = 'كتابة الحضور: حضورك وانصرافك في حصتك، وحضور الطلاب في نطاقك' WHERE key = 'attendance.record';
 UPDATE permissions SET description = 'قراءة حضور الطلاب في النطاق المسموح' WHERE key = 'attendance.students.read';
 UPDATE permissions SET description = 'قراءة مكتبة المواد في النطاق المسموح' WHERE key = 'content.read';
 UPDATE permissions SET description = 'إضافة المواد وتعديلها للفصول في النطاق المسموح' WHERE key = 'content.manage';
@@ -105,8 +105,9 @@ WHERE r.key = 'general_supervisor'
 INSERT OR IGNORE INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r, permissions p
 WHERE r.key = 'student_affairs'
-  AND p.key IN ('students.read', 'classes.read', 'attendance.read', 'attendance.students.read',
-                'invoices.read', 'invoices.manage', 'fees.manage', 'reports.read');
+  AND p.key IN ('students.read', 'classes.read', 'attendance.read', 'attendance.record',
+                'attendance.students.read', 'invoices.read', 'invoices.manage', 'fees.manage',
+                'reports.read');
 
 -- مسؤول الباص owns the bus roster and the bus fee, and nothing else in fees.
 INSERT OR IGNORE INTO role_permissions (role_id, permission_id)

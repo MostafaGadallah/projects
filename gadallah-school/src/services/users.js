@@ -73,6 +73,7 @@ function loadProfile(row) {
       user: publicUser(row),
       profile: student
         ? {
+            student_id: student.id,
             student_code: student.student_code,
             date_of_birth: student.date_of_birth,
             grade_level: student.grade_level,

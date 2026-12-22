@@ -558,6 +558,19 @@ try {
     { status: supervisorFixes.status, row: fixedRow }
   );
 
+  // The floor supervisor holds the same key the teacher does, because that key is
+  // what opens the student rows. It does not extend to another teacher's own
+  // check-in, which is what "your own session" in its description means.
+  const samahCheckIn = await call('POST', `/attendance/sessions/${hodaSession.id}/check-in`, {
+    token: samah,
+    body: {}
+  });
+  check(
+    'the floor supervisor key writes student rows, not someone else\u2019s check-in (403)',
+    samahCheckIn.status === 403,
+    samahCheckIn.json
+  );
+
   // Ten days out and in the evening: outside anything the timetable generates
   // for this week, so the session is created rather than refused as a clash.
   const foreignDay = new Date();
@@ -595,6 +608,34 @@ try {
     'the office can correct any row',
     officeOverride.status === 200 && overridden && overridden.status === 'absent',
     { status: officeOverride.status, row: overridden }
+  );
+
+  // شؤون الطلبة follows attendance across the school, so it can fix a wrong
+  // absence in a class it has nothing to do with.
+  const affairsUser = await call('POST', '/users', {
+    token: admin,
+    body: {
+      role: 'student_affairs',
+      full_name: 'منى صلاح',
+      email: 'mona.salah@gadallah.school',
+      password: PASSWORD
+    }
+  });
+  check('the student affairs account can be created (201)', affairsUser.status === 201, affairsUser.json);
+  const affairs = await login('mona.salah@gadallah.school');
+  const class11Students = (await call('GET', `/classes/${class11.id}/students`, { token: admin })).json.data;
+  const class11StudentId = (class11Students.students || class11Students || [])[0].student_id;
+  const affairsAbsence = await call('PUT', `/attendance/sessions/${foreignSession.json.data.id}/students/${class11StudentId}`, {
+    token: affairs,
+    body: { status: 'absent', note: 'ما حضرش الحصة' }
+  });
+  const affairsRow = (affairsAbsence.json.data && affairsAbsence.json.data.students || []).find(
+    (student) => student.student_id === class11StudentId
+  );
+  check(
+    'شؤون الطلبة records an absence in a class they are not attached to',
+    affairsAbsence.status === 200 && affairsRow && affairsRow.status === 'absent',
+    { status: affairsAbsence.status, row: affairsRow }
   );
 
   // Adam's own class, so his parent has a row to read.
@@ -899,6 +940,29 @@ try {
     busFee.status === 201 && busGenerated.json.data.created > 0 && busInvoice && busInvoice.amount_cents === 300000,
     { fee: busFee.status, generated: busGenerated.json.data, invoice: busInvoice }
   );
+
+  // The bus supervisor reads the bus and nothing else on the money side.
+  const busFeeList = await call('GET', '/fees', { token: busToken });
+  const busFeeRows = busFeeList.json.data || [];
+  check(
+    'the bus supervisor sees the bus fee and no other fee',
+    busFeeList.status === 200 && busFeeRows.length > 0 && busFeeRows.every((fee) => fee.target_kind === 'bus'),
+    { rows: busFeeRows.map((fee) => fee.target_kind) }
+  );
+  const busGradeFee = await call('GET', `/fees/${booksFee.json.data.id}`, { token: busToken });
+  check('the bus supervisor cannot open a grade fee (403)', busGradeFee.status === 403, busGradeFee.json);
+
+  const busInvoiceList = await call('GET', '/finance/invoices', { token: busToken });
+  const busInvoiceRows2 = busInvoiceList.json.data.invoices || [];
+  check(
+    'the bus supervisor sees only the invoices the bus fee created',
+    busInvoiceList.status === 200 &&
+      busInvoiceRows2.length > 0 &&
+      busInvoiceRows2.every((invoice) => String(invoice.title).includes('الباص')),
+    { rows: busInvoiceRows2.map((invoice) => invoice.title) }
+  );
+  const busForeignInvoice = await call('GET', `/finance/invoices/${booksInvoice.id}`, { token: busToken });
+  check('the bus supervisor cannot open another invoice (403)', busForeignInvoice.status === 403, busForeignInvoice.json);
 
 } catch (err) {
   failed += 1;

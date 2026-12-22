@@ -58,6 +58,18 @@ export function ChildDetailScreen() {
             ) : null}
           </View>
 
+          <SectionHeader title="الحضور" />
+          <Card>
+            <ListRow
+              title="غياب وتأخير"
+              subtitle="بالمواد، والغياب اللي محسوب بس"
+              onPress={() =>
+                navigation.navigate('AttendanceHistory', { studentId: data.student_id, name: data.full_name })
+              }
+              last
+            />
+          </Card>
+
           {data.guardians?.length ? (
             <>
               <SectionHeader title="أولياء الأمر" />

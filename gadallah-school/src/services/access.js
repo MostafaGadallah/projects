@@ -82,6 +82,16 @@ const assignedStudentAccessStmt = db.prepare(`
   LIMIT 1
 `);
 
+// The bus supervisor reads the bus and nothing else on the money side. It is
+// not a scope of its own: the role holds invoices.read so it can see the bus
+// fee and the invoices that fee created, and this is what keeps the rest of the
+// school's fees and invoices out of that read.
+function readsBusOnly(actor) {
+  return Boolean(
+    actor && actor.can('bus.manage') && !actor.can('fees.manage') && !actor.can('invoices.manage')
+  );
+}
+
 function teacherClasses(teacherId) {
   if (!teacherId) return [];
   return teacherClassesStmt.all(teacherId, teacherId);
@@ -166,6 +176,7 @@ function assertCanManageClass(actor, classId) {
 }
 
 module.exports = {
+  readsBusOnly,
   teacherClasses,
   studentClasses,
   assignedClasses,

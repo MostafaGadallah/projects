@@ -76,6 +76,22 @@ export function StudentHomeScreen() {
         </View>
       </View>
 
+      {me?.profile?.student_id ? (
+        <Card>
+          <ListRow
+            title="حضوري"
+            subtitle="غيابي وتأخيري بالمواد"
+            onPress={() =>
+              navigation.navigate('AttendanceHistory', {
+                studentId: me.profile.student_id,
+                name: me.user.full_name
+              })
+            }
+            last
+          />
+        </Card>
+      ) : null}
+
       <SectionHeader title="آخر المواد" />
       <Card>
         {content.loading && !content.data ? <Loading /> : null}

@@ -57,3 +57,10 @@ export const CHANGES: PluralForms = {
   few: 'تغييرات',
   many: 'تغييرًا'
 };
+
+export const SESSIONS: PluralForms = {
+  one: 'حصة',
+  two: 'حصتين',
+  few: 'حصص',
+  many: 'حصة'
+};
