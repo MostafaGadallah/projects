@@ -648,6 +648,122 @@ try {
     { row: untouched }
   );
 
+  // --- the school calendar decides what counts ---------------------------
+  const calendarRead = await call('GET', '/calendar', { token: admin });
+  check(
+    'the calendar knows the year and the weekend',
+    calendarRead.status === 200 &&
+      calendarRead.json.data.year &&
+      Array.isArray(calendarRead.json.data.weekend) &&
+      calendarRead.json.data.weekend.length === 2,
+    calendarRead.json.data && { year: calendarRead.json.data.year, weekend: calendarRead.json.data.weekend }
+  );
+
+  const nextWeekday = (target) => {
+    const date = new Date();
+    do {
+      date.setDate(date.getDate() + 1);
+    } while (date.getDay() !== target);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  };
+
+  // A Friday, marked absent, must not count.
+  const friday = nextWeekday(5);
+  const fridaySession = await call('POST', '/attendance/sessions', {
+    token: admin,
+    body: {
+      teacher_id: hodaTeacher.teacher_id,
+      class_id: hodaSession.class_id,
+      session_date: friday,
+      opens_at: new Date(`${friday}T18:00:00`).toISOString(),
+      closes_at: new Date(`${friday}T19:00:00`).toISOString(),
+      label: 'حصة يوم الجمعة'
+    }
+  });
+  const fridayStudent = rosterIds[1];
+  await call('PUT', `/attendance/sessions/${fridaySession.json.data.id}/students`, {
+    token: admin,
+    body: { records: [{ student_id: fridayStudent, status: 'absent' }] }
+  });
+  const fridayRead = await call('GET', `/attendance/students/${fridayStudent}/attendance`, { token: admin });
+  const fridayRow = (fridayRead.json.data || []).find((row) => row.session_id === fridaySession.json.data.id);
+  check(
+    'a Friday session never counts as an absence',
+    fridayRow && fridayRow.status === 'absent' && fridayRow.counts === false,
+    { row: fridayRow }
+  );
+
+  // A normal day counts, then the office closes it and it stops counting
+  // without losing the row that was already written.
+  const schoolDay = nextWeekday(1);
+  const closedSession = await call('POST', '/attendance/sessions', {
+    token: admin,
+    body: {
+      teacher_id: hodaTeacher.teacher_id,
+      class_id: hodaSession.class_id,
+      session_date: schoolDay,
+      opens_at: new Date(`${schoolDay}T18:00:00`).toISOString(),
+      closes_at: new Date(`${schoolDay}T19:00:00`).toISOString(),
+      label: 'حصة يوم عادي'
+    }
+  });
+  await call('PUT', `/attendance/sessions/${closedSession.json.data.id}/students`, {
+    token: admin,
+    body: { records: [{ student_id: fridayStudent, status: 'absent' }] }
+  });
+  const beforeClosing = (await call('GET', `/attendance/students/${fridayStudent}/attendance`, { token: admin })).json.data.find(
+    (row) => row.session_id === closedSession.json.data.id
+  );
+  const closeDay = await call('PUT', `/calendar/days/${schoolDay}`, {
+    token: admin,
+    body: { kind: 'closed', note: 'مطر' }
+  });
+  const afterClosing = (await call('GET', `/attendance/students/${fridayStudent}/attendance`, { token: admin })).json.data.find(
+    (row) => row.session_id === closedSession.json.data.id
+  );
+  check(
+    'a normal day counts, and the office can close it',
+    closeDay.status === 200 && beforeClosing && beforeClosing.counts === true && afterClosing && afterClosing.counts === false,
+    { before: beforeClosing && beforeClosing.counts, after: afterClosing && afterClosing.counts }
+  );
+  check(
+    'closing a day keeps the attendance already recorded',
+    Boolean(afterClosing) && afterClosing.status === 'absent' && afterClosing.recorded_at === beforeClosing.recorded_at,
+    { row: afterClosing }
+  );
+
+  // Beyond the year's end nothing counts, however many sessions exist.
+  const yearRow = calendarRead.json.data.year;
+  const afterYear = new Date(`${yearRow.ends_on}T00:00:00`);
+  afterYear.setDate(afterYear.getDate() + 1);
+  const afterYearDay = `${afterYear.getFullYear()}-${String(afterYear.getMonth() + 1).padStart(2, '0')}-${String(
+    afterYear.getDate()
+  ).padStart(2, '0')}`;
+  const afterYearSession = await call('POST', '/attendance/sessions', {
+    token: admin,
+    body: {
+      teacher_id: hodaTeacher.teacher_id,
+      class_id: hodaSession.class_id,
+      session_date: afterYearDay,
+      opens_at: new Date(`${afterYearDay}T18:00:00`).toISOString(),
+      closes_at: new Date(`${afterYearDay}T19:00:00`).toISOString(),
+      label: 'حصة بعد آخر السنة'
+    }
+  });
+  await call('PUT', `/attendance/sessions/${afterYearSession.json.data.id}/students`, {
+    token: admin,
+    body: { records: [{ student_id: fridayStudent, status: 'absent' }] }
+  });
+  const afterYearRow = (await call('GET', `/attendance/students/${fridayStudent}/attendance`, { token: admin })).json.data.find(
+    (row) => row.session_id === afterYearSession.json.data.id
+  );
+  check(
+    'a date after the year end never counts',
+    afterYearRow && afterYearRow.status === 'absent' && afterYearRow.counts === false,
+    { row: afterYearRow }
+  );
+
+
 
   const otherStudent = rosterIds.find((id) => id !== adamStudent.student_id);
   const adamReadsOther = await call('GET', `/attendance/students/${otherStudent}/attendance`, { token: adam });

@@ -164,6 +164,17 @@ CREATE TABLE IF NOT EXISTS attendance_sessions (
 -- The timetable is entered once at the start of the year. Every row is one
 -- weekly slot: this class, this subject, this teacher, this weekday and hour.
 -- Sessions are generated from it, never typed by hand.
+-- The days the school runs, and the days it does not. A row here is an
+-- exception to the rule; the rule itself lives in one place in the code.
+CREATE TABLE IF NOT EXISTS school_calendar_days (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  day        TEXT    NOT NULL UNIQUE,
+  kind       TEXT    NOT NULL CHECK (kind IN ('closed', 'open')),
+  note       TEXT,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
 CREATE TABLE IF NOT EXISTS timetable_slots (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   class_id    INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,

@@ -9,6 +9,7 @@ const db = require('../db/connection');
 const HttpError = require('../utils/http-error');
 const validate = require('../utils/validate');
 const audit = require('../utils/audit');
+const calendar = require('./school-calendar');
 
 const slotSelect = `
   SELECT ts.id, ts.class_id, c.name AS class_name, ts.subject_id, sub.name AS subject,
@@ -113,6 +114,8 @@ function generate(fromDate, toDate) {
   const write = db.transaction(() => {
     for (let day = new Date(from); day <= to; day.setDate(day.getDate() + 1)) {
       const dayString = dateOnly(day);
+      // Weekends, closed days and days outside the year produce no sessions.
+      if (!calendar.isSchoolDay(dayString)) continue;
       const weekday = day.getDay();
       for (const slot of slots) {
         if (slot.weekday !== weekday) continue;

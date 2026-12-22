@@ -10,6 +10,7 @@ const db = require('../db/connection');
 const HttpError = require('../utils/http-error');
 const validate = require('../utils/validate');
 const audit = require('../utils/audit');
+const calendar = require('./school-calendar');
 
 const STATUSES = ['present', 'late', 'absent', 'excused'];
 
@@ -196,7 +197,9 @@ function forStudent(actor, studentId, query) {
        ORDER BY s.opens_at DESC`
     )
     .all(...params);
-  return rows;
+  // A row keeps whatever was written; whether the day counts is the calendar's
+  // call, so a Friday or a closed day never turns into an absence.
+  return rows.map((row) => ({ ...row, counts: calendar.isSchoolDay(row.session_date) }));
 }
 
 module.exports = { roster, markMany, markOne, forStudent, STATUSES };

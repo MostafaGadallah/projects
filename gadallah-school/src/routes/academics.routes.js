@@ -17,6 +17,9 @@ years.get('/', requirePermission('classes.read'), (req, res) => {
 years.post('/', requirePermission('academic.manage'), (req, res) => {
   res.status(201).json({ data: academics.createAcademicYear(req.actor, req.body) });
 });
+years.patch('/:id', requirePermission('academic.manage'), (req, res) => {
+  res.json({ data: academics.updateAcademicYear(req.actor, req.params.id, req.body) });
+});
 years.post('/:id/current', requirePermission('academic.manage'), (req, res) => {
   res.json({ data: academics.setCurrentAcademicYear(req.actor, validate.id(req.params.id)) });
 });

@@ -45,6 +45,20 @@ function createAcademicYear(actor, payload) {
   return db.prepare('SELECT * FROM academic_years WHERE id = ?').get(id);
 }
 
+// The year's dates are announced late and change, so the office edits them at
+// any time and every calculation follows.
+function updateAcademicYear(actor, id, payload) {
+  const yearId = validate.id(id, 'id');
+  const year = db.prepare('SELECT * FROM academic_years WHERE id = ?').get(yearId);
+  if (!year) throw HttpError.notFound('مفيش سنة دراسية بالرقم ده');
+  const startsOn = payload.starts_on ? validate.dateOnly(payload.starts_on, 'starts_on') : year.starts_on;
+  const endsOn = payload.ends_on ? validate.dateOnly(payload.ends_on, 'ends_on') : year.ends_on;
+  if (endsOn < startsOn) throw HttpError.badRequest('نهاية السنة لازم تكون بعد بدايتها');
+  db.prepare('UPDATE academic_years SET starts_on = ?, ends_on = ? WHERE id = ?').run(startsOn, endsOn, yearId);
+  audit.record(actor.userId, 'academic_year.update', 'academic_years', yearId, { starts_on: startsOn, ends_on: endsOn });
+  return db.prepare('SELECT * FROM academic_years WHERE id = ?').get(yearId);
+}
+
 function setCurrentAcademicYear(actor, id) {
   const year = db.prepare('SELECT * FROM academic_years WHERE id = ?').get(id);
   if (!year) throw HttpError.notFound('مفيش سنة دراسية بالرقم ده');
@@ -351,6 +365,7 @@ module.exports = {
   listAcademicYears,
   createAcademicYear,
   setCurrentAcademicYear,
+  updateAcademicYear,
   listSubjects,
   createSubject,
   updateSubject,
