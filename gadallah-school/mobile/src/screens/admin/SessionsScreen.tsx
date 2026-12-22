@@ -12,7 +12,7 @@ import { ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
 import { EmptyState, ErrorNotice, Loading } from '../../components/States';
 import { useAuth } from '../../auth/AuthContext';
-import { isoDayOffset, shortDate, timeLabel, todayISO } from '../../lib/format';
+import { isoDayOffset, shortDate, timeLabel, timeRange, todayISO } from '../../lib/format';
 import { sessionState } from '../../lib/sessions';
 import { useApi, useRefreshOnFocus } from '../../lib/useApi';
 import { colors, font, spacing } from '../../theme';
@@ -67,10 +67,10 @@ export function SessionsScreen() {
               <ListRow
                 key={session.id}
                 title={session.teacher}
-                subtitle={`${timeLabel(session.opens_at)} لـ ${timeLabel(session.closes_at)} · ${session.label ?? 'جلسة'}`}
+                subtitle={`${timeRange(session.opens_at, session.closes_at)} · ${session.label ?? 'جلسة'}`}
                 meta={
                   session.check_in_at
-                    ? `In ${timeLabel(session.check_in_at)}${
+                    ? `حضور ${timeLabel(session.check_in_at)}${
                         session.check_out_at ? ` · انصرف ${timeLabel(session.check_out_at)}` : ' · لسه جوه'
                       }`
                     : 'لسه مسجلش حضور'

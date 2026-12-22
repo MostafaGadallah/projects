@@ -91,7 +91,7 @@ export function InvoicesScreen() {
             <ListRow
               key={invoice.id}
               title={invoice.title}
-              subtitle={`${invoice.student} · due ${shortDate(invoice.due_date)}`}
+              subtitle={`${invoice.student} · الاستحقاق ${shortDate(invoice.due_date)}`}
               meta={invoice.balance_cents > 0 ? `الباقي ${money(invoice.balance, invoice.currency)}` : 'خلص'}
               right={
                 <View style={styles.right}>

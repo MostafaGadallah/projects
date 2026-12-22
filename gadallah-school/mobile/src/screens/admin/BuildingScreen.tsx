@@ -60,7 +60,7 @@ export function BuildingScreen() {
     const lng = Number(longitude);
     const metresValue = Number(radius);
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) {
-      setError('حدد مكان المبنى: يا من موقعك الحالي، يا تكتب الإحداثيات.');
+      setError('حدد مكان المبنى الأول: خليك واقف في المدرسة واضغط «استخدم موقعي الحالي».');
       return;
     }
     if (!Number.isFinite(metresValue) || metresValue < 50 || metresValue > 5000) {
@@ -107,28 +107,19 @@ export function BuildingScreen() {
       <Card>
         <SectionHeader title="المكان" />
         <Field label="اسم المكان" value={name} onChangeText={setName} placeholder="مبنى المدرسة" />
-        <Field
-          label="خط العرض"
-          value={latitude}
-          onChangeText={setLatitude}
-          keyboardType="numbers-and-punctuation"
-          placeholder="30.013100"
-        />
-        <Field
-          label="خط الطول"
-          value={longitude}
-          onChangeText={setLongitude}
-          keyboardType="numbers-and-punctuation"
-          placeholder="31.208900"
-        />
+        <Button title="استخدم موقعي الحالي" loading={locating} onPress={useMyPosition} />
+        {latitude && longitude ? null : (
+          <Text style={styles.point}>
+            المكان لسه ما اتحددش. اضغط «استخدم موقعي الحالي» وانت واقف في المدرسة.
+          </Text>
+        )}
         <Field
           label="النطاق بالمتر"
           value={radius}
           onChangeText={setRadius}
           keyboardType="number-pad"
-          helper="من 50 لـ 5000. من 150 لـ 250 متر بيغطي بوابة المدرسة."
+          helper="من 50 إلى 5000. من 150 إلى 250 متر بيغطي بوابة المدرسة."
         />
-        <Button title="استخدم موقعي الحالي" variant="secondary" loading={locating} onPress={useMyPosition} />
       </Card>
 
       {notice ? (
@@ -146,6 +137,7 @@ const styles = StyleSheet.create({
   lead: { fontSize: font.small, color: colors.textMuted, lineHeight: 19, marginBottom: spacing.sm },
   saved: { fontSize: font.small, color: colors.primaryDark, fontWeight: '600' },
   missing: { fontSize: font.small, color: colors.warning, fontWeight: '600' },
+  point: { fontSize: font.small, color: colors.textMuted, lineHeight: 18, marginBottom: spacing.md },
   notice: { backgroundColor: colors.primarySoft, borderRadius: 12, padding: spacing.md, marginBottom: spacing.md },
   noticeText: { color: colors.primaryDark, fontSize: font.small, lineHeight: 18 }
 });

@@ -11,7 +11,7 @@ import { Button } from '../../components/Button';
 import { Card, KeyValue, SectionHeader } from '../../components/Card';
 import { Screen } from '../../components/Screen';
 import { ErrorNotice, Loading } from '../../components/States';
-import { dateLabel, timeLabel } from '../../lib/format';
+import { dateLabel, timeLabel, timeRange } from '../../lib/format';
 import { currentPosition, distanceMeters, LocationProblem, metres, type Position } from '../../lib/location';
 import { sessionState } from '../../lib/sessions';
 import { messageOf, useApi } from '../../lib/useApi';
@@ -104,7 +104,7 @@ export function SessionDetailScreen() {
               <Text style={styles.date}>{dateLabel(data.opens_at)}</Text>
               <Badge label={state.label} tone={state.tone} />
             </View>
-            <KeyValue label="الوقت" value={`من ${timeLabel(data.opens_at)} لـ ${timeLabel(data.closes_at)}`} />
+            <KeyValue label="الوقت" value={timeRange(data.opens_at, data.closes_at)} />
             <KeyValue
               label="النطاق المسموح"
               value={building.data ? `${metres(building.data.radius_meters)} حول المدرسة` : 'لسه متحددش'}

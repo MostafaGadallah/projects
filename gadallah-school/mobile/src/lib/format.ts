@@ -68,6 +68,17 @@ export function timeLabel(iso: string | null | undefined) {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+// Two times or two numbers in one phrase carry their own words. A bare
+// "07:30 لـ 14:00" comes out with the two ends swapped under right-to-left
+// layout, while "من ... إلى ..." holds them in place.
+export function rangeText(from: string, to: string) {
+  return `من ${from} إلى ${to}`;
+}
+
+export function timeRange(opens: string | null | undefined, closes: string | null | undefined) {
+  return rangeText(timeLabel(opens), timeLabel(closes));
+}
+
 export function dateTimeLabel(iso: string | null | undefined) {
   if (!iso) return '-';
   return `${shortDate(iso)} ${timeLabel(iso)}`;

@@ -10,7 +10,7 @@ import { Chips } from '../../components/Chips';
 import { ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
 import { EmptyState, ErrorNotice, Loading } from '../../components/States';
-import { dateLabel, timeLabel } from '../../lib/format';
+import { dateLabel, timeLabel, timeRange } from '../../lib/format';
 import { sessionState } from '../../lib/sessions';
 import { useApi, useRefreshOnFocus } from '../../lib/useApi';
 import { colors, font, spacing } from '../../theme';
@@ -63,10 +63,10 @@ export function AttendanceScreen() {
               <ListRow
                 key={session.id}
                 title={session.label ?? 'جلسة حضور'}
-                subtitle={`${dateLabel(session.opens_at)} · ${timeLabel(session.opens_at)} to ${timeLabel(session.closes_at)}`}
+                subtitle={`${dateLabel(session.opens_at)} · ${timeRange(session.opens_at, session.closes_at)}`}
                 meta={
                   session.check_in_at
-                    ? `In ${timeLabel(session.check_in_at)}${session.check_out_at ? ` · Out ${timeLabel(session.check_out_at)}` : ''}`
+                    ? `حضور ${timeLabel(session.check_in_at)}${session.check_out_at ? ` · انصرف ${timeLabel(session.check_out_at)}` : ''}`
                     : undefined
                 }
                 right={<Badge label={state.label} tone={state.tone} />}

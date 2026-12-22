@@ -11,7 +11,7 @@ import { Card, SectionHeader } from '../../components/Card';
 import { ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
 import { EmptyState, ErrorNotice, Loading } from '../../components/States';
-import { dateLabel, timeLabel, todayISO } from '../../lib/format';
+import { dateLabel, timeRange, todayISO } from '../../lib/format';
 import { sessionState } from '../../lib/sessions';
 import { useApi, useRefreshOnFocus } from '../../lib/useApi';
 import { colors, font, spacing } from '../../theme';
@@ -52,7 +52,7 @@ export function TeacherHomeScreen() {
         <View style={styles.headRow}>
           <View>
             <Text style={styles.label}>النهاردة</Text>
-            <Text style={styles.big}>{today.length === 0 ? 'مفيش جلسات' : `${done} من ${today.length} متسجلين`}</Text>
+            <Text style={styles.big}>{today.length === 0 ? 'مفيش جلسات' : `اتسجل ${done} من ${today.length}`}</Text>
           </View>
           <Badge
             label={nextState ? nextState.label : today.length ? 'كله متسجل' : 'فاضي'}
@@ -66,7 +66,7 @@ export function TeacherHomeScreen() {
           <Text style={styles.label}>{nextState?.open ? 'تسجيل الحضور مفتوح' : 'الجلسة الجاية'}</Text>
           <Text style={styles.sessionTitle}>{open.label ?? 'جلسة حضور'}</Text>
           <Text style={styles.meta}>
-            من {timeLabel(open.opens_at)} لـ {timeLabel(open.closes_at)} · من جوه المدرسة
+            {timeRange(open.opens_at, open.closes_at)} · من جوه المدرسة
           </Text>
           <View style={styles.cardAction}>
             <Button

@@ -68,7 +68,7 @@ export function UserFormScreen() {
     if (scope === 'self') {
       if (!studentCode.trim()) return setError('كود الطالب مطلوب للطالب.');
       if (!dateOfBirth.trim()) return setError('تاريخ الميلاد مطلوب، مثال 2010-05-14.');
-      if (!gradeLevel.trim()) return setError('الصف مطلوب، من 1 لـ 12.');
+      if (!gradeLevel.trim()) return setError('الصف مطلوب، من 1 إلى 12.');
       payload.student = {
         student_code: studentCode.trim(),
         date_of_birth: dateOfBirth.trim(),

@@ -12,7 +12,7 @@ import { ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
 import { ErrorNotice, Loading } from '../../components/States';
 import { StatTile } from '../../components/StatTile';
-import { dateLabel, money, timeLabel, todayISO } from '../../lib/format';
+import { dateLabel, money, timeLabel, timeRange, todayISO } from '../../lib/format';
 import { sessionState } from '../../lib/sessions';
 import { useApi, useRefreshOnFocus } from '../../lib/useApi';
 import { colors, font, spacing } from '../../theme';
@@ -107,7 +107,7 @@ export function DashboardScreen() {
             <ListRow
               key={session.id}
               title={session.teacher}
-              subtitle={`${timeLabel(session.opens_at)} لـ ${timeLabel(session.closes_at)}`}
+              subtitle={timeRange(session.opens_at, session.closes_at)}
               right={<Badge label={state.label} tone={state.tone} />}
               onPress={() => navigation.navigate('SessionDetail', { sessionId: session.id })}
               last={index === sessions.length - 1}
