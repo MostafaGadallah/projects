@@ -615,6 +615,30 @@ try {
     { status: parentReadsChild.status, rows: parentReadsChild.json.data && parentReadsChild.json.data.length }
   );
 
+  // --- the office is unrestricted ----------------------------------------
+  const officeCheckIn = await call('POST', `/attendance/sessions/${foreignSession.json.data.id}/check-in`, {
+    token: admin,
+    body: {}
+  });
+  check(
+    'the office records a check-in on a session it is not attached to, with no position',
+    officeCheckIn.status === 200 && Boolean(officeCheckIn.json.data.check_in_at),
+    officeCheckIn.json
+  );
+
+  const teacherAbsence = await call('PUT', `/attendance/sessions/${hodaSession.id}/students/${rosterIds[0]}`, {
+    token: hoda,
+    body: { status: 'absent' }
+  });
+  check('a teacher cannot record an absence (403)', teacherAbsence.status === 403, teacherAbsence.json);
+
+  const supervisorAbsence = await call('PUT', `/attendance/sessions/${hodaSession.id}/students/${rosterIds[0]}`, {
+    token: samah,
+    body: { status: 'absent' }
+  });
+  check('a floor supervisor cannot record an absence (403)', supervisorAbsence.status === 403, supervisorAbsence.json);
+
+
   const otherStudent = rosterIds.find((id) => id !== adamStudent.student_id);
   const adamReadsOther = await call('GET', `/attendance/students/${otherStudent}/attendance`, { token: adam });
   check('a student cannot read another student attendance (403)', adamReadsOther.status === 403, adamReadsOther.status);

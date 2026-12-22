@@ -169,13 +169,23 @@ function assertInsideBuilding(place, latitude, longitude) {
   return Math.round(distance);
 }
 
+// The office runs the school and is not one of the people being recorded, so
+// it may record a check-in on any session. Everyone else may only record
+// their own.
 function assertOwnSession(actor, session) {
+  if (actor.scope === 'all') return;
   if (!actor.teacherId || actor.teacherId !== session.teacher_id) {
     throw HttpError.forbidden('المدرس المسؤول عن الحصة هو اللي يسجل الحضور');
   }
 }
 
-function readPosition(payload) {
+function readPosition(actor, payload) {
+  // The office records for someone whose phone cannot send a position, so the
+  // building's own point stands in and the distance is zero.
+  if (actor.scope === 'all' && (payload.latitude === undefined || payload.longitude === undefined)) {
+    const place = settings.requireBuilding();
+    return { latitude: place.latitude, longitude: place.longitude };
+  }
   validate.requireFields(payload, ['latitude', 'longitude']);
   return {
     latitude: validate.decimal(payload.latitude, 'latitude', { min: -90, max: 90 }),
@@ -186,11 +196,11 @@ function readPosition(payload) {
 function checkIn(actor, sessionId, payload) {
   const session = getSessionRow(sessionId);
   assertOwnSession(actor, session);
-  const position = readPosition(payload);
+  const position = readPosition(actor, payload);
   const place = settings.requireBuilding();
   const now = new Date();
 
-  assertWithinWindow(session, now, 'تسجيل الحضور');
+  if (actor.scope !== 'all') assertWithinWindow(session, now, 'تسجيل الحضور');
   const distance = assertInsideBuilding(place, position.latitude, position.longitude);
 
   const existing = db.prepare('SELECT * FROM teacher_attendance WHERE session_id = ?').get(sessionId);
@@ -233,7 +243,7 @@ function checkIn(actor, sessionId, payload) {
 function checkOut(actor, sessionId, payload) {
   const session = getSessionRow(sessionId);
   assertOwnSession(actor, session);
-  const position = readPosition(payload);
+  const position = readPosition(actor, payload);
   const place = settings.requireBuilding();
   const now = new Date();
 
@@ -245,7 +255,7 @@ function checkOut(actor, sessionId, payload) {
     throw HttpError.conflict('سجلت انصرافك في الحصة دي قبل كده', { check_out_at: record.check_out_at });
   }
 
-  assertWithinWindow(session, now, 'تسجيل الانصراف');
+  if (actor.scope !== 'all') assertWithinWindow(session, now, 'تسجيل الانصراف');
   const distance = assertInsideBuilding(place, position.latitude, position.longitude);
 
   db.prepare(

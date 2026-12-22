@@ -125,6 +125,11 @@ function markMany(actor, sessionId, payload) {
         throw HttpError.badRequest('الطالب ده مش في فصل الحصة');
       }
       const { status, minutesLate, note } = readStatus(entry);
+      // An absence is a decision about a child's record, so it belongs to the
+      // office; a teacher or a supervisor records who is in the room.
+      if ((status === 'absent' || status === 'excused') && actor.scope !== 'all') {
+        throw HttpError.forbidden('تسجيل الغياب متاح لإدارة المدرسة بس');
+      }
       upsert.run(sessionId, studentId, status, minutesLate, note || null, actor.userId);
     }
   });
