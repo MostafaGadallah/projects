@@ -3,7 +3,6 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 import { api } from '../../api/endpoints';
-import { useAuth } from '../../auth/AuthContext';
 import type { StudentAttendanceRow, StudentAttendanceStatus } from '../../api/types';
 import { AppBar } from '../../components/AppBar';
 import { Button } from '../../components/Button';
@@ -29,10 +28,6 @@ export function StudentAttendanceScreen() {
   const route = useRoute<any>();
   const sessionId: number = route.params?.sessionId;
   const roster = useApi(() => api.attendance.roster(sessionId), [sessionId]);
-  // An absence is the office's call, so the other roles do not get the button
-  // that would be refused by the server anyway.
-  const { me } = useAuth();
-  const canRecordAbsence = me?.access.scope === 'all';
 
   const [draft, setDraft] = useState<Record<number, StudentAttendanceStatus>>({});
   const [saving, setSaving] = useState(false);
@@ -105,7 +100,7 @@ export function StudentAttendanceScreen() {
           <Text style={styles.code}>{item.student_code}</Text>
         </View>
         <View style={styles.states}>
-          {STATES.filter((state) => canRecordAbsence || state.value !== 'absent').map((state) => {
+          {STATES.map((state) => {
             const active = current === state.value;
             return (
               <Pressable

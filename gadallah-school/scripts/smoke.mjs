@@ -630,13 +630,23 @@ try {
     token: hoda,
     body: { status: 'absent' }
   });
-  check('a teacher cannot record an absence (403)', teacherAbsence.status === 403, teacherAbsence.json);
+  const absenceRow = (teacherAbsence.json.data && teacherAbsence.json.data.students || []).find(
+    (student) => student.student_id === rosterIds[0]
+  );
+  check(
+    'the teacher records an absence in their own class',
+    teacherAbsence.status === 200 && absenceRow && absenceRow.status === 'absent',
+    { status: teacherAbsence.status, row: absenceRow }
+  );
 
-  const supervisorAbsence = await call('PUT', `/attendance/sessions/${hodaSession.id}/students/${rosterIds[0]}`, {
-    token: samah,
-    body: { status: 'absent' }
-  });
-  check('a floor supervisor cannot record an absence (403)', supervisorAbsence.status === 403, supervisorAbsence.json);
+  const untouched = (teacherAbsence.json.data && teacherAbsence.json.data.students || []).find(
+    (student) => student.student_id === rosterIds[rosterIds.length - 1]
+  );
+  check(
+    'a student nobody marked stays unmarked, not absent',
+    untouched && untouched.status === null,
+    { row: untouched }
+  );
 
 
   const otherStudent = rosterIds.find((id) => id !== adamStudent.student_id);
