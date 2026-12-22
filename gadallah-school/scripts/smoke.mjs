@@ -263,10 +263,28 @@ try {
   check('parent sees the material for their child class', parentContent.status === 200 && parentContent.json.data.items.length > 0, parentContent.status);
 
   // --- attendance with location -------------------------------------------
+  // A teacher of the test's own, so the suite never collides with the session
+  // the seed gives every teacher for today, and never depends on the clock.
+  const freshTeacherUser = await call('POST', '/users', {
+    token: admin,
+    body: {
+      role: 'teacher',
+      full_name: 'Nour Adel',
+      email: 'nour.adel@gadallah.school',
+      password: PASSWORD,
+      teacher: { employee_code: 'T-900', specialization: 'رياضيات', hired_on: '2024-09-01' }
+    }
+  });
+  check('admin can add a teacher (201)', freshTeacherUser.status === 201, freshTeacherUser.json);
+  const freshTeacher = await login('nour.adel@gadallah.school');
+  const allTeachers = (await call('GET', '/teachers', { token: admin })).json.data;
+  const freshTeacherRow = allTeachers.find((t) => t.full_name === 'Nour Adel');
+  check('the new teacher has a teacher profile', Boolean(freshTeacherRow && freshTeacherRow.teacher_id));
+
   const session = await call('POST', '/attendance/sessions', {
     token: admin,
     body: {
-      teacher_id: hodaTeacher.teacher_id,
+      teacher_id: freshTeacherRow.teacher_id,
       session_date: new Date().toISOString().slice(0, 10),
       opens_at: minutesFromNow(-10),
       closes_at: minutesFromNow(120),
@@ -278,9 +296,9 @@ try {
   const sessionId = session.json.data.id;
 
   const teacherCreates = await call('POST', '/attendance/sessions', {
-    token: hoda,
+    token: freshTeacher,
     body: {
-      teacher_id: hodaTeacher.teacher_id,
+      teacher_id: freshTeacherRow.teacher_id,
       session_date: new Date().toISOString().slice(0, 10),
       opens_at: minutesFromNow(0),
       closes_at: minutesFromNow(60)
@@ -289,7 +307,7 @@ try {
   check('teacher cannot create attendance sessions (403)', teacherCreates.status === 403, teacherCreates.status);
 
   const farCheckIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, {
-    token: hoda,
+    token: freshTeacher,
     body: FAR_AWAY
   });
   check('check-in away from the school is refused (422)', farCheckIn.status === 422, farCheckIn.json);
@@ -301,7 +319,7 @@ try {
   check('student cannot record attendance (403)', studentCheckIn.status === 403, studentCheckIn.status);
 
   const checkIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, {
-    token: hoda,
+    token: freshTeacher,
     body: { ...SCHOOL, at: minutesFromNow(-240) }
   });
   const checkInAge =
@@ -315,13 +333,13 @@ try {
     { check_in_at: checkIn.json && checkIn.json.data && checkIn.json.data.check_in_at, age_ms: checkInAge }
   );
 
-  const doubleCheckIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, { token: hoda, body: SCHOOL });
+  const doubleCheckIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, { token: freshTeacher, body: SCHOOL });
   check('second check-in is refused (409)', doubleCheckIn.status === 409, doubleCheckIn.status);
 
-  const farCheckOut = await call('POST', `/attendance/sessions/${sessionId}/check-out`, { token: hoda, body: FAR_AWAY });
+  const farCheckOut = await call('POST', `/attendance/sessions/${sessionId}/check-out`, { token: freshTeacher, body: FAR_AWAY });
   check('check-out away from the school is refused (422)', farCheckOut.status === 422, farCheckOut.status);
 
-  const checkOut = await call('POST', `/attendance/sessions/${sessionId}/check-out`, { token: hoda, body: SCHOOL });
+  const checkOut = await call('POST', `/attendance/sessions/${sessionId}/check-out`, { token: freshTeacher, body: SCHOOL });
   check('check-out at the school is accepted', checkOut.status === 200 && checkOut.json.data.status === 'checked_out', checkOut.json && checkOut.json.data && checkOut.json.data.status);
 
   const saraReads = await call('GET', `/attendance/sessions/${sessionId}`, { token: sara });
@@ -330,7 +348,7 @@ try {
   const summary = await call('GET', '/attendance/summary', { token: admin });
   check('admin can read the attendance summary', summary.status === 200 && Array.isArray(summary.json.data), summary.status);
 
-  const teacherSummary = await call('GET', '/attendance/summary', { token: hoda });
+  const teacherSummary = await call('GET', '/attendance/summary', { token: freshTeacher });
   check('teacher cannot read the school-wide summary (403)', teacherSummary.status === 403, teacherSummary.status);
 
   // --- roles are data ------------------------------------------------------
