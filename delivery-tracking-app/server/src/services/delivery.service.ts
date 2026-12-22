@@ -1,4 +1,5 @@
 import { prisma } from '../config/database';
+import { runInQueue } from '../utils/queue';
 import { generateTrackingNumber } from '../utils/tracking';
 import { CreateDeliveryInput, UpdateDeliveryStatusInput } from '../validators/delivery.validator';
 import { NotFoundError, BadRequestError, ForbiddenError } from '../utils/errors';
@@ -173,6 +174,16 @@ export class DeliveryService {
   }
 
   static async updateDeliveryStatus(
+    deliveryId: string,
+    input: UpdateDeliveryStatusInput,
+    currentUser: UserPayload
+  ) {
+    return runInQueue(deliveryId, () =>
+      DeliveryService.updateStatusOnce(deliveryId, input, currentUser)
+    );
+  }
+
+  private static async updateStatusOnce(
     deliveryId: string,
     input: UpdateDeliveryStatusInput,
     currentUser: UserPayload

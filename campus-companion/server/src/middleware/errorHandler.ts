@@ -31,10 +31,12 @@ export function errorHandler(
     return;
   }
 
-  const statusCode = err.statusCode || 500;
-  const message = err.message || 'Internal Server Error';
+  const statusCode: number = err.statusCode || 500;
+  // A 500 is our bug: log it, and never hand the internals to the client.
+  const message =
+    statusCode >= 500 && !config.isDevelopment ? 'Internal Server Error' : err.message || 'Internal Server Error';
 
-  if (config.isDevelopment) {
+  if (statusCode >= 500) {
     console.error('[Error Middleware]:', err.message || err);
   }
 

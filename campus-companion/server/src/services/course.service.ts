@@ -1,148 +1,94 @@
 import { prisma } from '../config/prisma';
 import { CreateCourseInput, UpdateCourseInput } from '../validation/course.validation';
-import { CustomError } from '../middleware/errorHandler';
+import { httpError, rethrowPrisma } from '../utils/errors';
+import { requireCourseInstructor, requireCourseMember } from './access';
 
-export const mockCourseStore = new Map<string, any>();
+const courseCounts = {
+  _count: { select: { assignments: true, exams: true, enrollments: true } },
+};
 
 export async function getUserCourses(userId: string) {
-  try {
-    const enrollments = await prisma.enrollment.findMany({
-      where: { userId },
-      include: {
-        course: {
-          include: {
-            _count: {
-              select: { assignments: true, exams: true, enrollments: true },
-            },
-          },
-        },
-      },
-      orderBy: { enrolledAt: 'desc' },
-    });
-    if (enrollments && enrollments.length > 0) {
-      return enrollments.map((e: { course: any }) => e.course);
-    }
-  } catch (error) {
-    // Fallback if DB is offline
-  }
+  const enrollments = await prisma.enrollment.findMany({
+    where: { userId },
+    include: { course: { include: courseCounts } },
+    orderBy: { enrolledAt: 'desc' },
+  });
 
-  return Array.from(mockCourseStore.values());
+  return enrollments.map((enrollment) => ({ ...enrollment.course, role: enrollment.role }));
 }
 
 export async function getCourseById(userId: string, courseId: string) {
-  try {
-    const course = await prisma.course.findUnique({
-      where: { id: courseId },
-      include: {
-        assignments: { orderBy: { dueDate: 'asc' } },
-        exams: { orderBy: { examDate: 'asc' } },
-        scheduleEvents: true,
-        _count: { select: { enrollments: true } },
-      },
-    });
+  await requireCourseMember(userId, courseId);
 
-    if (course) return course;
-  } catch (error) {
-    // Fallback
-  }
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    include: {
+      assignments: { orderBy: { dueDate: 'asc' } },
+      exams: { orderBy: { examDate: 'asc' } },
+      scheduleEvents: { orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }] },
+      _count: { select: { enrollments: true } },
+    },
+  });
 
-  const mockCourse = mockCourseStore.get(courseId);
-  if (!mockCourse) {
-    const err: CustomError = new Error('Course not found');
-    err.statusCode = 404;
-    throw err;
-  }
-  return mockCourse;
+  if (!course) throw httpError(404, 'Course not found');
+  return course;
 }
 
 export async function createCourse(userId: string, input: CreateCourseInput) {
   try {
-    const course = await prisma.course.create({
+    // Whoever creates the course teaches it.
+    return await prisma.course.create({
       data: {
         ...input,
-        enrollments: {
-          create: {
-            userId,
-            role: 'instructor',
-          },
-        },
+        enrollments: { create: { userId, role: 'instructor' } },
       },
     });
-    if (course) return course;
-  } catch (dbError) {
-    // Fallback
+  } catch (error) {
+    return rethrowPrisma(error, 'A course with that code already exists');
   }
-
-  const newCourse = {
-    id: `course_${Date.now()}`,
-    ...input,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    assignments: [],
-    exams: [],
-  };
-  mockCourseStore.set(newCourse.id, newCourse);
-  return newCourse;
 }
 
-export async function updateCourse(courseId: string, input: UpdateCourseInput) {
-  try {
-    const course = await prisma.course.update({
-      where: { id: courseId },
-      data: input,
-    });
-    if (course) return course;
-  } catch (error) {
-    // Fallback
-  }
+export async function updateCourse(userId: string, courseId: string, input: UpdateCourseInput) {
+  await requireCourseInstructor(userId, courseId);
 
-  const existing = mockCourseStore.get(courseId);
-  if (!existing) {
-    const err: CustomError = new Error('Course not found');
-    err.statusCode = 404;
-    throw err;
+  try {
+    return await prisma.course.update({ where: { id: courseId }, data: input });
+  } catch (error) {
+    return rethrowPrisma(error, 'A course with that code already exists');
   }
-  const updated = { ...existing, ...input, updatedAt: new Date() };
-  mockCourseStore.set(courseId, updated);
-  return updated;
 }
 
-export async function deleteCourse(courseId: string) {
-  try {
-    await prisma.course.delete({ where: { id: courseId } });
-  } catch (error) {
-    mockCourseStore.delete(courseId);
-  }
+export async function deleteCourse(userId: string, courseId: string) {
+  await requireCourseInstructor(userId, courseId);
+  await prisma.course.delete({ where: { id: courseId } });
   return { success: true, message: 'Course deleted successfully' };
 }
 
 export async function enrollUserInCourse(userId: string, courseId: string) {
-  try {
-    const enrollment = await prisma.enrollment.create({
-      data: {
-        userId,
-        courseId,
-        role: 'student',
-      },
-      include: { course: true },
-    });
-    if (enrollment) return enrollment;
-  } catch (error) {
-    // Fallback
-  }
+  const course = await prisma.course.findUnique({ where: { id: courseId }, select: { id: true } });
+  if (!course) throw httpError(404, 'Course not found');
 
-  return { id: `enroll_${Date.now()}`, userId, courseId, role: 'student' };
+  try {
+    return await prisma.enrollment.create({
+      data: { userId, courseId, role: 'student' },
+      include: { course: { include: courseCounts } },
+    });
+  } catch (error) {
+    return rethrowPrisma(error, 'You are already enrolled in that course');
+  }
 }
 
 export async function unenrollUserFromCourse(userId: string, courseId: string) {
-  try {
-    await prisma.enrollment.delete({
-      where: {
-        userId_courseId: { userId, courseId },
-      },
-    });
-  } catch (error) {
-    // Fallback
+  const enrollment = await prisma.enrollment.findUnique({
+    where: { userId_courseId: { userId, courseId } },
+    select: { role: true },
+  });
+
+  if (!enrollment) throw httpError(404, 'You are not enrolled in that course');
+  if (enrollment.role === 'instructor') {
+    throw httpError(400, 'A course instructor cannot unenroll from their own course');
   }
+
+  await prisma.enrollment.delete({ where: { userId_courseId: { userId, courseId } } });
   return { success: true, message: 'Unenrolled from course successfully' };
 }

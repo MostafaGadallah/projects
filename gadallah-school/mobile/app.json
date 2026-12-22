@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "مدارس جادالله",
+    "slug": "gadallah-school",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "gadallahschool",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F7F9",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "school.gadallah.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "بنستخدم موقعك لتسجيل حضور وانصراف المدرسين من المدرسة بس."
+      }
+    },
+    "android": {
+      "package": "school.gadallah.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "بنستخدم موقعك لتسجيل حضور وانصراف المدرسين من المدرسة بس."
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png"
+  }
+}

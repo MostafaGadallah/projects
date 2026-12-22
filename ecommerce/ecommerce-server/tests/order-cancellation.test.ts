@@ -109,4 +109,15 @@ describe('cancelling an order', () => {
     expect((await setStatus(order.id, 'CANCELLED')).status).toBe(200);
     expect((await setStatus(order.id, 'CANCELLED')).status).toBe(409);
   });
+
+  it('returns the stock once when two cancellations arrive together', async () => {
+    const before = (await prisma.product.findUnique({ where: { id: productId } }))!.stock;
+    const order = await orderFor(2);
+    expect((await prisma.product.findUnique({ where: { id: productId } }))!.stock).toBe(before - 2);
+
+    const answers = await Promise.all([setStatus(order.id, 'CANCELLED'), setStatus(order.id, 'CANCELLED')]);
+
+    expect(answers.map((res) => res.status).sort()).toEqual([200, 409]);
+    expect((await prisma.product.findUnique({ where: { id: productId } }))!.stock).toBe(before);
+  });
 });

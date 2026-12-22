@@ -1,6 +1,6 @@
 # Project 10 — Learning Management System (LMS)
 
-A full-stack, production-oriented **Learning Management System (LMS)** built with Node.js, Express, TypeScript, PostgreSQL, Prisma ORM, React, and Vite. The system supports multi-role authorization (`STUDENT`, `INSTRUCTOR`, `ADMIN`) and complete educational workflows including course management, lesson progression, assignment submissions, instructor grading, and server-side evaluated quizzes.
+A full-stack, production-oriented **Learning Management System (LMS)** built with Node.js, Express, TypeScript, SQLite, Prisma ORM, React, and Vite. The system supports multi-role authorization (`STUDENT`, `INSTRUCTOR`, `ADMIN`) and complete educational workflows including course management, lesson progression, assignment submissions, instructor grading, and server-side evaluated quizzes.
 
 ---
 
@@ -24,7 +24,7 @@ learning-management-system/
 │   │   ├── types/              # TypeScript DTO definitions
 │   │   └── index.css           # Glassmorphism design system & CSS variables
 └── server/                     # Backend API Server (Express + TypeScript)
-    ├── prisma/                 # PostgreSQL Prisma Schema & Seed script
+    ├── prisma/                 # Prisma schema (SQLite) & seed script
     └── src/
         ├── config/             # Environment & Prisma client singletons
         ├── controllers/        # Request extraction & response dispatch
@@ -64,11 +64,14 @@ learning-management-system/
 ## Tech Stack
 
 - **Frontend**: React 19, TypeScript, Vite, React Router DOM, Axios, React Hook Form, Zod, Lucide React.
-- **Backend**: Node.js, Express, TypeScript, Prisma ORM, PostgreSQL, bcryptjs, jsonwebtoken, Zod, Helmet, CORS.
+- **Backend**: Node.js, Express, TypeScript, Prisma ORM, SQLite, bcryptjs, jsonwebtoken, Zod, Helmet, CORS.
 
 ---
 
 ## Quick Start & Local Setup
+
+From the project root, the two commands that do all of it: `npm run setup` then
+`npm run dev:all` (API and client together, each on its own port).
 
 ### 1. Backend Setup
 

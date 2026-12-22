@@ -1,0 +1,91 @@
+import React, { useState } from 'react';
+import { RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+
+import { api } from '../../api/endpoints';
+import { AppBar } from '../../components/AppBar';
+import { Badge } from '../../components/Badge';
+import { Card } from '../../components/Card';
+import { Chips } from '../../components/Chips';
+import { ListRow } from '../../components/ListRow';
+import { Screen } from '../../components/Screen';
+import { EmptyState, ErrorNotice, Loading } from '../../components/States';
+import { dateLabel, timeLabel, timeRange } from '../../lib/format';
+import { sessionState } from '../../lib/sessions';
+import { useApi, useRefreshOnFocus } from '../../lib/useApi';
+import { colors, font, spacing } from '../../theme';
+
+type Filter = 'all' | 'today' | 'past';
+
+export function AttendanceScreen() {
+  const navigation = useNavigation<any>();
+  const [filter, setFilter] = useState<Filter>('all');
+  const sessions = useApi(() => api.attendance.mine(), []);
+  useRefreshOnFocus(sessions.reload);
+
+  const now = new Date();
+  const all = sessions.data ?? [];
+  const filtered = all.filter((session) => {
+    if (filter === 'today') return new Date(session.opens_at).toDateString() === now.toDateString();
+    if (filter === 'past') return new Date(session.closes_at) < now;
+    return true;
+  });
+
+  return (
+    <Screen
+      refreshControl={<RefreshControl refreshing={sessions.loading} onRefresh={sessions.reload} tintColor={colors.primary} />}
+    >
+      <AppBar title="الحضور" subtitle="سجل حضورك وانصرافك من المدرسة" />
+      <Chips
+        options={[
+          { label: 'الكل', value: 'all' as Filter },
+          { label: 'النهاردة', value: 'today' as Filter },
+          { label: 'اللي فات', value: 'past' as Filter }
+        ]}
+        value={filter}
+        onChange={setFilter}
+      />
+
+      {sessions.error ? <ErrorNotice message={sessions.error} onRetry={sessions.reload} /> : null}
+      {sessions.loading && !sessions.data ? <Loading /> : null}
+
+      {!sessions.loading && filtered.length === 0 ? (
+        <Card>
+          <EmptyState title="مفيش حاجة هنا" message="الجلسات اللي الإدارة بتفتحها لك بتظهر في القائمة دي." />
+        </Card>
+      ) : null}
+
+      {filtered.length > 0 ? (
+        <Card>
+          {filtered.map((session, index) => {
+            const state = sessionState(session, now);
+            return (
+              <ListRow
+                key={session.id}
+                title={session.label ?? 'جلسة حضور'}
+                subtitle={`${dateLabel(session.opens_at)} · ${timeRange(session.opens_at, session.closes_at)}`}
+                meta={
+                  session.check_in_at
+                    ? `حضور ${timeLabel(session.check_in_at)}${session.check_out_at ? ` · انصرف ${timeLabel(session.check_out_at)}` : ''}`
+                    : undefined
+                }
+                right={<Badge label={state.label} tone={state.tone} />}
+                onPress={() => navigation.navigate('SessionDetail', { sessionId: session.id })}
+                last={index === filtered.length - 1}
+              />
+            );
+          })}
+        </Card>
+      ) : null}
+
+      <Text style={styles.note}>
+        Check-in only works inside the school area the office set for the session. The server measures the distance,
+        not the phone.
+      </Text>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  note: { fontSize: font.small, color: colors.textMuted, lineHeight: 19, marginTop: spacing.md }
+});

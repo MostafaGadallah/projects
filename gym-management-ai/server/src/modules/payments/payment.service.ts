@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { ConflictError, NotFoundError } from '../../shared/errors/app-error.js';
 import { getPrismaClient } from '../../infrastructure/database/prisma.js';
+import { runInQueue } from '../../shared/utils/queue.js';
 import type { CreatePaymentInput, ListPaymentsQuery } from './payment.schema.js';
 
 export interface PaymentRecord {
@@ -21,6 +22,10 @@ export interface PaymentRecord {
  */
 export class PaymentService {
   async create(input: CreatePaymentInput): Promise<PaymentRecord> {
+    return runInQueue(input.subscriptionId, () => this.createOnce(input));
+  }
+
+  private async createOnce(input: CreatePaymentInput): Promise<PaymentRecord> {
     const prisma = getPrismaClient();
 
     const subscription = await prisma.subscription.findUnique({

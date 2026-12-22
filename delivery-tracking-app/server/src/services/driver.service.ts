@@ -1,6 +1,7 @@
 import { prisma } from '../config/database';
 import { AssignDriverInput, UpdateTrackingInput, UpdateDriverStatusInput } from '../validators/delivery.validator';
 import { NotFoundError, BadRequestError, ForbiddenError } from '../utils/errors';
+import { runInQueue } from '../utils/queue';
 
 export class DriverService {
   static async listDrivers() {
@@ -96,6 +97,10 @@ export class DriverService {
   }
 
   static async assignDriver(deliveryId: string, adminUserId: string, input: AssignDriverInput) {
+    return runInQueue(deliveryId, () => DriverService.assignOnce(deliveryId, adminUserId, input));
+  }
+
+  private static async assignOnce(deliveryId: string, adminUserId: string, input: AssignDriverInput) {
     const delivery = await prisma.delivery.findUnique({
       where: { id: deliveryId },
     });
@@ -182,6 +187,10 @@ export class DriverService {
   }
 
   static async reassignDriver(deliveryId: string, adminUserId: string, input: AssignDriverInput) {
+    return runInQueue(deliveryId, () => DriverService.reassignOnce(deliveryId, adminUserId, input));
+  }
+
+  private static async reassignOnce(deliveryId: string, adminUserId: string, input: AssignDriverInput) {
     const delivery = await prisma.delivery.findUnique({
       where: { id: deliveryId },
     });
@@ -293,6 +302,16 @@ export class DriverService {
   }
 
   static async respondToAssignment(
+    deliveryId: string,
+    driverUserId: string,
+    action: 'ACCEPT' | 'REJECT'
+  ) {
+    return runInQueue(deliveryId, () =>
+      DriverService.respondOnce(deliveryId, driverUserId, action)
+    );
+  }
+
+  private static async respondOnce(
     deliveryId: string,
     driverUserId: string,
     action: 'ACCEPT' | 'REJECT'

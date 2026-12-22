@@ -89,7 +89,7 @@ api-gateway-platform/
 
 ### Prerequisites
 
-- Node.js 18+ and `npm`
+- Node.js 20 or newer (`engines` in `package.json` enforces it) and `npm`
 
 ### One command
 

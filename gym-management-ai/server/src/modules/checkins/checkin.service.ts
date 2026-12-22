@@ -2,6 +2,7 @@ import { ConflictError, NotFoundError } from '../../shared/errors/app-error.js';
 import { getPrismaClient } from '../../infrastructure/database/prisma.js';
 import { getEnv } from '../../config/env.js';
 import { localDayWindow, localDayWindowFor } from '../../shared/utils/gym-day.js';
+import { runInQueue } from '../../shared/utils/queue.js';
 import type { CreateCheckInInput, ListCheckInsQuery } from './checkin.schema.js';
 
 export interface CheckInRecord {
@@ -19,6 +20,10 @@ export class CheckInService {
    * an expired membership matters.
    */
   async create(input: CreateCheckInInput): Promise<CheckInRecord> {
+    return runInQueue(input.memberId, () => this.createOnce(input));
+  }
+
+  private async createOnce(input: CreateCheckInInput): Promise<CheckInRecord> {
     const prisma = getPrismaClient();
 
     const member = await prisma.member.findUnique({ where: { id: input.memberId } });

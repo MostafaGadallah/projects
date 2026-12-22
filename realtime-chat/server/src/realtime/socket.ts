@@ -40,6 +40,10 @@ export const initRealtime = (
       io?.emit('userOnline', { userId: user.id });
     }
 
+    // Register the handlers before anything is awaited, so an event a client
+    // sends the moment it connects is answered instead of dropped.
+    registerSocketEventHandlers(io!, socket);
+
     // Automatically join user's active conversation rooms on connection
     try {
       const userConversations = await conversationService.getUserConversations(user.id);
@@ -49,9 +53,6 @@ export const initRealtime = (
     } catch (error) {
       console.error(`[Socket] Error joining default rooms for ${user.id}:`, error);
     }
-
-    // Register real-time event handlers
-    registerSocketEventHandlers(io!, socket);
 
     // Disconnect handler
     socket.on('disconnect', (reason) => {

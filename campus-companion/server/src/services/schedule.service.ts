@@ -1,123 +1,92 @@
 import { prisma } from '../config/prisma';
 import { CreateScheduleEventInput, UpdateScheduleEventInput } from '../validation/schedule.validation';
-import { CustomError } from '../middleware/errorHandler';
+import { httpError } from '../utils/errors';
+import { getCourseRole, requireCourseInstructor } from './access';
 
-const mockScheduleStore = new Map<string, any>();
+const courseSummary = { select: { id: true, code: true, title: true, color: true } };
+
+/** A course's timetable for its members, plus the events a user made for themselves. */
+function visibleTo(userId: string) {
+  return {
+    OR: [{ userId }, { userId: null, course: { enrollments: { some: { userId } } } }],
+  };
+}
 
 export async function getUserSchedule(userId: string, dayOfWeek?: number) {
-  try {
-    const events = await prisma.scheduleEvent.findMany({
-      where: {
-        ...(dayOfWeek !== undefined ? { dayOfWeek } : {}),
-        course: {
-          enrollments: {
-            some: { userId },
-          },
-        },
-      },
-      include: {
-        course: {
-          select: { id: true, code: true, title: true, color: true },
-        },
-      },
-      orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
-    });
-    if (events && events.length > 0) return events;
-  } catch (error) {
-    // Fallback
-  }
-
-  const list = Array.from(mockScheduleStore.values());
-  if (dayOfWeek !== undefined) {
-    return list.filter((e) => e.dayOfWeek === dayOfWeek);
-  }
-  return list;
+  return prisma.scheduleEvent.findMany({
+    where: {
+      ...(dayOfWeek !== undefined ? { dayOfWeek } : {}),
+      ...visibleTo(userId),
+    },
+    include: { course: courseSummary },
+    orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
+  });
 }
 
 export async function getScheduleEventById(userId: string, eventId: string) {
-  try {
-    const event = await prisma.scheduleEvent.findFirst({
-      where: { id: eventId },
-      include: {
-        course: {
-          select: { id: true, code: true, title: true, color: true },
-        },
-      },
-    });
-    if (event) return event;
-  } catch (error) {
-    // Fallback
-  }
+  const event = await prisma.scheduleEvent.findFirst({
+    where: { id: eventId, ...visibleTo(userId) },
+    include: { course: courseSummary },
+  });
 
-  const mock = mockScheduleStore.get(eventId);
-  if (!mock) {
-    const err: CustomError = new Error('Schedule event not found');
-    err.statusCode = 404;
-    throw err;
-  }
-  return mock;
+  if (!event) throw httpError(404, 'Schedule event not found');
+  return event;
 }
 
 export async function createScheduleEvent(userId: string, input: CreateScheduleEventInput) {
-  try {
-    const event = await prisma.scheduleEvent.create({
-      data: {
-        courseId: input.courseId || null,
-        title: input.title,
-        dayOfWeek: input.dayOfWeek,
-        startTime: input.startTime,
-        endTime: input.endTime,
-        location: input.location || null,
-      },
-      include: {
-        course: {
-          select: { id: true, code: true, title: true, color: true },
-        },
-      },
-    });
-    return event;
-  } catch (dbError) {
-    const newEvent = {
-      id: `sched_${Date.now()}`,
+  // A class belongs to its course; anything else belongs to the user who added it.
+  if (input.courseId) await requireCourseInstructor(userId, input.courseId);
+
+  return prisma.scheduleEvent.create({
+    data: {
+      userId: input.courseId ? null : userId,
       courseId: input.courseId || null,
       title: input.title,
       dayOfWeek: input.dayOfWeek,
       startTime: input.startTime,
       endTime: input.endTime,
       location: input.location || null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    mockScheduleStore.set(newEvent.id, newEvent);
-    return newEvent;
-  }
+    },
+    include: { course: courseSummary },
+  });
 }
 
-export async function updateScheduleEvent(eventId: string, input: UpdateScheduleEventInput) {
-  try {
-    const event = await prisma.scheduleEvent.update({
-      where: { id: eventId },
-      data: input,
-    });
-    return event;
-  } catch (error) {
-    const existing = mockScheduleStore.get(eventId);
-    if (!existing) {
-      const err: CustomError = new Error('Schedule event not found');
-      err.statusCode = 404;
-      throw err;
-    }
-    const updated = { ...existing, ...input, updatedAt: new Date().toISOString() };
-    mockScheduleStore.set(eventId, updated);
-    return updated;
-  }
+async function requireScheduleWrite(userId: string, eventId: string) {
+  const event = await prisma.scheduleEvent.findUnique({
+    where: { id: eventId },
+    select: { id: true, userId: true, courseId: true },
+  });
+
+  if (!event) throw httpError(404, 'Schedule event not found');
+  if (event.userId === userId) return event;
+  if (!event.courseId) throw httpError(404, 'Schedule event not found');
+
+  const role = await getCourseRole(userId, event.courseId);
+  if (role === 'instructor') return event;
+  if (role) throw httpError(403, 'Only the course instructor can change that class');
+  throw httpError(404, 'Schedule event not found');
 }
 
-export async function deleteScheduleEvent(eventId: string) {
-  try {
-    await prisma.scheduleEvent.delete({ where: { id: eventId } });
-  } catch (error) {
-    mockScheduleStore.delete(eventId);
-  }
+export async function updateScheduleEvent(userId: string, eventId: string, input: UpdateScheduleEventInput) {
+  await requireScheduleWrite(userId, eventId);
+  if (input.courseId) await requireCourseInstructor(userId, input.courseId);
+
+  return prisma.scheduleEvent.update({
+    where: { id: eventId },
+    data: {
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(input.dayOfWeek !== undefined ? { dayOfWeek: input.dayOfWeek } : {}),
+      ...(input.startTime !== undefined ? { startTime: input.startTime } : {}),
+      ...(input.endTime !== undefined ? { endTime: input.endTime } : {}),
+      ...(input.location !== undefined ? { location: input.location } : {}),
+      ...(input.courseId !== undefined ? { courseId: input.courseId } : {}),
+    },
+    include: { course: courseSummary },
+  });
+}
+
+export async function deleteScheduleEvent(userId: string, eventId: string) {
+  await requireScheduleWrite(userId, eventId);
+  await prisma.scheduleEvent.delete({ where: { id: eventId } });
   return { success: true, message: 'Schedule event deleted successfully' };
 }

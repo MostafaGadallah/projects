@@ -69,9 +69,45 @@ describe('POST /api/analysis', () => {
     expect(analysis.missingSkills.map((skill: { skill: string }) => skill.skill)).toContain('Kubernetes');
   });
 
+  it('refuses a file over the 5 MB limit with a clear code', async () => {
+    const tooBig = Buffer.concat([Buffer.from(textPdf), Buffer.alloc(6 * 1024 * 1024, 0x20)]);
+
+    const res = await request(app)
+      .post('/api/analysis')
+      .field('jobDescription', 'Backend engineer with TypeScript')
+      .attach('resume', tooBig, { filename: 'big.pdf', contentType: 'application/pdf' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('FILE_TOO_LARGE');
+  });
+
   it('answers 404 with the shared shape for an unknown route', async () => {
     const res = await request(app).get('/api/nope');
     expect(res.status).toBe(404);
     expect(res.body.success).toBe(false);
+  });
+
+  // Last in this file on purpose: it spends the rate-limit window.
+  it('limits one caller even when every request forges a different X-Forwarded-For', async () => {
+    const statuses: number[] = [];
+
+    for (let attempt = 0; attempt < 14; attempt += 1) {
+      const res = await request(app)
+        .post('/api/analysis')
+        .set('X-Forwarded-For', `203.0.113.${attempt + 1}`)
+        .field('jobDescription', 'Backend engineer with TypeScript, Node.js and Kubernetes')
+        .attach('resume', Buffer.from(textPdf), { filename: 'cv.pdf', contentType: 'application/pdf' });
+
+      statuses.push(res.status);
+      if (res.status === 429) {
+        expect(res.body.error.code).toBe('TOO_MANY_REQUESTS');
+        expect(Number(res.headers['retry-after'])).toBeGreaterThan(0);
+        break;
+      }
+    }
+
+    expect(statuses).toContain(429);
+    expect(statuses.filter((status) => status === 429)).toHaveLength(1);
+    expect(statuses.length).toBeLessThanOrEqual(12);
   });
 });

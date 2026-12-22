@@ -1,123 +1,89 @@
 import { prisma } from '../config/prisma';
 import { CreateAssignmentInput, UpdateAssignmentInput } from '../validation/assignment.validation';
-import { CustomError } from '../middleware/errorHandler';
+import { httpError } from '../utils/errors';
+import { getCourseRole, requireCourseMember } from './access';
 
-const mockAssignmentStore = new Map<string, any>();
+const courseSummary = { select: { id: true, code: true, title: true, color: true } };
+
+/** Course assignments plus the personal ones this user made. */
+function visibleTo(userId: string) {
+  return {
+    OR: [{ userId }, { userId: null, course: { enrollments: { some: { userId } } } }],
+  };
+}
 
 export async function getUserAssignments(userId: string, courseId?: string) {
-  try {
-    const assignments = await prisma.assignment.findMany({
-      where: {
-        ...(courseId ? { courseId } : {}),
-        course: {
-          enrollments: {
-            some: { userId },
-          },
-        },
-      },
-      include: {
-        course: {
-          select: { id: true, code: true, title: true, color: true },
-        },
-      },
-      orderBy: { dueDate: 'asc' },
-    });
-    if (assignments && assignments.length > 0) return assignments;
-  } catch (error) {
-    // Fallback
-  }
-
-  const list = Array.from(mockAssignmentStore.values());
-  if (courseId) {
-    return list.filter((a) => a.courseId === courseId);
-  }
-  return list;
+  return prisma.assignment.findMany({
+    where: {
+      ...(courseId ? { courseId } : {}),
+      ...visibleTo(userId),
+    },
+    include: { course: courseSummary },
+    orderBy: { dueDate: 'asc' },
+  });
 }
 
 export async function getAssignmentById(userId: string, assignmentId: string) {
-  try {
-    const assignment = await prisma.assignment.findFirst({
-      where: {
-        id: assignmentId,
-      },
-    });
-    if (assignment) return assignment;
-  } catch (error) {
-    // Fallback
-  }
+  const assignment = await prisma.assignment.findFirst({
+    where: { id: assignmentId, ...visibleTo(userId) },
+    include: { course: courseSummary },
+  });
 
-  const mock = mockAssignmentStore.get(assignmentId);
-  if (!mock) {
-    const err: CustomError = new Error('Assignment not found');
-    err.statusCode = 404;
-    throw err;
-  }
-  return mock;
+  if (!assignment) throw httpError(404, 'Assignment not found');
+  return assignment;
 }
 
 export async function createAssignment(userId: string, input: CreateAssignmentInput) {
-  try {
-    const assignment = await prisma.assignment.create({
-      data: {
-        courseId: input.courseId,
-        userId,
-        title: input.title,
-        description: input.description,
-        dueDate: new Date(input.dueDate),
-        priority: input.priority || 'medium',
-        isCompleted: input.isCompleted || false,
-      },
-    });
-    return assignment;
-  } catch (dbError) {
-    const newAssignment = {
-      id: `assign_${Date.now()}`,
+  // An instructor sets work for the course; a student's own assignment stays theirs.
+  const role = await requireCourseMember(userId, input.courseId);
+
+  return prisma.assignment.create({
+    data: {
       courseId: input.courseId,
-      userId,
+      userId: role === 'instructor' ? null : userId,
       title: input.title,
-      description: input.description || null,
-      dueDate: new Date(input.dueDate).toISOString(),
+      description: input.description,
+      dueDate: new Date(input.dueDate),
       priority: input.priority || 'medium',
-      isCompleted: input.isCompleted || false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    mockAssignmentStore.set(newAssignment.id, newAssignment);
-    return newAssignment;
-  }
+      isCompleted: input.isCompleted ?? false,
+    },
+    include: { course: courseSummary },
+  });
 }
 
-export async function updateAssignment(assignmentId: string, input: UpdateAssignmentInput) {
-  try {
-    const assignment = await prisma.assignment.update({
-      where: { id: assignmentId },
-      data: {
-        ...(input.title ? { title: input.title } : {}),
-        ...(input.description !== undefined ? { description: input.description } : {}),
-        ...(input.dueDate ? { dueDate: new Date(input.dueDate) } : {}),
-        ...(input.priority ? { priority: input.priority } : {}),
-        ...(input.isCompleted !== undefined ? { isCompleted: input.isCompleted } : {}),
-      },
-    });
-    return assignment;
-  } catch (error) {
-    const existing = mockAssignmentStore.get(assignmentId);
-    if (!existing) {
-      const err: CustomError = new Error('Assignment not found');
-      err.statusCode = 404;
-      throw err;
-    }
-    const updated = { ...existing, ...input, updatedAt: new Date().toISOString() };
-    mockAssignmentStore.set(assignmentId, updated);
-    return updated;
-  }
+async function requireAssignmentWrite(userId: string, assignmentId: string) {
+  const assignment = await prisma.assignment.findUnique({
+    where: { id: assignmentId },
+    select: { id: true, userId: true, courseId: true },
+  });
+
+  if (!assignment) throw httpError(404, 'Assignment not found');
+  if (assignment.userId === userId) return assignment;
+
+  const role = await getCourseRole(userId, assignment.courseId);
+  if (role === 'instructor') return assignment;
+  if (role) throw httpError(403, 'Only the course instructor can change that assignment');
+  throw httpError(404, 'Assignment not found');
 }
 
-export async function deleteAssignment(assignmentId: string) {
-  try {
-    await prisma.assignment.delete({ where: { id: assignmentId } });
-  } catch (error) {
-    mockAssignmentStore.delete(assignmentId);
-  }
+export async function updateAssignment(userId: string, assignmentId: string, input: UpdateAssignmentInput) {
+  await requireAssignmentWrite(userId, assignmentId);
+
+  return prisma.assignment.update({
+    where: { id: assignmentId },
+    data: {
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.dueDate !== undefined ? { dueDate: new Date(input.dueDate) } : {}),
+      ...(input.priority !== undefined ? { priority: input.priority } : {}),
+      ...(input.isCompleted !== undefined ? { isCompleted: input.isCompleted } : {}),
+    },
+    include: { course: courseSummary },
+  });
+}
+
+export async function deleteAssignment(userId: string, assignmentId: string) {
+  await requireAssignmentWrite(userId, assignmentId);
+  await prisma.assignment.delete({ where: { id: assignmentId } });
   return { success: true, message: 'Assignment deleted successfully' };
 }

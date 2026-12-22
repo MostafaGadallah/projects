@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { env } from '../config/env';
 import { ApiError } from '../utils/apiError';
 
 interface RateLimitRecord {
@@ -6,49 +7,64 @@ interface RateLimitRecord {
   resetTime: number;
 }
 
-const windowMs = 15 * 60 * 1000; // 15 minutes
-const maxRequests = 10; // 10 analysis requests per window per IP
-const ipStore = new Map<string, RateLimitRecord>();
+export interface RateLimitOptions {
+  windowMs: number;
+  max: number;
+  message?: string;
+}
 
-// Clean up expired entries every 5 minutes
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, record] of ipStore.entries()) {
-    if (now > record.resetTime) {
-      ipStore.delete(ip);
+/**
+ * A fixed-window counter held in memory, keyed on the address Express resolved
+ * for the request.
+ *
+ * It deliberately does not read `X-Forwarded-For` itself: that header is
+ * whatever the client typed, so trusting it here let one caller pose as a
+ * thousand. When the app really sits behind a proxy, `TRUST_PROXY` tells Express
+ * how many hops to believe and `req.ip` follows it.
+ */
+export function createRateLimiter(options: RateLimitOptions) {
+  const { windowMs, max } = options;
+  const message = options.message ?? 'Too many requests. Please try again later.';
+  const store = new Map<string, RateLimitRecord>();
+
+  const sweep = setInterval(() => {
+    const now = Date.now();
+    for (const [key, record] of store.entries()) {
+      if (now >= record.resetTime) store.delete(key);
     }
-  }
-}, 5 * 60 * 1000);
+  }, Math.max(windowMs, 60_000));
+  if (typeof sweep.unref === 'function') sweep.unref();
 
-export const analysisRateLimiter = (
-  req: Request,
-  _res: Response,
-  next: NextFunction
-): void => {
-  const clientIp =
-    (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown-ip';
-  const now = Date.now();
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const key = req.ip ?? req.socket.remoteAddress ?? 'unknown';
+    const now = Date.now();
+    const record = store.get(key);
 
-  const record = ipStore.get(clientIp);
+    if (!record || now >= record.resetTime) {
+      store.set(key, { count: 1, resetTime: now + windowMs });
+      res.setHeader('X-RateLimit-Limit', String(max));
+      res.setHeader('X-RateLimit-Remaining', String(max - 1));
+      next();
+      return;
+    }
 
-  if (!record || now > record.resetTime) {
-    ipStore.set(clientIp, {
-      count: 1,
-      resetTime: now + windowMs,
-    });
-    return next();
-  }
+    if (record.count >= max) {
+      res.setHeader('X-RateLimit-Limit', String(max));
+      res.setHeader('X-RateLimit-Remaining', '0');
+      res.setHeader('Retry-After', String(Math.ceil((record.resetTime - now) / 1000)));
+      next(new ApiError(429, 'TOO_MANY_REQUESTS', message));
+      return;
+    }
 
-  if (record.count >= maxRequests) {
-    return next(
-      new ApiError(
-        429,
-        'TOO_MANY_REQUESTS',
-        'Too many resume analysis requests from this IP. Please try again in a few minutes.'
-      )
-    );
-  }
+    record.count += 1;
+    res.setHeader('X-RateLimit-Limit', String(max));
+    res.setHeader('X-RateLimit-Remaining', String(max - record.count));
+    next();
+  };
+}
 
-  record.count += 1;
-  next();
-};
+export const analysisRateLimiter = createRateLimiter({
+  windowMs: env.RATE_LIMIT_WINDOW_MS,
+  max: env.RATE_LIMIT_MAX,
+  message: 'Too many resume analysis requests from this address. Please try again in a few minutes.',
+});

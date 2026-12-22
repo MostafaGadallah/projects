@@ -46,9 +46,10 @@ export async function createCourse(req: AuthenticatedRequest, res: Response, nex
 
 export async function updateCourse(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
+    const userId = req.user!.id;
     const { id } = req.params;
     const validatedData = updateCourseValidationSchema.parse(req.body);
-    const course = await courseService.updateCourse(id as string, validatedData);
+    const course = await courseService.updateCourse(userId, id as string, validatedData);
     res.status(200).json({
       success: true,
       data: { course },
@@ -60,8 +61,9 @@ export async function updateCourse(req: AuthenticatedRequest, res: Response, nex
 
 export async function deleteCourse(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
+    const userId = req.user!.id;
     const { id } = req.params;
-    const result = await courseService.deleteCourse(id as string);
+    const result = await courseService.deleteCourse(userId, id as string);
     res.status(200).json({
       success: true,
       data: result,

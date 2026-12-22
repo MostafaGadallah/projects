@@ -71,7 +71,7 @@ src/
 
 ### Prerequisites
 
-- Node.js (v18+ recommended)
+- Node.js (v20 or newer; `engines` in `package.json` enforces it)
 - npm or yarn
 
 ### Installation
@@ -107,17 +107,18 @@ src/
 
 | Variable | Description | Default Value |
 | :--- | :--- | :--- |
-| `VITE_API_BASE_URL` | Base URL for backend REST API endpoints | `http://localhost:5000/api` |
+| `VITE_API_BASE_URL` | Base URL the prepared Axios client in `src/services/api.ts` would call. Nothing imports that client yet: the app runs on the mock services listed above, so it needs no backend and no `.env`. | `http://localhost:5000/api` |
 
 ---
 
 ## 🧪 Verification & Development Commands
 
-- `npm run dev`: Launch Vite HMR development server
+- `npm run dev`: Launch the Vite HMR development server on `http://localhost:5115`
+- `npm run setup` then `npm run dev:all` (from the project root): install and run the same dev server in one command
 - `npm run build`: Type-check (`tsc -b`) and build production bundle
 - `npm run lint`: Run code linter (`oxlint`)
 - `npm run preview`: Preview production build locally
-- `npm test`: Run the vitest suite (17 tests in 3 files)
+- `npm test`: Run the vitest suite (21 tests in 3 files)
 
 The suite needs nothing but `npm install`: it covers the zod schemas
 (`src/lib/__tests__/schemas.test.ts`), the formatters

@@ -10,6 +10,10 @@ import { env } from './config/env';
 export const createApp = (): Express => {
   const app = express();
 
+  // How many proxy hops to believe for req.ip. 0 keeps the socket address, so
+  // a client cannot choose its own rate-limit bucket with a header.
+  app.set('trust proxy', env.TRUST_PROXY);
+
   // Security & Middleware
   app.use(helmet());
   // The client runs on its own port (3102 under `npm run dev:all`); CLIENT_URL
@@ -20,8 +24,8 @@ export const createApp = (): Express => {
       credentials: true,
     })
   );
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
+  app.use(express.json({ limit: '100kb' }));
+  app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
   // API Routes
   app.use('/api', healthRoutes);

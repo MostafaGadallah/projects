@@ -9,10 +9,15 @@ RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
 COPY . .
 
+# The Prisma client is generated, not committed, and the build is tsc.
+RUN npx prisma generate
 RUN npm run build
 
 ENV NODE_ENV=production
 ENV PORT=5105
 EXPOSE 5105
+
+# SQLite lives in a file. Mount a volume at /app/prisma to keep it.
+VOLUME ["/app/prisma"]
 
 CMD ["npm", "start"]

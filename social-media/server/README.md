@@ -212,7 +212,7 @@ Define the following in your `.env` file:
 ```env
 PORT=5113
 NODE_ENV=development
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/social_media_db?schema=public"
+DATABASE_URL="file:./dev.db" # SQLite by default; a postgresql:// URL works after the provider switch in the root README
 JWT_SECRET="super-secret-jwt-key-change-this-in-production-min-32-chars"
 CLIENT_URL="http://localhost:3113"
 ```

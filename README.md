@@ -9,19 +9,19 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | Project | What it is | Stack | README | Test files |
 | --- | --- | --- | --- | --- |
 | [`api-gateway-platform`](api-gateway-platform) | Developer API gateway: multi-tenant projects, one-time-reveal API keys, sliding-window rate limiting, request logs, usage analytics, admin portal | Express, Prisma, SQLite, React | yes | 5 (78 tests) |
-| [`ecommerce`](ecommerce) | E-commerce backend with cart, orders and stock handling, plus a React storefront | Express, Prisma, SQLite, React | yes | 4 (71 tests) |
-| [`event-management-platform`](event-management-platform) | Event lifecycle: creation, registration, tickets, check-in, role-based access | Express, Prisma, SQLite, React | yes | 3 (55 tests) |
+| [`ecommerce`](ecommerce) | E-commerce backend with cart, orders and stock handling, plus a React storefront | Express, Prisma, SQLite, React | yes | 4 (73 tests) |
+| [`event-management-platform`](event-management-platform) | Event lifecycle: creation, registration, tickets, check-in, role-based access | Express, Prisma, SQLite, React | yes | 4 (56 tests) |
 | [`social-media`](social-media) | Social API: users, posts, comments, likes, follow graph, realtime feed | Express, Prisma, SQLite, Socket.IO, React | yes | 10 (49 tests) |
 | [`ai-customer-support`](ai-customer-support) | Support platform backend with realtime conversations and AI-assisted replies | Express, Prisma, SQLite, Socket.IO, React | yes | 2 (36 tests) |
-| [`ai-resume-analyzer`](ai-resume-analyzer) | Resume upload and analysis service with a React client | Express, React | yes | 3 (16 tests) |
-| [`api-monitoring`](api-monitoring) | Uptime and request monitoring for APIs, with a dashboard | Express, Prisma, SQLite, React, Docker | yes | 1 (20 tests) |
-| [`delivery-tracking-app`](delivery-tracking-app) | Delivery orders with live courier location over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 3 (33 tests) |
-| [`gym-management-ai`](gym-management-ai) | Gym management: memberships, sessions, AI coaching plans | Express, Prisma, SQLite, Socket.IO, React | yes | 11 (112 tests) |
+| [`ai-resume-analyzer`](ai-resume-analyzer) | Resume upload and analysis service with a React client | Express, React | yes | 5 (29 tests) |
+| [`api-monitoring`](api-monitoring) | Uptime and request monitoring for APIs, with a dashboard | Express, Prisma, SQLite, React, Docker | yes | 1 (24 tests) |
+| [`delivery-tracking-app`](delivery-tracking-app) | Delivery orders with live courier location over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 4 (39 tests) |
+| [`gym-management-ai`](gym-management-ai) | Gym management: memberships, sessions, AI coaching plans | Express, Prisma, SQLite, Socket.IO, React | yes | 11 (114 tests) |
 | [`learning-management-system`](learning-management-system) | Courses, lessons, enrolment and progress tracking | Express, Prisma, SQLite, React | yes | 2 (33 tests) |
-| [`job-application-tracker`](job-application-tracker) | Job applications, stages and reminders | Express, Prisma, SQLite, React | yes | 1 (17 tests) |
-| [`realtime-chat`](realtime-chat) | Chat with rooms, presence and message history over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 2 (19 tests) |
-| [`campus-companion`](campus-companion) | Campus services API with an Expo mobile client | Express, Prisma, Expo | yes | 1 (16 tests) |
-| [`url-shortener-api`](url-shortener-api) | URL shortener API: slug generation, redirects, click counts | Express, Prisma, SQLite | yes | 2 (22 tests) |
+| [`job-application-tracker`](job-application-tracker) | Job applications, stages and reminders | Express, Prisma, SQLite, React | yes | 3 (30 tests) |
+| [`realtime-chat`](realtime-chat) | Chat with rooms, presence and message history over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 3 (28 tests) |
+| [`campus-companion`](campus-companion) | Campus services API with an Expo mobile client | Express, Prisma, SQLite, Expo | yes | 2 (54 tests) |
+| [`url-shortener-api`](url-shortener-api) | URL shortener API: slug generation, custom aliases, accounts, redirects, click counts | Express, Prisma, SQLite | yes | 6 (48 tests) |
 | [`project-management-app`](project-management-app) | Kanban-style project board (frontend only) | React, Vite, Tailwind | yes | 3 (21 tests) |
 | [`expense-manager`](expense-manager) | Expense tracking mobile app (frontend only) | React Native, Expo | yes | 3 (26 tests) |
 
@@ -46,11 +46,6 @@ falls back to that SQLite file and a missing JWT secret to a dev-only value,
 while `NODE_ENV=production` refuses to start without real ones. Where a project
 ships a seed script, run it once with `npx prisma db seed`.
 
-The one exception is `campus-companion`: its server is on the Prisma ORM 8
-early-access packages and needs a PostgreSQL 15+ database you host yourself, so
-it uses `npx prisma db init --db "$DATABASE_URL"` and `npx prisma db sign`
-instead of `db push`. Its README has the details.
-
 Web clients run separately:
 
 ```bash
@@ -62,6 +57,13 @@ npm run dev
 Every project now wraps all of those steps in two root scripts: `npm run setup` then
 `npm run dev:all`. Each web client gets its own dev port, so two projects can run
 at the same time.
+
+Each server answers a health route on its own port, which is what a deploy or a
+reviewer should probe: `/api/health` for ecommerce, event-management-platform,
+api-monitoring, learning-management-system, job-application-tracker,
+campus-companion, url-shortener-api, social-media, ai-resume-analyzer and
+realtime-chat; `/health` for api-gateway-platform, ai-customer-support,
+delivery-tracking-app and gym-management-ai.
 
 In a container it is one command: `docker compose up` inside the project's server
 folder (or the project root for the client-only one). [docs/deploy.md](docs/deploy.md)

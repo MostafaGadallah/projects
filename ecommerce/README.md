@@ -162,14 +162,14 @@ ecommerce/
 ## 7. Installation & Setup
 
 ### Prerequisites
-- **Node.js**: v18+ or v20+
+- **Node.js**: 20 or newer (`engines` in every `package.json` enforces it)
 - **npm**: v9+ or v10+
 
 ### Step 1: Install Server Dependencies & Seed Database
 ```bash
 cd ecommerce-server
 npm install
-npx prisma db push     # optional: npm run dev does this
+npm run prisma:push    # optional: npm run dev does this
 npm run seed
 ```
 
@@ -209,7 +209,7 @@ npm run dev
 cd ecommerce-server
 npm test
 ```
-71 tests in 4 files, on a separate `prisma/test.db`, no server or `.env` needed.
+73 tests in 4 files, on a separate `prisma/test.db`, no server or `.env` needed.
 `tests/checkout-stock.test.ts` covers the last unit of a product: checkout takes
 the stock inside the transaction with a conditional update, so a cart that was
 filled before the unit sold is refused instead of creating a second order and
@@ -328,8 +328,8 @@ To verify the project build and end-to-end integration:
 cd ecommerce-server
 npx tsc --noEmit
 
-# Run Phase 2 integration test suite
-node scratch/test_analytics.js
+# Run the backend test suite (4 files, 73 tests)
+npm test
 
 # Verify frontend production bundle build
 cd ../ecommerce-app

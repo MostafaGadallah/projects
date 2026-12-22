@@ -64,6 +64,9 @@ $$\text{PENDING} \longrightarrow \text{CONFIRMED} \longrightarrow \text{ASSIGNED
 
 ## Project Setup & Running Locally
 
+From the project root, the same thing in two commands: `npm run setup` then
+`npm run dev:all` (the API and the Expo dev server together).
+
 ### 1. Server Setup
 
 ```bash
@@ -125,7 +128,7 @@ not running, the checkpoint is still stored and the REST endpoints still answer.
 cd server
 npm run typecheck  # TypeScript compile check
 npm run build      # Build dist/ outputs
-npm test           # 33 jest integration tests (supertest against the Express app)
+npm test           # 38 jest integration tests (supertest against the Express app)
 ```
 
 `npm test` runs jest with a `globalSetup` that pushes the Prisma schema into a
@@ -141,4 +144,9 @@ admin statistics, and the realtime broadcast below.
 ```bash
 cd mobile
 npx tsc --noEmit   # TypeScript compile check (0 errors)
+npm test           # 31 jest unit tests over the mobile helpers in src/lib
 ```
+
+The mobile suite covers the API error mapping, the status labels and their
+history, role checks, the form validation rules and the date formatting. It is
+separate from the backend suite, so run it from `mobile/`.

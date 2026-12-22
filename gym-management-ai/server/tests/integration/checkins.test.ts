@@ -67,6 +67,16 @@ describe('POST /api/check-ins', () => {
     expect(res.body.data.member.fullName).toBe('Yara Adel');
   });
 
+  it('records one visit when two check-ins for the same member arrive together', async () => {
+    const answers = await Promise.all([
+      post('/api/check-ins', { memberId }),
+      post('/api/check-ins', { memberId }),
+    ]);
+
+    expect(answers.map((res) => res.status).sort()).toEqual([201, 409]);
+    expect(await prisma.checkIn.count({ where: { memberId } })).toBe(1);
+  });
+
   it('refuses a second visit on the same day and says when the first was', async () => {
     await post('/api/check-ins', { memberId });
 

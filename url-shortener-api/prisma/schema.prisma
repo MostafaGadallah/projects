@@ -14,6 +14,8 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  links ShortLink[]
+
   @@map("users")
 }
 
@@ -21,12 +23,17 @@ model ShortLink {
   id             String    @id @default(uuid())
   code           String    @unique
   targetUrl      String
+  // Null for a link made without an account, which is still allowed.
+  userId         String?
   clicks         Int       @default(0)
   lastAccessedAt DateTime?
   expiresAt      DateTime?
   createdAt      DateTime  @default(now())
 
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
   @@index([createdAt])
   @@index([expiresAt])
+  @@index([userId])
   @@map("short_links")
 }
