@@ -11,8 +11,10 @@ import { Screen } from '../../components/Screen';
 import { ErrorNotice, Loading } from '../../components/States';
 import { notify } from '../../lib/dialogs';
 import { messageOf, useApi } from '../../lib/useApi';
-import { plural, REGISTRATIONS } from '../../lib/plural';
+import { plural, REGISTRATIONS, withCount } from '../../lib/plural';
 import { colors, font, radius, spacing } from '../../theme';
+
+const CHANGES = { one: 'تغيير', two: 'تغييران', few: 'تغييرات', many: 'تغيير' };
 
 const STATES: { value: StudentAttendanceStatus; label: string; tone: string }[] = [
   { value: 'present', label: 'حاضر', tone: colors.success },
@@ -43,6 +45,7 @@ export function StudentAttendanceScreen() {
   }, [roster.data]);
 
   const students = roster.data?.students ?? [];
+  const marked = students.filter((student) => draft[student.student_id] !== undefined).length;
   const changed = useMemo(
     () =>
       students.filter((student) => {
@@ -123,8 +126,8 @@ export function StudentAttendanceScreen() {
         title="حضور الطلاب"
         subtitle={
           roster.data
-            ? `${roster.data.class_name ?? 'من غير فصل'} · ${roster.data.recorded} من ${roster.data.class_size} ${plural(
-                roster.data.class_size,
+            ? `${roster.data.class_name ?? 'من غير فصل'} · ${marked} من ${students.length} ${plural(
+                students.length,
                 REGISTRATIONS
               )}`
             : undefined
@@ -146,7 +149,7 @@ export function StudentAttendanceScreen() {
           <Card>
             <View style={styles.summaryRow}>
               <Text style={styles.summary}>
-                {`${Object.keys(draft).length} من ${students.length} ${plural(students.length, REGISTRATIONS)}`}
+                {`${marked} من ${students.length} ${plural(students.length, REGISTRATIONS)}`}
               </Text>
               <Button title="الكل حاضر" variant="secondary" small onPress={markAllPresent} />
             </View>
@@ -161,7 +164,7 @@ export function StudentAttendanceScreen() {
             />
           </Card>
           <Button
-            title={changed.length > 0 ? `احفظ ${changed.length} تغيير` : 'احفظ الحضور'}
+            title={changed.length > 0 ? `احفظ ${withCount(changed.length, CHANGES)}` : 'احفظ الحضور'}
             onPress={save}
             loading={saving}
             fullWidth

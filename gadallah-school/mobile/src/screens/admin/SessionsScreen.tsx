@@ -75,6 +75,9 @@ export function SessionsScreen() {
                 ? `طلاب ${session.students_recorded} من ${session.class_size}`
                 : 'حضور الطلاب ما اتسجلش'
               : null;
+            // One line per session: the class roster when the session has a
+            // class, the teacher's own check-in when it does not.
+            const rowMeta = studentsMeta ?? teacherMeta;
             return (
               <ListRow
                 key={session.id}
@@ -82,7 +85,7 @@ export function SessionsScreen() {
                 subtitle={`${timeRange(session.opens_at, session.closes_at)} · ${session.label ?? 'حصة'}${
                   session.class_name ? ` · ${session.class_name}` : ''
                 }`}
-                meta={[teacherMeta, studentsMeta].filter(Boolean).join(' · ')}
+                meta={rowMeta}
                 right={<Badge label={state.label} tone={state.tone} />}
                 onPress={() => navigation.navigate('SessionDetail', { sessionId: session.id })}
                 last={index === list.length - 1}
