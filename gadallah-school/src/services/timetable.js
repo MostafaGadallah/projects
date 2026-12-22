@@ -97,7 +97,13 @@ function createSlot(actor, payload) {
 // Generates every session a date range needs. Idempotent: a slot that already
 // has a session on that day is skipped by the unique index.
 function generate(fromDate, toDate) {
-  const slots = db.prepare('SELECT * FROM timetable_slots WHERE is_active = 1').all();
+  const slots = db
+    .prepare(
+      `SELECT ts.*, sub.name AS subject FROM timetable_slots ts
+       JOIN subjects sub ON sub.id = ts.subject_id
+       WHERE ts.is_active = 1`
+    )
+    .all();
   const from = new Date(`${fromDate}T00:00:00`);
   const to = new Date(`${toDate}T00:00:00`);
   if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
@@ -119,7 +125,7 @@ function generate(fromDate, toDate) {
           dayString,
           opensAt.toISOString(),
           closesAt.toISOString(),
-          `${slot.starts_at}`
+          slot.subject
         );
         if (info.changes > 0) created += 1;
       }

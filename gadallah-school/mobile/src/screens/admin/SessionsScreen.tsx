@@ -82,8 +82,8 @@ export function SessionsScreen() {
               <ListRow
                 key={session.id}
                 title={session.teacher}
-                subtitle={`${timeRange(session.opens_at, session.closes_at)} · ${session.label ?? 'حصة'}${
-                  session.class_name ? ` · ${session.class_name}` : ''
+                subtitle={`${timeRange(session.opens_at, session.closes_at)} · ${
+                  session.class_name ?? session.label ?? 'حصة'
                 }`}
                 meta={rowMeta}
                 right={<Badge label={state.label} tone={state.tone} />}
