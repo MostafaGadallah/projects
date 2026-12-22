@@ -150,6 +150,8 @@ export type Invoice = {
   student_code: string;
   title: string;
   amount_cents: number;
+  base_amount_cents: number | null;
+  fee_id: number | null;
   currency: string;
   due_date: string;
   status: InvoiceStatus;

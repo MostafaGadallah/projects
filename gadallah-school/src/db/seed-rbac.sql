@@ -19,6 +19,8 @@ INSERT OR IGNORE INTO permissions (key, description) VALUES
   ('content.manage',    'إضافة المواد وتعديلها للفصول في النطاق المسموح'),
   ('invoices.read',     'قراءة المصروفات في النطاق المسموح'),
   ('invoices.manage',   'إنشاء المصروفات وتسجيل المدفوعات'),
+  ('fees.manage',       'ضبط الرسوم الدراسية وإنشاء الفواتير منها'),
+  ('bus.manage',        'إدارة اشتراكات الباص والرسوم اللي عليها'),
   ('reports.read',      'قراءة تقارير المدرسة وأرقام لوحة المتابعة'),
   ('audit.read',        'قراءة سجل التغييرات'),
   ('settings.manage',   'ضبط مكان المبنى وإعدادات المدرسة');
@@ -37,6 +39,8 @@ UPDATE permissions SET description = 'قراءة مكتبة المواد في ا
 UPDATE permissions SET description = 'إضافة المواد وتعديلها للفصول في النطاق المسموح' WHERE key = 'content.manage';
 UPDATE permissions SET description = 'قراءة المصروفات في النطاق المسموح' WHERE key = 'invoices.read';
 UPDATE permissions SET description = 'إنشاء المصروفات وتسجيل المدفوعات' WHERE key = 'invoices.manage';
+UPDATE permissions SET description = 'ضبط الرسوم الدراسية وإنشاء الفواتير منها' WHERE key = 'fees.manage';
+UPDATE permissions SET description = 'إدارة اشتراكات الباص والرسوم اللي عليها' WHERE key = 'bus.manage';
 UPDATE permissions SET description = 'قراءة تقارير المدرسة وأرقام لوحة المتابعة' WHERE key = 'reports.read';
 UPDATE permissions SET description = 'قراءة سجل التغييرات' WHERE key = 'audit.read';
 UPDATE permissions SET description = 'ضبط مكان المبنى وإعدادات المدرسة' WHERE key = 'settings.manage';
@@ -47,7 +51,9 @@ INSERT OR IGNORE INTO roles (key, name, description, scope, is_system) VALUES
   ('student',            'طالب',         'يشوف فصله ومواده والمواد المرفوعة.',                 'self',     1),
   ('parent',             'ولي أمر',      'يتابع أولاده: الفصل والمواد والمصروفات.',            'children', 1),
   ('floor_supervisor',   'مشرف دور',     'يتابع الفصول المسندة له: الطلاب والمواد، ويعدل حضور الطلاب فيها.', 'assigned', 1),
-  ('general_supervisor', 'مشرف عام',     'فوق مشرفي الأدوار: يتابع المدرسة كلها من غير تعديل.', 'all',      1);
+  ('general_supervisor', 'مشرف عام',     'فوق مشرفي الأدوار: يتابع المدرسة كلها من غير تعديل.', 'all',      1),
+  ('student_affairs',    'شؤون الطلبة',  'الرسوم والاشتراكات ومتابعة حضور الطلاب على مستوى المدرسة.', 'all', 1),
+  ('bus_supervisor',     'مسؤول الباص',  'يسجل المشتركين في الباص واشتراكهم، ومش مسؤول عن باقي الرسوم.', 'all', 1);
 
 -- The Arabic labels above are the ones the app shows, so keep the built-in rows
 -- on them even if they were created earlier with other names.
@@ -57,6 +63,8 @@ UPDATE roles SET name = 'طالب', description = 'يشوف فصله ومواد�
 UPDATE roles SET name = 'ولي أمر', description = 'يتابع أولاده: الفصل والمواد والمصروفات.' WHERE key = 'parent';
 UPDATE roles SET name = 'مشرف دور', description = 'يتابع الفصول المسندة له: الطلاب والمواد، ويعدل حضور الطلاب فيها.' WHERE key = 'floor_supervisor';
 UPDATE roles SET name = 'مشرف عام', description = 'فوق مشرفي الأدوار: يتابع المدرسة كلها من غير تعديل.' WHERE key = 'general_supervisor';
+UPDATE roles SET name = 'شؤون الطلبة', description = 'الرسوم والاشتراكات ومتابعة حضور الطلاب على مستوى المدرسة.' WHERE key = 'student_affairs';
+UPDATE roles SET name = 'مسؤول الباص', description = 'يسجل المشتركين في الباص واشتراكهم، ومش مسؤول عن باقي الرسوم.' WHERE key = 'bus_supervisor';
 
 -- Admin holds the wildcard permission, so a permission added later is covered
 -- without touching this file again.
@@ -91,3 +99,17 @@ SELECT r.id, p.id FROM roles r, permissions p
 WHERE r.key = 'general_supervisor'
   AND p.key IN ('students.read', 'classes.read', 'attendance.read', 'attendance.students.read',
                 'content.read', 'reports.read');
+
+-- شؤون الطلبة owns the money side and follows attendance, but does not manage
+-- accounts or the academic structure.
+INSERT OR IGNORE INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM roles r, permissions p
+WHERE r.key = 'student_affairs'
+  AND p.key IN ('students.read', 'classes.read', 'attendance.read', 'attendance.students.read',
+                'invoices.read', 'invoices.manage', 'fees.manage', 'reports.read');
+
+-- مسؤول الباص owns the bus roster and the bus fee, and nothing else in fees.
+INSERT OR IGNORE INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM roles r, permissions p
+WHERE r.key = 'bus_supervisor'
+  AND p.key IN ('students.read', 'classes.read', 'bus.manage', 'invoices.read');

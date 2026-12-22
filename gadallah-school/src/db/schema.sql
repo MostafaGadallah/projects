@@ -262,6 +262,57 @@ CREATE TABLE IF NOT EXISTS invoices (
   updated_at       TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- A fee is a rule, not a bill: it says who it lands on and for how much. The
+-- invoice is still the bill a family pays. A fee targets a grade, the bus
+-- roster, or a named list, and a new kind of target is another row here rather
+-- than a change to the existing ones.
+CREATE TABLE IF NOT EXISTS fees (
+  id               INTEGER PRIMARY KEY AUTOINCREMENT,
+  academic_year_id INTEGER NOT NULL REFERENCES academic_years(id) ON DELETE CASCADE,
+  title            TEXT    NOT NULL,
+  amount_cents     INTEGER NOT NULL CHECK (amount_cents > 0),
+  currency         TEXT    NOT NULL DEFAULT 'EGP',
+  due_date         TEXT    NOT NULL,
+  target_kind      TEXT    NOT NULL CHECK (target_kind IN ('grade', 'bus', 'list')),
+  target_grade     INTEGER,
+  is_active        INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_by       INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at       TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+-- The named list a fee can target, so a third kind never needs a migration.
+CREATE TABLE IF NOT EXISTS fee_students (
+  fee_id     INTEGER NOT NULL REFERENCES fees(id) ON DELETE CASCADE,
+  student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  PRIMARY KEY (fee_id, student_id)
+);
+
+-- A per-student exception on top of a fee: a sibling discount and anything
+-- like it. The original price stays on the invoice, so nothing is lost.
+CREATE TABLE IF NOT EXISTS student_adjustments (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  student_id  INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  fee_id      INTEGER NOT NULL REFERENCES fees(id) ON DELETE CASCADE,
+  kind        TEXT    NOT NULL CHECK (kind IN ('amount', 'percent')),
+  value       INTEGER NOT NULL,
+  reason      TEXT,
+  is_active   INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+-- The bus roster: who is subscribed, for how much, from when. Deliberately
+-- thin; routes and stops are not modelled.
+CREATE TABLE IF NOT EXISTS bus_subscriptions (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  student_id   INTEGER NOT NULL UNIQUE REFERENCES students(id) ON DELETE CASCADE,
+  amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+  starts_on    TEXT    NOT NULL,
+  is_active    INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
 CREATE TABLE IF NOT EXISTS payments (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   invoice_id   INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,

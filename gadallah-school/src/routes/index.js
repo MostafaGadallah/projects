@@ -30,6 +30,8 @@ router.use('/parents', people.parents);
 router.use('/me', people.me);
 router.use('/timetable', require('./timetable.routes'));
 router.use('/calendar', require('./calendar.routes'));
+router.use('/fees', require('./fees.routes'));
+router.use('/bus', require('./bus.routes'));
 router.use('/attendance', require('./attendance.routes'));
 router.use('/content', require('./content.routes'));
 router.use('/finance', require('./finance.routes'));

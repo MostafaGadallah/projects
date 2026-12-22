@@ -824,6 +824,82 @@ try {
     body: { role: 'teacher', teacher: { employee_code: 'T-900', specialization: 'إدارة', hired_on: '2026-09-01' } }
   });
   check('the last admin cannot move themselves out of the office (409)', selfDemote.status === 409, selfDemote.json);
+
+  // --- fees: the rule, the bill, and who may touch which -----------------
+  const gradeFee = await call('POST', '/fees', {
+    token: admin,
+    body: { title: 'مصروفات السنة - الصف العاشر', amount_cents: 500000, due_date: nextWeekday(1), target_kind: 'grade', target_grade: 10 }
+  });
+  check('a fee can be set for a grade (201)', gradeFee.status === 201 && gradeFee.json.data.target_kind === 'grade', gradeFee.json);
+
+  const firstRun = await call('POST', `/fees/${gradeFee.json.data.id}/generate`, { token: admin });
+  const secondRun = await call('POST', `/fees/${gradeFee.json.data.id}/generate`, { token: admin });
+  check(
+    'generating a fee bills each student once, and a second run bills nobody',
+    firstRun.status === 200 && firstRun.json.data.created > 0 && secondRun.json.data.created === 0,
+    { first: firstRun.json.data, second: secondRun.json.data }
+  );
+
+  // An adjustment changes what one student owes and keeps the original price.
+  const booksFee = await call('POST', '/fees', {
+    token: admin,
+    body: { title: 'كتب وزي - الصف العاشر', amount_cents: 100000, due_date: nextWeekday(1), target_kind: 'grade', target_grade: 10 }
+  });
+  const discount = await call('POST', `/fees/${booksFee.json.data.id}/adjustments`, {
+    token: admin,
+    body: { student_id: adamStudent.student_id, kind: 'amount', value: 20000, reason: 'خصم أخ' }
+  });
+  check('an adjustment can be recorded with its reason (201)', discount.status === 201, discount.json);
+  await call('POST', `/fees/${booksFee.json.data.id}/generate`, { token: admin });
+  const adamInvoices = await call('GET', `/finance/invoices?student_id=${adamStudent.student_id}`, { token: admin });
+  const booksInvoice = (adamInvoices.json.data.invoices || adamInvoices.json.data || []).find(
+    (invoice) => invoice.title === 'كتب وزي - الصف العاشر'
+  );
+  check(
+    'the adjustment reduces the invoice and the original price is still there',
+    booksInvoice && booksInvoice.amount_cents === 80000 && booksInvoice.base_amount_cents === 100000,
+    booksInvoice
+  );
+
+  const parentFeeView = await call('GET', '/finance/invoices', { token: hany });
+  const parentRows = parentFeeView.json.data.invoices || parentFeeView.json.data || [];
+  check(
+    'a parent sees only their own children on the fees page',
+    parentFeeView.status === 200 && parentRows.length > 0 && parentRows.every((invoice) => invoice.student_id === adamStudent.student_id),
+    { rows: parentRows.length }
+  );
+
+  // The bus supervisor owns the bus, and only the bus.
+  const busUser = await call('POST', '/users', {
+    token: admin,
+    body: { role: 'bus_supervisor', full_name: 'سمير عبد الله', email: 'samir.abdullah@gadallah.school', password: PASSWORD }
+  });
+  check('the bus supervisor account can be created (201)', busUser.status === 201, busUser.json);
+  const busToken = await login('samir.abdullah@gadallah.school');
+  const busRoster = await call('POST', '/bus', {
+    token: busToken,
+    body: { student_id: adamStudent.student_id, amount_cents: 300000, starts_on: nextWeekday(1) }
+  });
+  check('the bus supervisor adds a subscription to the roster (201)', busRoster.status === 201, busRoster.json);
+  const busFeeAttempt = await call('POST', '/fees', {
+    token: busToken,
+    body: { title: 'مصروفات السنة - الصف العاشر', amount_cents: 500000, due_date: nextWeekday(1), target_kind: 'grade', target_grade: 10 }
+  });
+  check('the bus supervisor cannot touch a grade fee (403)', busFeeAttempt.status === 403, busFeeAttempt.json);
+
+  const busFee = await call('POST', '/fees', {
+    token: busToken,
+    body: { title: 'اشتراك الباص', amount_cents: 300000, due_date: nextWeekday(1), target_kind: 'bus' }
+  });
+  const busGenerated = await call('POST', `/fees/${busFee.json.data.id}/generate`, { token: busToken });
+  const busInvoiceRows = (await call('GET', '/finance/invoices?student_id=' + adamStudent.student_id, { token: admin })).json.data;
+  const busInvoice = (busInvoiceRows.invoices || busInvoiceRows).find((invoice) => invoice.title === 'اشتراك الباص');
+  check(
+    'the bus fee lands on the bus roster at the subscription price',
+    busFee.status === 201 && busGenerated.json.data.created > 0 && busInvoice && busInvoice.amount_cents === 300000,
+    { fee: busFee.status, generated: busGenerated.json.data, invoice: busInvoice }
+  );
+
 } catch (err) {
   failed += 1;
   lines.push(`  ERROR ${err.stack || err.message}`);

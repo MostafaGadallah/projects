@@ -95,6 +95,15 @@ export function InvoiceDetailScreen() {
               </View>
             </View>
             <KeyValue label="الاستحقاق" value={shortDate(data.due_date)} />
+            {data.base_amount_cents && data.base_amount_cents > data.amount_cents ? (
+              <KeyValue
+                label="قبل الخصم"
+                value={`${money(data.base_amount_cents / 100, data.currency)} · الخصم ${money(
+                  (data.base_amount_cents - data.amount_cents) / 100,
+                  data.currency
+                )}`}
+              />
+            ) : null}
           </Card>
 
           {error ? <ErrorNotice message={error} /> : null}

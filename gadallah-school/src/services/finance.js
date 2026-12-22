@@ -10,7 +10,8 @@ const METHODS = ['cash', 'bank_transfer', 'card', 'other'];
 
 const invoiceSelect = `
   SELECT i.id, i.student_id, u.full_name AS student, s.student_code, i.academic_year_id,
-         i.title, i.amount_cents, i.currency, i.due_date, i.status, i.created_at, i.updated_at,
+         i.title, i.amount_cents, i.base_amount_cents, i.fee_id, i.currency, i.due_date,
+         i.status, i.created_at, i.updated_at,
          COALESCE((SELECT SUM(p.amount_cents) FROM payments p WHERE p.invoice_id = i.id), 0) AS paid_cents
   FROM invoices i
   JOIN students s ON s.id = i.student_id

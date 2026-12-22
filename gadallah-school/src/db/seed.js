@@ -413,6 +413,46 @@ async function main() {
       1
     );
 
+    // --- fees ---------------------------------------------------------------
+    // The rule behind the bills: a grade fee and a bus fee, generated once.
+    const feesService = require('../services/fees');
+    const gradeTenFee = Number(
+      db
+        .prepare(
+          `INSERT INTO fees (academic_year_id, title, amount_cents, currency, due_date, target_kind, target_grade, created_by)
+           VALUES (?, 'مصروفات السنة - الصف العاشر', 500000, 'EGP', ?, 'grade', 10, ?)`
+        )
+        .run(yearId, dayOnly(20), adminUserId).lastInsertRowid
+    );
+    db.prepare(
+      `INSERT INTO fees (academic_year_id, title, amount_cents, currency, due_date, target_kind, target_grade, created_by)
+       VALUES (?, 'مصروفات السنة - الصف الحادي عشر', 600000, 'EGP', ?, 'grade', 11, ?)`
+    ).run(yearId, dayOnly(20), adminUserId);
+
+    // A sibling discount on one student, so the app has an adjustment to show.
+    db.prepare(
+      `INSERT INTO student_adjustments (student_id, fee_id, kind, value, reason, created_by)
+       VALUES (?, ?, 'percent', 10, 'خصم أخ', ?)`
+    ).run(studentIds[1], gradeTenFee, adminUserId);
+
+    // The bus roster and its fee.
+    const busRiders = [studentIds[0], studentIds[4]];
+    for (const studentId of busRiders) {
+      db.prepare(
+        'INSERT INTO bus_subscriptions (student_id, amount_cents, starts_on, created_by) VALUES (?, 300000, ?, ?)'
+      ).run(studentId, dayOnly(0), adminUserId);
+    }
+    const busFeeId = Number(
+      db
+        .prepare(
+          `INSERT INTO fees (academic_year_id, title, amount_cents, currency, due_date, target_kind, created_by)
+           VALUES (?, 'اشتراك الباص - الترم الأول', 300000, 'EGP', ?, 'bus', ?)`
+        )
+        .run(yearId, dayOnly(20), adminUserId).lastInsertRowid
+    );
+    feesService.generate({ userId: adminUserId, can: () => true }, gradeTenFee);
+    feesService.generate({ userId: adminUserId, can: () => true }, busFeeId);
+
     // --- fees --------------------------------------------------------------
     const insertInvoice = db.prepare(
       `INSERT INTO invoices (student_id, academic_year_id, title, amount_cents, currency, due_date, status, created_by)

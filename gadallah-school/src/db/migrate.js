@@ -105,6 +105,22 @@ if (!hasColumn('attendance_sessions', 'slot_id')) {
   db.exec('ALTER TABLE attendance_sessions ADD COLUMN slot_id INTEGER REFERENCES timetable_slots(id)');
   console.log('Added slot_id to attendance_sessions.');
 }
+// An invoice created by a fee remembers which fee made it and what the price
+// was before any per-student adjustment.
+if (!hasColumn('invoices', 'fee_id')) {
+  db.exec('ALTER TABLE invoices ADD COLUMN fee_id INTEGER REFERENCES fees(id)');
+  console.log('Added fee_id to invoices.');
+}
+if (!hasColumn('invoices', 'base_amount_cents')) {
+  db.exec('ALTER TABLE invoices ADD COLUMN base_amount_cents INTEGER');
+  console.log('Added base_amount_cents to invoices.');
+}
+// One invoice per fee per student: generating twice cannot double-bill.
+db.exec(
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_invoices_fee_student
+     ON invoices(fee_id, student_id) WHERE fee_id IS NOT NULL`
+);
+
 // One session per slot per day: re-running the generator can never duplicate.
 db.exec(
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_slot_date
