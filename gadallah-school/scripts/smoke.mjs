@@ -351,6 +351,56 @@ try {
   const teacherSummary = await call('GET', '/attendance/summary', { token: freshTeacher });
   check('teacher cannot read the school-wide summary (403)', teacherSummary.status === 403, teacherSummary.status);
 
+  // --- the timetable is the only source of sessions -----------------------
+  const slots = await call('GET', '/timetable', { token: admin });
+  check('the timetable holds weekly slots', slots.status === 200 && slots.json.data.length > 0, {
+    status: slots.status,
+    slots: slots.json.data && slots.json.data.length
+  });
+
+  const slot = slots.json.data[0];
+  // Next Sunday to Saturday: the school week here, which is what the timetable
+  // is written against.
+  const monday = new Date();
+  monday.setDate(monday.getDate() + ((7 - monday.getDay()) % 7 || 7));
+  const mondayString = monday.toISOString().slice(0, 10);
+  const saturday = new Date(monday);
+  saturday.setDate(saturday.getDate() + 6);
+
+  const generated = await call('POST', '/timetable/generate', {
+    token: admin,
+    body: { from: mondayString, to: saturday.toISOString().slice(0, 10) }
+  });
+  check('one timetable row produces its session on every matching weekday', generated.status === 200 && generated.json.data.created > 0, generated.json.data);
+
+  const weekSessions = await call('GET', `/attendance/sessions?from=${mondayString}&to=${saturday.toISOString().slice(0, 10)}`, {
+    token: admin
+  });
+  const slotClock = (iso) => {
+    const date = new Date(iso);
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  };
+  // The same class can meet several times a week, so the check is for this
+  // slot's own day and hour, not for the teacher in general.
+  const fromThatSlot = (weekSessions.json.data || []).filter(
+    (session) =>
+      session.teacher_id === slot.teacher_id &&
+      session.class_id === slot.class_id &&
+      slotClock(session.opens_at) === slot.starts_at &&
+      new Date(session.opens_at).getDay() === slot.weekday
+  );
+  check(
+    'the slot has exactly one session that week, not one per run',
+    fromThatSlot.length === 1,
+    { sessions: fromThatSlot.length, slot: { teacher: slot.teacher_id, class: slot.class_id } }
+  );
+
+  const regenerated = await call('POST', '/timetable/generate', {
+    token: admin,
+    body: { from: mondayString, to: saturday.toISOString().slice(0, 10) }
+  });
+  check('running the generator again adds nothing', regenerated.status === 200 && regenerated.json.data.created === 0, regenerated.json.data);
+
   // --- roles are data ------------------------------------------------------
   const newRole = await call('POST', '/roles', {
     token: admin,
@@ -407,7 +457,7 @@ try {
       full_name: 'Yara Sameh',
       email: 'yara.sameh@student.gadallah.school',
       password: PASSWORD,
-      student: { student_code: 'GS-2026-009', date_of_birth: '2010-06-06', grade_level: 10, class_id: classA.id }
+      student: { student_code: 'GS-2026-901', date_of_birth: '2010-06-06', grade_level: 10, class_id: classA.id }
     }
   });
   check('admin can enrol a new student (201)', createdStudent.status === 201, createdStudent.json);
@@ -508,14 +558,21 @@ try {
     { status: supervisorFixes.status, row: fixedRow }
   );
 
+  // Ten days out and in the evening: outside anything the timetable generates
+  // for this week, so the session is created rather than refused as a clash.
+  const foreignDay = new Date();
+  foreignDay.setDate(foreignDay.getDate() + 10);
+  const foreignDate = `${foreignDay.getFullYear()}-${String(foreignDay.getMonth() + 1).padStart(2, '0')}-${String(
+    foreignDay.getDate()
+  ).padStart(2, '0')}`;
   const foreignSession = await call('POST', '/attendance/sessions', {
     token: admin,
     body: {
       teacher_id: teachers.find((t) => t.full_name === 'كريم فؤاد').teacher_id,
       class_id: class11.id,
-      session_date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
-      opens_at: new Date(Date.now() + 90000000).toISOString(),
-      closes_at: new Date(Date.now() + 100000000).toISOString(),
+      session_date: foreignDate,
+      opens_at: new Date(`${foreignDate}T18:00:00`).toISOString(),
+      closes_at: new Date(`${foreignDate}T19:00:00`).toISOString(),
       label: 'حصة مش مسندة'
     }
   });
@@ -540,6 +597,17 @@ try {
     { status: officeOverride.status, row: overridden }
   );
 
+  // Adam's own class, so his parent has a row to read.
+  const adamSessions = await call('GET', '/attendance/sessions?date=' + new Date().toISOString().slice(0, 10), {
+    token: admin
+  });
+  const adamSession = (adamSessions.json.data || []).find((entry) => entry.class_id === adamStudent.class_id);
+  if (adamSession) {
+    await call('PUT', `/attendance/sessions/${adamSession.id}/students/${adamStudent.student_id}`, {
+      token: admin,
+      body: { status: 'present' }
+    });
+  }
   const parentReadsChild = await call('GET', `/attendance/students/${adamStudent.student_id}/attendance`, { token: hany });
   check(
     'a parent reads their own child attendance',

@@ -95,11 +95,21 @@ function retireExampleSupervisor() {
 runFile('schema.sql');
 
 // A session now belongs to a class, because the students in it are the class
-// roster. Older databases get the column added in place.
+// roster, and it is generated from a timetable slot. Older databases get the
+// columns added in place.
 if (!hasColumn('attendance_sessions', 'class_id')) {
   db.exec('ALTER TABLE attendance_sessions ADD COLUMN class_id INTEGER REFERENCES classes(id)');
   console.log('Added class_id to attendance_sessions.');
 }
+if (!hasColumn('attendance_sessions', 'slot_id')) {
+  db.exec('ALTER TABLE attendance_sessions ADD COLUMN slot_id INTEGER REFERENCES timetable_slots(id)');
+  console.log('Added slot_id to attendance_sessions.');
+}
+// One session per slot per day: re-running the generator can never duplicate.
+db.exec(
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_slot_date
+     ON attendance_sessions(slot_id, session_date) WHERE slot_id IS NOT NULL`
+);
 
 const upgraded = upgradeOlderShape();
 runFile('seed-rbac.sql');

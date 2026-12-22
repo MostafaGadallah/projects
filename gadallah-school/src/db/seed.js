@@ -210,40 +210,135 @@ async function main() {
       passwordHash
     );
 
-    // --- attendance sessions ----------------------------------------------
-    // Yesterday: closed, with records. Today: still open for the morning.
-    const insertSession = db.prepare(
-      `INSERT INTO attendance_sessions (teacher_id, class_id, session_date, opens_at, closes_at, label, created_by)
+    // --- a second admin, and two more floor supervisors ---------------------
+    // More than one of each, so every role can be exercised by logging in as a
+    // different person and seeing different logic.
+    insertUser.run(roleId('admin'), 'هالة سمير', 'hala.samir@gadallah.school', '+201000000002', passwordHash);
+
+    const secondFloor = Number(
+      insertUser.run(roleId('floor_supervisor'), 'ليلى مراد', 'layla.morad@gadallah.school', '+201000000403', passwordHash)
+        .lastInsertRowid
+    );
+    db.prepare('INSERT INTO supervisor_assignments (user_id, class_id) VALUES (?, ?)').run(secondFloor, classIds[2]);
+
+    const thirdFloor = Number(
+      insertUser.run(roleId('floor_supervisor'), 'عمر شادي', 'omar.shady@gadallah.school', '+201000000404', passwordHash)
+        .lastInsertRowid
+    );
+    db.prepare('INSERT INTO supervisor_assignments (user_id, class_id) VALUES (?, ?)').run(thirdFloor, classIds[0]);
+
+    // --- a full student body ------------------------------------------------
+    // Twelve students in every class, so a roster is never empty and marking a
+    // class is real work rather than a demo of one row.
+    const moreNames = [
+      'مريم عادل', 'خالد سمير', 'هبة الله منير', 'سيف الدين', 'رنا مجدي', 'أحمد فتحي',
+      'دينا رمضان', 'حسن علي', 'مي عبد الله', 'كريم وليد', 'سارة نبيل', 'مصطفى جميل',
+      'هند صلاح', 'إياد منير', 'جميلة رشاد', 'فارس عماد', 'نادية صابر', 'باسم رمزي',
+      'روان تامر', 'تامر شوقي', 'لمياء حسن', 'عمران سعيد', 'سلمى فوزي', 'أيمن قدري',
+      'نهى رضا', 'وائل حاتم', 'رغد سامح', 'محمود أنور'
+    ];
+    const perClass = [studentIds.length, 0, 0];
+    moreNames.forEach((name, index) => {
+      const classIndex = index % classIds.length;
+      const sequence = 9 + index;
+      const code = `GS-2026-${String(sequence).padStart(3, '0')}`;
+      const email = `student${String(sequence).padStart(2, '0')}@student.gadallah.school`;
+      const userId = Number(
+        insertUser.run(roleId('student'), name, email, `+2010000005${String(index + 10)}`, passwordHash).lastInsertRowid
+      );
+      const grade = classIndex === 2 ? 11 : 10;
+      const studentId = Number(
+        db
+          .prepare('INSERT INTO students (user_id, student_code, date_of_birth, grade_level) VALUES (?, ?, ?, ?)')
+          .run(userId, code, `2010-0${(index % 9) + 1}-1${index % 9}`, grade).lastInsertRowid
+      );
+      enroll.run(studentId, classIds[classIndex], yearId, '2026-09-01');
+      studentIds.push(studentId);
+    });
+
+    // One parent for every three of the new students.
+    for (let index = 0; index < moreNames.length; index += 3) {
+      const parentUserId = Number(
+        insertUser.run(
+          roleId('parent'),
+          `ولي أمر ${moreNames[index].split(' ')[0]}`,
+          `parent${String(index / 3 + 1).padStart(2, '0')}@example.com`,
+          `+2010000006${String(index + 10)}`,
+          passwordHash
+        ).lastInsertRowid
+      );
+      const parentId = Number(
+        db.prepare('INSERT INTO parents (user_id, occupation) VALUES (?, ?)').run(parentUserId, 'ولي أمر').lastInsertRowid
+      );
+      for (const childId of studentIds.slice(8 + index, 8 + index + 3)) {
+        db.prepare(
+          'INSERT INTO parent_students (parent_id, student_id, relationship, is_primary_contact) VALUES (?, ?, ?, 1)'
+        ).run(parentId, childId, 'الأب');
+      }
+    }
+
+    // --- the timetable ------------------------------------------------------
+    // Entered once, at the start of the year. Everything the app shows about
+    // sessions comes from these rows, not from anything typed by hand.
+    const insertSlot = db.prepare(
+      `INSERT INTO timetable_slots (class_id, subject_id, teacher_id, weekday, starts_at, ends_at, room)
        VALUES (?, ?, ?, ?, ?, ?, ?)`
     );
-    const classOfTeacher = db.prepare(
-      'SELECT class_id FROM class_subjects WHERE teacher_id = ? ORDER BY class_id LIMIT 1'
+    const periods = [
+      ['07:30', '09:00'],
+      ['09:00', '10:30'],
+      ['10:45', '12:15'],
+      ['12:15', '13:45']
+    ];
+    const classSubjects = db.prepare(
+      `SELECT cs.subject_id, cs.teacher_id FROM class_subjects cs WHERE cs.class_id = ? ORDER BY cs.subject_id`
     );
+    const teacherBusy = new Set();
+    classIds.forEach((classId, classIndex) => {
+      const subjects = classSubjects.all(classId);
+      // Sunday to Thursday, the school week here.
+      for (let weekday = 0; weekday <= 4; weekday += 1) {
+        periods.forEach(([startsAt, endsAt], periodIndex) => {
+          for (let attempt = 0; attempt < subjects.length; attempt += 1) {
+            const pick = subjects[(weekday * periods.length + periodIndex + classIndex + attempt) % subjects.length];
+            const key = `${pick.teacher_id}-${weekday}-${startsAt}`;
+            if (teacherBusy.has(key)) continue;
+            teacherBusy.add(key);
+            insertSlot.run(classId, pick.subject_id, pick.teacher_id, weekday, startsAt, endsAt, classSpecs[classIndex][2]);
+            break;
+          }
+        });
+      }
+    });
+
+    // --- attendance sessions ----------------------------------------------
+    // Nothing here is typed by hand: the timetable above produces every session
+    // for the week that contains today, including yesterday's.
+    const timetable = require('../services/timetable');
+    const generated = timetable.generateWeek();
+    console.log(`  Generated ${generated.created} sessions from the timetable (${generated.from} to ${generated.to}).`);
+
+    // Yesterday's check-ins, so the app has history to show on a fresh clone.
     const insertAttendance = db.prepare(
       `INSERT INTO teacher_attendance
         (session_id, teacher_id, check_in_at, check_in_latitude, check_in_longitude, check_in_distance_m,
          check_out_at, check_out_latitude, check_out_longitude, check_out_distance_m, status, minutes_late)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     );
-
-    teacherIds.forEach((teacherId, index) => {
-      const yesterday = Number(
-        insertSession.run(
-          teacherId,
-          (classOfTeacher.get(teacherId) || {}).class_id || null,
-          dayOnly(-1),
-          iso(at(-1, 5, 30)),
-          iso(at(-1, 12, 0)),
-          'يوم دراسي',
-          adminUserId
-        ).lastInsertRowid
-      );
-      const late = index === 2;
-      const checkIn = late ? at(-1, 6, 5) : at(-1, 5, 25);
+    const yesterdaySessions = db
+      .prepare(
+        `SELECT id, teacher_id FROM attendance_sessions WHERE session_date = ? ORDER BY teacher_id, opens_at`
+      )
+      .all(dayOnly(-1));
+    const seenTeachers = new Set();
+    for (const session of yesterdaySessions) {
+      if (seenTeachers.has(session.teacher_id)) continue;
+      seenTeachers.add(session.teacher_id);
+      const late = session.teacher_id % 3 === 0;
       insertAttendance.run(
-        yesterday,
-        teacherId,
-        iso(checkIn),
+        session.id,
+        session.teacher_id,
+        iso(at(-1, late ? 6 : 5, late ? 5 : 25)),
         BUILDING.latitude,
         BUILDING.longitude,
         42,
@@ -254,17 +349,7 @@ async function main() {
         'checked_out',
         late ? 35 : 0
       );
-
-      insertSession.run(
-        teacherId,
-        (classOfTeacher.get(teacherId) || {}).class_id || null,
-        dayOnly(0),
-        iso(at(0, 5, 30)),
-        iso(at(0, 12, 0)),
-        'يوم دراسي',
-        adminUserId
-      );
-    });
+    }
 
     // --- content library ---------------------------------------------------
     const insertContent = db.prepare(

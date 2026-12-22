@@ -152,6 +152,7 @@ CREATE TABLE IF NOT EXISTS attendance_sessions (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   teacher_id    INTEGER NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
   class_id      INTEGER REFERENCES classes(id) ON DELETE SET NULL,
+  slot_id       INTEGER REFERENCES timetable_slots(id) ON DELETE SET NULL,
   session_date  TEXT    NOT NULL,
   opens_at      TEXT    NOT NULL,
   closes_at     TEXT    NOT NULL,
@@ -159,6 +160,25 @@ CREATE TABLE IF NOT EXISTS attendance_sessions (
   created_by    INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at    TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+
+-- The timetable is entered once at the start of the year. Every row is one
+-- weekly slot: this class, this subject, this teacher, this weekday and hour.
+-- Sessions are generated from it, never typed by hand.
+CREATE TABLE IF NOT EXISTS timetable_slots (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  class_id    INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  subject_id  INTEGER NOT NULL REFERENCES subjects(id),
+  teacher_id  INTEGER NOT NULL REFERENCES teachers(id),
+  weekday     INTEGER NOT NULL CHECK (weekday BETWEEN 0 AND 6),
+  starts_at   TEXT    NOT NULL,
+  ends_at     TEXT    NOT NULL,
+  room        TEXT,
+  is_active   INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  UNIQUE (class_id, weekday, starts_at)
+);
+
+CREATE INDEX IF NOT EXISTS idx_timetable_teacher ON timetable_slots(teacher_id, weekday);
 
 -- What the teacher saw in the room: one row per student per session. The
 -- teacher records the class, a floor supervisor fixes exceptions in the
