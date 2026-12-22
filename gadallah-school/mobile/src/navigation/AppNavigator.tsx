@@ -29,6 +29,9 @@ import { InvoiceDetailScreen } from '../screens/shared/InvoiceDetailScreen';
 import { InvoiceFormScreen } from '../screens/shared/InvoiceFormScreen';
 import { InvoicesScreen } from '../screens/shared/InvoicesScreen';
 import { StudentAttendanceScreen } from '../screens/shared/StudentAttendanceScreen';
+import { AdjustmentScreen } from '../screens/shared/AdjustmentScreen';
+import { BusRosterScreen } from '../screens/admin/BusRosterScreen';
+import { FeeFormScreen } from '../screens/admin/FeeFormScreen';
 import { MoreScreen } from '../screens/shared/MoreScreen';
 import { PeopleScreen as StudentRosterScreen } from '../screens/shared/PeopleScreen';
 import { colors, font } from '../theme';
@@ -148,6 +151,9 @@ export function AppNavigator() {
       <Stack.Screen name="InvoiceForm" component={InvoiceFormScreen} />
       <Stack.Screen name="SessionDetail" component={SessionDetailScreen} />
       <Stack.Screen name="StudentAttendance" component={StudentAttendanceScreen} />
+      <Stack.Screen name="FeeForm" component={FeeFormScreen} />
+      <Stack.Screen name="BusRoster" component={BusRosterScreen} />
+      <Stack.Screen name="Adjustment" component={AdjustmentScreen} />
       <Stack.Screen name="SessionForm" component={SessionFormScreen} />
       <Stack.Screen name="UserDetail" component={UserDetailScreen} />
       <Stack.Screen name="UserForm" component={UserFormScreen} />

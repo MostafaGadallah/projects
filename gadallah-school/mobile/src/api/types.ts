@@ -224,3 +224,34 @@ export type AuditEntry = {
 };
 
 export type Paged<T, K extends string> = Record<K, T[]> & { total: number; limit: number; offset: number };
+
+export type FeeTarget = 'grade' | 'bus' | 'list';
+
+// A fee is the rule that creates invoices: it targets a grade, the bus roster
+// or a named list, and carries how many bills it has produced so far.
+export type Fee = {
+  id: number;
+  academic_year_id: number;
+  title: string;
+  amount_cents: number;
+  currency: string;
+  due_date: string;
+  target_kind: FeeTarget;
+  target_grade: number | null;
+  is_active: number;
+  created_at: string;
+  invoice_count: number;
+  unpaid_count: number;
+  paid_count: number;
+};
+
+export type BusSubscription = {
+  id: number;
+  student_id: number;
+  student: string;
+  student_code: string;
+  class_name: string | null;
+  amount_cents: number;
+  starts_on: string;
+  is_active: number;
+};

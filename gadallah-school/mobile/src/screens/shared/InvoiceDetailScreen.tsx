@@ -106,6 +106,23 @@ export function InvoiceDetailScreen() {
             ) : null}
           </Card>
 
+          {manage && data.fee_id ? (
+            <Button
+              title="خصم على الفاتورة"
+              variant="secondary"
+              onPress={() =>
+                navigation.navigate('Adjustment', {
+                  feeId: data.fee_id,
+                  studentId: data.student_id,
+                  studentName: data.student,
+                  baseCents: data.base_amount_cents ?? data.amount_cents,
+                  currency: data.currency
+                })
+              }
+              fullWidth
+            />
+          ) : null}
+
           {error ? <ErrorNotice message={error} /> : null}
 
           {manage && data.status !== 'void' && data.balance_cents > 0 ? (
@@ -118,7 +135,7 @@ export function InvoiceDetailScreen() {
                   onChangeText={setAmount}
                   keyboardType="decimal-pad"
                   placeholder={String(data.balance)}
-                  helper={`Remaining balance: ${money(data.balance, data.currency)}`}
+                  helper={`الباقي: ${money(data.balance, data.currency)}`}
                 />
                 <Select label="طريقة الدفع" options={METHODS} value={method} onChange={setMethod} />
                 <Field

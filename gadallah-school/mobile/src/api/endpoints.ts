@@ -10,6 +10,9 @@ import type {
   Permission,
   Role,
   Building,
+  BusSubscription,
+  Fee,
+  FeeTarget,
   Session,
   SessionRoster,
   Stats,
@@ -188,6 +191,33 @@ export const api = {
       request<Role>(`/roles/${id}/permissions`, { method: 'PUT', body: { permissions } })
   },
 
+  fees: {
+    list: (params: { year_id?: number; target_kind?: FeeTarget } = {}) => request<Fee[]>(`/fees${qs(params)}`),
+    get: (id: number) => request<Fee>(`/fees/${id}`),
+    create: (body: {
+      title: string;
+      amount_cents: number;
+      due_date: string;
+      target_kind: FeeTarget;
+      target_grade?: number;
+      student_ids?: number[];
+    }) => request<Fee>('/fees', { method: 'POST', body }),
+    generate: (id: number) =>
+      request<{ fee_id: number; created: number; skipped: number; students: number }>(`/fees/${id}/generate`, {
+        method: 'POST'
+      }),
+    adjustments: (id: number) => request<any[]>(`/fees/${id}/adjustments`),
+    addAdjustment: (
+      id: number,
+      body: { student_id: number; kind: 'amount' | 'percent'; value: number; reason?: string }
+    ) => request<any>(`/fees/${id}/adjustments`, { method: 'POST', body })
+  },
+  bus: {
+    list: () => request<BusSubscription[]>('/bus'),
+    upsert: (body: { student_id: number; amount_cents: number; starts_on: string }) =>
+      request<BusSubscription>('/bus', { method: 'POST', body }),
+    remove: (studentId: number) => request<{ student_id: number }>(`/bus/${studentId}`, { method: 'DELETE' })
+  },
   admin: {
     stats: () => request<Stats>('/admin/stats'),
     audit: (params: { limit?: number } = {}) => request<{ logs: AuditEntry[] }>(`/admin/audit-logs${qs(params)}`)

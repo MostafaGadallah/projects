@@ -20,7 +20,9 @@ const ADJUSTMENTS = ['amount', 'percent'];
 const feeSelect = `
   SELECT f.id, f.academic_year_id, f.title, f.amount_cents, f.currency, f.due_date,
          f.target_kind, f.target_grade, f.is_active, f.created_at,
-         (SELECT COUNT(*) FROM invoices i WHERE i.fee_id = f.id) AS invoice_count
+         (SELECT COUNT(*) FROM invoices i WHERE i.fee_id = f.id) AS invoice_count,
+         (SELECT COUNT(*) FROM invoices i WHERE i.fee_id = f.id AND i.status IN ('unpaid', 'partial')) AS unpaid_count,
+         (SELECT COUNT(*) FROM invoices i WHERE i.fee_id = f.id AND i.status = 'paid') AS paid_count
   FROM fees f
 `;
 
@@ -179,6 +181,24 @@ function addAdjustment(actor, feeId, payload) {
        VALUES (?, ?, ?, ?, ?, ?)`
     )
     .run(studentId, fee.id, kind, value, validate.text(payload.reason, 'reason', { max: 160, optional: true }) || null, actor.userId);
+  // If this student already has the invoice, the new price lands on it now
+  // instead of waiting for the next generation. The original price stays.
+  const existing = db
+    .prepare('SELECT id FROM invoices WHERE fee_id = ? AND student_id = ?')
+    .get(fee.id, studentId);
+  if (existing) {
+    const subscription =
+      fee.target_kind === 'bus'
+        ? db.prepare('SELECT amount_cents FROM bus_subscriptions WHERE student_id = ?').get(studentId)
+        : null;
+    const { base, amount } = amountFor(studentId, fee, subscription && subscription.amount_cents);
+    if (amount > 0) {
+      db.prepare(
+        `UPDATE invoices SET amount_cents = ?, base_amount_cents = COALESCE(base_amount_cents, ?),
+         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
+      ).run(amount, base, existing.id);
+    }
+  }
   audit.record(actor.userId, 'fee.adjustment', 'student_adjustments', Number(info.lastInsertRowid), {
     fee_id: fee.id,
     student_id: studentId
