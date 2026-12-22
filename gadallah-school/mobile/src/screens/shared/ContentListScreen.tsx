@@ -14,6 +14,7 @@ import { ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
 import { EmptyState, ErrorNotice, Loading } from '../../components/States';
 import { shortDate } from '../../lib/format';
+import { contentTypeLabel } from '../../lib/labels';
 import { useApi, useRefreshOnFocus } from '../../lib/useApi';
 import { colors, spacing } from '../../theme';
 
@@ -27,11 +28,11 @@ const TYPE_TONE: Record<string, 'primary' | 'info' | 'warning' | 'neutral'> = {
 };
 
 const FILTERS: { label: string; value: Filter }[] = [
-  { label: 'All', value: 'all' },
-  { label: 'Videos', value: 'video' },
-  { label: 'Documents', value: 'document' },
-  { label: 'Assignments', value: 'assignment' },
-  { label: 'Links', value: 'link' }
+  { label: 'الكل', value: 'all' },
+  { label: 'فيديوهات', value: 'video' },
+  { label: 'ملفات', value: 'document' },
+  { label: 'واجبات', value: 'assignment' },
+  { label: 'روابط', value: 'link' }
 ];
 
 export function ContentListScreen() {
@@ -54,12 +55,12 @@ export function ContentListScreen() {
       refreshControl={<RefreshControl refreshing={content.loading} onRefresh={content.reload} tintColor={colors.primary} />}
     >
       <AppBar
-        title="Materials"
-        subtitle={classId ? 'Everything shared with this class' : 'Videos, documents and assignments'}
+        title="المواد"
+        subtitle={classId ? 'كل اللي اتشارك مع الفصل ده' : 'فيديوهات وملفات وواجبات'}
         right={
           can('content.manage') ? (
             <Button
-              title="Add"
+              title="ضيف"
               small
               onPress={() => navigation.navigate('ContentForm', { classId })}
             />
@@ -75,8 +76,8 @@ export function ContentListScreen() {
       {!content.loading && items.length === 0 ? (
         <Card>
           <EmptyState
-            title="Nothing here yet"
-            message={can('content.manage') ? 'Add the first video or worksheet for this class.' : 'New material appears here once a teacher adds it.'}
+            title="لسه مفيش حاجة"
+            message={can('content.manage') ? 'ضيف أول فيديو أو ورقة للفصل ده.' : 'المواد الجديدة بتظهر هنا أول ما المدرس يضيفها.'}
           />
         </Card>
       ) : null}
@@ -89,8 +90,8 @@ export function ContentListScreen() {
                 key={item.id}
                 title={item.title}
                 subtitle={`${item.class}${item.subject ? ` · ${item.subject}` : ''}`}
-                meta={`${shortDate(item.created_at)}${item.is_published ? '' : ' · draft'}`}
-                right={<Badge label={item.type} tone={TYPE_TONE[item.type] ?? 'neutral'} />}
+                meta={`${shortDate(item.created_at)}${item.is_published ? '' : ' · مسودة'}`}
+                right={<Badge label={contentTypeLabel(item.type)} tone={TYPE_TONE[item.type] ?? 'neutral'} />}
                 onPress={() => navigation.navigate('ContentDetail', { contentId: item.id })}
                 last={index === items.length - 1}
               />

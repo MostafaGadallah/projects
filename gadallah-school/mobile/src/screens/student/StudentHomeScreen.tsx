@@ -13,6 +13,7 @@ import { ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
 import { EmptyState, ErrorNotice, Loading } from '../../components/States';
 import { dateLabel, shortDate } from '../../lib/format';
+import { contentTypeLabel } from '../../lib/labels';
 import { useApi, useRefreshOnFocus } from '../../lib/useApi';
 import { colors, font, spacing } from '../../theme';
 
@@ -33,7 +34,7 @@ export function StudentHomeScreen() {
 
   const myClass = classes.data?.classes?.[0];
   const latest: ContentItem[] = (content.data?.items ?? []).slice(0, 3);
-  const firstName = me?.user.full_name.split(' ')[0] ?? 'there';
+  const firstName = me?.user.full_name.split(' ')[0] ?? '';
 
   return (
     <Screen
@@ -55,38 +56,38 @@ export function StudentHomeScreen() {
 
       {myClass ? (
         <Card onPress={() => navigation.navigate('ClassDetail', { classId: myClass.id, title: myClass.name })}>
-          <Text style={styles.cardLabel}>My class</Text>
+          <Text style={styles.cardLabel}>فصلي</Text>
           <Text style={styles.className}>{myClass.name}</Text>
-          <Text style={styles.classMeta}>Subjects, teachers and classmates</Text>
+          <Text style={styles.classMeta}>المواد والمدرسين والزمايل</Text>
         </Card>
       ) : (
         <Card>
-          <Text style={styles.cardLabel}>My class</Text>
-          <Text style={styles.classMeta}>No class assigned yet. The school office can add you.</Text>
+          <Text style={styles.cardLabel}>فصلي</Text>
+          <Text style={styles.classMeta}>لسه متسجلش في فصل. الإدارة تقدر تضيفك.</Text>
         </Card>
       )}
 
       <View style={styles.actions}>
         <View style={styles.action}>
-          <Button title="All materials" variant="secondary" onPress={() => navigation.navigate('Materials')} />
+          <Button title="كل المواد" variant="secondary" onPress={() => navigation.navigate('Materials')} />
         </View>
         <View style={styles.action}>
-          <Button title="My class" variant="secondary" onPress={() => navigation.navigate('Classes')} />
+          <Button title="فصلي" variant="secondary" onPress={() => navigation.navigate('Classes')} />
         </View>
       </View>
 
-      <SectionHeader title="Latest materials" />
+      <SectionHeader title="آخر المواد" />
       <Card>
         {content.loading && !content.data ? <Loading /> : null}
         {!content.loading && latest.length === 0 ? (
-          <EmptyState title="Nothing shared yet" message="Videos and worksheets your teachers add appear here." />
+          <EmptyState title="لسه مفيش حاجة اتشاركت" message="الفيديوهات والملفات اللي المدرسين بيضيفوها بتظهر هنا." />
         ) : null}
         {latest.map((item, index) => (
           <ListRow
             key={item.id}
             title={item.title}
-            subtitle={`${item.subject ?? 'General'} · ${shortDate(item.created_at)}`}
-            right={<Badge label={item.type} tone={TYPE_TONE[item.type] ?? 'neutral'} />}
+            subtitle={`${item.subject ?? 'عام'} · ${shortDate(item.created_at)}`}
+            right={<Badge label={contentTypeLabel(item.type)} tone={TYPE_TONE[item.type] ?? 'neutral'} />}
             onPress={() => navigation.navigate('ContentDetail', { contentId: item.id })}
             last={index === latest.length - 1}
           />

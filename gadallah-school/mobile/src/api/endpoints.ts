@@ -9,6 +9,7 @@ import type {
   Me,
   Permission,
   Role,
+  Building,
   Session,
   Stats,
   StudentDetail,
@@ -115,9 +116,6 @@ export const api = {
       opens_at: string;
       closes_at: string;
       label?: string;
-      latitude: number;
-      longitude: number;
-      radius_meters: number;
     }) => request<Session>('/attendance/sessions', { method: 'POST', body }),
     checkIn: (id: number, latitude: number, longitude: number) =>
       request<Session>(`/attendance/sessions/${id}/check-in`, { method: 'POST', body: { latitude, longitude } }),
@@ -152,7 +150,18 @@ export const api = {
     resetPassword: (id: number, password: string) =>
       request<{ password_reset: boolean }>(`/users/${id}/password`, { method: 'POST', body: { password } }),
     activate: (id: number) => request<unknown>(`/users/${id}/activate`, { method: 'POST' }),
-    deactivate: (id: number) => request<unknown>(`/users/${id}/deactivate`, { method: 'POST' })
+    deactivate: (id: number) => request<unknown>(`/users/${id}/deactivate`, { method: 'POST' }),
+    setAssignments: (id: number, class_ids: number[]) =>
+      request<{ user: UserSummary; profile: { classes: { id: number; name: string }[] } }>(
+        `/users/${id}/assignments`,
+        { method: 'PUT', body: { class_ids } }
+      )
+  },
+
+  settings: {
+    building: () => request<Building | null>('/settings/building'),
+    saveBuilding: (body: { name?: string; latitude: number; longitude: number; radius_meters?: number }) =>
+      request<Building>('/settings/building', { method: 'PUT', body })
   },
 
   roles: {

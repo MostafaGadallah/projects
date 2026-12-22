@@ -33,20 +33,30 @@ working set without app changes:
 
 | Scope | Tabs |
 | --- | --- |
-| `self` (student) | Home, Materials, My class, More |
-| `children` (parent) | Home, Fees, Materials, More |
-| `classes` (teacher) | Today, Attendance, Materials, More |
-| `all` (admin) | Overview, Sessions, Fees, People, More |
+| `self` (student) | الرئيسية, المواد, فصلي, المزيد |
+| `children` (parent) | الرئيسية, المصروفات, المواد, المزيد |
+| `classes` (teacher) | النهاردة, الحضور, المواد, المزيد |
+| `assigned` (floor supervisor) | الفصول, الطلاب, المواد, المزيد |
+| `all` (admin, general supervisor) | نظرة عامة, الجلسات, المصروفات, الحسابات, المزيد |
 
-Admin can run the school from the phone: open an attendance session with the
-school's coordinates (it can copy the place from the last session or take the
-phone's own position), add accounts, create invoices and record payments, add
-materials, edit role permissions.
+The `all` set is trimmed by permission: a general supervisor, who may read the
+school but not run it, gets the overview and the sessions and nothing that would
+answer 403.
+
+The whole app is Arabic and right to left (`I18nManager.forceRTL` in
+`index.ts`). Strings are written in the screens; `src/lib/labels.ts` turns the
+API's English identifiers (scopes, permission keys, content types, invoice
+statuses) into the Arabic a person reads.
+
+Admin can run the school from the phone: set the building once (المزيد ثم مكان
+المبنى, it can take the phone's own position), open an attendance session for a
+teacher, add accounts, assign classes to a floor supervisor, create invoices and
+record payments, add materials, edit role permissions.
 
 Teacher check-in: the app reads the phone's GPS, sends the coordinates to
 `/attendance/sessions/:id/check-in`, and the server decides if they are inside
-the radius. The app never decides that itself, so a fake location can be
-rejected by the server and the answer still holds.
+the building's radius. The app never decides that itself, so a fake location can
+be rejected by the server and the answer still holds.
 
 ## Structure
 
@@ -61,7 +71,7 @@ src/screens/auth             sign in
 src/screens/student          student home
 src/screens/parent           parent home, child record
 src/screens/teacher          today, attendance list, session check-in/out
-src/screens/admin            overview, sessions, people, accounts, roles
+src/screens/admin            overview, sessions, building, people, accounts, roles
 src/screens/shared           content, classes, invoices, more
 ```
 
@@ -74,8 +84,8 @@ src/screens/shared           content, classes, invoices, more
   session form, people, account form, invoice form, roles, role permissions,
   teacher attendance and check-in screen, parent home and child record, student
   materials and material detail.
-- The API's own suite (`npm run smoke` in the folder above) still passes 49 of
-  49 checks.
+- The API's own suite (`npm run smoke` in the folder above) still passes 62 of
+  62 checks.
 
 ## Stubbed or left out on purpose
 
@@ -88,14 +98,14 @@ src/screens/shared           content, classes, invoices, more
   No card gateway, because that needs the school's own merchant account.
 - **Attendance history charts** - the API returns per-teacher totals; the app
   shows the numbers, not charts.
-- **Arabic UI** - labels are English. The school's own words can be swapped in
-  later; nothing is hardcoded in a way that blocks it.
+- **Logo** - the sign-in screen still shows the letters "GS"; the school's logo
+  drops in once it is sent.
 
 ## Assumptions
 
 - The API is the only source of truth for permissions. The app hides what a
   person cannot use, but every request is still refused by the server.
 - Phone numbers are optional; email is the sign-in.
-- The school location lives on each session, not in the app. If the school
-  moves a session's place, the app picks it up on the next refresh.
+- The school's place is one setting (`/settings/building`), read by the app and
+  used by the server for every check-in. It is not stored per session.
 - Currency is EGP, taken from the invoice records.

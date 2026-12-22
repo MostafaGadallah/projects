@@ -1,4 +1,4 @@
-export type Scope = 'all' | 'classes' | 'self' | 'children';
+export type Scope = 'all' | 'classes' | 'self' | 'children' | 'assigned';
 
 export type Access = {
   role: string;
@@ -95,9 +95,6 @@ export type Session = {
   opens_at: string;
   closes_at: string;
   label: string | null;
-  latitude: number;
-  longitude: number;
-  radius_meters: number;
   attendance_id: number | null;
   check_in_at: string | null;
   check_out_at: string | null;
@@ -105,6 +102,17 @@ export type Session = {
   minutes_late: number | null;
   check_in_distance_m: number | null;
   check_out_distance_m: number | null;
+};
+
+// One building, set once by the admin office. Every check-in is measured
+// against this point.
+export type Building = {
+  name: string | null;
+  latitude: number;
+  longitude: number;
+  radius_meters: number;
+  set_at: string;
+  set_by: number | null;
 };
 
 export type InvoiceStatus = 'unpaid' | 'partial' | 'paid' | 'void';

@@ -2,7 +2,7 @@ import { Alert, Platform } from 'react-native';
 
 // One confirm helper that also works in the web preview, where Alert is a
 // no-op. Native keeps the platform dialog.
-export function confirmAction(title: string, message: string, confirmLabel = 'Delete'): Promise<boolean> {
+export function confirmAction(title: string, message: string, confirmLabel = 'احذف'): Promise<boolean> {
   if (Platform.OS === 'web') {
     const answer = globalThis.confirm ? globalThis.confirm(`${title}\n\n${message}`) : true;
     return Promise.resolve(Boolean(answer));
@@ -10,7 +10,7 @@ export function confirmAction(title: string, message: string, confirmLabel = 'De
 
   return new Promise((resolve) => {
     Alert.alert(title, message, [
-      { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+      { text: 'إلغاء', style: 'cancel', onPress: () => resolve(false) },
       { text: confirmLabel, style: 'destructive', onPress: () => resolve(true) }
     ]);
   });

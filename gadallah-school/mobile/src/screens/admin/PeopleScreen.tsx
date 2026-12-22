@@ -26,7 +26,7 @@ export function PeopleScreen() {
   useRefreshOnFocus(users.reload);
 
   const chips = useMemo(
-    () => [{ label: 'Everyone', value: 'all' }, ...(roles.data ?? []).map((entry) => ({ label: entry.name, value: entry.key }))],
+    () => [{ label: 'الكل', value: 'all' }, ...(roles.data ?? []).map((entry) => ({ label: entry.name, value: entry.key }))],
     [roles.data]
   );
 
@@ -43,12 +43,12 @@ export function PeopleScreen() {
       refreshControl={<RefreshControl refreshing={users.loading} onRefresh={users.reload} tintColor={colors.primary} />}
     >
       <AppBar
-        title="People"
-        subtitle="Every account in the school"
-        right={<Button title="Add" small onPress={() => navigation.navigate('UserForm')} />}
+        title="الحسابات"
+        subtitle="كل حساب في المدرسة"
+        right={<Button title="ضيف" small onPress={() => navigation.navigate('UserForm')} />}
       />
 
-      <Field placeholder="Search by name or email" value={search} onChangeText={setSearch} autoCapitalize="none" />
+      <Field placeholder="دور بالاسم أو الإيميل" value={search} onChangeText={setSearch} autoCapitalize="none" />
       <Chips options={chips} value={role} onChange={setRole} />
 
       {users.error ? <ErrorNotice message={users.error} onRetry={users.reload} /> : null}
@@ -56,7 +56,7 @@ export function PeopleScreen() {
 
       {!users.loading && filtered.length === 0 ? (
         <Card>
-          <EmptyState title="Nobody matches" message="Try another name, or add the account." />
+          <EmptyState title="مفيش نتايج" message="جرب اسم تاني، أو ضيف الحساب." />
         </Card>
       ) : null}
 
@@ -67,7 +67,7 @@ export function PeopleScreen() {
               key={user.id}
               title={user.full_name}
               subtitle={user.email}
-              meta={user.is_active ? undefined : 'disabled'}
+              meta={user.is_active ? undefined : 'موقوف'}
               right={
                 <View style={styles.right}>
                   <Avatar name={user.full_name} size={32} />

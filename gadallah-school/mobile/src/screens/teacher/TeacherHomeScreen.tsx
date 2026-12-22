@@ -24,7 +24,7 @@ export function TeacherHomeScreen() {
   useRefreshOnFocus(sessions.reload);
   useRefreshOnFocus(classes.reload);
 
-  const firstName = me?.user.full_name.split(' ')[0] ?? 'there';
+  const firstName = me?.user.full_name.split(' ')[0] ?? '';
   const today = sessions.data ?? [];
   const open = today.find((session) => !session.check_in_at);
   const nextState = open ? sessionState(open) : null;
@@ -51,11 +51,11 @@ export function TeacherHomeScreen() {
       <Card>
         <View style={styles.headRow}>
           <View>
-            <Text style={styles.label}>Today</Text>
-            <Text style={styles.big}>{today.length === 0 ? 'No sessions' : `${done} of ${today.length} recorded`}</Text>
+            <Text style={styles.label}>النهاردة</Text>
+            <Text style={styles.big}>{today.length === 0 ? 'مفيش جلسات' : `${done} من ${today.length} متسجلين`}</Text>
           </View>
           <Badge
-            label={nextState ? nextState.label : today.length ? 'all recorded' : 'free'}
+            label={nextState ? nextState.label : today.length ? 'كله متسجل' : 'فاضي'}
             tone={nextState ? nextState.tone : 'success'}
           />
         </View>
@@ -63,14 +63,14 @@ export function TeacherHomeScreen() {
 
       {open ? (
         <Card onPress={() => navigation.navigate('SessionDetail', { sessionId: open.id })}>
-          <Text style={styles.label}>{nextState?.open ? 'Check-in open' : 'Next session'}</Text>
-          <Text style={styles.sessionTitle}>{open.label ?? 'Attendance session'}</Text>
+          <Text style={styles.label}>{nextState?.open ? 'تسجيل الحضور مفتوح' : 'الجلسة الجاية'}</Text>
+          <Text style={styles.sessionTitle}>{open.label ?? 'جلسة حضور'}</Text>
           <Text style={styles.meta}>
-            {timeLabel(open.opens_at)} to {timeLabel(open.closes_at)} · within {open.radius_meters} m of the school
+            من {timeLabel(open.opens_at)} لـ {timeLabel(open.closes_at)} · من جوه المدرسة
           </Text>
           <View style={styles.cardAction}>
             <Button
-              title={nextState?.open ? 'Open check-in' : 'See session'}
+              title={nextState?.open ? 'افتح تسجيل الحضور' : 'شوف الجلسة'}
               onPress={() => navigation.navigate('SessionDetail', { sessionId: open.id })}
             />
           </View>
@@ -79,24 +79,24 @@ export function TeacherHomeScreen() {
 
       <View style={styles.actions}>
         <View style={styles.action}>
-          <Button title="Attendance" variant="secondary" onPress={() => navigation.navigate('Attendance')} />
+          <Button title="الحضور" variant="secondary" onPress={() => navigation.navigate('Attendance')} />
         </View>
         <View style={styles.action}>
-          <Button title="Materials" variant="secondary" onPress={() => navigation.navigate('Materials')} />
+          <Button title="المواد" variant="secondary" onPress={() => navigation.navigate('Materials')} />
         </View>
       </View>
 
-      <SectionHeader title="My classes" />
+      <SectionHeader title="فصولي" />
       <Card>
         {classes.loading && !classes.data ? <Loading /> : null}
         {(classes.data?.classes ?? []).length === 0 ? (
-          <EmptyState title="No classes yet" message="The office assigns your classes." />
+          <EmptyState title="مفيش فصول لسه" message="الإدارة هي اللي بتسند لك الفصول." />
         ) : null}
         {(classes.data?.classes ?? []).map((klass, index, all) => (
           <ListRow
             key={klass.id}
             title={klass.name}
-            subtitle="Subjects, students and materials"
+            subtitle="المواد والطلاب والملفات"
             onPress={() => navigation.navigate('ClassDetail', { classId: klass.id, title: klass.name })}
             last={index === all.length - 1}
           />

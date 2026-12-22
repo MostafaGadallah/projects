@@ -26,23 +26,23 @@ export function ChildDetailScreen() {
 
   return (
     <Screen>
-      <AppBar title={data?.full_name ?? route.params?.name ?? 'Child'} onBack={() => navigation.goBack()} />
+      <AppBar title={data?.full_name ?? route.params?.name ?? 'الطالب'} onBack={() => navigation.goBack()} />
       {child.error ? <ErrorNotice message={child.error} onRetry={child.reload} /> : null}
       {child.loading && !data ? <Loading /> : null}
 
       {data ? (
         <>
           <Card>
-            <KeyValue label="Student code" value={data.student_code} />
-            <KeyValue label="Grade" value={data.grade_level ? `Grade ${data.grade_level}` : '-'} />
-            <KeyValue label="Class" value={current?.name ?? 'Not assigned'} strong />
-            {current?.subjects ? <KeyValue label="Subjects" value={current.subjects} /> : null}
+            <KeyValue label="كود الطالب" value={data.student_code} />
+            <KeyValue label="الصف" value={data.grade_level ? `الصف ${data.grade_level}` : '-'} />
+            <KeyValue label="الفصل" value={current?.name ?? 'مش متسجل'} strong />
+            {current?.subjects ? <KeyValue label="المواد" value={current.subjects} /> : null}
           </Card>
 
           <View style={styles.actions}>
             <View style={styles.action}>
               <Button
-                title="Materials"
+                title="المواد"
                 variant="secondary"
                 onPress={() => navigation.navigate('Materials', { classId: current?.id })}
               />
@@ -50,7 +50,7 @@ export function ChildDetailScreen() {
             {showFees ? (
               <View style={styles.action}>
                 <Button
-                  title="Fees"
+                  title="المصروفات"
                   variant="secondary"
                   onPress={() => navigation.navigate('Fees', { studentId: data.student_id, name: data.full_name })}
                 />
@@ -60,13 +60,13 @@ export function ChildDetailScreen() {
 
           {data.guardians?.length ? (
             <>
-              <SectionHeader title="Guardians" />
+              <SectionHeader title="أولياء الأمر" />
               <Card>
                 {data.guardians.map((guardian, index, all) => (
                   <ListRow
                     key={guardian.parent_id}
                     title={guardian.full_name}
-                    subtitle={`${guardian.relationship}${guardian.is_primary_contact ? ' · primary contact' : ''}`}
+                    subtitle={`${guardian.relationship}${guardian.is_primary_contact ? ' · ولي الأمر الأساسي' : ''}`}
                     meta={guardian.phone ?? guardian.email}
                     right={<Badge label={guardian.relationship} tone="neutral" />}
                     last={index === all.length - 1}

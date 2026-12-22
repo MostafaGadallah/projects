@@ -1,5 +1,21 @@
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر'
+];
+const DAYS = ['الأحد', 'الاتنين', 'التلاتاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+// The currency the school bills in, written the way a parent reads it.
+const CURRENCY_LABELS: Record<string, string> = { EGP: 'ج.م' };
 
 function pad(value: number) {
   return value < 10 ? `0${value}` : String(value);
@@ -15,7 +31,7 @@ export function money(amount: number | undefined | null, currency = 'EGP') {
   if (amount === undefined || amount === null) return '-';
   const rounded = Math.round(amount * 100) / 100;
   const text = withThousands(rounded.toFixed(Number.isInteger(rounded) ? 0 : 2));
-  return `${text} ${currency}`;
+  return `${text} ${CURRENCY_LABELS[currency] ?? currency}`;
 }
 
 export function moneyFromCents(cents: number | undefined | null, currency = 'EGP') {
@@ -98,8 +114,4 @@ export function initials(name: string) {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('');
-}
-
-export function titleCase(value: string) {
-  return value.charAt(0).toUpperCase() + value.slice(1);
 }

@@ -4,7 +4,6 @@ import { useNavigation } from '@react-navigation/native';
 import Constants from 'expo-constants';
 
 import { api } from '../../api/endpoints';
-import { API_URL } from '../../api/config';
 import { useAuth } from '../../auth/AuthContext';
 import { AppBar } from '../../components/AppBar';
 import { Avatar } from '../../components/Avatar';
@@ -16,15 +15,9 @@ import { ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
 import { ErrorNotice } from '../../components/States';
 import { confirmAction, notify } from '../../lib/dialogs';
+import { permissionLabel, scopeLabel } from '../../lib/labels';
 import { messageOf } from '../../lib/useApi';
 import { colors, font, radius, spacing } from '../../theme';
-
-const SCOPE_TEXT: Record<string, string> = {
-  self: 'Only their own record',
-  children: 'Their own children',
-  classes: 'The classes they teach',
-  all: 'The whole school'
-};
 
 export function MoreScreen() {
   const { me, signOut, refresh, can } = useAuth();
@@ -39,15 +32,15 @@ export function MoreScreen() {
 
   async function changePassword() {
     setError(undefined);
-    if (next.length < 8) return setError('The new password needs at least 8 characters.');
-    if (next !== again) return setError('The two new passwords do not match.');
+    if (next.length < 8) return setError('كلمة المرور الجديدة لازم تكون 8 حروف على الأقل.');
+    if (next !== again) return setError('كلمتين المرور الجداد مش زي بعض.');
     setBusy(true);
     try {
       await api.auth.changePassword(current, next);
       setCurrent('');
       setNext('');
       setAgain('');
-      notify('Password changed', 'Use the new password the next time you sign in.');
+      notify('كلمة المرور اتغيرت', 'استخدم كلمة المرور الجديدة المرة الجاية اللي تدخل فيها.');
     } catch (err) {
       setError(messageOf(err));
     } finally {
@@ -56,13 +49,13 @@ export function MoreScreen() {
   }
 
   async function leave() {
-    const ok = await confirmAction('Sign out?', 'You will need your email and password to come back.', 'Sign out');
+    const ok = await confirmAction('تخرج من الحساب؟', 'هتحتاج إيميلك وكلمة المرور ترجع تاني.', 'خروج');
     if (ok) await signOut();
   }
 
   return (
     <Screen>
-      <AppBar title="More" subtitle="Your account" />
+      <AppBar title="المزيد" subtitle="حسابك" />
       {error ? <ErrorNotice message={error} /> : null}
 
       {user ? (
@@ -75,18 +68,18 @@ export function MoreScreen() {
             </View>
             <Badge label={user.role_name} tone="primary" />
           </View>
-          <KeyValue label="Sees" value={SCOPE_TEXT[me?.access.scope ?? 'self'] ?? me?.access.scope ?? '-'} />
-          <KeyValue label="Phone" value={user.phone ?? '-'} />
+          <KeyValue label="بيشوف" value={scopeLabel(me?.access.scope)} />
+          <KeyValue label="الموبايل" value={user.phone ?? '-'} />
         </Card>
       ) : null}
 
       {me?.access.permissions?.length ? (
         <Card>
-          <SectionHeader title="What you can do" />
+          <SectionHeader title="اللي تقدر تعمله" />
           <View style={styles.perms}>
             {me.access.permissions.map((permission) => (
               <Text key={permission} style={styles.perm}>
-                {permission === '*' ? 'everything' : permission}
+                {permissionLabel(permission)}
               </Text>
             ))}
           </View>
@@ -95,32 +88,40 @@ export function MoreScreen() {
 
       {can('users.manage') ? (
         <Card>
-          <SectionHeader title="School setup" />
+          <SectionHeader title="إعداد المدرسة" />
           <ListRow
-            title="Roles and permissions"
-            subtitle="Who can see and change what"
+            title="الأدوار والصلاحيات"
+            subtitle="مين يشوف إيه ويعدل إيه"
             onPress={() => navigation.navigate('Roles')}
           />
           <ListRow
-            title="Students"
-            subtitle="Every student on the roll"
+            title="الطلاب"
+            subtitle="كل الطلاب المسجلين"
             onPress={() => navigation.navigate('Students')}
           />
           <ListRow
-            title="Add an account"
-            subtitle="Student, parent or teacher"
+            title="ضيف حساب"
+            subtitle="طالب، ولي أمر، مدرس أو مشرف"
             onPress={() => navigation.navigate('UserForm')}
-            last
+            last={!can('settings.manage')}
           />
+          {can('settings.manage') ? (
+            <ListRow
+              title="مكان المبنى"
+              subtitle="المكان اللي الحضور بيتقاس عليه"
+              onPress={() => navigation.navigate('Building')}
+              last
+            />
+          ) : null}
         </Card>
       ) : null}
 
       {can('attendance.manage') ? (
         <Card>
-          <SectionHeader title="Attendance" />
+          <SectionHeader title="الحضور" />
           <ListRow
-            title="Open a session"
-            subtitle="A window plus the school location"
+            title="افتح جلسة"
+            subtitle="وقت لمدرس واحد، والمكان هو المبنى"
             onPress={() => navigation.navigate('SessionForm')}
             last
           />
@@ -128,21 +129,17 @@ export function MoreScreen() {
       ) : null}
 
       <Card>
-        <SectionHeader title="Change password" />
-        <Field label="Current password" value={current} onChangeText={setCurrent} secureTextEntry autoCapitalize="none" />
-        <Field label="New password" value={next} onChangeText={setNext} secureTextEntry autoCapitalize="none" />
-        <Field label="New password again" value={again} onChangeText={setAgain} secureTextEntry autoCapitalize="none" />
-        <Button title="Change password" variant="secondary" onPress={changePassword} loading={busy} />
+        <SectionHeader title="تغيير كلمة المرور" />
+        <Field label="كلمة المرور الحالية" value={current} onChangeText={setCurrent} secureTextEntry autoCapitalize="none" />
+        <Field label="كلمة المرور الجديدة" value={next} onChangeText={setNext} secureTextEntry autoCapitalize="none" />
+        <Field label="كلمة المرور الجديدة تاني" value={again} onChangeText={setAgain} secureTextEntry autoCapitalize="none" />
+        <Button title="غير كلمة المرور" variant="secondary" onPress={changePassword} loading={busy} />
       </Card>
 
-      <Button title="Refresh my details" variant="ghost" onPress={refresh} />
-      <Button title="Sign out" variant="danger" onPress={leave} fullWidth />
+      <Button title="حدّث بياناتي" variant="ghost" onPress={refresh} />
+      <Button title="خروج" variant="danger" onPress={leave} fullWidth />
 
-      <Text style={styles.footer}>
-        Gadallah School app {Constants.expoConfig?.version ?? '1.0.0'}
-        {'\n'}
-        {API_URL}
-      </Text>
+      <Text style={styles.footer}>تطبيق مدرسة جادالله {Constants.expoConfig?.version ?? '1.0.0'}</Text>
     </Screen>
   );
 }

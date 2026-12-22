@@ -15,7 +15,7 @@ export function AppBar({ title, subtitle, onBack, right }: Props) {
     <View style={styles.wrap}>
       <View style={styles.row}>
         {onBack ? (
-          <Pressable onPress={onBack} hitSlop={12} style={styles.back} accessibilityLabel="Back">
+          <Pressable onPress={onBack} hitSlop={12} style={styles.back} accessibilityLabel="رجوع">
             <Text style={styles.backText}>{'<'}</Text>
           </Pressable>
         ) : null}

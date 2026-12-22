@@ -19,14 +19,14 @@ import { colors, font, spacing } from '../../theme';
 
 export function DashboardScreen() {
   const navigation = useNavigation<any>();
-  const { me } = useAuth();
+  const { me, can } = useAuth();
   const stats = useApi(() => api.admin.stats(), []);
   const today = useApi(() => api.attendance.sessions({ date: todayISO() }), []);
   const audit = useApi(() => api.admin.audit({ limit: 5 }), []);
   useRefreshOnFocus(stats.reload);
   useRefreshOnFocus(today.reload);
 
-  const firstName = me?.user.full_name.split(' ')[0] ?? 'there';
+  const firstName = me?.user.full_name.split(' ')[0] ?? '';
   const sessions = today.data ?? [];
 
   return (
@@ -43,7 +43,7 @@ export function DashboardScreen() {
         />
       }
     >
-      <AppBar title={`Hello, ${firstName}`} subtitle={dateLabel(new Date().toISOString())} />
+      <AppBar title={`أهلاً ${firstName}`} subtitle={dateLabel(new Date().toISOString())} />
 
       {stats.error ? <ErrorNotice message={stats.error} onRetry={stats.reload} /> : null}
       {stats.loading && !stats.data ? <Loading /> : null}
@@ -51,39 +51,55 @@ export function DashboardScreen() {
       {stats.data ? (
         <>
           <View style={styles.row}>
-            <StatTile label="Students" value={String(stats.data.students)} />
-            <StatTile label="Teachers" value={String(stats.data.teachers)} />
+            <StatTile label="الطلاب" value={String(stats.data.students)} />
+            <StatTile label="المدرسين" value={String(stats.data.teachers)} />
           </View>
           <View style={styles.row}>
-            <StatTile label="Classes" value={String(stats.data.classes)} />
-            <StatTile label="Outstanding fees" value={money(stats.data.outstanding_fees)} tone="accent" />
+            <StatTile label="الفصول" value={String(stats.data.classes)} />
+            <StatTile label="مصروفات لسه" value={money(stats.data.outstanding_fees)} tone="accent" />
           </View>
         </>
       ) : null}
 
-      <SectionHeader title="Quick actions" />
-      <View style={styles.actions}>
-        <View style={styles.action}>
-          <Button title="Open session" variant="secondary" onPress={() => navigation.navigate('SessionForm')} />
-        </View>
-        <View style={styles.action}>
-          <Button title="Add account" variant="secondary" onPress={() => navigation.navigate('UserForm')} />
-        </View>
-      </View>
-      <View style={styles.actions}>
-        <View style={styles.action}>
-          <Button title="New invoice" variant="secondary" onPress={() => navigation.navigate('InvoiceForm')} />
-        </View>
-        <View style={styles.action}>
-          <Button title="Add material" variant="secondary" onPress={() => navigation.navigate('ContentForm', {})} />
-        </View>
-      </View>
+      {can('attendance.manage') || can('users.manage') || can('invoices.manage') || can('content.manage') ? (
+        <>
+          <SectionHeader title="إجراءات سريعة" />
+          {can('attendance.manage') || can('users.manage') ? (
+            <View style={styles.actions}>
+              {can('attendance.manage') ? (
+                <View style={styles.action}>
+                  <Button title="افتح جلسة" variant="secondary" onPress={() => navigation.navigate('SessionForm')} />
+                </View>
+              ) : null}
+              {can('users.manage') ? (
+                <View style={styles.action}>
+                  <Button title="ضيف حساب" variant="secondary" onPress={() => navigation.navigate('UserForm')} />
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+          {can('invoices.manage') || can('content.manage') ? (
+            <View style={styles.actions}>
+              {can('invoices.manage') ? (
+                <View style={styles.action}>
+                  <Button title="فاتورة جديدة" variant="secondary" onPress={() => navigation.navigate('InvoiceForm')} />
+                </View>
+              ) : null}
+              {can('content.manage') ? (
+                <View style={styles.action}>
+                  <Button title="ضيف مادة" variant="secondary" onPress={() => navigation.navigate('ContentForm', {})} />
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+        </>
+      ) : null}
 
-      <SectionHeader title="Today's attendance" />
+      <SectionHeader title="حضور النهاردة" />
       <Card>
         {today.loading && !today.data ? <Loading /> : null}
         {!today.loading && sessions.length === 0 ? (
-          <Text style={styles.muted}>No sessions opened for today.</Text>
+          <Text style={styles.muted}>مفيش جلسات مفتوحة النهاردة.</Text>
         ) : null}
         {sessions.map((session, index) => {
           const state = sessionState(session);
@@ -91,7 +107,7 @@ export function DashboardScreen() {
             <ListRow
               key={session.id}
               title={session.teacher}
-              subtitle={`${timeLabel(session.opens_at)} to ${timeLabel(session.closes_at)}`}
+              subtitle={`${timeLabel(session.opens_at)} لـ ${timeLabel(session.closes_at)}`}
               right={<Badge label={state.label} tone={state.tone} />}
               onPress={() => navigation.navigate('SessionDetail', { sessionId: session.id })}
               last={index === sessions.length - 1}
@@ -100,14 +116,14 @@ export function DashboardScreen() {
         })}
       </Card>
 
-      <SectionHeader title="Latest changes" />
+      <SectionHeader title="آخر التغييرات" />
       <Card>
-        {(audit.data?.logs ?? []).length === 0 ? <Text style={styles.muted}>Nothing recorded yet.</Text> : null}
+        {(audit.data?.logs ?? []).length === 0 ? <Text style={styles.muted}>لسه مفيش حاجة متسجلة.</Text> : null}
         {(audit.data?.logs ?? []).map((entry, index, all) => (
           <ListRow
             key={entry.id}
             title={entry.action.replace(/\./g, ' ')}
-            subtitle={entry.actor ?? 'System'}
+            subtitle={entry.actor ?? 'النظام'}
             meta={timeLabel(entry.created_at)}
             last={index === all.length - 1}
           />

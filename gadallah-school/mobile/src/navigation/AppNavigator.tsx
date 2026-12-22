@@ -5,6 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import type { Scope } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { BuildingScreen } from '../screens/admin/BuildingScreen';
 import { DashboardScreen } from '../screens/admin/DashboardScreen';
 import { RolesScreen } from '../screens/admin/RolesScreen';
 import { RoleDetailScreen } from '../screens/admin/RoleDetailScreen';
@@ -41,40 +42,68 @@ type TabDefinition = {
   component: React.ComponentType<any>;
 };
 
-// One tab set per scope. The scope comes from the API, so a new role with an
-// existing scope lands in a working set without touching this file.
-const TABS_BY_SCOPE: Record<Scope, TabDefinition[]> = {
-  self: [
-    { name: 'Home', title: 'Home', icon: 'home-outline', component: StudentHomeScreen },
-    { name: 'Materials', title: 'Materials', icon: 'library-outline', component: ContentListScreen },
-    { name: 'Classes', title: 'My class', icon: 'school-outline', component: ClassesScreen },
-    { name: 'More', title: 'More', icon: 'ellipsis-horizontal', component: MoreScreen }
-  ],
-  children: [
-    { name: 'Home', title: 'Home', icon: 'home-outline', component: ParentHomeScreen },
-    { name: 'Fees', title: 'Fees', icon: 'card-outline', component: InvoicesScreen },
-    { name: 'Materials', title: 'Materials', icon: 'library-outline', component: ContentListScreen },
-    { name: 'More', title: 'More', icon: 'ellipsis-horizontal', component: MoreScreen }
-  ],
-  classes: [
-    { name: 'Home', title: 'Today', icon: 'home-outline', component: TeacherHomeScreen },
-    { name: 'Attendance', title: 'Attendance', icon: 'time-outline', component: AttendanceScreen },
-    { name: 'Materials', title: 'Materials', icon: 'library-outline', component: ContentListScreen },
-    { name: 'More', title: 'More', icon: 'ellipsis-horizontal', component: MoreScreen }
-  ],
-  all: [
-    { name: 'Home', title: 'Overview', icon: 'home-outline', component: DashboardScreen },
-    { name: 'Attendance', title: 'Sessions', icon: 'time-outline', component: SessionsScreen },
-    { name: 'Fees', title: 'Fees', icon: 'card-outline', component: InvoicesScreen },
-    { name: 'People', title: 'People', icon: 'people-outline', component: AdminPeopleScreen },
-    { name: 'More', title: 'More', icon: 'ellipsis-horizontal', component: MoreScreen }
-  ]
-};
+// The tab set follows the scope and the permissions the server actually
+// enforces, so a role that reads the school but does not run it never lands on
+// a screen that would answer 403.
+function tabsFor(scope: Scope, can: (permission: string) => boolean): TabDefinition[] {
+  if (scope === 'all') {
+    const tabs: TabDefinition[] = [
+      can('reports.read')
+        ? { name: 'Home', title: 'نظرة عامة', icon: 'home-outline', component: DashboardScreen }
+        : { name: 'Home', title: 'الفصول', icon: 'school-outline', component: ClassesScreen },
+      can('attendance.manage')
+        ? { name: 'Attendance', title: 'الجلسات', icon: 'time-outline', component: SessionsScreen }
+        : { name: 'Attendance', title: 'الحضور', icon: 'time-outline', component: SessionsScreen }
+    ];
+    if (can('invoices.read')) {
+      tabs.push({ name: 'Fees', title: 'المصروفات', icon: 'card-outline', component: InvoicesScreen });
+    }
+    if (can('users.manage')) {
+      tabs.push({ name: 'People', title: 'الحسابات', icon: 'people-outline', component: AdminPeopleScreen });
+    }
+    tabs.push({ name: 'More', title: 'المزيد', icon: 'ellipsis-horizontal', component: MoreScreen });
+    return tabs;
+  }
+
+  if (scope === 'assigned') {
+    return [
+      { name: 'Classes', title: 'الفصول', icon: 'school-outline', component: ClassesScreen },
+      { name: 'Students', title: 'الطلاب', icon: 'people-outline', component: StudentRosterScreen },
+      { name: 'Materials', title: 'المواد', icon: 'library-outline', component: ContentListScreen },
+      { name: 'More', title: 'المزيد', icon: 'ellipsis-horizontal', component: MoreScreen }
+    ];
+  }
+
+  if (scope === 'classes') {
+    return [
+      { name: 'Home', title: 'النهاردة', icon: 'home-outline', component: TeacherHomeScreen },
+      { name: 'Attendance', title: 'الحضور', icon: 'time-outline', component: AttendanceScreen },
+      { name: 'Materials', title: 'المواد', icon: 'library-outline', component: ContentListScreen },
+      { name: 'More', title: 'المزيد', icon: 'ellipsis-horizontal', component: MoreScreen }
+    ];
+  }
+
+  if (scope === 'children') {
+    return [
+      { name: 'Home', title: 'الرئيسية', icon: 'home-outline', component: ParentHomeScreen },
+      { name: 'Fees', title: 'المصروفات', icon: 'card-outline', component: InvoicesScreen },
+      { name: 'Materials', title: 'المواد', icon: 'library-outline', component: ContentListScreen },
+      { name: 'More', title: 'المزيد', icon: 'ellipsis-horizontal', component: MoreScreen }
+    ];
+  }
+
+  return [
+    { name: 'Home', title: 'الرئيسية', icon: 'home-outline', component: StudentHomeScreen },
+    { name: 'Materials', title: 'المواد', icon: 'library-outline', component: ContentListScreen },
+    { name: 'Classes', title: 'فصلي', icon: 'school-outline', component: ClassesScreen },
+    { name: 'More', title: 'المزيد', icon: 'ellipsis-horizontal', component: MoreScreen }
+  ];
+}
 
 function TabsForScope() {
-  const { me } = useAuth();
+  const { me, can } = useAuth();
   const scope: Scope = me?.access.scope ?? 'self';
-  const tabs = TABS_BY_SCOPE[scope] ?? TABS_BY_SCOPE.self;
+  const tabs = tabsFor(scope, can);
 
   return (
     <Tabs.Navigator
@@ -118,6 +147,7 @@ export function AppNavigator() {
       <Stack.Screen name="Roles" component={RolesScreen} />
       <Stack.Screen name="RoleDetail" component={RoleDetailScreen} />
       <Stack.Screen name="Students" component={StudentRosterScreen} />
+      <Stack.Screen name="Building" component={BuildingScreen} />
     </Stack.Navigator>
   );
 }

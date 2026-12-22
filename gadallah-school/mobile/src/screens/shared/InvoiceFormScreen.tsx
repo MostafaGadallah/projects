@@ -14,7 +14,7 @@ import { isoDayOffset, parseMoneyToCents, todayISO } from '../../lib/format';
 import { messageOf, useApi } from '../../lib/useApi';
 import { colors, font, spacing } from '../../theme';
 
-const TITLES = ['Term 2 tuition', 'Bus subscription', 'Books and uniform', 'Lab fee', 'Exam fee'];
+const TITLES = ['مصروفات الترم التاني', 'اشتراك الأتوبيس', 'كتب وزي مدرسي', 'رسوم معمل', 'رسوم امتحان'];
 
 export function InvoiceFormScreen() {
   const navigation = useNavigation<any>();
@@ -30,16 +30,16 @@ export function InvoiceFormScreen() {
 
   async function create() {
     setError(undefined);
-    if (!studentId) return setError('Choose the student this invoice is for.');
+    if (!studentId) return setError('اختار الطالب اللي الفاتورة ليه.');
     const cents = parseMoneyToCents(amount);
-    if (!cents || cents <= 0) return setError('Write the amount in Egyptian pounds, like 2500 or 2500.50.');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return setError('Use a due date like 2026-12-20.');
+    if (!cents || cents <= 0) return setError('اكتب المبلغ بالجنيه، زي 2500 أو 2500.50.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return setError('تاريخ الاستحقاق زي 2026-12-20.');
 
     setBusy(true);
     try {
       await api.finance.createInvoice({
         student_id: studentId,
-        title: title.trim() || 'School fees',
+        title: title.trim() || 'مصروفات المدرسة',
         amount_cents: cents,
         due_date: dueDate
       });
@@ -53,22 +53,22 @@ export function InvoiceFormScreen() {
 
   return (
     <Screen>
-      <AppBar title="New invoice" onBack={() => navigation.goBack()} />
+      <AppBar title="فاتورة جديدة" onBack={() => navigation.goBack()} />
       {error ? <ErrorNotice message={error} /> : null}
 
       <Card>
         <Select
-          label="Student"
-          placeholder="Who is being billed?"
+          label="الطالب"
+          placeholder="الفاتورة لمين؟"
           options={(students.data?.students ?? []).map((student) => ({
             label: student.full_name,
             value: student.student_id,
-            hint: `${student.student_code} - ${student.class_name ?? 'no class'}`
+            hint: `${student.student_code} - ${student.class_name ?? 'من غير فصل'}`
           }))}
           value={studentId}
           onChange={setStudentId}
         />
-        <Field label="What for" value={title} onChangeText={setTitle} placeholder="Term 2 tuition" />
+        <Field label="الفاتورة عن إيه" value={title} onChangeText={setTitle} placeholder="مصروفات الترم التاني" />
         <View style={styles.suggestions}>
           {TITLES.map((option) => (
             <Text key={option} onPress={() => setTitle(option)} style={styles.suggestion}>
@@ -77,23 +77,23 @@ export function InvoiceFormScreen() {
           ))}
         </View>
         <Field
-          label="Amount in EGP"
+          label="المبلغ بالجنيه"
           value={amount}
           onChangeText={setAmount}
           keyboardType="decimal-pad"
           placeholder="2500"
-          helper="Pounds and piastres. The parent sees it split into what is paid and what is left."
+          helper="جنيه وقروش. ولي الأمر بيشوف المدفوع والباقي."
         />
         <Field
-          label="Due date"
+          label="تاريخ الاستحقاق"
           value={dueDate}
           onChangeText={setDueDate}
           placeholder={todayISO()}
-          helper="Anything unpaid after this date shows as overdue."
+          helper="أي حاجة متدفعتش بعد التاريخ ده تتحسب متأخرة."
         />
       </Card>
 
-      <Button title="Create the invoice" onPress={create} loading={busy} fullWidth />
+      <Button title="اعمل الفاتورة" onPress={create} loading={busy} fullWidth />
     </Screen>
   );
 }

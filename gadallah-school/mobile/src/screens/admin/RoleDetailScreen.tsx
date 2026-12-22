@@ -9,8 +9,26 @@ import { Card, SectionHeader } from '../../components/Card';
 import { Screen } from '../../components/Screen';
 import { ErrorNotice, Loading } from '../../components/States';
 import { notify } from '../../lib/dialogs';
+import { permissionLabel, scopeLabel } from '../../lib/labels';
 import { messageOf, useApi } from '../../lib/useApi';
 import { colors, font, radius, spacing } from '../../theme';
+
+// Permission keys group by their prefix (attendance.read, attendance.manage...),
+// and each group reads in Arabic.
+const GROUP_LABELS: Record<string, string> = {
+  everything: 'كل الصلاحيات',
+  users: 'الحسابات',
+  academic: 'الدراسة',
+  students: 'الطلاب',
+  children: 'الأولاد',
+  classes: 'الفصول',
+  attendance: 'الحضور',
+  content: 'المواد',
+  invoices: 'المصروفات',
+  reports: 'التقارير',
+  audit: 'سجل التغييرات',
+  settings: 'الإعدادات'
+};
 
 export function RoleDetailScreen() {
   const navigation = useNavigation<any>();
@@ -28,6 +46,8 @@ export function RoleDetailScreen() {
 
   const current = picked ?? role?.permissions ?? [];
 
+  // Groups are permission-key prefixes, so the heading is a translated label
+  // rather than the identifier itself.
   const grouped = useMemo(() => {
     const map = new Map<string, { key: string; description: string | null }[]>();
     for (const permission of permissions.data ?? []) {
@@ -55,7 +75,7 @@ export function RoleDetailScreen() {
       setPicked(null);
       setSaved(true);
       roles.reload();
-      notify('Permissions saved', 'Every account with this role sees the change right away.');
+      notify('الصلاحيات اتحفظت', 'أي حساب بالدور ده هيشوف التغيير على طول.');
     } catch (err) {
       setError(messageOf(err));
     } finally {
@@ -65,13 +85,17 @@ export function RoleDetailScreen() {
 
   return (
     <Screen>
-      <AppBar title={role?.name ?? route.params?.name ?? 'Role'} subtitle={role?.scope} onBack={() => navigation.goBack()} />
+      <AppBar
+        title={role?.name ?? route.params?.name ?? 'دور'}
+        subtitle={scopeLabel(role?.scope)}
+        onBack={() => navigation.goBack()}
+      />
       {error ? <ErrorNotice message={error} /> : null}
       {roles.loading && !role ? <Loading /> : null}
 
       {grouped.map(([group, items]) => (
         <Card key={group}>
-          <SectionHeader title={group.replace(/_/g, ' ')} />
+          <SectionHeader title={GROUP_LABELS[group] ?? group} />
           {items.map((permission) => {
             const on = current.includes(permission.key);
             return (
@@ -81,9 +105,7 @@ export function RoleDetailScreen() {
                 style={({ pressed }) => [styles.row, pressed && styles.pressed]}
               >
                 <View style={styles.body}>
-                  <Text style={styles.key}>
-                    {permission.key === '*' ? 'All permissions' : permission.key}
-                  </Text>
+                  <Text style={styles.key}>{permissionLabel(permission.key)}</Text>
                   {permission.description ? <Text style={styles.desc}>{permission.description}</Text> : null}
                 </View>
                 <View style={[styles.switch, on && styles.switchOn]}>
@@ -97,12 +119,12 @@ export function RoleDetailScreen() {
 
       {role?.scope === 'all' ? (
         <Text style={styles.warning}>
-          This role sees the whole school. Only give it permissions you would give the principal.
+          الدور ده بيشوف المدرسة كلها. متديش له غير صلاحيات كنت هتديها للمدير.
         </Text>
       ) : null}
 
       <Button
-        title={saved ? 'Saved' : 'Save permissions'}
+        title={saved ? 'اتحفظت' : 'احفظ الصلاحيات'}
         onPress={save}
         loading={busy}
         disabled={picked === null}

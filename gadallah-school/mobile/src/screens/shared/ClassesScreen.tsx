@@ -22,13 +22,13 @@ export function ClassesScreen() {
     <Screen
       refreshControl={<RefreshControl refreshing={classes.loading} onRefresh={classes.reload} tintColor={colors.primary} />}
     >
-      <AppBar title="Classes" subtitle="Every class you can see" />
+      <AppBar title="الفصول" subtitle="كل الفصول اللي تقدر تشوفها" />
       {classes.error ? <ErrorNotice message={classes.error} onRetry={classes.reload} /> : null}
       {classes.loading && !classes.data ? <Loading /> : null}
 
       {!classes.loading && list.length === 0 ? (
         <Card>
-          <EmptyState title="No classes yet" message="Classes the office creates appear here." />
+          <EmptyState title="مفيش فصول لسه" message="الفصول اللي الإدارة بتعملها بتظهر هنا." />
         </Card>
       ) : null}
 
@@ -36,7 +36,7 @@ export function ClassesScreen() {
         <Card key={klass.id} onPress={() => navigation.navigate('ClassDetail', { classId: klass.id, title: klass.name })}>
           <View style={styles.head}>
             <Text style={styles.name}>{klass.name}</Text>
-            <Badge label={`Grade ${klass.grade_level}`} tone="primary" />
+            <Badge label={`الصف ${klass.grade_level}`} tone="primary" />
           </View>
           <Text style={styles.meta}>
             {klass.student_count} of {klass.capacity} students

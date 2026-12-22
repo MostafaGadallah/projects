@@ -8,7 +8,7 @@ export async function currentPosition(): Promise<Position> {
   const permission = await Location.requestForegroundPermissionsAsync();
   if (!permission.granted) {
     throw new LocationProblem(
-      'Location permission is off. Allow it in your phone settings, then try again: check-in only works from the school.'
+      'الموقع مقفول للتطبيق. افتحه من إعدادات الموبايل وجرب تاني: تسجيل الحضور بيتم من المدرسة بس.'
     );
   }
 
@@ -16,7 +16,7 @@ export async function currentPosition(): Promise<Position> {
   try {
     position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
   } catch {
-    throw new LocationProblem('Could not read your location. Move somewhere with a clearer signal and try again.');
+    throw new LocationProblem('معرفناش نقرا موقعك. قرّب من مكان الشبكة فيه أحسن وجرب تاني.');
   }
 
   return {
@@ -38,6 +38,6 @@ export function distanceMeters(a: Position, b: Position) {
 }
 
 export function metres(value: number) {
-  if (value < 1000) return `${Math.round(value)} m`;
-  return `${(value / 1000).toFixed(1)} km`;
+  if (value < 1000) return `${Math.round(value)} متر`;
+  return `${(value / 1000).toFixed(1)} كم`;
 }

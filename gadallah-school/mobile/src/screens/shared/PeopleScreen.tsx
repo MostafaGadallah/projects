@@ -28,9 +28,9 @@ export function PeopleScreen() {
         <RefreshControl refreshing={students.loading} onRefresh={students.reload} tintColor={colors.primary} />
       }
     >
-      <AppBar title="Students" subtitle={`${students.data?.total ?? 0} on the roll`} />
+      <AppBar title="الطلاب" subtitle={`${students.data?.total ?? 0} طالب`} />
       <Field
-        placeholder="Search by name or student code"
+        placeholder="دور بالاسم أو كود الطالب"
         value={search}
         onChangeText={setSearch}
         autoCapitalize="none"
@@ -41,7 +41,7 @@ export function PeopleScreen() {
       {students.loading && !students.data ? <Loading /> : null}
       {!students.loading && rows.length === 0 ? (
         <Card>
-          <EmptyState title="No students match" message="Try part of a name, or clear the search." />
+          <EmptyState title="مفيش طلاب بالاسم ده" message="جرب جزء من الاسم، أو امسح البحث." />
         </Card>
       ) : null}
 
@@ -51,7 +51,7 @@ export function PeopleScreen() {
             <ListRow
               key={student.student_id}
               title={student.full_name}
-              subtitle={`${student.student_code} - ${student.class_name ?? 'no class'}`}
+              subtitle={`${student.student_code} - ${student.class_name ?? 'من غير فصل'}`}
               right={<Avatar name={student.full_name} size={34} />}
               onPress={() =>
                 navigation.navigate('ChildDetail', {

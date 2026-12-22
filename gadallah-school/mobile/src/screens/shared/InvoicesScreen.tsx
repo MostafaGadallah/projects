@@ -15,6 +15,7 @@ import { Screen } from '../../components/Screen';
 import { EmptyState, ErrorNotice, Loading } from '../../components/States';
 import { StatTile } from '../../components/StatTile';
 import { money, shortDate } from '../../lib/format';
+import { invoiceStatusLabel } from '../../lib/labels';
 import { useApi, useRefreshOnFocus } from '../../lib/useApi';
 import { colors, spacing } from '../../theme';
 
@@ -52,24 +53,24 @@ export function InvoicesScreen() {
       refreshControl={<RefreshControl refreshing={invoices.loading} onRefresh={invoices.reload} tintColor={colors.primary} />}
     >
       <AppBar
-        title={studentId ? `Fees · ${route.params?.name ?? ''}`.trim() : 'Fees'}
-        subtitle={manage ? 'Billed, collected and still owed' : 'Your family invoices'}
-        right={manage ? <Button title="New" small onPress={() => navigation.navigate('InvoiceForm')} /> : undefined}
+        title={studentId ? `المصروفات · ${route.params?.name ?? ''}`.trim() : 'المصروفات'}
+        subtitle={manage ? 'اللي اتحسب واللي اتحصل واللي لسه' : 'مصروفات أسرتك'}
+        right={manage ? <Button title="جديد" small onPress={() => navigation.navigate('InvoiceForm')} /> : undefined}
       />
 
       {summary.data ? (
         <View style={styles.stats}>
-          <StatTile label="Outstanding" value={money(summary.data.outstanding)} tone="accent" />
-          <StatTile label="Collected" value={money(summary.data.collected)} tone="primary" />
+          <StatTile label="لسه متحصل" value={money(summary.data.outstanding)} tone="accent" />
+          <StatTile label="اتحصل" value={money(summary.data.collected)} tone="primary" />
         </View>
       ) : null}
 
       <Chips
         options={[
-          { label: 'All', value: 'all' as Filter },
-          { label: 'Unpaid', value: 'unpaid' as Filter },
-          { label: 'Part paid', value: 'partial' as Filter },
-          { label: 'Paid', value: 'paid' as Filter }
+          { label: 'الكل', value: 'all' as Filter },
+          { label: 'متأخرة', value: 'unpaid' as Filter },
+          { label: 'مدفوعة جزئيًا', value: 'partial' as Filter },
+          { label: 'مدفوعة', value: 'paid' as Filter }
         ]}
         value={filter}
         onChange={setFilter}
@@ -80,7 +81,7 @@ export function InvoicesScreen() {
 
       {!invoices.loading && list.length === 0 ? (
         <Card>
-          <EmptyState title="No invoices here" message={manage ? 'Create one with the New button.' : 'Nothing has been billed yet.'} />
+          <EmptyState title="مفيش فواتير هنا" message={manage ? 'اعمل واحدة بزر «جديد».' : 'لسه مفيش حاجة اتحسبت.'} />
         </Card>
       ) : null}
 
@@ -91,11 +92,11 @@ export function InvoicesScreen() {
               key={invoice.id}
               title={invoice.title}
               subtitle={`${invoice.student} · due ${shortDate(invoice.due_date)}`}
-              meta={invoice.balance_cents > 0 ? `Balance ${money(invoice.balance, invoice.currency)}` : 'Settled'}
+              meta={invoice.balance_cents > 0 ? `الباقي ${money(invoice.balance, invoice.currency)}` : 'خلص'}
               right={
                 <View style={styles.right}>
                   <Text style={styles.amount}>{money(invoice.amount, invoice.currency)}</Text>
-                  <Badge label={invoice.status} tone={STATUS_TONE[invoice.status] ?? 'neutral'} />
+                  <Badge label={invoiceStatusLabel(invoice.status)} tone={STATUS_TONE[invoice.status] ?? 'neutral'} />
                 </View>
               }
               onPress={() => navigation.navigate('InvoiceDetail', { invoiceId: invoice.id })}

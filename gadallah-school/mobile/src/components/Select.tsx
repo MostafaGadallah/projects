@@ -17,7 +17,7 @@ type Props<T> = {
 
 export function Select<T extends string | number>({
   label,
-  placeholder = 'Choose',
+  placeholder = 'اختار',
   options,
   value,
   onChange,
@@ -37,14 +37,14 @@ export function Select<T extends string | number>({
         <Text style={[styles.value, !selected && styles.placeholder]} numberOfLines={1}>
           {selected ? selected.label : placeholder}
         </Text>
-        <Text style={styles.chevron}>{'v'}</Text>
+        <Text style={styles.chevron}>{'⌄'}</Text>
       </Pressable>
       {helper ? <Text style={styles.helper}>{helper}</Text> : null}
 
       <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
           <Pressable style={styles.sheet} onPress={() => undefined}>
-            <Text style={styles.sheetTitle}>{label ?? 'Choose'}</Text>
+            <Text style={styles.sheetTitle}>{label ?? 'اختار'}</Text>
             <FlatList
               data={options}
               keyExtractor={(item) => String(item.value)}
@@ -63,14 +63,14 @@ export function Select<T extends string | number>({
                       <Text style={[styles.optionLabel, active && styles.optionLabelActive]}>{item.label}</Text>
                       {item.hint ? <Text style={styles.optionHint}>{item.hint}</Text> : null}
                     </View>
-                    {active ? <Text style={styles.check}>{'ok'}</Text> : null}
+                    {active ? <Text style={styles.check}>{'✓'}</Text> : null}
                   </Pressable>
                 );
               }}
-              ListEmptyComponent={<Text style={styles.empty}>Nothing to choose from yet.</Text>}
+              ListEmptyComponent={<Text style={styles.empty}>مفيش حاجة تختار منها لسه.</Text>}
             />
             <Pressable onPress={() => setOpen(false)} style={styles.cancel}>
-              <Text style={styles.cancelText}>Cancel</Text>
+              <Text style={styles.cancelText}>إلغاء</Text>
             </Pressable>
           </Pressable>
         </Pressable>

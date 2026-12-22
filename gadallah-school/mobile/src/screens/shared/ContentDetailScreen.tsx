@@ -12,6 +12,7 @@ import { Screen } from '../../components/Screen';
 import { ErrorNotice, Loading } from '../../components/States';
 import { confirmAction, notify } from '../../lib/dialogs';
 import { dateTimeLabel } from '../../lib/format';
+import { contentTypeLabel } from '../../lib/labels';
 import { messageOf, useApi } from '../../lib/useApi';
 import { colors, font, spacing } from '../../theme';
 
@@ -32,7 +33,7 @@ export function ContentDetailScreen() {
     if (!data) return;
     const supported = await Linking.canOpenURL(data.url);
     if (!supported) {
-      notify('Cannot open this link', data.url);
+      notify('الرابط مش بيفتح', data.url);
       return;
     }
     await Linking.openURL(data.url);
@@ -40,14 +41,14 @@ export function ContentDetailScreen() {
 
   async function remove() {
     if (!data) return;
-    const confirmed = await confirmAction('Remove this item?', `"${data.title}" will disappear from the class library.`);
+    const confirmed = await confirmAction('تشيل المادة دي؟', `"${data.title}" هتختفي من مكتبة الفصل.`);
     if (!confirmed) return;
     setBusy(true);
     try {
       await api.content.remove(data.id);
       navigation.goBack();
     } catch (err) {
-      notify('Could not remove it', messageOf(err));
+      notify('معرفناش نشيلها', messageOf(err));
     } finally {
       setBusy(false);
     }
@@ -55,7 +56,7 @@ export function ContentDetailScreen() {
 
   return (
     <Screen>
-      <AppBar title="Material" onBack={() => navigation.goBack()} />
+      <AppBar title="مادة" onBack={() => navigation.goBack()} />
       {item.error ? <ErrorNotice message={item.error} onRetry={item.reload} /> : null}
       {item.loading && !data ? <Loading /> : null}
 
@@ -63,36 +64,36 @@ export function ContentDetailScreen() {
         <>
           <Card>
             <View style={styles.badges}>
-              <Badge label={data.type} tone="primary" />
-              {data.is_published ? null : <Badge label="draft" tone="warning" />}
+              <Badge label={contentTypeLabel(data.type)} tone="primary" />
+              {data.is_published ? null : <Badge label="مسودة" tone="warning" />}
             </View>
             <Text style={styles.title}>{data.title}</Text>
             {data.description ? <Text style={styles.description}>{data.description}</Text> : null}
             <View style={styles.buttons}>
-              <Button title="Open link" onPress={open} fullWidth />
+              <Button title="افتح الرابط" onPress={open} fullWidth />
             </View>
           </Card>
 
-          <SectionHeader title="Details" />
+          <SectionHeader title="التفاصيل" />
           <Card>
-            <KeyValue label="Class" value={data.class} />
-            <KeyValue label="Subject" value={data.subject ?? 'General'} />
-            <KeyValue label="Added by" value={data.created_by_name ?? 'School office'} />
-            <KeyValue label="Added" value={dateTimeLabel(data.created_at)} />
-            <KeyValue label="Link" value={data.url} />
+            <KeyValue label="الفصل" value={data.class} />
+            <KeyValue label="المادة" value={data.subject ?? 'عام'} />
+            <KeyValue label="اتضافت بواسطة" value={data.created_by_name ?? 'إدارة المدرسة'} />
+            <KeyValue label="اتضافت" value={dateTimeLabel(data.created_at)} />
+            <KeyValue label="الرابط" value={data.url} />
           </Card>
 
           {canEdit ? (
             <View style={styles.actions}>
               <View style={styles.action}>
                 <Button
-                  title="Edit"
+                  title="تعديل"
                   variant="secondary"
                   onPress={() => navigation.navigate('ContentForm', { contentId: data.id, classId: data.class_id })}
                 />
               </View>
               <View style={styles.action}>
-                <Button title="Remove" variant="danger" loading={busy} onPress={remove} />
+                <Button title="شيل" variant="danger" loading={busy} onPress={remove} />
               </View>
             </View>
           ) : null}

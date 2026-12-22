@@ -14,15 +14,16 @@ import { Screen } from '../../components/Screen';
 import { Select } from '../../components/Select';
 import { ErrorNotice, Loading } from '../../components/States';
 import { dateTimeLabel, money, parseMoneyToCents, shortDate } from '../../lib/format';
+import { invoiceStatusLabel, paymentMethodLabel } from '../../lib/labels';
 import { messageOf, useApi } from '../../lib/useApi';
 import { colors, font, spacing } from '../../theme';
 
 const STATUS_TONE: Record<string, Tone> = { unpaid: 'warning', partial: 'info', paid: 'success', void: 'neutral' };
 const METHODS = [
-  { label: 'Cash', value: 'cash' },
-  { label: 'Bank transfer', value: 'bank_transfer' },
-  { label: 'Card', value: 'card' },
-  { label: 'Other', value: 'other' }
+  { label: 'كاش', value: 'cash' },
+  { label: 'تحويل بنكي', value: 'bank_transfer' },
+  { label: 'بطاقة', value: 'card' },
+  { label: 'طريقة تانية', value: 'other' }
 ];
 
 export function InvoiceDetailScreen() {
@@ -44,7 +45,7 @@ export function InvoiceDetailScreen() {
   async function pay() {
     const cents = parseMoneyToCents(amount);
     if (!cents) {
-      setError('Enter the amount received, for example 6500 or 6500.50');
+      setError('اكتب المبلغ المستلم، مثال 6500 أو 6500.50');
       return;
     }
     setBusy(true);
@@ -63,7 +64,7 @@ export function InvoiceDetailScreen() {
 
   return (
     <Screen>
-      <AppBar title="Invoice" onBack={() => navigation.goBack()} />
+      <AppBar title="فاتورة" onBack={() => navigation.goBack()} />
       {invoice.error ? <ErrorNotice message={invoice.error} onRetry={invoice.reload} /> : null}
       {invoice.loading && !data ? <Loading /> : null}
 
@@ -72,67 +73,67 @@ export function InvoiceDetailScreen() {
           <Card>
             <View style={styles.head}>
               <Text style={styles.title}>{data.title}</Text>
-              <Badge label={data.status} tone={STATUS_TONE[data.status] ?? 'neutral'} />
+              <Badge label={invoiceStatusLabel(data.status)} tone={STATUS_TONE[data.status] ?? 'neutral'} />
             </View>
             <Text style={styles.student}>
               {data.student} · {data.student_code}
             </Text>
             <View style={styles.moneyRow}>
               <View style={styles.moneyCell}>
-                <Text style={styles.moneyLabel}>Amount</Text>
+                <Text style={styles.moneyLabel}>المبلغ</Text>
                 <Text style={styles.moneyValue}>{money(data.amount, data.currency)}</Text>
               </View>
               <View style={styles.moneyCell}>
-                <Text style={styles.moneyLabel}>Paid</Text>
+                <Text style={styles.moneyLabel}>المدفوع</Text>
                 <Text style={styles.moneyValue}>{money(data.paid, data.currency)}</Text>
               </View>
               <View style={styles.moneyCell}>
-                <Text style={styles.moneyLabel}>Balance</Text>
+                <Text style={styles.moneyLabel}>الباقي</Text>
                 <Text style={[styles.moneyValue, data.balance_cents > 0 && styles.owed]}>
                   {money(data.balance, data.currency)}
                 </Text>
               </View>
             </View>
-            <KeyValue label="Due" value={shortDate(data.due_date)} />
+            <KeyValue label="الاستحقاق" value={shortDate(data.due_date)} />
           </Card>
 
           {error ? <ErrorNotice message={error} /> : null}
 
           {manage && data.status !== 'void' && data.balance_cents > 0 ? (
             <>
-              <SectionHeader title="Record a payment" />
+              <SectionHeader title="سجل دفعة" />
               <Card>
                 <Field
-                  label="Amount received (EGP)"
+                  label="المبلغ المستلم (ج.م)"
                   value={amount}
                   onChangeText={setAmount}
                   keyboardType="decimal-pad"
                   placeholder={String(data.balance)}
                   helper={`Remaining balance: ${money(data.balance, data.currency)}`}
                 />
-                <Select label="Method" options={METHODS} value={method} onChange={setMethod} />
+                <Select label="طريقة الدفع" options={METHODS} value={method} onChange={setMethod} />
                 <Field
-                  label="Reference"
+                  label="المرجع"
                   value={reference}
                   onChangeText={setReference}
-                  placeholder="Receipt or transfer number"
+                  placeholder="رقم الإيصال أو التحويل"
                 />
-                <Button title="Save payment" onPress={pay} loading={busy} fullWidth />
+                <Button title="احفظ الدفعة" onPress={pay} loading={busy} fullWidth />
               </Card>
             </>
           ) : null}
 
-          <SectionHeader title="Payments" />
+          <SectionHeader title="المدفوعات" />
           <Card>
             {(data.payments ?? []).length === 0 ? (
-              <Text style={styles.muted}>Nothing paid yet.</Text>
+              <Text style={styles.muted}>لسه مفيش مدفوعات.</Text>
             ) : (
               data.payments.map((payment, index, all) => (
                 <ListRow
                   key={payment.id}
                   title={money(payment.amount, data.currency)}
-                  subtitle={`${payment.method.replace('_', ' ')} · ${dateTimeLabel(payment.paid_at)}`}
-                  meta={payment.reference ? `Ref ${payment.reference}` : payment.recorded_by ? `By ${payment.recorded_by}` : undefined}
+                  subtitle={`${paymentMethodLabel(payment.method)} · ${dateTimeLabel(payment.paid_at)}`}
+                  meta={payment.reference ? `مرجع ${payment.reference}` : payment.recorded_by ? `سجلها ${payment.recorded_by}` : undefined}
                   last={index === all.length - 1}
                 />
               ))

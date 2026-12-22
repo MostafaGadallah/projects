@@ -11,6 +11,7 @@ import { Chips } from '../../components/Chips';
 import { ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
 import { EmptyState, ErrorNotice, Loading } from '../../components/States';
+import { useAuth } from '../../auth/AuthContext';
 import { isoDayOffset, shortDate, timeLabel, todayISO } from '../../lib/format';
 import { sessionState } from '../../lib/sessions';
 import { useApi, useRefreshOnFocus } from '../../lib/useApi';
@@ -18,13 +19,14 @@ import { colors, font, spacing } from '../../theme';
 
 export function SessionsScreen() {
   const navigation = useNavigation<any>();
+  const { can } = useAuth();
   const [date, setDate] = useState(todayISO());
 
   const days = useMemo(
     () =>
       Array.from({ length: 7 }, (_, index) => {
         const value = isoDayOffset(-index);
-        return { label: index === 0 ? 'Today' : shortDate(value), value };
+        return { label: index === 0 ? 'النهاردة' : shortDate(value), value };
       }),
     []
   );
@@ -38,9 +40,13 @@ export function SessionsScreen() {
       refreshControl={<RefreshControl refreshing={sessions.loading} onRefresh={sessions.reload} tintColor={colors.primary} />}
     >
       <AppBar
-        title="Attendance"
-        subtitle="Teacher sessions and their check-ins"
-        right={<Button title="Open" small onPress={() => navigation.navigate('SessionForm')} />}
+        title="الحضور"
+        subtitle="جلسات المدرسين وتسجيل حضورهم"
+        right={
+          can('attendance.manage') ? (
+            <Button title="افتح" small onPress={() => navigation.navigate('SessionForm')} />
+          ) : undefined
+        }
       />
       <Chips options={days} value={date} onChange={setDate} />
 
@@ -49,7 +55,7 @@ export function SessionsScreen() {
 
       {!sessions.loading && list.length === 0 ? (
         <Card>
-          <EmptyState title="No sessions that day" message="Open a session and the teacher can check in from the school." />
+          <EmptyState title="مفيش جلسات اليوم ده" message="افتح جلسة والمدرس يقدر يسجل حضوره من المدرسة." />
         </Card>
       ) : null}
 
@@ -61,13 +67,13 @@ export function SessionsScreen() {
               <ListRow
                 key={session.id}
                 title={session.teacher}
-                subtitle={`${timeLabel(session.opens_at)} to ${timeLabel(session.closes_at)} · ${session.label ?? 'Session'}`}
+                subtitle={`${timeLabel(session.opens_at)} لـ ${timeLabel(session.closes_at)} · ${session.label ?? 'جلسة'}`}
                 meta={
                   session.check_in_at
                     ? `In ${timeLabel(session.check_in_at)}${
-                        session.check_out_at ? ` · out ${timeLabel(session.check_out_at)}` : ' · still inside'
+                        session.check_out_at ? ` · انصرف ${timeLabel(session.check_out_at)}` : ' · لسه جوه'
                       }`
-                    : 'No check-in yet'
+                    : 'لسه مسجلش حضور'
                 }
                 right={<Badge label={state.label} tone={state.tone} />}
                 onPress={() => navigation.navigate('SessionDetail', { sessionId: session.id })}

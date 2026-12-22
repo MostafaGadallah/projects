@@ -35,12 +35,12 @@ export function AttendanceScreen() {
     <Screen
       refreshControl={<RefreshControl refreshing={sessions.loading} onRefresh={sessions.reload} tintColor={colors.primary} />}
     >
-      <AppBar title="Attendance" subtitle="Check in and out from the school" />
+      <AppBar title="الحضور" subtitle="سجل حضورك وانصرافك من المدرسة" />
       <Chips
         options={[
-          { label: 'All', value: 'all' as Filter },
-          { label: 'Today', value: 'today' as Filter },
-          { label: 'Past', value: 'past' as Filter }
+          { label: 'الكل', value: 'all' as Filter },
+          { label: 'النهاردة', value: 'today' as Filter },
+          { label: 'اللي فات', value: 'past' as Filter }
         ]}
         value={filter}
         onChange={setFilter}
@@ -51,7 +51,7 @@ export function AttendanceScreen() {
 
       {!sessions.loading && filtered.length === 0 ? (
         <Card>
-          <EmptyState title="Nothing here" message="Sessions the office opens for you appear in this list." />
+          <EmptyState title="مفيش حاجة هنا" message="الجلسات اللي الإدارة بتفتحها لك بتظهر في القائمة دي." />
         </Card>
       ) : null}
 
@@ -62,7 +62,7 @@ export function AttendanceScreen() {
             return (
               <ListRow
                 key={session.id}
-                title={session.label ?? 'Attendance session'}
+                title={session.label ?? 'جلسة حضور'}
                 subtitle={`${dateLabel(session.opens_at)} · ${timeLabel(session.opens_at)} to ${timeLabel(session.closes_at)}`}
                 meta={
                   session.check_in_at

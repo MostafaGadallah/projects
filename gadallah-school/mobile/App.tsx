@@ -12,7 +12,7 @@ function Root() {
   const { status } = useAuth();
 
   if (status === 'loading') {
-    return <Loading label="Opening the school app..." />;
+    return <Loading label="بيفتح..." />;
   }
 
   return status === 'signedIn' ? <AppNavigator /> : <LoginScreen />;

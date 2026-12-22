@@ -11,10 +11,10 @@ import { messageOf } from '../../lib/useApi';
 import { colors, font, radius, spacing } from '../../theme';
 
 const DEMO = [
-  { label: 'Admin office', email: 'admin@gadallah.school' },
-  { label: 'Teacher', email: 'sara.mansour@gadallah.school' },
-  { label: 'Student', email: 'adam.hany@student.gadallah.school' },
-  { label: 'Parent', email: 'hany.mostafa@example.com' }
+  { label: 'الإدارة', email: 'admin@gadallah.school' },
+  { label: 'مدرس', email: 'sara.mansour@gadallah.school' },
+  { label: 'طالب', email: 'adam.hany@student.gadallah.school' },
+  { label: 'ولي أمر', email: 'hany.mostafa@example.com' }
 ];
 
 const DEMO_PASSWORD = 'Passw0rd!';
@@ -28,7 +28,7 @@ export function LoginScreen() {
 
   async function submit() {
     if (!email.trim() || !password) {
-      setError('Enter your email and password.');
+      setError('اكتب الإيميل وكلمة المرور.');
       return;
     }
     setBusy(true);
@@ -50,17 +50,17 @@ export function LoginScreen() {
             <View style={styles.mark}>
               <Text style={styles.markText}>GS</Text>
             </View>
-            <Text style={styles.title}>Gadallah School</Text>
+            <Text style={styles.title}>مدرسة جادالله</Text>
             <Text style={styles.subtitle}>
-              Students, parents, teachers and the school office, each with their own view.
+              الطلاب وأولياء الأمور والمدرسين وإدارة المدرسة، كل واحد له شاشته.
             </Text>
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Sign in</Text>
+            <Text style={styles.cardTitle}>تسجيل الدخول</Text>
             {error ? <ErrorNotice message={error} /> : null}
             <Field
-              label="Email"
+              label="الإيميل"
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
@@ -69,18 +69,18 @@ export function LoginScreen() {
               placeholder="you@gadallah.school"
             />
             <Field
-              label="Password"
+              label="كلمة المرور"
               value={password}
               onChangeText={setPassword}
               secureTextEntry
-              placeholder="Your password"
+              placeholder="كلمة المرور"
               onSubmitEditing={submit}
               returnKeyType="go"
             />
-            <Button title="Sign in" onPress={submit} loading={busy} fullWidth />
+            <Button title="دخول" onPress={submit} loading={busy} fullWidth />
           </View>
 
-          <Text style={styles.demoTitle}>Demo accounts</Text>
+          <Text style={styles.demoTitle}>حسابات للتجربة</Text>
           <View style={styles.card}>
             {DEMO.map((account, index) => (
               <Pressable
@@ -96,15 +96,15 @@ export function LoginScreen() {
                   <Text style={styles.demoLabel}>{account.label}</Text>
                   <Text style={styles.demoEmail}>{account.email}</Text>
                 </View>
-                <Text style={styles.demoFill}>use</Text>
+                <Text style={styles.demoFill}>استخدم</Text>
               </Pressable>
             ))}
             <Text style={styles.demoHint}>
-              Seeded demo accounts, password {DEMO_PASSWORD}. Tap one to fill the form.
+              حسابات تجريبية، كلمة المرور {DEMO_PASSWORD}. دوس على واحد يملّي الخانات.
             </Text>
           </View>
 
-          <Text style={styles.api}>API: {API_URL}</Text>
+          {null}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

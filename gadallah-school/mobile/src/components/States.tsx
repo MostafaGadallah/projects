@@ -16,11 +16,11 @@ export function Loading({ label }: { label?: string }) {
 export function ErrorNotice({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <View style={styles.error}>
-      <Text style={styles.errorTitle}>That did not work</Text>
+      <Text style={styles.errorTitle}>مشيتش</Text>
       <Text style={styles.errorText}>{message}</Text>
       {onRetry ? (
         <View style={styles.retry}>
-          <Button title="Try again" variant="secondary" small onPress={onRetry} />
+          <Button title="جرب تاني" variant="secondary" small onPress={onRetry} />
         </View>
       ) : null}
     </View>

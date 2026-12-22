@@ -15,10 +15,10 @@ import { messageOf, useApi } from '../../lib/useApi';
 import { colors, font, radius, spacing } from '../../theme';
 
 const TYPES: { label: string; value: ContentType }[] = [
-  { label: 'Video', value: 'video' },
-  { label: 'Document', value: 'document' },
-  { label: 'Assignment', value: 'assignment' },
-  { label: 'Link', value: 'link' }
+  { label: 'فيديو', value: 'video' },
+  { label: 'ملف', value: 'document' },
+  { label: 'واجب', value: 'assignment' },
+  { label: 'رابط', value: 'link' }
 ];
 
 export function ContentFormScreen() {
@@ -55,15 +55,15 @@ export function ContentFormScreen() {
   async function save() {
     setError(undefined);
     if (!title.trim()) {
-      setError('Give the material a title.');
+      setError('اكتب عنوان المادة.');
       return;
     }
     if (!classId) {
-      setError('Choose the class this belongs to.');
+      setError('اختار الفصل اللي المادة ليه.');
       return;
     }
     if (!/^https?:\/\//i.test(url.trim())) {
-      setError('The link must start with http:// or https://');
+      setError('الرابط لازم يبدأ بـ http:// أو https://');
       return;
     }
     setBusy(true);
@@ -99,62 +99,62 @@ export function ContentFormScreen() {
 
   return (
     <Screen>
-      <AppBar title={editingId ? 'Edit material' : 'New material'} onBack={() => navigation.goBack()} />
+      <AppBar title={editingId ? 'تعديل مادة' : 'مادة جديدة'} onBack={() => navigation.goBack()} />
       {error ? <ErrorNotice message={error} /> : null}
 
       <Card>
         <Field
-          label="Title"
+          label="العنوان"
           value={title}
           onChangeText={setTitle}
-          placeholder="Limits: an introduction"
+          placeholder="مثال: النهايات — مقدمة"
         />
         <Select
-          label="Class"
-          placeholder="Choose a class"
+          label="الفصل"
+          placeholder="اختار الفصل"
           options={(classes.data ?? []).map((entry) => ({ label: entry.name, value: entry.id }))}
           value={classId}
           onChange={setClassId}
           disabled={Boolean(editingId)}
         />
         <Select
-          label="Subject"
-          placeholder={classId ? 'Choose a subject' : 'Choose a class first'}
+          label="المادة"
+          placeholder={classId ? 'اختار المادة' : 'اختار الفصل الأول'}
           options={subjects.map((subject) => ({ label: subject.subject, value: subject.subject_id }))}
           value={subjectId}
           onChange={setSubjectId}
           disabled={!classId || Boolean(editingId)}
-          helper={editingId ? 'The subject cannot change after the item is created.' : undefined}
+          helper={editingId ? 'المادة مش بتتغير بعد ما تتضاف.' : undefined}
         />
-        <Select label="Type" options={TYPES} value={type} onChange={setType} />
+        <Select label="النوع" options={TYPES} value={type} onChange={setType} />
         <Field
-          label="Link"
+          label="الرابط"
           value={url}
           onChangeText={setUrl}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
           placeholder="https://..."
-          helper="Where the video or file actually lives. The API stores the link, not the file."
+          helper="مكان الفيديو أو الملف نفسه. النظام بيحفظ الرابط مش الملف."
         />
         <Field
-          label="Description"
+          label="الوصف"
           value={description}
           onChangeText={setDescription}
           multiline
-          placeholder="What should students know before they open it?"
+          placeholder="الطالب يعرف إيه قبل ما يفتحه؟"
         />
 
         <Pressable onPress={() => setPublished((value) => !value)} style={styles.toggle}>
           <View style={[styles.box, published && styles.boxOn]}>
-            {published ? <Text style={styles.tick}>{'ok'}</Text> : null}
+            {published ? <Text style={styles.tick}>{'✓'}</Text> : null}
           </View>
-          <Text style={styles.toggleLabel}>Visible to students now</Text>
+          <Text style={styles.toggleLabel}>ظاهرة للطلاب دلوقتي</Text>
         </Pressable>
       </Card>
 
       <Button
-        title={editingId ? 'Save changes' : 'Add to the library'}
+        title={editingId ? 'احفظ التعديل' : 'ضيف للمكتبة'}
         onPress={save}
         loading={busy}
         fullWidth

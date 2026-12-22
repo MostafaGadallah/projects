@@ -44,7 +44,7 @@ export function ParentHomeScreen() {
   useRefreshOnFocus(children.reload);
   useRefreshOnFocus(balances.reload);
 
-  const firstName = me?.user.full_name.split(' ')[0] ?? 'there';
+  const firstName = me?.user.full_name.split(' ')[0] ?? '';
   const list = children.data ?? [];
   const latest = (materials.data?.items ?? []).slice(0, 3);
 
@@ -66,14 +66,14 @@ export function ParentHomeScreen() {
         />
       }
     >
-      <AppBar title={`Hello, ${firstName}`} subtitle="Your children and their school" />
+      <AppBar title={`أهلاً ${firstName}`} subtitle="أولادك ومدرستهم" />
 
       {children.error ? <ErrorNotice message={children.error} onRetry={children.reload} /> : null}
       {children.loading && !children.data ? <Loading /> : null}
 
       {!children.loading && list.length === 0 ? (
         <Card>
-          <EmptyState title="No children linked yet" message="The school office links your account to your children." />
+          <EmptyState title="لسه مفيش أولاد مرتبطين" message="إدارة المدرسة بتربط حسابك بأولادك." />
         </Card>
       ) : null}
 
@@ -90,15 +90,15 @@ export function ParentHomeScreen() {
               <View style={styles.rowBody}>
                 <Text style={styles.name}>{child.full_name}</Text>
                 <Text style={styles.meta}>
-                  {child.class_name ?? 'No class yet'} · {child.student_code}
+                  {child.class_name ?? 'لسه من غير فصل'} · {child.student_code}
                 </Text>
               </View>
               <Badge label={child.relationship} tone="primary" />
             </View>
             <View style={styles.balanceRow}>
-              <Text style={styles.balanceLabel}>School fees</Text>
+              <Text style={styles.balanceLabel}>مصروفات المدرسة</Text>
               <Text style={[styles.balanceValue, owed > 0 && styles.owed]}>
-                {balance ? (owed > 0 ? `${moneyFromCents(owed)} left` : 'All paid') : 'Checking...'}
+                {balance ? (owed > 0 ? `${moneyFromCents(owed)} فاضل` : 'كله متدفع') : 'بيتحسب...'}
               </Text>
             </View>
           </Card>
@@ -107,7 +107,7 @@ export function ParentHomeScreen() {
 
       {latest.length ? (
         <>
-          <SectionHeader title="Latest materials" />
+          <SectionHeader title="آخر المواد" />
           <Card>
             {latest.map((item, index) => (
               <ListRow
@@ -123,13 +123,13 @@ export function ParentHomeScreen() {
         </>
       ) : null}
 
-      <SectionHeader title="Shortcuts" />
+      <SectionHeader title="اختصارات" />
       <View style={styles.actions}>
         <View style={styles.action}>
-          <Button title="Fees" variant="secondary" onPress={() => navigation.navigate('Fees')} />
+          <Button title="المصروفات" variant="secondary" onPress={() => navigation.navigate('Fees')} />
         </View>
         <View style={styles.action}>
-          <Button title="Materials" variant="secondary" onPress={() => navigation.navigate('Materials')} />
+          <Button title="المواد" variant="secondary" onPress={() => navigation.navigate('Materials')} />
         </View>
       </View>
     </Screen>

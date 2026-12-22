@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Gadallah School",
+    "name": "مدرسة جادالله",
     "slug": "gadallah-school",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -12,7 +12,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "school.gadallah.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Your location is used only to record teacher check-in and check-out at the school."
+        "NSLocationWhenInUseUsageDescription": "بنستخدم موقعك لتسجيل حضور وانصراف المدرسين من المدرسة بس."
       }
     },
     "android": {
@@ -29,7 +29,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Your location is used only to record teacher check-in and check-out at the school."
+          "locationWhenInUsePermission": "بنستخدم موقعك لتسجيل حضور وانصراف المدرسين من المدرسة بس."
         }
       ]
     ]

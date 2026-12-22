@@ -3,6 +3,7 @@ import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 import { ApiError } from '../../api/client';
+import { useAuth } from '../../auth/AuthContext';
 import { api } from '../../api/endpoints';
 import { AppBar } from '../../components/AppBar';
 import { Badge } from '../../components/Badge';
@@ -21,7 +22,12 @@ export function SessionDetailScreen() {
   const route = useRoute<any>();
   const sessionId: number = route.params.sessionId;
 
+  const { me } = useAuth();
   const session = useApi(() => api.attendance.session(sessionId), [sessionId]);
+  const building = useApi(() => api.settings.building(), []);
+  // Only the teacher the session belongs to records attendance on it; a
+  // supervisor opens the same screen to look, not to check in.
+  const ownsSession = me?.access.scope === 'classes';
   const [position, setPosition] = useState<Position | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
   const [locating, setLocating] = useState(false);
@@ -40,7 +46,7 @@ export function SessionDetailScreen() {
     try {
       const found = await currentPosition();
       setPosition(found);
-      if (data) setDistance(distanceMeters(found, { latitude: data.latitude, longitude: data.longitude }));
+      if (building.data) setDistance(distanceMeters(found, building.data));
       return found;
     } catch (err) {
       setError(err instanceof LocationProblem ? err.message : messageOf(err));
@@ -62,10 +68,10 @@ export function SessionDetailScreen() {
     try {
       if (kind === 'in') {
         await api.attendance.checkIn(sessionId, found.latitude, found.longitude);
-        setNotice('Checked in. The time and the distance are saved on the server.');
+        setNotice('اتسجل حضورك. الوقت والمسافة محفوظين على السيرفر.');
       } else {
         await api.attendance.checkOut(sessionId, found.latitude, found.longitude);
-        setNotice('Checked out. Have a good day.');
+        setNotice('اتسجل انصرافك. يوم سعيد.');
       }
       session.reload();
     } catch (err) {
@@ -87,7 +93,7 @@ export function SessionDetailScreen() {
     <Screen
       refreshControl={<RefreshControl refreshing={session.loading} onRefresh={session.reload} tintColor={colors.primary} />}
     >
-      <AppBar title={data?.label ?? 'Attendance session'} onBack={() => navigation.goBack()} />
+      <AppBar title={data?.label ?? 'جلسة حضور'} onBack={() => navigation.goBack()} />
       {session.error ? <ErrorNotice message={session.error} onRetry={session.reload} /> : null}
       {session.loading && !data ? <Loading /> : null}
 
@@ -98,11 +104,14 @@ export function SessionDetailScreen() {
               <Text style={styles.date}>{dateLabel(data.opens_at)}</Text>
               <Badge label={state.label} tone={state.tone} />
             </View>
-            <KeyValue label="Window" value={`${timeLabel(data.opens_at)} to ${timeLabel(data.closes_at)}`} />
-            <KeyValue label="Allowed area" value={`${data.radius_meters} m around the school`} />
+            <KeyValue label="الوقت" value={`من ${timeLabel(data.opens_at)} لـ ${timeLabel(data.closes_at)}`} />
+            <KeyValue
+              label="النطاق المسموح"
+              value={building.data ? `${metres(building.data.radius_meters)} حول المدرسة` : 'لسه متحددش'}
+            />
             {data.check_in_at ? (
               <KeyValue
-                label="Checked in"
+                label="سجل الحضور"
                 value={`${timeLabel(data.check_in_at)}${
                   data.check_in_distance_m !== null ? ` · ${metres(data.check_in_distance_m)}` : ''
                 }`}
@@ -110,7 +119,7 @@ export function SessionDetailScreen() {
             ) : null}
             {data.check_out_at ? (
               <KeyValue
-                label="Checked out"
+                label="سجل الانصراف"
                 value={`${timeLabel(data.check_out_at)}${
                   data.check_out_distance_m !== null ? ` · ${metres(data.check_out_distance_m)}` : ''
                 }`}
@@ -125,21 +134,21 @@ export function SessionDetailScreen() {
             </View>
           ) : null}
 
-          <SectionHeader title="Your position" />
+          <SectionHeader title="موقعك" />
           <Card>
             <Text style={styles.muted}>
               {distance === null
-                ? 'The app reads your position only when you ask it to, and sends it with the check-in.'
-                : `You are about ${metres(distance)} from the school.`}
+                ? 'التطبيق بيقرا موقعك لما تطلب انت بس، وبيبعت مع تسجيل الحضور.'
+                : `انت على بعد حوالي ${metres(distance)} من المدرسة.`}
             </Text>
             <View style={styles.cardAction}>
-              <Button title="Check my position" variant="secondary" loading={locating} onPress={locate} />
+              <Button title="شوف موقعي" variant="secondary" loading={locating} onPress={locate} />
             </View>
           </Card>
 
-          {!data.check_in_at ? (
+          {!ownsSession ? null : !data.check_in_at ? (
             <Button
-              title={withinWindow ? 'Check in' : 'Check-in is not open'}
+              title={withinWindow ? 'سجل حضورك' : 'تسجيل الحضور مش مفتوح'}
               disabled={!withinWindow}
               loading={busy}
               onPress={() => record('in')}
@@ -147,7 +156,7 @@ export function SessionDetailScreen() {
             />
           ) : !data.check_out_at ? (
             <Button
-              title={withinWindow ? 'Check out' : 'Check-out is not open'}
+              title={withinWindow ? 'سجل انصرافك' : 'تسجيل الانصراف مش مفتوح'}
               disabled={!withinWindow}
               loading={busy}
               onPress={() => record('out')}
@@ -155,13 +164,13 @@ export function SessionDetailScreen() {
             />
           ) : (
             <Card>
-              <Text style={styles.muted}>This session is complete.</Text>
+              <Text style={styles.muted}>الجلسة دي خلصت.</Text>
             </Card>
           )}
 
           {!withinWindow ? (
             <Text style={styles.hint}>
-              Outside the window the server refuses check-in and check-out, even from the right place.
+              بره الوقت ده السيرفر بيرفض تسجيل الحضور والانصراف، حتى لو انت في المكان الصح.
             </Text>
           ) : null}
         </>

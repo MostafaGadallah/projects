@@ -13,6 +13,7 @@ import { ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
 import { ErrorNotice, Loading } from '../../components/States';
 import { Select } from '../../components/Select';
+import { enrollmentStatusLabel } from '../../lib/labels';
 import { messageOf, useApi, useRefreshOnFocus } from '../../lib/useApi';
 import { colors, font, spacing } from '../../theme';
 
@@ -48,7 +49,7 @@ export function ClassDetailScreen() {
 
   async function addSubject() {
     if (!subjectId) {
-      setError('Choose a subject first.');
+      setError('اختار المادة الأول.');
       return;
     }
     setBusy(true);
@@ -60,7 +61,7 @@ export function ClassDetailScreen() {
         teacher_id: teacherId ?? undefined,
         periods_per_week: Number(periods) || 3
       });
-      setNotice('Subject added to this class.');
+      setNotice('المادة اتضافت للفصل.');
       setSubjectId(null);
       setTeacherId(null);
       klass.reload();
@@ -73,7 +74,7 @@ export function ClassDetailScreen() {
 
   async function enrol() {
     if (!studentId) {
-      setError('Choose a student first.');
+      setError('اختار الطالب الأول.');
       return;
     }
     setBusy(true);
@@ -81,7 +82,7 @@ export function ClassDetailScreen() {
     setNotice(undefined);
     try {
       await api.classes.enrol(classId, studentId);
-      setNotice('Student enrolled.');
+      setNotice('الطالب اتسجل في الفصل.');
       setStudentId(null);
       klass.reload();
       roster.reload();
@@ -96,35 +97,35 @@ export function ClassDetailScreen() {
     <Screen
       refreshControl={<RefreshControl refreshing={klass.loading} onRefresh={klass.reload} tintColor={colors.primary} />}
     >
-      <AppBar title={data?.name ?? route.params?.title ?? 'Class'} onBack={() => navigation.goBack()} />
+      <AppBar title={data?.name ?? route.params?.title ?? 'فصل'} onBack={() => navigation.goBack()} />
       {klass.error ? <ErrorNotice message={klass.error} onRetry={klass.reload} /> : null}
       {klass.loading && !data ? <Loading /> : null}
 
       {data ? (
         <>
           <Card>
-            <KeyValue label="Academic year" value={data.academic_year} />
-            <KeyValue label="Room" value={data.room ?? '-'} />
-            <KeyValue label="Homeroom teacher" value={data.homeroom_teacher ?? 'Not set'} />
-            <KeyValue label="Students" value={`${data.student_count} of ${data.capacity}`} strong />
+            <KeyValue label="السنة الدراسية" value={data.academic_year} />
+            <KeyValue label="القاعة" value={data.room ?? '-'} />
+            <KeyValue label="مدرس الفصل" value={data.homeroom_teacher ?? 'مش محدد'} />
+            <KeyValue label="الطلاب" value={`${data.student_count} من ${data.capacity}`} strong />
           </Card>
 
           <Button
-            title="Materials for this class"
+            title="مواد الفصل ده"
             variant="secondary"
             onPress={() => navigation.navigate('Materials', { classId })}
           />
 
-          <SectionHeader title="Subjects" />
+          <SectionHeader title="المواد" />
           <Card>
             {(data.subjects ?? []).length === 0 ? (
-              <Text style={styles.muted}>No subjects assigned yet.</Text>
+              <Text style={styles.muted}>مفيش مواد متسجلة لسه.</Text>
             ) : (
               (data.subjects ?? []).map((subject, index, all) => (
                 <ListRow
                   key={subject.id}
                   title={subject.subject}
-                  subtitle={subject.teacher ? `Teacher: ${subject.teacher}` : 'No teacher assigned'}
+                  subtitle={subject.teacher ? `المدرس: ${subject.teacher}` : 'من غير مدرس'}
                   meta={`${subject.code} · ${subject.periods_per_week} periods a week`}
                   last={index === all.length - 1}
                 />
@@ -141,11 +142,11 @@ export function ClassDetailScreen() {
 
           {canManage ? (
             <>
-              <SectionHeader title="Add a subject" />
+              <SectionHeader title="ضيف مادة" />
               <Card>
                 <Select
-                  label="Subject"
-                  placeholder="Choose a subject"
+                  label="المادة"
+                  placeholder="اختار المادة"
                   options={(subjects.data ?? []).map((subject) => ({
                     label: `${subject.name} (${subject.code})`,
                     value: subject.id
@@ -154,8 +155,8 @@ export function ClassDetailScreen() {
                   onChange={setSubjectId}
                 />
                 <Select
-                  label="Teacher"
-                  placeholder="Who teaches it?"
+                  label="المدرس"
+                  placeholder="مين بيدرّسها؟"
                   options={(teachers.data ?? []).map((teacher) => ({
                     label: teacher.full_name,
                     value: teacher.teacher_id,
@@ -164,15 +165,15 @@ export function ClassDetailScreen() {
                   value={teacherId}
                   onChange={setTeacherId}
                 />
-                <Field label="Periods a week" value={periods} onChangeText={setPeriods} keyboardType="number-pad" />
-                <Button title="Add to class" onPress={addSubject} loading={busy} fullWidth />
+                <Field label="حصص في الأسبوع" value={periods} onChangeText={setPeriods} keyboardType="number-pad" />
+                <Button title="ضيف للفصل" onPress={addSubject} loading={busy} fullWidth />
               </Card>
 
-              <SectionHeader title="Enrol a student" />
+              <SectionHeader title="سجل طالب" />
               <Card>
                 <Select
-                  label="Student"
-                  placeholder="Choose a student"
+                  label="الطالب"
+                  placeholder="اختار الطالب"
                   options={(students.data?.students ?? []).map((student) => ({
                     label: student.full_name,
                     value: student.student_id,
@@ -181,23 +182,23 @@ export function ClassDetailScreen() {
                   value={studentId}
                   onChange={setStudentId}
                 />
-                <Button title="Enrol in this class" variant="secondary" onPress={enrol} loading={busy} fullWidth />
+                <Button title="سجله في الفصل" variant="secondary" onPress={enrol} loading={busy} fullWidth />
               </Card>
             </>
           ) : null}
 
           {staff ? (
             <>
-              <SectionHeader title="Students" />
+              <SectionHeader title="الطلاب" />
               <Card>
                 {roster.loading && !roster.data ? <Loading /> : null}
-                {(roster.data ?? []).length === 0 ? <Text style={styles.muted}>No students enrolled yet.</Text> : null}
+                {(roster.data ?? []).length === 0 ? <Text style={styles.muted}>مفيش طلاب متسجلين لسه.</Text> : null}
                 {(roster.data ?? []).map((student, index, all) => (
                   <ListRow
                     key={student.student_id}
                     title={student.full_name}
                     subtitle={student.student_code}
-                    right={<Badge label={student.status} tone={student.status === 'active' ? 'success' : 'neutral'} />}
+                    right={<Badge label={enrollmentStatusLabel(student.status)} tone={student.status === 'active' ? 'success' : 'neutral'} />}
                     last={index === all.length - 1}
                   />
                 ))}

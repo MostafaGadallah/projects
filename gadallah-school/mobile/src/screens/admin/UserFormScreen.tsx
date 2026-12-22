@@ -37,7 +37,7 @@ export function UserFormScreen() {
   const [hiredOn, setHiredOn] = useState('');
 
   const [occupation, setOccupation] = useState('');
-  const [relationship, setRelationship] = useState('father');
+  const [relationship, setRelationship] = useState('الأب');
   const [childIds, setChildIds] = useState<number[]>([]);
 
   const [busy, setBusy] = useState(false);
@@ -52,10 +52,10 @@ export function UserFormScreen() {
 
   async function submit() {
     setError(undefined);
-    if (!roleKey) return setError('Choose the account type first.');
-    if (!fullName.trim()) return setError('The full name is required.');
-    if (!email.trim()) return setError('The email is required, it is how they sign in.');
-    if (password.length < 8) return setError('The password needs at least 8 characters.');
+    if (!roleKey) return setError('اختار نوع الحساب الأول.');
+    if (!fullName.trim()) return setError('الاسم بالكامل مطلوب.');
+    if (!email.trim()) return setError('الإيميل مطلوب، بيه بيدخل التطبيق.');
+    if (password.length < 8) return setError('كلمة المرور لازم تكون 8 حروف على الأقل.');
 
     const payload: Record<string, unknown> = {
       role: roleKey,
@@ -66,9 +66,9 @@ export function UserFormScreen() {
     };
 
     if (scope === 'self') {
-      if (!studentCode.trim()) return setError('The student code is required for a student.');
-      if (!dateOfBirth.trim()) return setError('The date of birth is required, for example 2010-05-14.');
-      if (!gradeLevel.trim()) return setError('The grade is required, 1 to 12.');
+      if (!studentCode.trim()) return setError('كود الطالب مطلوب للطالب.');
+      if (!dateOfBirth.trim()) return setError('تاريخ الميلاد مطلوب، مثال 2010-05-14.');
+      if (!gradeLevel.trim()) return setError('الصف مطلوب، من 1 لـ 12.');
       payload.student = {
         student_code: studentCode.trim(),
         date_of_birth: dateOfBirth.trim(),
@@ -78,7 +78,7 @@ export function UserFormScreen() {
     }
 
     if (scope === 'classes') {
-      if (!employeeCode.trim()) return setError('The employee code is required for a teacher.');
+      if (!employeeCode.trim()) return setError('كود الموظف مطلوب للمدرس.');
       payload.teacher = {
         employee_code: employeeCode.trim(),
         specialization: specialization.trim() || undefined,
@@ -87,17 +87,17 @@ export function UserFormScreen() {
     }
 
     if (scope === 'children') {
-      if (childIds.length === 0) return setError('Link at least one child to the parent account.');
+      if (childIds.length === 0) return setError('اربط طالب واحد على الأقل بحساب ولي الأمر.');
       payload.parent = {
         occupation: occupation.trim() || undefined,
-        children: childIds.map((id) => ({ student_id: id, relationship: relationship.trim() || 'guardian' }))
+        children: childIds.map((id) => ({ student_id: id, relationship: relationship.trim() || 'ولي أمر' }))
       };
     }
 
     setBusy(true);
     try {
       const created = await api.users.create(payload);
-      notify(`${created.user.full_name} added`, `Sign-in email: ${created.user.email}`);
+      notify(`تمت إضافة ${created.user.full_name}`, `إيميل الدخول: ${created.user.email}`);
       navigation.goBack();
     } catch (err) {
       setError(messageOf(err));
@@ -108,13 +108,13 @@ export function UserFormScreen() {
 
   return (
     <Screen>
-      <AppBar title="Add an account" onBack={() => navigation.goBack()} />
+      <AppBar title="ضيف حساب" onBack={() => navigation.goBack()} />
       {error ? <ErrorNotice message={error} /> : null}
 
       <Card>
         <Select
-          label="Account type"
-          placeholder="Student, parent, teacher or admin"
+          label="نوع الحساب"
+          placeholder="طالب، ولي أمر، مدرس أو إدارة"
           options={(roles.data ?? []).map((entry) => ({
             label: entry.name,
             value: entry.key,
@@ -123,41 +123,41 @@ export function UserFormScreen() {
           value={roleKey}
           onChange={setRoleKey}
         />
-        <Field label="Full name" value={fullName} onChangeText={setFullName} placeholder="Adam Hany" />
+        <Field label="الاسم بالكامل" value={fullName} onChangeText={setFullName} placeholder="آدم هاني" />
         <Field
-          label="Email"
+          label="الإيميل"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
           keyboardType="email-address"
           placeholder="adam.hany@student.gadallah.school"
         />
-        <Field label="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Optional" />
+        <Field label="الموبايل" value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="اختياري" />
         <Field
-          label="First password"
+          label="كلمة المرور الأولية"
           value={password}
           onChangeText={setPassword}
           autoCapitalize="none"
-          placeholder="At least 8 characters"
-          helper="You hand this to them yourself. Nothing is emailed."
+          placeholder="8 حروف على الأقل"
+          helper="انت اللي هتسلمها له بنفسك. مفيش إيميل بيتبعت."
         />
       </Card>
 
       {scope === 'self' ? (
         <Card>
-          <SectionHeader title="Student details" />
-          <Field label="Student code" value={studentCode} onChangeText={setStudentCode} placeholder="G10A-014" />
-          <Field label="Date of birth" value={dateOfBirth} onChangeText={setDateOfBirth} placeholder="2010-05-14" />
+          <SectionHeader title="بيانات الطالب" />
+          <Field label="كود الطالب" value={studentCode} onChangeText={setStudentCode} placeholder="G10A-014" />
+          <Field label="تاريخ الميلاد" value={dateOfBirth} onChangeText={setDateOfBirth} placeholder="2010-05-14" />
           <Field
-            label="Grade"
+            label="الصف"
             value={gradeLevel}
             onChangeText={setGradeLevel}
             keyboardType="number-pad"
             placeholder="10"
           />
           <Select
-            label="Class"
-            placeholder="Put them in a class"
+            label="الفصل"
+            placeholder="حطه في فصل"
             options={(classes.data ?? []).map((klass) => ({
               label: klass.name,
               value: klass.id,
@@ -171,25 +171,25 @@ export function UserFormScreen() {
 
       {scope === 'classes' ? (
         <Card>
-          <SectionHeader title="Teacher details" />
-          <Field label="Employee code" value={employeeCode} onChangeText={setEmployeeCode} placeholder="T-021" />
-          <Field label="Subject taught" value={specialization} onChangeText={setSpecialization} placeholder="Physics" />
-          <Field label="Hired on" value={hiredOn} onChangeText={setHiredOn} placeholder="2024-09-01" />
+          <SectionHeader title="بيانات المدرس" />
+          <Field label="كود الموظف" value={employeeCode} onChangeText={setEmployeeCode} placeholder="T-021" />
+          <Field label="المادة اللي بيدرّسها" value={specialization} onChangeText={setSpecialization} placeholder="فيزياء" />
+          <Field label="تاريخ التعيين" value={hiredOn} onChangeText={setHiredOn} placeholder="2024-09-01" />
         </Card>
       ) : null}
 
       {scope === 'children' ? (
         <Card>
-          <SectionHeader title="Parent details" />
-          <Field label="Occupation" value={occupation} onChangeText={setOccupation} placeholder="Optional" />
+          <SectionHeader title="بيانات ولي الأمر" />
+          <Field label="الوظيفة" value={occupation} onChangeText={setOccupation} placeholder="اختياري" />
           <Field
-            label="Relationship to the child"
+            label="صلة القرابة بالطالب"
             value={relationship}
             onChangeText={setRelationship}
-            placeholder="father"
+            placeholder="الأب"
           />
-          <Text style={styles.pickLabel}>Children</Text>
-          {students.loading && !students.data ? <Text style={styles.hint}>Loading students...</Text> : null}
+          <Text style={styles.pickLabel}>الأولاد</Text>
+          {students.loading && !students.data ? <Text style={styles.hint}>بيحمّل الطلاب...</Text> : null}
           {(students.data?.students ?? []).map((student) => {
             const picked = childIds.includes(student.student_id);
             return (
@@ -201,17 +201,17 @@ export function UserFormScreen() {
                 <View style={styles.pickBody}>
                   <Text style={styles.pickTitle}>{student.full_name}</Text>
                   <Text style={styles.pickHint}>
-                    {student.student_code} - {student.class_name ?? 'no class'}
+                    {student.student_code} - {student.class_name ?? 'من غير فصل'}
                   </Text>
                 </View>
-                <Text style={[styles.check, picked && styles.checkOn]}>{picked ? 'Selected' : 'Add'}</Text>
+                <Text style={[styles.check, picked && styles.checkOn]}>{picked ? 'مختار' : 'ضيف'}</Text>
               </Pressable>
             );
           })}
         </Card>
       ) : null}
 
-      <Button title="Create the account" onPress={submit} loading={busy} fullWidth />
+      <Button title="اعمل الحساب" onPress={submit} loading={busy} fullWidth />
     </Screen>
   );
 }

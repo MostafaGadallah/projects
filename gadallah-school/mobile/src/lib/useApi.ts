@@ -6,7 +6,7 @@ import { ApiError } from '../api/client';
 export function messageOf(error: unknown): string {
   if (error instanceof ApiError) return error.message;
   if (error instanceof Error) return error.message;
-  return 'Something went wrong.';
+  return 'حصلت مشكلة، جرب تاني.';
 }
 
 export function useApi<T>(loader: () => Promise<T>, deps: unknown[] = []) {
