@@ -137,7 +137,9 @@ export function AppNavigator() {
       <Stack.Screen name="ContentDetail" component={ContentDetailScreen} />
       <Stack.Screen name="ContentForm" component={ContentFormScreen} />
       <Stack.Screen name="ClassDetail" component={ClassDetailScreen} />
+      <Stack.Screen name="ClassMaterials" component={ContentListScreen} />
       <Stack.Screen name="ChildDetail" component={ChildDetailScreen} />
+      <Stack.Screen name="ChildFees" component={InvoicesScreen} />
       <Stack.Screen name="InvoiceDetail" component={InvoiceDetailScreen} />
       <Stack.Screen name="InvoiceForm" component={InvoiceFormScreen} />
       <Stack.Screen name="SessionDetail" component={SessionDetailScreen} />

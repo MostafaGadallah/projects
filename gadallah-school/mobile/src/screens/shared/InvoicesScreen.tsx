@@ -54,6 +54,7 @@ export function InvoicesScreen() {
     >
       <AppBar
         title={studentId ? `المصروفات · ${route.params?.name ?? ''}`.trim() : 'المصروفات'}
+        onBack={studentId ? () => navigation.goBack() : undefined}
         subtitle={manage ? 'اللي اتحسب واللي اتحصل واللي لسه' : 'مصروفات أسرتك'}
         right={manage ? <Button title="جديد" small onPress={() => navigation.navigate('InvoiceForm')} /> : undefined}
       />
