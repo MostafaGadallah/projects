@@ -18,20 +18,42 @@ export function plural(count: number, forms: PluralForms): string {
   return forms.many;
 }
 
-export function withCount(count: number, forms: PluralForms): string {
-  return `${count} ${plural(count, forms)}`;
+// A counted noun next to its numeral is not the same phrase as the noun alone:
+// two drops the numeral and takes the dual in the genitive (تغييرين), three to
+// ten take the plural (3 تغييرات), and eleven upwards go back to a singular
+// (11 تغييرًا).
+export function counted(count: number, forms: PluralForms): string {
+  const value = Math.abs(Math.trunc(count));
+  const lastTwo = value % 100;
+  if (value === 2) return forms.two;
+  if (lastTwo >= 3 && lastTwo <= 10) return `${value} ${forms.few}`;
+  return `${value} ${forms.many}`;
 }
 
 export const PERMISSIONS: PluralForms = {
   one: 'صلاحية',
-  two: 'صلاحيتان',
+  two: 'صلاحيتين',
   few: 'صلاحيات',
   many: 'صلاحية'
 };
 
+export const REGISTRATIONS: PluralForms = {
+  one: 'متسجل',
+  two: 'متسجلين',
+  few: 'متسجلين',
+  many: 'متسجل'
+};
+
 export const ACCOUNTS: PluralForms = {
   one: 'حساب',
-  two: 'حسابان',
+  two: 'حسابين',
   few: 'حسابات',
   many: 'حساب'
+};
+
+export const CHANGES: PluralForms = {
+  one: 'تغيير',
+  two: 'تغييرين',
+  few: 'تغييرات',
+  many: 'تغييرًا'
 };

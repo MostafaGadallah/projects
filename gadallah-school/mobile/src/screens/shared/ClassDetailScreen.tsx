@@ -115,7 +115,7 @@ export function ClassDetailScreen() {
           <Button
             title="مواد الفصل ده"
             variant="secondary"
-            onPress={() => navigation.navigate('Materials', { classId })}
+            onPress={() => navigation.navigate('ClassMaterials', { classId })}
           />
 
           <SectionHeader title="المواد" />

@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "مدارس جادالله",
+    "name": "مدرسة جادالله",
     "slug": "gadallah-school",
     "version": "0.1.0",
     "orientation": "portrait",
     "scheme": "gadallahschool",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F6F7F9",
+    "backgroundColor": "#F7F5F0",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,

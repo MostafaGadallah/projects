@@ -10,12 +10,15 @@ const audit = require('../utils/audit');
 
 const sessionSelect = `
   SELECT s.id, s.teacher_id, u.full_name AS teacher, t.employee_code, s.session_date,
-         s.opens_at, s.closes_at, s.label,
+         s.opens_at, s.closes_at, s.label, s.class_id, c.name AS class_name,
+         (SELECT COUNT(*) FROM student_attendance sa WHERE sa.session_id = s.id) AS students_recorded,
+         (SELECT COUNT(*) FROM enrollments en WHERE en.class_id = s.class_id) AS class_size,
          ta.id AS attendance_id, ta.check_in_at, ta.check_out_at, ta.status,
          ta.minutes_late, ta.check_in_distance_m, ta.check_out_distance_m
   FROM attendance_sessions s
   JOIN teachers t ON t.id = s.teacher_id
   JOIN users u ON u.id = t.user_id
+  LEFT JOIN classes c ON c.id = s.class_id
   LEFT JOIN teacher_attendance ta ON ta.session_id = s.id
 `;
 
@@ -68,7 +71,7 @@ function listSessions(actor, query) {
 
 function getSessionRow(id) {
   const row = db.prepare(`${sessionSelect} WHERE s.id = ?`).get(id);
-  if (!row) throw HttpError.notFound('مفيش جلسة حضور بالرقم ده');
+  if (!row) throw HttpError.notFound('مفيش حصة حضور بالرقم ده');
   return row;
 }
 
@@ -77,11 +80,11 @@ function getSession(actor, id) {
   const isOwner = Boolean(actor.teacherId) && actor.teacherId === row.teacher_id;
   if (actor.scope === 'assigned') {
     const allowed = db.prepare(`SELECT 1 FROM attendance_sessions s WHERE s.id = ? AND ${assignedSessionsClause}`).get(id, actor.userId);
-    if (!allowed) throw HttpError.forbidden('الجلسة دي مش ضمن الفصول المسندة لك');
+    if (!allowed) throw HttpError.forbidden('الحصة دي مش ضمن الفصول المسندة لك');
     return row;
   }
   if (actor.scope !== 'all' && !isOwner) {
-    throw HttpError.forbidden('تقدر تشوف جلساتك انت بس');
+    throw HttpError.forbidden('تقدر تشوف حصصك انت بس');
   }
   return row;
 }
@@ -99,6 +102,19 @@ function createSession(actor, payload) {
     throw HttpError.badRequest('وقت القفل لازم يكون بعد وقت الفتح');
   }
   const label = validate.text(payload.label, 'label', { max: 80, optional: true });
+  const classId =
+    payload.class_id === undefined || payload.class_id === null || payload.class_id === ''
+      ? null
+      : validate.id(payload.class_id, 'class_id');
+  if (classId) {
+    const teaches = db
+      .prepare(
+        `SELECT 1 FROM class_subjects cs WHERE cs.class_id = ? AND cs.teacher_id = ?
+         UNION SELECT 1 FROM classes c WHERE c.id = ? AND c.homeroom_teacher_id = ?`
+      )
+      .get(classId, teacherId, classId, teacherId);
+    if (!teaches) throw HttpError.badRequest('المدرس ده مش بيدرس الفصل ده');
+  }
 
   const overlap = db
     .prepare(
@@ -107,7 +123,7 @@ function createSession(actor, payload) {
     )
     .get(teacherId, sessionDate, closesAt, opensAt);
   if (overlap) {
-    throw HttpError.conflict('المدرس ده عنده جلسة تانية في نفس الوقت', {
+    throw HttpError.conflict('المدرس ده عنده حصة تانية في نفس الوقت', {
       session_id: overlap.id,
       opens_at: overlap.opens_at,
       closes_at: overlap.closes_at
@@ -116,12 +132,15 @@ function createSession(actor, payload) {
 
   const info = db
     .prepare(
-      `INSERT INTO attendance_sessions (teacher_id, session_date, opens_at, closes_at, label, created_by)
-       VALUES (?, ?, ?, ?, ?, ?)`
+      `INSERT INTO attendance_sessions (teacher_id, class_id, session_date, opens_at, closes_at, label, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(teacherId, sessionDate, opensAt, closesAt, label || null, actor.userId);
+    .run(teacherId, classId, sessionDate, opensAt, closesAt, label || null, actor.userId);
   const id = Number(info.lastInsertRowid);
-  audit.record(actor.userId, 'attendance_session.create', 'attendance_sessions', id, { teacher_id: teacherId });
+  audit.record(actor.userId, 'attendance_session.create', 'attendance_sessions', id, {
+    teacher_id: teacherId,
+    class_id: classId
+  });
   return getSessionRow(id);
 }
 
@@ -152,7 +171,7 @@ function assertInsideBuilding(place, latitude, longitude) {
 
 function assertOwnSession(actor, session) {
   if (!actor.teacherId || actor.teacherId !== session.teacher_id) {
-    throw HttpError.forbidden('المدرس المسؤول عن الجلسة هو اللي يسجل الحضور');
+    throw HttpError.forbidden('المدرس المسؤول عن الحصة هو اللي يسجل الحضور');
   }
 }
 
@@ -176,7 +195,7 @@ function checkIn(actor, sessionId, payload) {
 
   const existing = db.prepare('SELECT * FROM teacher_attendance WHERE session_id = ?').get(sessionId);
   if (existing && existing.check_in_at) {
-    throw HttpError.conflict('سجلت حضورك في الجلسة دي قبل كده', { check_in_at: existing.check_in_at });
+    throw HttpError.conflict('سجلت حضورك في الحصة دي قبل كده', { check_in_at: existing.check_in_at });
   }
 
   const minutesSinceOpen = Math.max(0, Math.round((now - new Date(session.opens_at)) / 60000));
@@ -223,7 +242,7 @@ function checkOut(actor, sessionId, payload) {
     throw HttpError.badRequest('سجل حضورك الأول قبل الانصراف');
   }
   if (record.check_out_at) {
-    throw HttpError.conflict('سجلت انصرافك في الجلسة دي قبل كده', { check_out_at: record.check_out_at });
+    throw HttpError.conflict('سجلت انصرافك في الحصة دي قبل كده', { check_out_at: record.check_out_at });
   }
 
   assertWithinWindow(session, now, 'تسجيل الانصراف');

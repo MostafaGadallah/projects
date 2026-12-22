@@ -12,8 +12,9 @@ INSERT OR IGNORE INTO permissions (key, description) VALUES
   ('children.read',     'قراءة الأولاد المرتبطين بحساب ولي الأمر'),
   ('classes.read',      'قراءة الفصول وموادها في النطاق المسموح'),
   ('attendance.read',   'قراءة حضور المدرسين في النطاق المسموح'),
-  ('attendance.manage', 'فتح جلسات الحضور وإلغاؤها'),
-  ('attendance.record', 'تسجيل حضورك وانصرافك في جلستك'),
+  ('attendance.manage', 'فتح حصص الحضور وإلغاؤها'),
+  ('attendance.record', 'تسجيل حضورك وانصرافك في حصتك'),
+  ('attendance.students.read', 'قراءة حضور الطلاب في النطاق المسموح'),
   ('content.read',      'قراءة مكتبة المواد في النطاق المسموح'),
   ('content.manage',    'إضافة المواد وتعديلها للفصول في النطاق المسموح'),
   ('invoices.read',     'قراءة المصروفات في النطاق المسموح'),
@@ -29,8 +30,9 @@ UPDATE permissions SET description = 'قراءة بيانات الطلاب في 
 UPDATE permissions SET description = 'قراءة الأولاد المرتبطين بحساب ولي الأمر' WHERE key = 'children.read';
 UPDATE permissions SET description = 'قراءة الفصول وموادها في النطاق المسموح' WHERE key = 'classes.read';
 UPDATE permissions SET description = 'قراءة حضور المدرسين في النطاق المسموح' WHERE key = 'attendance.read';
-UPDATE permissions SET description = 'فتح جلسات الحضور وإلغاؤها' WHERE key = 'attendance.manage';
-UPDATE permissions SET description = 'تسجيل حضورك وانصرافك في جلستك' WHERE key = 'attendance.record';
+UPDATE permissions SET description = 'فتح حصص الحضور وإلغاؤها' WHERE key = 'attendance.manage';
+UPDATE permissions SET description = 'تسجيل حضورك وانصرافك في حصتك' WHERE key = 'attendance.record';
+UPDATE permissions SET description = 'قراءة حضور الطلاب في النطاق المسموح' WHERE key = 'attendance.students.read';
 UPDATE permissions SET description = 'قراءة مكتبة المواد في النطاق المسموح' WHERE key = 'content.read';
 UPDATE permissions SET description = 'إضافة المواد وتعديلها للفصول في النطاق المسموح' WHERE key = 'content.manage';
 UPDATE permissions SET description = 'قراءة المصروفات في النطاق المسموح' WHERE key = 'invoices.read';
@@ -44,7 +46,7 @@ INSERT OR IGNORE INTO roles (key, name, description, scope, is_system) VALUES
   ('teacher',            'مدرس',         'يدرّس الفصول ويسجل حضوره.',                          'classes',  1),
   ('student',            'طالب',         'يشوف فصله ومواده والمواد المرفوعة.',                 'self',     1),
   ('parent',             'ولي أمر',      'يتابع أولاده: الفصل والمواد والمصروفات.',            'children', 1),
-  ('floor_supervisor',   'مشرف دور',     'يتابع الفصول المسندة له: الطلاب والحضور والمواد، من غير تعديل.', 'assigned', 1),
+  ('floor_supervisor',   'مشرف دور',     'يتابع الفصول المسندة له: الطلاب والمواد، ويعدل حضور الطلاب فيها.', 'assigned', 1),
   ('general_supervisor', 'مشرف عام',     'فوق مشرفي الأدوار: يتابع المدرسة كلها من غير تعديل.', 'all',      1);
 
 -- The Arabic labels above are the ones the app shows, so keep the built-in rows
@@ -53,7 +55,7 @@ UPDATE roles SET name = 'مدير المدرسة', description = 'يدير ال�
 UPDATE roles SET name = 'مدرس', description = 'يدرّس الفصول ويسجل حضوره.' WHERE key = 'teacher';
 UPDATE roles SET name = 'طالب', description = 'يشوف فصله ومواده والمواد المرفوعة.' WHERE key = 'student';
 UPDATE roles SET name = 'ولي أمر', description = 'يتابع أولاده: الفصل والمواد والمصروفات.' WHERE key = 'parent';
-UPDATE roles SET name = 'مشرف دور', description = 'يتابع الفصول المسندة له: الطلاب والحضور والمواد، من غير تعديل.' WHERE key = 'floor_supervisor';
+UPDATE roles SET name = 'مشرف دور', description = 'يتابع الفصول المسندة له: الطلاب والمواد، ويعدل حضور الطلاب فيها.' WHERE key = 'floor_supervisor';
 UPDATE roles SET name = 'مشرف عام', description = 'فوق مشرفي الأدوار: يتابع المدرسة كلها من غير تعديل.' WHERE key = 'general_supervisor';
 
 -- Admin holds the wildcard permission, so a permission added later is covered
@@ -65,24 +67,27 @@ INSERT OR IGNORE INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r, permissions p
 WHERE r.key = 'teacher'
   AND p.key IN ('students.read', 'classes.read', 'attendance.read', 'attendance.record',
-                'content.read', 'content.manage');
+                'attendance.students.read', 'content.read', 'content.manage');
 
 INSERT OR IGNORE INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r, permissions p
 WHERE r.key = 'student'
-  AND p.key IN ('classes.read', 'content.read');
+  AND p.key IN ('classes.read', 'content.read', 'attendance.students.read');
 
 INSERT OR IGNORE INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r, permissions p
 WHERE r.key = 'parent'
-  AND p.key IN ('children.read', 'students.read', 'classes.read', 'content.read', 'invoices.read');
+  AND p.key IN ('children.read', 'students.read', 'classes.read', 'content.read', 'invoices.read',
+                'attendance.students.read');
 
 INSERT OR IGNORE INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r, permissions p
 WHERE r.key = 'floor_supervisor'
-  AND p.key IN ('students.read', 'classes.read', 'attendance.read', 'content.read');
+  AND p.key IN ('students.read', 'classes.read', 'attendance.read', 'attendance.record',
+                'attendance.students.read', 'content.read');
 
 INSERT OR IGNORE INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r, permissions p
 WHERE r.key = 'general_supervisor'
-  AND p.key IN ('students.read', 'classes.read', 'attendance.read', 'content.read', 'reports.read');
+  AND p.key IN ('students.read', 'classes.read', 'attendance.read', 'attendance.students.read',
+                'content.read', 'reports.read');

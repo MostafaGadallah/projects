@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import { api } from '../../api/endpoints';
-import { ACCOUNTS, PERMISSIONS, withCount } from '../../lib/plural';
+import { ACCOUNTS, counted, PERMISSIONS } from '../../lib/plural';
 import { AppBar } from '../../components/AppBar';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
@@ -83,7 +83,7 @@ export function RolesScreen() {
             key={role.id}
             title={role.name}
             subtitle={role.description ?? role.key}
-            meta={`${withCount(role.user_count, ACCOUNTS)} - ${withCount(role.permissions.length, PERMISSIONS)}`}
+            meta={`${counted(role.user_count, ACCOUNTS)} - ${counted(role.permissions.length, PERMISSIONS)}`}
             right={<Badge label={scopeLabel(role.scope)} tone={role.scope === 'all' ? 'warning' : 'neutral'} />}
             onPress={() => navigation.navigate('RoleDetail', { roleId: role.id, name: role.name })}
             last={index === (roles.data ?? []).length - 1}

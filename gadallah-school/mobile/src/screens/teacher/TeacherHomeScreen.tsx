@@ -52,7 +52,7 @@ export function TeacherHomeScreen() {
         <View style={styles.headRow}>
           <View>
             <Text style={styles.label}>النهاردة</Text>
-            <Text style={styles.big}>{today.length === 0 ? 'مفيش جلسات' : `اتسجل ${done} من ${today.length}`}</Text>
+            <Text style={styles.big}>{today.length === 0 ? 'مفيش حصص' : `اتسجل ${done} من ${today.length}`}</Text>
           </View>
           <Badge
             label={nextState ? nextState.label : today.length ? 'كله متسجل' : 'فاضي'}
@@ -63,14 +63,14 @@ export function TeacherHomeScreen() {
 
       {open ? (
         <Card onPress={() => navigation.navigate('SessionDetail', { sessionId: open.id })}>
-          <Text style={styles.label}>{nextState?.open ? 'تسجيل الحضور مفتوح' : 'الجلسة الجاية'}</Text>
-          <Text style={styles.sessionTitle}>{open.label ?? 'جلسة حضور'}</Text>
+          <Text style={styles.label}>{nextState?.open ? 'تسجيل الحضور مفتوح' : 'الحصة الجاية'}</Text>
+          <Text style={styles.sessionTitle}>{open.label ?? 'حصة حضور'}</Text>
           <Text style={styles.meta}>
             {timeRange(open.opens_at, open.closes_at)} · من جوه المدرسة
           </Text>
           <View style={styles.cardAction}>
             <Button
-              title={nextState?.open ? 'افتح تسجيل الحضور' : 'شوف الجلسة'}
+              title={nextState?.open ? 'افتح تسجيل الحضور' : 'شوف الحصة'}
               onPress={() => navigation.navigate('SessionDetail', { sessionId: open.id })}
             />
           </View>

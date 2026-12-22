@@ -102,6 +102,32 @@ export type Session = {
   minutes_late: number | null;
   check_in_distance_m: number | null;
   check_out_distance_m: number | null;
+  class_id: number | null;
+  class_name: string | null;
+  students_recorded: number;
+  class_size: number;
+};
+
+export type StudentAttendanceStatus = 'present' | 'late' | 'absent' | 'excused';
+
+// What the teacher saw in the room, one row per student in the class.
+export type StudentAttendanceRow = {
+  student_id: number;
+  full_name: string;
+  student_code: string;
+  status: StudentAttendanceStatus | null;
+  minutes_late: number | null;
+  note: string | null;
+  recorded_at: string | null;
+  recorded_by: string | null;
+};
+
+export type SessionRoster = {
+  session: Session;
+  class_name: string | null;
+  class_size: number;
+  recorded: number;
+  students: StudentAttendanceRow[];
 };
 
 // One building, set once by the admin office. Every check-in is measured

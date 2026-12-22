@@ -44,7 +44,7 @@ export function ChildDetailScreen() {
               <Button
                 title="المواد"
                 variant="secondary"
-                onPress={() => navigation.navigate('Materials', { classId: current?.id })}
+                onPress={() => navigation.navigate('ClassMaterials', { classId: current?.id })}
               />
             </View>
             {showFees ? (
@@ -52,7 +52,7 @@ export function ChildDetailScreen() {
                 <Button
                   title="المصروفات"
                   variant="secondary"
-                  onPress={() => navigation.navigate('Fees', { studentId: data.student_id, name: data.full_name })}
+                  onPress={() => navigation.navigate('ChildFees', { studentId: data.student_id, name: data.full_name })}
                 />
               </View>
             ) : null}

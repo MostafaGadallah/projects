@@ -263,14 +263,32 @@ try {
   check('parent sees the material for their child class', parentContent.status === 200 && parentContent.json.data.items.length > 0, parentContent.status);
 
   // --- attendance with location -------------------------------------------
+  // A teacher of the test's own, so the suite never collides with the session
+  // the seed gives every teacher for today, and never depends on the clock.
+  const freshTeacherUser = await call('POST', '/users', {
+    token: admin,
+    body: {
+      role: 'teacher',
+      full_name: 'Nour Adel',
+      email: 'nour.adel@gadallah.school',
+      password: PASSWORD,
+      teacher: { employee_code: 'T-900', specialization: 'رياضيات', hired_on: '2024-09-01' }
+    }
+  });
+  check('admin can add a teacher (201)', freshTeacherUser.status === 201, freshTeacherUser.json);
+  const freshTeacher = await login('nour.adel@gadallah.school');
+  const allTeachers = (await call('GET', '/teachers', { token: admin })).json.data;
+  const freshTeacherRow = allTeachers.find((t) => t.full_name === 'Nour Adel');
+  check('the new teacher has a teacher profile', Boolean(freshTeacherRow && freshTeacherRow.teacher_id));
+
   const session = await call('POST', '/attendance/sessions', {
     token: admin,
     body: {
-      teacher_id: hodaTeacher.teacher_id,
+      teacher_id: freshTeacherRow.teacher_id,
       session_date: new Date().toISOString().slice(0, 10),
       opens_at: minutesFromNow(-10),
       closes_at: minutesFromNow(120),
-      label: 'جلسة اختبار'
+      label: 'حصة اختبار'
     }
   });
   check('admin can open an attendance session (201)', session.status === 201, session.json);
@@ -278,9 +296,9 @@ try {
   const sessionId = session.json.data.id;
 
   const teacherCreates = await call('POST', '/attendance/sessions', {
-    token: hoda,
+    token: freshTeacher,
     body: {
-      teacher_id: hodaTeacher.teacher_id,
+      teacher_id: freshTeacherRow.teacher_id,
       session_date: new Date().toISOString().slice(0, 10),
       opens_at: minutesFromNow(0),
       closes_at: minutesFromNow(60)
@@ -289,7 +307,7 @@ try {
   check('teacher cannot create attendance sessions (403)', teacherCreates.status === 403, teacherCreates.status);
 
   const farCheckIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, {
-    token: hoda,
+    token: freshTeacher,
     body: FAR_AWAY
   });
   check('check-in away from the school is refused (422)', farCheckIn.status === 422, farCheckIn.json);
@@ -301,7 +319,7 @@ try {
   check('student cannot record attendance (403)', studentCheckIn.status === 403, studentCheckIn.status);
 
   const checkIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, {
-    token: hoda,
+    token: freshTeacher,
     body: { ...SCHOOL, at: minutesFromNow(-240) }
   });
   const checkInAge =
@@ -315,13 +333,13 @@ try {
     { check_in_at: checkIn.json && checkIn.json.data && checkIn.json.data.check_in_at, age_ms: checkInAge }
   );
 
-  const doubleCheckIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, { token: hoda, body: SCHOOL });
+  const doubleCheckIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, { token: freshTeacher, body: SCHOOL });
   check('second check-in is refused (409)', doubleCheckIn.status === 409, doubleCheckIn.status);
 
-  const farCheckOut = await call('POST', `/attendance/sessions/${sessionId}/check-out`, { token: hoda, body: FAR_AWAY });
+  const farCheckOut = await call('POST', `/attendance/sessions/${sessionId}/check-out`, { token: freshTeacher, body: FAR_AWAY });
   check('check-out away from the school is refused (422)', farCheckOut.status === 422, farCheckOut.status);
 
-  const checkOut = await call('POST', `/attendance/sessions/${sessionId}/check-out`, { token: hoda, body: SCHOOL });
+  const checkOut = await call('POST', `/attendance/sessions/${sessionId}/check-out`, { token: freshTeacher, body: SCHOOL });
   check('check-out at the school is accepted', checkOut.status === 200 && checkOut.json.data.status === 'checked_out', checkOut.json && checkOut.json.data && checkOut.json.data.status);
 
   const saraReads = await call('GET', `/attendance/sessions/${sessionId}`, { token: sara });
@@ -330,7 +348,7 @@ try {
   const summary = await call('GET', '/attendance/summary', { token: admin });
   check('admin can read the attendance summary', summary.status === 200 && Array.isArray(summary.json.data), summary.status);
 
-  const teacherSummary = await call('GET', '/attendance/summary', { token: hoda });
+  const teacherSummary = await call('GET', '/attendance/summary', { token: freshTeacher });
   check('teacher cannot read the school-wide summary (403)', teacherSummary.status === 403, teacherSummary.status);
 
   // --- roles are data ------------------------------------------------------
@@ -449,6 +467,89 @@ try {
     (student) => student.class_id === classA.id || student.class_id === classB.id
   );
   check('a floor supervisor sees only students of the assigned classes', samahStudents.status === 200 && samahSeesOwnClasses, samahStudents.json.data);
+
+  // --- student attendance: teacher records, supervisor fixes, office overrides --
+  const hodaSession = (await call('GET', '/attendance/sessions?date=' + new Date().toISOString().slice(0, 10), {
+    token: admin
+  })).json.data.find((session) => session.teacher_id === hodaTeacher.teacher_id);
+  check('the seeded session belongs to a class', Boolean(hodaSession && hodaSession.class_id), hodaSession);
+
+  const emptyRoster = await call('GET', `/attendance/sessions/${hodaSession.id}/students`, { token: hoda });
+  check(
+    'the teacher opens the class roster for their session',
+    emptyRoster.status === 200 && emptyRoster.json.data.students.length > 0 && emptyRoster.json.data.recorded === 0,
+    { status: emptyRoster.status, students: emptyRoster.json.data && emptyRoster.json.data.students.length }
+  );
+
+  const rosterIds = emptyRoster.json.data.students.map((student) => student.student_id);
+  const teacherMarks = await call('PUT', `/attendance/sessions/${hodaSession.id}/students`, {
+    token: hoda,
+    body: {
+      records: [
+        { student_id: rosterIds[0], status: 'present' },
+        { student_id: rosterIds[1], status: 'late', minutes_late: 12 }
+      ]
+    }
+  });
+  check(
+    'the teacher records the class in one request',
+    teacherMarks.status === 200 && teacherMarks.json.data.recorded === 2,
+    { status: teacherMarks.status, recorded: teacherMarks.json.data && teacherMarks.json.data.recorded }
+  );
+
+  const supervisorFixes = await call('PUT', `/attendance/sessions/${hodaSession.id}/students/${rosterIds[1]}`, {
+    token: samah,
+    body: { status: 'late', minutes_late: 18, note: 'وصل متأخر 18 دقيقة' }
+  });
+  const fixedRow = (supervisorFixes.json.data.students || []).find((student) => student.student_id === rosterIds[1]);
+  check(
+    'a floor supervisor corrects a late arrival in an assigned class',
+    supervisorFixes.status === 200 && fixedRow && fixedRow.status === 'late' && fixedRow.minutes_late === 18,
+    { status: supervisorFixes.status, row: fixedRow }
+  );
+
+  const foreignSession = await call('POST', '/attendance/sessions', {
+    token: admin,
+    body: {
+      teacher_id: teachers.find((t) => t.full_name === 'كريم فؤاد').teacher_id,
+      class_id: class11.id,
+      session_date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+      opens_at: new Date(Date.now() + 90000000).toISOString(),
+      closes_at: new Date(Date.now() + 100000000).toISOString(),
+      label: 'حصة مش مسندة'
+    }
+  });
+  const supervisorForeign = await call('PUT', `/attendance/sessions/${foreignSession.json.data.id}/students`, {
+    token: samah,
+    body: { records: [{ student_id: rosterIds[0], status: 'present' }] }
+  });
+  check(
+    'a floor supervisor is refused on a class that is not theirs',
+    supervisorForeign.status === 403,
+    supervisorForeign.json
+  );
+
+  const officeOverride = await call('PUT', `/attendance/sessions/${hodaSession.id}/students/${rosterIds[1]}`, {
+    token: admin,
+    body: { status: 'absent', note: 'اتأكد إنه ما حضرش' }
+  });
+  const overridden = (officeOverride.json.data.students || []).find((student) => student.student_id === rosterIds[1]);
+  check(
+    'the office can correct any row',
+    officeOverride.status === 200 && overridden && overridden.status === 'absent',
+    { status: officeOverride.status, row: overridden }
+  );
+
+  const parentReadsChild = await call('GET', `/attendance/students/${adamStudent.student_id}/attendance`, { token: hany });
+  check(
+    'a parent reads their own child attendance',
+    parentReadsChild.status === 200 && Array.isArray(parentReadsChild.json.data) && parentReadsChild.json.data.length > 0,
+    { status: parentReadsChild.status, rows: parentReadsChild.json.data && parentReadsChild.json.data.length }
+  );
+
+  const otherStudent = rosterIds.find((id) => id !== adamStudent.student_id);
+  const adamReadsOther = await call('GET', `/attendance/students/${otherStudent}/attendance`, { token: adam });
+  check('a student cannot read another student attendance (403)', adamReadsOther.status === 403, adamReadsOther.status);
 
   const reassign = await call('PUT', `/users/${samahUser.id}/assignments`, {
     token: admin,

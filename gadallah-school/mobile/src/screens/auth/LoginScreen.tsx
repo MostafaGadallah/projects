@@ -50,10 +50,11 @@ export function LoginScreen() {
             <View style={styles.mark}>
               <Image source={require('../../../assets/logo.png')} style={styles.markImage} resizeMode="contain" />
             </View>
-            <Text style={styles.title}>مدارس جادالله</Text>
+            <Text style={styles.title}>مدرسة جادالله</Text>
             <Text style={styles.subtitle}>
-              الطلاب وأولياء الأمور والمدرسين وإدارة المدرسة، كل واحد له شاشته.
+              الطلاب وأولياء الأمور والمدرسين والإدارة، كل واحد في شاشته.
             </Text>
+            <View style={styles.rule} />
           </View>
 
           <View style={styles.card}>
@@ -112,7 +113,7 @@ export function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.primary },
+  safe: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
   content: {
     padding: spacing.lg,
@@ -120,7 +121,14 @@ const styles = StyleSheet.create({
     // A phone screen on a wide browser window keeps one readable column.
     ...(Platform.OS === 'web' ? { width: '100%', maxWidth: 640, alignSelf: 'center' } : null)
   },
-  hero: { alignItems: 'center', paddingVertical: spacing.xl },
+  hero: {
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.lg
+  },
   mark: {
     width: 104,
     height: 104,
@@ -133,8 +141,9 @@ const styles = StyleSheet.create({
   },
   markImage: { width: '100%', height: '100%' },
   title: { color: colors.textInverse, fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
+  rule: { width: 44, height: 3, borderRadius: 2, backgroundColor: colors.accent, marginTop: spacing.md },
   subtitle: {
-    color: 'rgba(255,255,255,0.82)',
+    color: 'rgba(251,249,243,0.78)',
     fontSize: font.body,
     textAlign: 'center',
     marginTop: spacing.sm,
@@ -149,7 +158,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontSize: font.h3, fontWeight: '700', color: colors.text, marginBottom: spacing.md },
   demoTitle: {
-    color: 'rgba(255,255,255,0.75)',
+    color: colors.textMuted,
     fontSize: font.small,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -164,5 +173,5 @@ const styles = StyleSheet.create({
   demoEmail: { fontSize: font.small, color: colors.textMuted, marginTop: 2, textAlign: 'right' },
   demoFill: { color: colors.primary, fontWeight: '700', fontSize: font.small },
   demoHint: { fontSize: font.small, color: colors.textMuted, marginTop: spacing.md, lineHeight: 18 },
-  api: { color: 'rgba(255,255,255,0.6)', fontSize: font.tiny, textAlign: 'center' }
+  api: { color: colors.textMuted, fontSize: font.tiny, textAlign: 'center' }
 });

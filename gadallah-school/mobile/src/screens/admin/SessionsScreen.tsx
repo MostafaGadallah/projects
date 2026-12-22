@@ -41,7 +41,7 @@ export function SessionsScreen() {
     >
       <AppBar
         title="الحضور"
-        subtitle="جلسات المدرسين وتسجيل حضورهم"
+        subtitle="حصص المدرسين وتسجيل حضورهم"
         right={
           can('attendance.manage') ? (
             <Button title="افتح" small onPress={() => navigation.navigate('SessionForm')} />
@@ -55,7 +55,7 @@ export function SessionsScreen() {
 
       {!sessions.loading && list.length === 0 ? (
         <Card>
-          <EmptyState title="مفيش جلسات اليوم ده" message="افتح جلسة والمدرس يقدر يسجل حضوره من المدرسة." />
+          <EmptyState title="مفيش حصص اليوم ده" message="افتح حصة والمدرس يقدر يسجل حضوره من المدرسة." />
         </Card>
       ) : null}
 
@@ -63,18 +63,29 @@ export function SessionsScreen() {
         <Card>
           {list.map((session, index) => {
             const state = sessionState(session);
+            const teacherMeta = session.check_in_at
+              ? `حضور ${timeLabel(session.check_in_at)}${
+                  session.check_out_at ? ` · انصرف ${timeLabel(session.check_out_at)}` : ' · لسه جوه'
+                }`
+              : 'لسه ما اتسجلش حضور';
+            // A supervisor needs to see, at a glance, which classes still have
+            // nobody marked.
+            const studentsMeta = session.class_size
+              ? session.students_recorded > 0
+                ? `طلاب ${session.students_recorded} من ${session.class_size}`
+                : 'حضور الطلاب ما اتسجلش'
+              : null;
+            // One line per session: the class roster when the session has a
+            // class, the teacher's own check-in when it does not.
+            const rowMeta = studentsMeta ?? teacherMeta;
             return (
               <ListRow
                 key={session.id}
                 title={session.teacher}
-                subtitle={`${timeRange(session.opens_at, session.closes_at)} · ${session.label ?? 'جلسة'}`}
-                meta={
-                  session.check_in_at
-                    ? `حضور ${timeLabel(session.check_in_at)}${
-                        session.check_out_at ? ` · انصرف ${timeLabel(session.check_out_at)}` : ' · لسه جوه'
-                      }`
-                    : 'لسه مسجلش حضور'
-                }
+                subtitle={`${timeRange(session.opens_at, session.closes_at)} · ${session.label ?? 'حصة'}${
+                  session.class_name ? ` · ${session.class_name}` : ''
+                }`}
+                meta={rowMeta}
                 right={<Badge label={state.label} tone={state.tone} />}
                 onPress={() => navigation.navigate('SessionDetail', { sessionId: session.id })}
                 last={index === list.length - 1}
@@ -85,8 +96,7 @@ export function SessionsScreen() {
       ) : null}
 
       <Text style={styles.note}>
-        A session is a window plus a place. The teacher can only check in and out inside the radius set here, and the
-        server measures the distance.
+        الحصة ليها وقت ومكان. المدرس بيسجل حضوره وانصرافه جوه نطاق المبنى بس، والسيرفر هو اللي بيقيس المسافة.
       </Text>
     </Screen>
   );

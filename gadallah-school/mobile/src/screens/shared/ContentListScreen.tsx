@@ -57,6 +57,7 @@ export function ContentListScreen() {
       <AppBar
         title="المواد"
         subtitle={classId ? 'كل اللي اتشارك مع الفصل ده' : 'فيديوهات وملفات وواجبات'}
+        onBack={classId ? () => navigation.goBack() : undefined}
         right={
           can('content.manage') ? (
             <Button

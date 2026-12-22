@@ -20,9 +20,11 @@ import { colors, font, spacing } from '../../theme';
 export function SessionFormScreen() {
   const navigation = useNavigation<any>();
   const teachers = useApi(() => api.teachers.list(), []);
+  const classes = useApi(() => api.classes.list(), []);
   const building = useApi(() => api.settings.building(), []);
 
   const [teacherId, setTeacherId] = useState<number | null>(null);
+  const [classId, setClassId] = useState<number | null>(null);
   const [date, setDate] = useState(todayISO());
   const [opensAt, setOpensAt] = useState('07:30');
   const [closesAt, setClosesAt] = useState('14:00');
@@ -33,7 +35,7 @@ export function SessionFormScreen() {
   async function create() {
     setError(undefined);
     if (!teacherId) {
-      setError('اختار المدرس اللي الجلسة ليه.');
+      setError('اختار المدرس اللي الحصة ليه.');
       return;
     }
     const opens = toISOString(date, opensAt);
@@ -50,6 +52,7 @@ export function SessionFormScreen() {
     try {
       await api.attendance.createSession({
         teacher_id: teacherId,
+        class_id: classId ?? undefined,
         session_date: date,
         opens_at: opens,
         closes_at: closes,
@@ -65,13 +68,13 @@ export function SessionFormScreen() {
 
   return (
     <Screen>
-      <AppBar title="افتح جلسة" onBack={() => navigation.goBack()} />
+      <AppBar title="افتح حصة" onBack={() => navigation.goBack()} />
       {error ? <ErrorNotice message={error} /> : null}
 
       <Card>
         <Select
           label="المدرس"
-          placeholder="الجلسة لمين؟"
+          placeholder="الحصة لمين؟"
           options={(teachers.data ?? []).map((teacher) => ({
             label: teacher.full_name,
             value: teacher.teacher_id,
@@ -79,6 +82,18 @@ export function SessionFormScreen() {
           }))}
           value={teacherId}
           onChange={setTeacherId}
+        />
+        <Select
+          label="الفصل"
+          placeholder="حصة أنهي فصل؟"
+          options={(classes.data ?? []).map((klass) => ({
+            label: klass.name,
+            value: klass.id,
+            hint: klass.room ?? undefined
+          }))}
+          value={classId}
+          onChange={setClassId}
+          helper="الفصل هو اللي بيحدد طلاب الحصة اللي هيتسجل حضورهم."
         />
         <Field label="التاريخ" value={date} onChangeText={setDate} placeholder="2026-12-05" />
         <View style={styles.times}>
@@ -105,7 +120,7 @@ export function SessionFormScreen() {
         )}
       </Card>
 
-      <Button title="افتح الجلسة" onPress={create} loading={busy} fullWidth />
+      <Button title="افتح الحصة" onPress={create} loading={busy} fullWidth />
     </Screen>
   );
 }
