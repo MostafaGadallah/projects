@@ -20,7 +20,7 @@ const PERMISSIONS: Record<string, string> = {
   'children.read': 'يشوف أولاده',
   'classes.read': 'يشوف الفصول',
   'attendance.read': 'يشوف الحضور',
-  'attendance.manage': 'يفتح جلسات الحضور',
+  'attendance.manage': 'يفتح حصص الحضور',
   'attendance.record': 'يسجل حضوره وانصرافه',
   'content.read': 'يشوف المواد',
   'content.manage': 'يضيف مواد ويعدلها',

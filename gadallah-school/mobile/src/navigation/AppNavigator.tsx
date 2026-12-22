@@ -52,7 +52,7 @@ function tabsFor(scope: Scope, can: (permission: string) => boolean): TabDefinit
         ? { name: 'Home', title: 'نظرة عامة', icon: 'home-outline', component: DashboardScreen }
         : { name: 'Home', title: 'الفصول', icon: 'school-outline', component: ClassesScreen },
       can('attendance.manage')
-        ? { name: 'Attendance', title: 'الجلسات', icon: 'time-outline', component: SessionsScreen }
+        ? { name: 'Attendance', title: 'الحصص', icon: 'time-outline', component: SessionsScreen }
         : { name: 'Attendance', title: 'الحضور', icon: 'time-outline', component: SessionsScreen }
     ];
     if (can('invoices.read')) {

@@ -33,7 +33,7 @@ export function SessionFormScreen() {
   async function create() {
     setError(undefined);
     if (!teacherId) {
-      setError('اختار المدرس اللي الجلسة ليه.');
+      setError('اختار المدرس اللي الحصة ليه.');
       return;
     }
     const opens = toISOString(date, opensAt);
@@ -65,13 +65,13 @@ export function SessionFormScreen() {
 
   return (
     <Screen>
-      <AppBar title="افتح جلسة" onBack={() => navigation.goBack()} />
+      <AppBar title="افتح حصة" onBack={() => navigation.goBack()} />
       {error ? <ErrorNotice message={error} /> : null}
 
       <Card>
         <Select
           label="المدرس"
-          placeholder="الجلسة لمين؟"
+          placeholder="الحصة لمين؟"
           options={(teachers.data ?? []).map((teacher) => ({
             label: teacher.full_name,
             value: teacher.teacher_id,
@@ -105,7 +105,7 @@ export function SessionFormScreen() {
         )}
       </Card>
 
-      <Button title="افتح الجلسة" onPress={create} loading={busy} fullWidth />
+      <Button title="افتح الحصة" onPress={create} loading={busy} fullWidth />
     </Screen>
   );
 }

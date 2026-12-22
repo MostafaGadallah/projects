@@ -68,7 +68,7 @@ export function DashboardScreen() {
             <View style={styles.actions}>
               {can('attendance.manage') ? (
                 <View style={styles.action}>
-                  <Button title="افتح جلسة" variant="secondary" onPress={() => navigation.navigate('SessionForm')} />
+                  <Button title="افتح حصة" variant="secondary" onPress={() => navigation.navigate('SessionForm')} />
                 </View>
               ) : null}
               {can('users.manage') ? (
@@ -99,7 +99,7 @@ export function DashboardScreen() {
       <Card>
         {today.loading && !today.data ? <Loading /> : null}
         {!today.loading && sessions.length === 0 ? (
-          <Text style={styles.muted}>مفيش جلسات مفتوحة النهاردة.</Text>
+          <Text style={styles.muted}>مفيش حصص مفتوحة النهاردة.</Text>
         ) : null}
         {sessions.map((session, index) => {
           const state = sessionState(session);

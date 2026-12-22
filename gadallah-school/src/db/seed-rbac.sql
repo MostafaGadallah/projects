@@ -12,8 +12,8 @@ INSERT OR IGNORE INTO permissions (key, description) VALUES
   ('children.read',     'قراءة الأولاد المرتبطين بحساب ولي الأمر'),
   ('classes.read',      'قراءة الفصول وموادها في النطاق المسموح'),
   ('attendance.read',   'قراءة حضور المدرسين في النطاق المسموح'),
-  ('attendance.manage', 'فتح جلسات الحضور وإلغاؤها'),
-  ('attendance.record', 'تسجيل حضورك وانصرافك في جلستك'),
+  ('attendance.manage', 'فتح حصص الحضور وإلغاؤها'),
+  ('attendance.record', 'تسجيل حضورك وانصرافك في حصتك'),
   ('content.read',      'قراءة مكتبة المواد في النطاق المسموح'),
   ('content.manage',    'إضافة المواد وتعديلها للفصول في النطاق المسموح'),
   ('invoices.read',     'قراءة المصروفات في النطاق المسموح'),
@@ -29,8 +29,8 @@ UPDATE permissions SET description = 'قراءة بيانات الطلاب في 
 UPDATE permissions SET description = 'قراءة الأولاد المرتبطين بحساب ولي الأمر' WHERE key = 'children.read';
 UPDATE permissions SET description = 'قراءة الفصول وموادها في النطاق المسموح' WHERE key = 'classes.read';
 UPDATE permissions SET description = 'قراءة حضور المدرسين في النطاق المسموح' WHERE key = 'attendance.read';
-UPDATE permissions SET description = 'فتح جلسات الحضور وإلغاؤها' WHERE key = 'attendance.manage';
-UPDATE permissions SET description = 'تسجيل حضورك وانصرافك في جلستك' WHERE key = 'attendance.record';
+UPDATE permissions SET description = 'فتح حصص الحضور وإلغاؤها' WHERE key = 'attendance.manage';
+UPDATE permissions SET description = 'تسجيل حضورك وانصرافك في حصتك' WHERE key = 'attendance.record';
 UPDATE permissions SET description = 'قراءة مكتبة المواد في النطاق المسموح' WHERE key = 'content.read';
 UPDATE permissions SET description = 'إضافة المواد وتعديلها للفصول في النطاق المسموح' WHERE key = 'content.manage';
 UPDATE permissions SET description = 'قراءة المصروفات في النطاق المسموح' WHERE key = 'invoices.read';

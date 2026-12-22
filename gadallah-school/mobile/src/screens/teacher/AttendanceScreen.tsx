@@ -51,7 +51,7 @@ export function AttendanceScreen() {
 
       {!sessions.loading && filtered.length === 0 ? (
         <Card>
-          <EmptyState title="مفيش حاجة هنا" message="الجلسات اللي الإدارة بتفتحها لك بتظهر في القائمة دي." />
+          <EmptyState title="مفيش حاجة هنا" message="الحصص اللي الإدارة بتفتحها لك بتظهر في القائمة دي." />
         </Card>
       ) : null}
 
@@ -62,7 +62,7 @@ export function AttendanceScreen() {
             return (
               <ListRow
                 key={session.id}
-                title={session.label ?? 'جلسة حضور'}
+                title={session.label ?? 'حصة حضور'}
                 subtitle={`${dateLabel(session.opens_at)} · ${timeRange(session.opens_at, session.closes_at)}`}
                 meta={
                   session.check_in_at

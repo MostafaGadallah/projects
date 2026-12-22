@@ -270,7 +270,7 @@ try {
       session_date: new Date().toISOString().slice(0, 10),
       opens_at: minutesFromNow(-10),
       closes_at: minutesFromNow(120),
-      label: 'جلسة اختبار'
+      label: 'حصة اختبار'
     }
   });
   check('admin can open an attendance session (201)', session.status === 201, session.json);

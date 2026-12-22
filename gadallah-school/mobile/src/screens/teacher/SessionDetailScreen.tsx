@@ -93,7 +93,7 @@ export function SessionDetailScreen() {
     <Screen
       refreshControl={<RefreshControl refreshing={session.loading} onRefresh={session.reload} tintColor={colors.primary} />}
     >
-      <AppBar title={data?.label ?? 'جلسة حضور'} onBack={() => navigation.goBack()} />
+      <AppBar title={data?.label ?? 'حصة حضور'} onBack={() => navigation.goBack()} />
       {session.error ? <ErrorNotice message={session.error} onRetry={session.reload} /> : null}
       {session.loading && !data ? <Loading /> : null}
 
@@ -164,7 +164,7 @@ export function SessionDetailScreen() {
             />
           ) : (
             <Card>
-              <Text style={styles.muted}>الجلسة دي خلصت.</Text>
+              <Text style={styles.muted}>الحصة دي خلصت.</Text>
             </Card>
           )}
 

@@ -41,7 +41,7 @@ export function SessionsScreen() {
     >
       <AppBar
         title="الحضور"
-        subtitle="جلسات المدرسين وتسجيل حضورهم"
+        subtitle="حصص المدرسين وتسجيل حضورهم"
         right={
           can('attendance.manage') ? (
             <Button title="افتح" small onPress={() => navigation.navigate('SessionForm')} />
@@ -55,7 +55,7 @@ export function SessionsScreen() {
 
       {!sessions.loading && list.length === 0 ? (
         <Card>
-          <EmptyState title="مفيش جلسات اليوم ده" message="افتح جلسة والمدرس يقدر يسجل حضوره من المدرسة." />
+          <EmptyState title="مفيش حصص اليوم ده" message="افتح حصة والمدرس يقدر يسجل حضوره من المدرسة." />
         </Card>
       ) : null}
 
@@ -67,13 +67,13 @@ export function SessionsScreen() {
               <ListRow
                 key={session.id}
                 title={session.teacher}
-                subtitle={`${timeRange(session.opens_at, session.closes_at)} · ${session.label ?? 'جلسة'}`}
+                subtitle={`${timeRange(session.opens_at, session.closes_at)} · ${session.label ?? 'حصة'}`}
                 meta={
                   session.check_in_at
                     ? `حضور ${timeLabel(session.check_in_at)}${
                         session.check_out_at ? ` · انصرف ${timeLabel(session.check_out_at)}` : ' · لسه جوه'
                       }`
-                    : 'لسه مسجلش حضور'
+                    : 'لسه ما اتسجلش حضور'
                 }
                 right={<Badge label={state.label} tone={state.tone} />}
                 onPress={() => navigation.navigate('SessionDetail', { sessionId: session.id })}

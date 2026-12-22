@@ -50,7 +50,7 @@ export function LoginScreen() {
             <View style={styles.mark}>
               <Image source={require('../../../assets/logo.png')} style={styles.markImage} resizeMode="contain" />
             </View>
-            <Text style={styles.title}>مدارس جادالله</Text>
+            <Text style={styles.title}>مدرسة جادالله</Text>
             <Text style={styles.subtitle}>
               الطلاب وأولياء الأمور والمدرسين وإدارة المدرسة، كل واحد له شاشته.
             </Text>
