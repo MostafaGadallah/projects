@@ -32,5 +32,6 @@ router.use('/attendance', require('./attendance.routes'));
 router.use('/content', require('./content.routes'));
 router.use('/finance', require('./finance.routes'));
 router.use('/admin', require('./admin.routes'));
+router.use('/settings', require('./settings.routes'));
 
 module.exports = router;

@@ -46,6 +46,13 @@ function visibilityClause(actor) {
       params: [actor.parentId]
     };
   }
+  // A floor supervisor reads the classes assigned to them, drafts included.
+  if (actor.scope === 'assigned') {
+    return {
+      sql: `ci.class_id IN (SELECT class_id FROM supervisor_assignments WHERE user_id = ?)`,
+      params: [actor.userId]
+    };
+  }
   return { sql: '0 = 1', params: [] };
 }
 
@@ -86,10 +93,10 @@ function listContent(actor, query) {
 
 function getContent(actor, id) {
   const row = db.prepare(`${contentSelect} WHERE ci.id = ?`).get(id);
-  if (!row) throw HttpError.notFound('No content item with that id');
+  if (!row) throw HttpError.notFound('مفيش مادة بالرقم ده');
   access.assertClassAccess(actor, row.class_id);
-  if (actor.scope !== 'all' && actor.scope !== 'classes' && !row.is_published) {
-    throw HttpError.notFound('No content item with that id');
+  if (!['all', 'classes', 'assigned'].includes(actor.scope) && !row.is_published) {
+    throw HttpError.notFound('مفيش مادة بالرقم ده');
   }
   return { ...row, is_published: Boolean(row.is_published) };
 }
@@ -104,7 +111,7 @@ function createContent(actor, payload) {
   const provider = validate.text(payload.provider, 'provider', { max: 60, optional: true });
 
   const klass = db.prepare('SELECT * FROM classes WHERE id = ?').get(classId);
-  if (!klass) throw HttpError.badRequest('class_id does not match a class');
+  if (!klass) throw HttpError.badRequest('الفصل ده مش موجود');
   access.assertCanManageClass(actor, classId);
 
   let subjectId = null;
@@ -113,7 +120,7 @@ function createContent(actor, payload) {
     const linked = db
       .prepare('SELECT 1 FROM class_subjects WHERE class_id = ? AND subject_id = ?')
       .get(classId, subjectId);
-    if (!linked) throw HttpError.badRequest('That subject is not taught in this class');
+    if (!linked) throw HttpError.badRequest('المادة دي مش بتتدرس في الفصل ده');
   }
 
   const published = payload.is_published === undefined ? true : validate.bool(payload.is_published, 'is_published');
@@ -132,12 +139,12 @@ function createContent(actor, payload) {
 function assertCanEdit(actor, row) {
   if (actor.scope === 'all') return;
   if (row.created_by === actor.userId && access.canAccessClass(actor, row.class_id)) return;
-  throw HttpError.forbidden('Only an admin or the teacher who added this item can change it');
+  throw HttpError.forbidden('الإدارة أو المدرس اللي ضاف المادة هو اللي يقدر يعدلها');
 }
 
 function updateContent(actor, id, payload) {
   const row = db.prepare('SELECT * FROM content_items WHERE id = ?').get(id);
-  if (!row) throw HttpError.notFound('No content item with that id');
+  if (!row) throw HttpError.notFound('مفيش مادة بالرقم ده');
   access.assertClassAccess(actor, row.class_id);
   assertCanEdit(actor, row);
 
@@ -161,7 +168,7 @@ function updateContent(actor, id, payload) {
 
 function deleteContent(actor, id) {
   const row = db.prepare('SELECT * FROM content_items WHERE id = ?').get(id);
-  if (!row) throw HttpError.notFound('No content item with that id');
+  if (!row) throw HttpError.notFound('مفيش مادة بالرقم ده');
   access.assertClassAccess(actor, row.class_id);
   assertCanEdit(actor, row);
   db.prepare('DELETE FROM content_items WHERE id = ?').run(id);

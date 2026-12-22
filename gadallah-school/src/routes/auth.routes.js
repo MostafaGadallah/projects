@@ -23,7 +23,7 @@ router.post(
     const ip = req.ip;
 
     if (throttle.isBlocked(email, ip)) {
-      throw new HttpError(429, 'Too many failed sign-in attempts. Try again in 15 minutes.');
+      throw new HttpError(429, 'محاولات دخول كتير غلط. جرب تاني بعد ربع ساعة.');
     }
 
     const row = db
@@ -36,9 +36,9 @@ router.post(
     const passwordOk = row ? await verifyPassword(password, row.password_hash) : false;
     if (!row || !passwordOk) {
       throttle.recordFailure(email, ip);
-      throw HttpError.unauthorized('Wrong email or password');
+      throw HttpError.unauthorized('الإيميل أو كلمة المرور غلط');
     }
-    if (!row.is_active) throw HttpError.forbidden('This account has been disabled');
+    if (!row.is_active) throw HttpError.forbidden('الحساب ده متوقف');
 
     throttle.reset(email, ip);
 

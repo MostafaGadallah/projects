@@ -6,7 +6,7 @@ Every response is JSON in one of two shapes:
 
 ```json
 { "data": { ... } }
-{ "error": { "message": "You cannot access this class", "details": { ... } } }
+{ "error": { "message": "مش مسموح لك تشوف الفصل ده", "details": { ... } } }
 ```
 
 Send the token from `POST /auth/login` as `Authorization: Bearer <token>`.
@@ -49,7 +49,12 @@ curl -X POST http://localhost:4000/api/auth/login \
 | PATCH  | `/users/:id`              | `full_name`, `email`, `phone`, `role`       |
 | POST   | `/users/:id/password`     | `{ "password" }` - office resets a password |
 | POST   | `/users/:id/activate`     |                                             |
-| POST   | `/users/:id/deactivate`   | Cannot disable yourself                     |
+| POST   | `/users/:id/deactivate`   | Cannot disable yourself or the last admin   |
+| PUT    | `/users/:id/assignments`  | `{ "class_ids": [1, 2] }` - the classes a floor supervisor follows |
+
+`PATCH /users/:id` refuses a role change that would leave the account without
+the profile its new scope needs (`student`, `teacher` or `parent` block), and
+refuses to move or disable the last account that can still manage accounts.
 | GET    | `/roles`                  | Every role with its permissions and user count |
 | GET    | `/roles/permissions`      | The permission catalogue                    |
 | POST   | `/roles`                  | Add a role: `{ key, name, scope, permissions[] }` |
@@ -123,6 +128,13 @@ The block is required when the role's scope needs it (`self` -> student, `classe
 | GET    | `/attendance/me`                     | `attendance.read`   | A teacher's own history        |
 | GET    | `/attendance/summary`                | `attendance.read`   | Whole school; needs scope `all` |
 
+The building the whole school sits in is a setting, not part of a session:
+
+| Method | Path                 | Permission        | Notes                                 |
+| ------ | -------------------- | ----------------- | ------------------------------------- |
+| GET    | `/settings/building` | any signed-in     | `null` until the office sets it       |
+| PUT    | `/settings/building` | `settings.manage` | `{ name?, latitude, longitude, radius_meters? }` |
+
 Opening a session:
 
 ```json
@@ -131,16 +143,14 @@ Opening a session:
   "session_date": "2026-12-05",
   "opens_at": "2026-12-05T05:30:00Z",
   "closes_at": "2026-12-05T12:00:00Z",
-  "label": "School day",
-  "latitude": 30.0131,
-  "longitude": 31.2089,
-  "radius_meters": 200
+  "label": "يوم دراسي"
 }
 ```
 
 `check-in` and `check-out` answer `422` with
-`{ "distance_meters": 4213, "radius_meters": 200, "centre": { ... } }` when the
-phone is outside the circle, and the record keeps the distance it measured.
+`{ "distance_meters": 4213, "radius_meters": 200 }` when the phone is outside the
+building's radius, and the record keeps the distance it measured. The time on the
+record always comes from the server clock; a time sent in the body is ignored.
 
 ## Content library
 

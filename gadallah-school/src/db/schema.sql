@@ -5,17 +5,18 @@
 
 -- ---------------------------------------------------------------- roles ----
 -- A role is data. `scope` says which slice of the school a role may see:
---   all      - everything (admin office, supervisors)
+--   all      - everything (admin office, the general supervisor)
 --   classes  - the classes this person teaches (teachers)
 --   self     - their own records (students)
 --   children - their own children (parents)
+--   assigned - only the classes assigned to them (floor supervisors)
 CREATE TABLE IF NOT EXISTS roles (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   key         TEXT    NOT NULL UNIQUE,
   name        TEXT    NOT NULL,
   description TEXT,
   scope       TEXT    NOT NULL DEFAULT 'self'
-              CHECK (scope IN ('all', 'classes', 'self', 'children')),
+              CHECK (scope IN ('all', 'classes', 'self', 'children', 'assigned')),
   is_system   INTEGER NOT NULL DEFAULT 0 CHECK (is_system IN (0, 1)),
   created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
@@ -85,7 +86,7 @@ CREATE TABLE IF NOT EXISTS parent_students (
   id                 INTEGER PRIMARY KEY AUTOINCREMENT,
   parent_id          INTEGER NOT NULL REFERENCES parents(id) ON DELETE CASCADE,
   student_id         INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
-  relationship       TEXT    NOT NULL DEFAULT 'guardian',
+  relationship       TEXT    NOT NULL DEFAULT 'ولي أمر',
   is_primary_contact INTEGER NOT NULL DEFAULT 0 CHECK (is_primary_contact IN (0, 1)),
   created_at         TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   UNIQUE (parent_id, student_id)
@@ -133,10 +134,20 @@ CREATE TABLE IF NOT EXISTS enrollments (
   UNIQUE (student_id, class_id)
 );
 
+-- What a floor supervisor follows: the classes assigned to them. A general
+-- supervisor is not listed here, because their role already covers the school.
+CREATE TABLE IF NOT EXISTS supervisor_assignments (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  class_id   INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  UNIQUE (user_id, class_id)
+);
+
 -- ------------------------------------------------------------- attendance --
--- A fixed window in which one teacher may check in and out at one place.
--- The latitude/longitude/radius on the session are what make check-in
--- location-bound: the server measures the distance, the app cannot lie.
+-- A fixed window in which one teacher may check in and out. Where they have to
+-- be is the school building itself: one place, set once in school_settings, so
+-- no session carries its own coordinates.
 CREATE TABLE IF NOT EXISTS attendance_sessions (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   teacher_id    INTEGER NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
@@ -144,9 +155,6 @@ CREATE TABLE IF NOT EXISTS attendance_sessions (
   opens_at      TEXT    NOT NULL,
   closes_at     TEXT    NOT NULL,
   label         TEXT,
-  latitude      REAL    NOT NULL,
-  longitude     REAL    NOT NULL,
-  radius_meters INTEGER NOT NULL DEFAULT 150 CHECK (radius_meters > 0),
   created_by    INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at    TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
@@ -225,6 +233,16 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   created_at    TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- --------------------------------------------------------------- settings --
+-- Things the school sets once. The building never moves, so its coordinates
+-- live here instead of on every attendance session.
+CREATE TABLE IF NOT EXISTS school_settings (
+  key        TEXT    PRIMARY KEY,
+  value      TEXT    NOT NULL,
+  updated_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role_id);
 CREATE INDEX IF NOT EXISTS idx_enrollments_class ON enrollments(class_id);
 CREATE INDEX IF NOT EXISTS idx_enrollments_student ON enrollments(student_id);
@@ -237,3 +255,4 @@ CREATE INDEX IF NOT EXISTS idx_content_class ON content_items(class_id);
 CREATE INDEX IF NOT EXISTS idx_content_subject ON content_items(subject_id);
 CREATE INDEX IF NOT EXISTS idx_invoices_student ON invoices(student_id);
 CREATE INDEX IF NOT EXISTS idx_payments_invoice ON payments(invoice_id);
+CREATE INDEX IF NOT EXISTS idx_supervisor_assignments_user ON supervisor_assignments(user_id);

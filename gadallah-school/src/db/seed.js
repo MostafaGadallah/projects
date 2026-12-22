@@ -7,9 +7,10 @@ const { hashPassword } = require('../utils/password');
 // Demo data for the Gadallah School. Safe to re-run only after a reset:
 //   npm run reset
 // It refuses to touch a database that already holds accounts.
+// The people, classes and material are Arabic because the app is Arabic-first.
 
 const PASSWORD = config.seedDefaultPassword;
-const SCHOOL = { latitude: 30.0131, longitude: 31.2089, radius_meters: 200 };
+const BUILDING = { name: 'مبنى المدرسة', latitude: 30.0131, longitude: 31.2089, radius_meters: 200 };
 
 function iso(date) {
   return date.toISOString();
@@ -50,6 +51,17 @@ async function main() {
   );
 
   const seed = db.transaction(() => {
+    // --- building location ------------------------------------------------
+    // Set once: every check-in is measured against this one point.
+    const putSetting = db.prepare(
+      `INSERT INTO school_settings (key, value, updated_at, updated_by) VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), NULL)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+    );
+    putSetting.run('building.name', BUILDING.name);
+    putSetting.run('building.latitude', String(BUILDING.latitude));
+    putSetting.run('building.longitude', String(BUILDING.longitude));
+    putSetting.run('building.radius_meters', String(BUILDING.radius_meters));
+
     // --- academic year -----------------------------------------------------
     const yearId = Number(
       db
@@ -59,17 +71,17 @@ async function main() {
 
     // --- admin -------------------------------------------------------------
     const adminUserId = Number(
-      insertUser.run(roleId('admin'), 'Nour Abdelrahman', 'admin@gadallah.school', '+201000000001', passwordHash)
+      insertUser.run(roleId('admin'), 'نور عبد الرحمن', 'admin@gadallah.school', '+201000000001', passwordHash)
         .lastInsertRowid
     );
 
     // --- teachers ----------------------------------------------------------
     const teacherSpecs = [
-      ['Sara Mansour', 'sara.mansour@gadallah.school', 'T-001', 'Mathematics', '2021-09-01'],
-      ['Karim Fouad', 'karim.fouad@gadallah.school', 'T-002', 'Physics', '2019-09-01'],
-      ['Hoda Salem', 'hoda.salem@gadallah.school', 'T-003', 'Arabic', '2022-02-15'],
-      ['Youssef Amin', 'youssef.amin@gadallah.school', 'T-004', 'English', '2020-09-01'],
-      ['Mona Khalil', 'mona.khalil@gadallah.school', 'T-005', 'Computer Science', '2023-09-01']
+      ['سارة منصور', 'sara.mansour@gadallah.school', 'T-001', 'رياضيات', '2021-09-01'],
+      ['كريم فؤاد', 'karim.fouad@gadallah.school', 'T-002', 'فيزياء', '2019-09-01'],
+      ['هدى سالم', 'hoda.salem@gadallah.school', 'T-003', 'لغة عربية', '2022-02-15'],
+      ['يوسف أمين', 'youssef.amin@gadallah.school', 'T-004', 'لغة إنجليزية', '2020-09-01'],
+      ['منى خليل', 'mona.khalil@gadallah.school', 'T-005', 'حاسب آلي', '2023-09-01']
     ];
     const teacherIds = teacherSpecs.map(([name, email, code, specialization, hiredOn], index) => {
       const userId = Number(
@@ -84,11 +96,11 @@ async function main() {
 
     // --- subjects ----------------------------------------------------------
     const subjectSpecs = [
-      ['Mathematics', 'MATH101', 'Algebra, geometry and calculus for grades 10-11.'],
-      ['Physics', 'PHY101', 'Mechanics, waves and electricity.'],
-      ['Arabic', 'ARB101', 'Language, literature and writing.'],
-      ['English', 'ENG101', 'Reading, writing and conversation.'],
-      ['Computer Science', 'CS101', 'Programming basics with Python and web fundamentals.']
+      ['الرياضيات', 'MATH101', 'جبر وهندسة وحساب مثلثات للصفين العاشر والحادي عشر.'],
+      ['الفيزياء', 'PHY101', 'الحركة والموجات والكهرباء.'],
+      ['اللغة العربية', 'ARB101', 'النصوص والقواعد والكتابة.'],
+      ['اللغة الإنجليزية', 'ENG101', 'قراءة وكتابة ومحادثة.'],
+      ['الحاسب الآلي', 'CS101', 'أساسيات البرمجة وأساسيات الويب.']
     ];
     const subjectIds = subjectSpecs.map(([name, code, description]) =>
       Number(
@@ -99,9 +111,9 @@ async function main() {
 
     // --- classes -----------------------------------------------------------
     const classSpecs = [
-      ['Grade 10 - A', 10, 'B12', teacherIds[0], 30],
-      ['Grade 10 - B', 10, 'B14', teacherIds[2], 28],
-      ['Grade 11 - A', 11, 'C21', teacherIds[1], 26]
+      ['الصف العاشر - أ', 10, 'B12', teacherIds[0], 30],
+      ['الصف العاشر - ب', 10, 'B14', teacherIds[2], 28],
+      ['الصف الحادي عشر - أ', 11, 'C21', teacherIds[1], 26]
     ];
     const classIds = classSpecs.map(([name, grade, room, homeroom, capacity]) =>
       Number(
@@ -116,38 +128,37 @@ async function main() {
     const assignSubject = db.prepare(
       'INSERT INTO class_subjects (class_id, subject_id, teacher_id, periods_per_week) VALUES (?, ?, ?, ?)'
     );
-    // Grade 10 - A takes all five subjects.
+    // الصف العاشر - أ takes all five subjects.
     assignSubject.run(classIds[0], subjectIds[0], teacherIds[0], 5);
     assignSubject.run(classIds[0], subjectIds[1], teacherIds[1], 4);
     assignSubject.run(classIds[0], subjectIds[2], teacherIds[2], 4);
     assignSubject.run(classIds[0], subjectIds[3], teacherIds[3], 4);
     assignSubject.run(classIds[0], subjectIds[4], teacherIds[4], 3);
-    // Grade 10 - B takes four.
+    // الصف العاشر - ب takes four.
     assignSubject.run(classIds[1], subjectIds[0], teacherIds[0], 5);
     assignSubject.run(classIds[1], subjectIds[1], teacherIds[1], 4);
     assignSubject.run(classIds[1], subjectIds[2], teacherIds[2], 4);
     assignSubject.run(classIds[1], subjectIds[3], teacherIds[3], 4);
-    // Grade 11 - A takes three.
+    // الصف الحادي عشر - أ takes three.
     assignSubject.run(classIds[2], subjectIds[0], teacherIds[0], 6);
     assignSubject.run(classIds[2], subjectIds[1], teacherIds[1], 5);
     assignSubject.run(classIds[2], subjectIds[4], teacherIds[4], 4);
 
     // --- students ----------------------------------------------------------
     const studentSpecs = [
-      ['Adam Hany', 'GS-2026-001', '2010-03-14', 10, 0],
-      ['Malak Sherif', 'GS-2026-002', '2010-07-22', 10, 0],
-      ['Omar Tarek', 'GS-2026-003', '2010-11-02', 10, 0],
-      ['Jana Hesham', 'GS-2026-004', '2010-01-30', 10, 1],
-      ['Ali Nabil', 'GS-2026-005', '2009-05-18', 11, 2],
-      ['Salma Adel', 'GS-2026-006', '2009-09-09', 11, 2],
-      ['Ziad Fathy', 'GS-2026-007', '2009-12-21', 11, 2],
-      ['Nour Ibrahim', 'GS-2026-008', '2009-04-07', 11, 2]
+      ['آدم هاني', 'adam.hany@student.gadallah.school', 'GS-2026-001', '2010-03-14', 10, 0],
+      ['ملك شريف', 'malak.sherif@student.gadallah.school', 'GS-2026-002', '2010-07-22', 10, 0],
+      ['عمر طارق', 'omar.tarek@student.gadallah.school', 'GS-2026-003', '2010-11-02', 10, 0],
+      ['جنى هشام', 'jana.hesham@student.gadallah.school', 'GS-2026-004', '2010-01-30', 10, 1],
+      ['علي نبيل', 'ali.nabil@student.gadallah.school', 'GS-2026-005', '2009-05-18', 11, 2],
+      ['سلمى عادل', 'salma.adel@student.gadallah.school', 'GS-2026-006', '2009-09-09', 11, 2],
+      ['زياد فتحي', 'ziad.fathy@student.gadallah.school', 'GS-2026-007', '2009-12-21', 11, 2],
+      ['نور إبراهيم', 'nour.ibrahim@student.gadallah.school', 'GS-2026-008', '2009-04-07', 11, 2]
     ];
     const enroll = db.prepare(
       "INSERT INTO enrollments (student_id, class_id, academic_year_id, status, enrolled_on) VALUES (?, ?, ?, 'active', ?)"
     );
-    const studentIds = studentSpecs.map(([name, code, dob, grade, classIndex], index) => {
-      const email = `${name.toLowerCase().replace(/[^a-z]+/g, '.')}@student.gadallah.school`;
+    const studentIds = studentSpecs.map(([name, email, code, dob, grade, classIndex], index) => {
       const userId = Number(
         insertUser.run(roleId('student'), name, email, `+2010000002${String(index + 10)}`, passwordHash).lastInsertRowid
       );
@@ -162,10 +173,10 @@ async function main() {
 
     // --- parents -----------------------------------------------------------
     const parentSpecs = [
-      ['Hany Mostafa', 'hany.mostafa@example.com', 'Accountant', [[0, 'father', 1]]],
-      ['Sherif Kamal', 'sherif.kamal@example.com', 'Civil engineer', [[1, 'father', 1]]],
-      ['Tarek Sami', 'tarek.sami@example.com', 'Pharmacist', [[2, 'father', 1]]],
-      ['Adel Fathy', 'adel.fathy@example.com', 'Teacher', [[6, 'father', 1]]]
+      ['هاني مصطفى', 'hany.mostafa@example.com', 'محاسب', [[0, 'الأب', 1]]],
+      ['شريف كمال', 'sherif.kamal@example.com', 'مهندس مدني', [[1, 'الأب', 1]]],
+      ['طارق سامي', 'tarek.sami@example.com', 'صيدلي', [[2, 'الأب', 1]]],
+      ['عادل فتحي', 'adel.fathy@example.com', 'مدرس', [[6, 'الأب', 1]]]
     ];
     parentSpecs.forEach(([name, email, occupation, children], index) => {
       const userId = Number(
@@ -181,12 +192,29 @@ async function main() {
       }
     });
 
+    // --- supervisors -------------------------------------------------------
+    // One floor supervisor following two classes, and one general supervisor
+    // above them who sees the whole school.
+    const floorUserId = Number(
+      insertUser.run(roleId('floor_supervisor'), 'سماح فؤاد', 'samah.fouad@gadallah.school', '+201000000401', passwordHash)
+        .lastInsertRowid
+    );
+    db.prepare('INSERT INTO supervisor_assignments (user_id, class_id) VALUES (?, ?)').run(floorUserId, classIds[0]);
+    db.prepare('INSERT INTO supervisor_assignments (user_id, class_id) VALUES (?, ?)').run(floorUserId, classIds[1]);
+
+    insertUser.run(
+      roleId('general_supervisor'),
+      'محمود عزت',
+      'mahmoud.ezzat@gadallah.school',
+      '+201000000402',
+      passwordHash
+    );
+
     // --- attendance sessions ----------------------------------------------
     // Yesterday: closed, with records. Today: still open for the morning.
     const insertSession = db.prepare(
-      `INSERT INTO attendance_sessions
-        (teacher_id, session_date, opens_at, closes_at, label, latitude, longitude, radius_meters, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO attendance_sessions (teacher_id, session_date, opens_at, closes_at, label, created_by)
+       VALUES (?, ?, ?, ?, ?, ?)`
     );
     const insertAttendance = db.prepare(
       `INSERT INTO teacher_attendance
@@ -202,10 +230,7 @@ async function main() {
           dayOnly(-1),
           iso(at(-1, 5, 30)),
           iso(at(-1, 12, 0)),
-          'School day',
-          SCHOOL.latitude,
-          SCHOOL.longitude,
-          SCHOOL.radius_meters,
+          'يوم دراسي',
           adminUserId
         ).lastInsertRowid
       );
@@ -215,28 +240,18 @@ async function main() {
         yesterday,
         teacherId,
         iso(checkIn),
-        SCHOOL.latitude,
-        SCHOOL.longitude,
+        BUILDING.latitude,
+        BUILDING.longitude,
         42,
         iso(at(-1, 11, 55)),
-        SCHOOL.latitude,
-        SCHOOL.longitude,
+        BUILDING.latitude,
+        BUILDING.longitude,
         51,
         'checked_out',
         late ? 35 : 0
       );
 
-      insertSession.run(
-        teacherId,
-        dayOnly(0),
-        iso(at(0, 5, 30)),
-        iso(at(0, 12, 0)),
-        'School day',
-        SCHOOL.latitude,
-        SCHOOL.longitude,
-        SCHOOL.radius_meters,
-        adminUserId
-      );
+      insertSession.run(teacherId, dayOnly(0), iso(at(0, 5, 30)), iso(at(0, 12, 0)), 'يوم دراسي', adminUserId);
     });
 
     // --- content library ---------------------------------------------------
@@ -246,8 +261,8 @@ async function main() {
     );
     const media = 'https://media.example.com/gadallah';
     insertContent.run(
-      'Limits: an introduction',
-      'First lesson of the calculus unit. Watch before Sunday.',
+      'النهايات: مقدمة',
+      'أول درس في وحدة التفاضل. اتفرج عليه قبل يوم الأحد.',
       'video',
       `${media}/math/grade-10/limits-intro.mp4`,
       'school-storage',
@@ -257,8 +272,8 @@ async function main() {
       1
     );
     insertContent.run(
-      'Limits worksheet 1',
-      'Twenty practice questions with answers on the last page.',
+      'ورقة تدريبات النهايات ١',
+      'عشرين سؤال تدريب والإجابات في آخر ورقة.',
       'document',
       `${media}/math/grade-10/limits-worksheet-1.pdf`,
       'school-storage',
@@ -268,8 +283,8 @@ async function main() {
       1
     );
     insertContent.run(
-      'Newton laws explained',
-      'Recorded lesson for the mechanics unit.',
+      'شرح قوانين نيوتن',
+      'درس مسجل لوحدة الحركة.',
       'video',
       `${media}/physics/grade-10/newton-laws.mp4`,
       'school-storage',
@@ -279,8 +294,8 @@ async function main() {
       1
     );
     insertContent.run(
-      'Python loops assignment',
-      'Submit a script that prints the multiplication table for any number.',
+      'واجب حلقات التكرار',
+      'سلّم سكربت بيطبع جدول الضرب لأي رقم.',
       'assignment',
       'https://classroom.example.com/gadallah/cs/loops',
       'classroom',
@@ -290,8 +305,8 @@ async function main() {
       1
     );
     insertContent.run(
-      'Arabic reading list - term 1',
-      'The five short stories we cover this term.',
+      'قائمة قراءة العربي - الترم الأول',
+      'الخمس قصص اللي هنقراها الترم ده.',
       'link',
       'https://library.example.com/gadallah/arabic/term-1',
       'library',
@@ -312,7 +327,7 @@ async function main() {
 
     studentIds.forEach((studentId, index) => {
       const tuition = Number(
-        insertInvoice.run(studentId, yearId, 'Term 1 tuition', 650000, '2026-12-15', adminUserId).lastInsertRowid
+        insertInvoice.run(studentId, yearId, 'مصروفات الترم الأول', 650000, '2026-12-15', adminUserId).lastInsertRowid
       );
       if (index < 2) {
         insertPayment.run(tuition, 650000, 'bank_transfer', iso(at(-5, 9, 0)), `TRX-100${index}`, adminUserId);
@@ -323,8 +338,8 @@ async function main() {
       }
     });
 
-    insertInvoice.run(studentIds[0], yearId, 'School bus - term 1', 120000, '2026-12-20', adminUserId);
-    insertInvoice.run(studentIds[4], yearId, 'School bus - term 1', 120000, '2026-12-20', adminUserId);
+    insertInvoice.run(studentIds[0], yearId, 'اشتراك الأتوبيس - الترم الأول', 120000, '2026-12-20', adminUserId);
+    insertInvoice.run(studentIds[4], yearId, 'اشتراك الأتوبيس - الترم الأول', 120000, '2026-12-20', adminUserId);
 
     return { adminUserId };
   });
@@ -332,12 +347,13 @@ async function main() {
   seed();
 
   console.log('Seeded demo data.');
-  console.log(`  Academic year : 2026/2027 (current)`);
-  console.log(`  Accounts      : 1 admin, 5 teachers, 8 students, 4 parents`);
-  console.log(`  Classes       : Grade 10 - A, Grade 10 - B, Grade 11 - A`);
+  console.log('  Academic year : 2026/2027 (current)');
+  console.log('  Accounts      : 1 admin, 5 teachers, 8 students, 4 parents, 1 floor supervisor, 1 general supervisor');
+  console.log('  Classes       : الصف العاشر - أ, الصف العاشر - ب, الصف الحادي عشر - أ');
+  console.log(`  Building      : ${BUILDING.name} at ${BUILDING.latitude}, ${BUILDING.longitude} (${BUILDING.radius_meters} m)`);
   console.log(`  Every account signs in with the password from SEED_DEFAULT_PASSWORD (${PASSWORD}).`);
   console.log('  admin@gadallah.school, sara.mansour@gadallah.school, adam.hany@student.gadallah.school,');
-  console.log('  hany.mostafa@example.com');
+  console.log('  hany.mostafa@example.com, samah.fouad@gadallah.school, mahmoud.ezzat@gadallah.school');
   db.close();
 }
 

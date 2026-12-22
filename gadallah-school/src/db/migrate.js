@@ -20,8 +20,82 @@ function runFile(name) {
   db.exec(sql);
 }
 
+function hasColumn(table, column) {
+  return db.prepare(`PRAGMA table_info(${table})`).all().some((entry) => entry.name === column);
+}
+
+// A database created before the building location moved to school_settings has
+// coordinates on every session, and a roles table that does not know the
+// "assigned" scope yet. SQLite cannot alter a CHECK constraint or drop a column
+// in place, so those two tables are rebuilt with their rows copied across.
+function upgradeOlderShape() {
+  const sessionsHaveLocation = hasColumn('attendance_sessions', 'latitude');
+  const rolesRow = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'roles'").get();
+  const rolesKnowAssigned = Boolean(rolesRow && rolesRow.sql.includes("'assigned'"));
+  if (!sessionsHaveLocation && rolesKnowAssigned) return false;
+
+  db.pragma('foreign_keys = OFF');
+  const run = db.transaction(() => {
+    if (!rolesKnowAssigned) {
+      db.exec(`
+        CREATE TABLE roles_new (
+          id          INTEGER PRIMARY KEY AUTOINCREMENT,
+          key         TEXT    NOT NULL UNIQUE,
+          name        TEXT    NOT NULL,
+          description TEXT,
+          scope       TEXT    NOT NULL DEFAULT 'self'
+                      CHECK (scope IN ('all', 'classes', 'self', 'children', 'assigned')),
+          is_system   INTEGER NOT NULL DEFAULT 0 CHECK (is_system IN (0, 1)),
+          created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        INSERT INTO roles_new (id, key, name, description, scope, is_system, created_at)
+          SELECT id, key, name, description, scope, is_system, created_at FROM roles;
+        DROP TABLE roles;
+        ALTER TABLE roles_new RENAME TO roles;
+      `);
+    }
+
+    if (sessionsHaveLocation) {
+      db.exec(`
+        CREATE TABLE attendance_sessions_new (
+          id            INTEGER PRIMARY KEY AUTOINCREMENT,
+          teacher_id    INTEGER NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
+          session_date  TEXT    NOT NULL,
+          opens_at      TEXT    NOT NULL,
+          closes_at     TEXT    NOT NULL,
+          label         TEXT,
+          created_by    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+          created_at    TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        INSERT INTO attendance_sessions_new (id, teacher_id, session_date, opens_at, closes_at, label, created_by, created_at)
+          SELECT id, teacher_id, session_date, opens_at, closes_at, label, created_by, created_at FROM attendance_sessions;
+        DROP TABLE attendance_sessions;
+        ALTER TABLE attendance_sessions_new RENAME TO attendance_sessions;
+        CREATE INDEX IF NOT EXISTS idx_sessions_teacher_date ON attendance_sessions(teacher_id, session_date);
+      `);
+    }
+  });
+  run();
+  db.pragma('foreign_keys = ON');
+  return true;
+}
+
+// The example "supervisor" role is gone: floor supervisors follow assigned
+// classes and one general supervisor sits above them. Anybody who held the old
+// role becomes a floor supervisor, who then gets their classes assigned.
+function retireExampleSupervisor() {
+  const old = db.prepare("SELECT id FROM roles WHERE key = 'supervisor'").get();
+  if (!old) return false;
+  const floor = db.prepare("SELECT id FROM roles WHERE key = 'floor_supervisor'").get();
+  db.prepare('UPDATE users SET role_id = ? WHERE role_id = ?').run(floor.id, old.id);
+  db.prepare('DELETE FROM roles WHERE id = ?').run(old.id);
+  return true;
+}
+
 runFile('schema.sql');
+const upgraded = upgradeOlderShape();
 runFile('seed-rbac.sql');
+const retired = retireExampleSupervisor();
 
 const tables = db
   .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
@@ -31,6 +105,8 @@ const roles = db.prepare('SELECT key, scope FROM roles ORDER BY id').all();
 const permissions = db.prepare('SELECT COUNT(*) AS n FROM permissions').get().n;
 
 console.log(`Schema applied to ${config.databaseFile}`);
+if (upgraded) console.log('Upgraded an older database: session coordinates removed, roles table rebuilt.');
+if (retired) console.log('Retired the old supervisor role; its accounts are now floor supervisors.');
 console.log(`Tables (${tables.length}): ${tables.join(', ')}`);
 console.log(`Roles: ${roles.map((role) => `${role.key} (${role.scope})`).join(', ')}`);
 console.log(`Permissions: ${permissions}`);

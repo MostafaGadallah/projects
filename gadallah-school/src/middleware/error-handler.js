@@ -5,32 +5,32 @@ const HttpError = require('../utils/http-error');
 
 function notFound(req, res) {
   res.status(404).json({
-    error: { message: `No route matches ${req.method} ${req.originalUrl}` }
+    error: { message: `المسار ده مش موجود: ${req.method} ${req.originalUrl}` }
   });
 }
 
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
   let status = err.status || 500;
-  let message = err.message || 'Something went wrong';
+  let message = err.message || 'حصلت مشكلة';
   let details = err.details;
 
   // Translate the database's own constraints into client-friendly answers.
   if (err.code === 'SQLITE_CONSTRAINT_UNIQUE' || err.code === 'SQLITE_CONSTRAINT_PRIMARYKEY') {
     status = 409;
-    message = 'That value is already taken';
+    message = 'القيمة دي مستخدمة بالفعل';
   } else if (err.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
     status = 400;
-    message = 'That record is referenced by other data or does not exist';
+    message = 'البيانات دي مرتبطة بحاجة تانية أو مش موجودة';
   } else if (err.code === 'SQLITE_CONSTRAINT_CHECK' || err.code === 'SQLITE_CONSTRAINT_NOTNULL') {
     status = 400;
-    message = 'The submitted values break a database rule';
+    message = 'البيانات المرسلة مخالفة لقاعدة في قاعدة البيانات';
   }
 
   if (status >= 500) {
     console.error('[error]', err);
     if (config.isProduction) {
-      message = 'Internal server error';
+      message = 'حصلت مشكلة في السيرفر';
       details = undefined;
     }
   }

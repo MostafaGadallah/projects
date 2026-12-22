@@ -7,7 +7,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function body(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw HttpError.badRequest('Request body must be a JSON object');
+    throw HttpError.badRequest('البيانات المرسلة ناقصة أو مش مظبوطة');
   }
   return value;
 }
@@ -18,7 +18,7 @@ function requireFields(payload, fields) {
     (field) => payload[field] === undefined || payload[field] === null || payload[field] === ''
   );
   if (missing.length) {
-    throw HttpError.badRequest(`Missing required field(s): ${missing.join(', ')}`, { missing });
+    throw HttpError.badRequest(`ناقص حقول مطلوبة: ${missing.join(', ')}`, { missing });
   }
   return payload;
 }
@@ -26,32 +26,32 @@ function requireFields(payload, fields) {
 function text(value, field, { min = 1, max = 500, optional = false } = {}) {
   if (value === undefined || value === null || value === '') {
     if (optional) return undefined;
-    throw HttpError.badRequest(`${field} is required`);
+    throw HttpError.badRequest(`الحقل ${field} مطلوب`);
   }
-  if (typeof value !== 'string') throw HttpError.badRequest(`${field} must be a string`);
+  if (typeof value !== 'string') throw HttpError.badRequest(`الحقل ${field} لازم يكون نص`);
   const trimmed = value.trim();
-  if (trimmed.length < min) throw HttpError.badRequest(`${field} must be at least ${min} characters`);
-  if (trimmed.length > max) throw HttpError.badRequest(`${field} must be at most ${max} characters`);
+  if (trimmed.length < min) throw HttpError.badRequest(`الحقل ${field} لازم يكون ${min} حرف على الأقل`);
+  if (trimmed.length > max) throw HttpError.badRequest(`الحقل ${field} لازم يكون ${max} حرف على الأكثر`);
   return trimmed;
 }
 
 function email(value, field = 'email') {
   const value2 = text(value, field, { max: 254 }).toLowerCase();
-  if (!EMAIL_RE.test(value2)) throw HttpError.badRequest(`${field} must be a valid email address`);
+  if (!EMAIL_RE.test(value2)) throw HttpError.badRequest(`الحقل ${field} لازم يكون إيميل صح`);
   return value2;
 }
 
 function integer(value, field, { min = 0, max = Number.MAX_SAFE_INTEGER, optional = false } = {}) {
   if (value === undefined || value === null || value === '') {
     if (optional) return undefined;
-    throw HttpError.badRequest(`${field} is required`);
+    throw HttpError.badRequest(`الحقل ${field} مطلوب`);
   }
   const parsed = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
   if (typeof parsed !== 'number' || !Number.isInteger(parsed)) {
-    throw HttpError.badRequest(`${field} must be a whole number`);
+    throw HttpError.badRequest(`الحقل ${field} لازم يكون رقم صحيح`);
   }
   if (parsed < min || parsed > max) {
-    throw HttpError.badRequest(`${field} must be between ${min} and ${max}`);
+    throw HttpError.badRequest(`الحقل ${field} لازم يكون بين ${min} و ${max}`);
   }
   return parsed;
 }
@@ -59,21 +59,21 @@ function integer(value, field, { min = 0, max = Number.MAX_SAFE_INTEGER, optiona
 function decimal(value, field, { min = -Infinity, max = Infinity, optional = false } = {}) {
   if (value === undefined || value === null || value === '') {
     if (optional) return undefined;
-    throw HttpError.badRequest(`${field} is required`);
+    throw HttpError.badRequest(`الحقل ${field} مطلوب`);
   }
   const parsed = typeof value === 'string' ? Number(value) : value;
   if (typeof parsed !== 'number' || !Number.isFinite(parsed)) {
-    throw HttpError.badRequest(`${field} must be a number`);
+    throw HttpError.badRequest(`الحقل ${field} لازم يكون رقم`);
   }
   if (parsed < min || parsed > max) {
-    throw HttpError.badRequest(`${field} must be between ${min} and ${max}`);
+    throw HttpError.badRequest(`الحقل ${field} لازم يكون بين ${min} و ${max}`);
   }
   return parsed;
 }
 
 function oneOf(value, allowed, field) {
   if (!allowed.includes(value)) {
-    throw HttpError.badRequest(`${field} must be one of: ${allowed.join(', ')}`);
+    throw HttpError.badRequest(`الحقل ${field} لازم يكون واحد من: ${allowed.join(', ')}`);
   }
   return value;
 }
@@ -81,7 +81,7 @@ function oneOf(value, allowed, field) {
 function dateOnly(value, field) {
   const value2 = text(value, field, { max: 10 });
   if (!DATE_RE.test(value2) || Number.isNaN(Date.parse(`${value2}T00:00:00Z`))) {
-    throw HttpError.badRequest(`${field} must be a date in YYYY-MM-DD form`);
+    throw HttpError.badRequest(`الحقل ${field} لازم يكون تاريخ بصيغة YYYY-MM-DD`);
   }
   return value2;
 }
@@ -90,7 +90,7 @@ function dateTime(value, field) {
   const value2 = text(value, field, { max: 40 });
   const parsed = new Date(value2);
   if (Number.isNaN(parsed.getTime())) {
-    throw HttpError.badRequest(`${field} must be an ISO 8601 date-time, e.g. 2026-12-05T07:30:00Z`);
+    throw HttpError.badRequest(`الحقل ${field} لازم يكون تاريخ ووقت صح، مثال 2026-12-05T07:30:00Z`);
   }
   return parsed.toISOString();
 }
@@ -101,10 +101,10 @@ function url(value, field = 'url') {
   try {
     parsed = new URL(value2);
   } catch {
-    throw HttpError.badRequest(`${field} must be a valid URL`);
+    throw HttpError.badRequest(`الحقل ${field} لازم يكون رابط صح`);
   }
   if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw HttpError.badRequest(`${field} must start with http:// or https://`);
+    throw HttpError.badRequest('الرابط لازم يبدأ بـ http:// أو https://');
   }
   return value2;
 }
@@ -116,12 +116,12 @@ function id(value, field = 'id') {
 function bool(value, field, { optional = false } = {}) {
   if (value === undefined || value === null || value === '') {
     if (optional) return undefined;
-    throw HttpError.badRequest(`${field} is required`);
+    throw HttpError.badRequest(`الحقل ${field} مطلوب`);
   }
   if (typeof value === 'boolean') return value;
   if (value === 'true' || value === 1 || value === '1') return true;
   if (value === 'false' || value === 0 || value === '0') return false;
-  throw HttpError.badRequest(`${field} must be true or false`);
+  throw HttpError.badRequest(`الحقل ${field} لازم يكون صح أو غلط`);
 }
 
 function paging(query) {

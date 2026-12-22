@@ -102,6 +102,25 @@ try {
     { admin: Boolean(admin), sara: Boolean(sara), hoda: Boolean(hoda), adam: Boolean(adam), ali: Boolean(ali), hany: Boolean(hany) }
   );
 
+  // --- the school building is one place, set once --------------------------
+  const buildingBefore = await call('GET', '/settings/building', { token: admin });
+  const teacherSetsBuilding = await call('PUT', '/settings/building', { token: sara, body: SCHOOL });
+  const buildingSet = await call('PUT', '/settings/building', {
+    token: admin,
+    body: { ...SCHOOL, radius_meters: 250, name: 'مبنى المدرسة' }
+  });
+  const buildingAfter = await call('GET', '/settings/building', { token: sara });
+  check(
+    'the building is one place the admin sets once and a teacher can read',
+    buildingBefore.status === 200 &&
+      buildingBefore.json.data.latitude === SCHOOL.latitude &&
+      teacherSetsBuilding.status === 403 &&
+      buildingSet.status === 200 &&
+      buildingSet.json.data.radius_meters === 250 &&
+      buildingAfter.json.data.radius_meters === 250,
+    { before: buildingBefore.json.data, teacher: teacherSetsBuilding.status, after: buildingAfter.json.data }
+  );
+
   const me = await call('GET', '/auth/me', { token: sara });
   check(
     'a signed-in account can read its own permissions',
@@ -111,16 +130,16 @@ try {
 
   // --- reference data ------------------------------------------------------
   const classes = (await call('GET', '/classes', { token: admin })).json.data;
-  const classA = classes.find((c) => c.name === 'Grade 10 - A');
-  const classB = classes.find((c) => c.name === 'Grade 10 - B');
-  const class11 = classes.find((c) => c.name === 'Grade 11 - A');
+  const classA = classes.find((c) => c.name === 'الصف العاشر - أ');
+  const classB = classes.find((c) => c.name === 'الصف العاشر - ب');
+  const class11 = classes.find((c) => c.name === 'الصف الحادي عشر - أ');
 
   const students = (await call('GET', '/students', { token: admin })).json.data.students;
-  const adamStudent = students.find((s) => s.full_name === 'Adam Hany');
-  const ziadStudent = students.find((s) => s.full_name === 'Ziad Fathy');
+  const adamStudent = students.find((s) => s.full_name === 'آدم هاني');
+  const ziadStudent = students.find((s) => s.full_name === 'زياد فتحي');
 
   const teachers = (await call('GET', '/teachers', { token: admin })).json.data;
-  const hodaTeacher = teachers.find((t) => t.full_name === 'Hoda Salem');
+  const hodaTeacher = teachers.find((t) => t.full_name === 'هدى سالم');
 
   check('admin can list classes, students and teachers', Boolean(classA && classB && class11 && adamStudent && hodaTeacher));
 
@@ -150,7 +169,7 @@ try {
   const children = await call('GET', '/me/children', { token: hany });
   check(
     'parent sees exactly their own children',
-    children.status === 200 && children.json.data.length === 1 && children.json.data[0].full_name === 'Adam Hany',
+    children.status === 200 && children.json.data.length === 1 && children.json.data[0].full_name === 'آدم هاني',
     children.json && children.json.data
   );
 
@@ -170,7 +189,7 @@ try {
 
   // --- fees ----------------------------------------------------------------
   const parentInvoices = await call('GET', '/finance/invoices', { token: hany });
-  const allOwnFamily = parentInvoices.json.data.invoices.every((invoice) => invoice.student === 'Adam Hany');
+  const allOwnFamily = parentInvoices.json.data.invoices.every((invoice) => invoice.student === 'آدم هاني');
   check('parent sees only their own family invoices', parentInvoices.status === 200 && allOwnFamily, parentInvoices.status);
 
   const ziadInvoices = await call('GET', `/finance/invoices?student_id=${ziadStudent.student_id}`, { token: hany });
@@ -251,13 +270,11 @@ try {
       session_date: new Date().toISOString().slice(0, 10),
       opens_at: minutesFromNow(-10),
       closes_at: minutesFromNow(120),
-      label: 'Smoke test window',
-      latitude: SCHOOL.latitude,
-      longitude: SCHOOL.longitude,
-      radius_meters: 200
+      label: 'جلسة اختبار'
     }
   });
   check('admin can open an attendance session (201)', session.status === 201, session.json);
+  check('a session carries no coordinates of its own', session.json.data.latitude === undefined, session.json.data);
   const sessionId = session.json.data.id;
 
   const teacherCreates = await call('POST', '/attendance/sessions', {
@@ -266,9 +283,7 @@ try {
       teacher_id: hodaTeacher.teacher_id,
       session_date: new Date().toISOString().slice(0, 10),
       opens_at: minutesFromNow(0),
-      closes_at: minutesFromNow(60),
-      latitude: SCHOOL.latitude,
-      longitude: SCHOOL.longitude
+      closes_at: minutesFromNow(60)
     }
   });
   check('teacher cannot create attendance sessions (403)', teacherCreates.status === 403, teacherCreates.status);
@@ -285,8 +300,20 @@ try {
   const studentCheckIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, { token: adam, body: SCHOOL });
   check('student cannot record attendance (403)', studentCheckIn.status === 403, studentCheckIn.status);
 
-  const checkIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, { token: hoda, body: SCHOOL });
+  const checkIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, {
+    token: hoda,
+    body: { ...SCHOOL, at: minutesFromNow(-240) }
+  });
+  const checkInAge =
+    checkIn.json && checkIn.json.data && checkIn.json.data.check_in_at
+      ? Math.abs(Date.now() - Date.parse(checkIn.json.data.check_in_at))
+      : null;
   check('check-in at the school is accepted', checkIn.status === 200 && Boolean(checkIn.json.data.check_in_at), checkIn.json);
+  check(
+    'the check-in time is the server clock, not a time the request brought (forged at ignored)',
+    checkInAge !== null && checkInAge < 60000,
+    { check_in_at: checkIn.json && checkIn.json.data && checkIn.json.data.check_in_at, age_ms: checkInAge }
+  );
 
   const doubleCheckIn = await call('POST', `/attendance/sessions/${sessionId}/check-in`, { token: hoda, body: SCHOOL });
   check('second check-in is refused (409)', doubleCheckIn.status === 409, doubleCheckIn.status);
@@ -378,6 +405,106 @@ try {
 
   const auditLogs = await call('GET', '/admin/audit-logs', { token: admin });
   check('audit trail recorded the changes', auditLogs.status === 200 && auditLogs.json.data.logs.length > 0, auditLogs.status);
+
+  // --- the role model: no supervisor, floor and general instead -----------
+  const roles = (await call('GET', '/roles', { token: admin })).json.data;
+  const roleKeys = roles.map((role) => role.key);
+  const floorRole = roles.find((role) => role.key === 'floor_supervisor');
+  const generalRole = roles.find((role) => role.key === 'general_supervisor');
+  check('the example supervisor role is gone', !roleKeys.includes('supervisor'), roleKeys);
+  check(
+    'floor and general supervisors exist and read Arabic in the app',
+    Boolean(floorRole && generalRole) && floorRole.name === 'مشرف دور' && generalRole.name === 'مشرف عام',
+    { floor: floorRole && floorRole.name, general: generalRole && generalRole.name }
+  );
+
+  const secondGeneral = await call('POST', '/users', {
+    token: admin,
+    body: {
+      role: 'general_supervisor',
+      full_name: 'مشرف عام تاني',
+      email: 'second.general@gadallah.school',
+      password: PASSWORD
+    }
+  });
+  check('the school keeps one general supervisor (409)', secondGeneral.status === 409, secondGeneral.json);
+
+  const samah = await login('samah.fouad@gadallah.school');
+  const samahUser = (await call('GET', '/users?search=' + encodeURIComponent('سماح'), { token: admin })).json.data.users[0];
+  const samahClasses = await call('GET', '/classes', { token: samah });
+  const samahClassIds = new Set((samahClasses.json.data || []).map((klass) => klass.id));
+  const samahForeign = await call('GET', `/classes/${class11.id}`, { token: samah });
+  check(
+    'a floor supervisor reaches the assigned classes and nothing else',
+    samahClasses.status === 200 &&
+      samahClassIds.has(classA.id) &&
+      samahClassIds.has(classB.id) &&
+      !samahClassIds.has(class11.id) &&
+      samahForeign.status === 403,
+    { ids: [...samahClassIds], foreign: samahForeign.status }
+  );
+
+  const samahStudents = await call('GET', '/students', { token: samah });
+  const samahSeesOwnClasses = (samahStudents.json.data.students || []).every(
+    (student) => student.class_id === classA.id || student.class_id === classB.id
+  );
+  check('a floor supervisor sees only students of the assigned classes', samahStudents.status === 200 && samahSeesOwnClasses, samahStudents.json.data);
+
+  const reassign = await call('PUT', `/users/${samahUser.id}/assignments`, {
+    token: admin,
+    body: { class_ids: [class11.id] }
+  });
+  const samahAfter = await call('GET', '/classes', { token: samah });
+  check(
+    're-assigning the supervisor changes what they reach at once',
+    reassign.status === 200 &&
+      samahAfter.json.data.length === 1 &&
+      samahAfter.json.data[0].id === class11.id,
+    samahAfter.json.data
+  );
+
+  const assignToNonSupervisor = await call('PUT', `/users/${hodaTeacher.user_id}/assignments`, {
+    token: admin,
+    body: { class_ids: [classA.id] }
+  });
+  check('assignments only apply to a floor supervisor (400)', assignToNonSupervisor.status === 400, assignToNonSupervisor.status);
+
+  // --- role changes keep a working account --------------------------------
+  const tempStudent = await call('POST', '/users', {
+    token: admin,
+    body: {
+      role: 'student',
+      full_name: 'طالب مؤقت',
+      email: 'temp.student@student.gadallah.school',
+      password: PASSWORD,
+      student: { student_code: 'GS-2026-777', date_of_birth: '2011-02-02', grade_level: 10 }
+    }
+  });
+  const tempId = tempStudent.json.data.user.id;
+  const changeWithoutProfile = await call('PATCH', `/users/${tempId}`, { token: admin, body: { role: 'teacher' } });
+  const changeWithProfile = await call('PATCH', `/users/${tempId}`, {
+    token: admin,
+    body: { role: 'teacher', teacher: { employee_code: 'T-777', specialization: 'كيمياء', hired_on: '2026-09-01' } }
+  });
+  const tempLogin = await login('temp.student@student.gadallah.school');
+  const tempClasses = await call('GET', '/me/classes', { token: tempLogin });
+  check('a role change without the new profile is refused (400)', changeWithoutProfile.status === 400, changeWithoutProfile.json);
+  check(
+    'a role change with the new profile leaves a usable account',
+    changeWithProfile.status === 200 &&
+      changeWithProfile.json.data.profile &&
+      changeWithProfile.json.data.profile.employee_code === 'T-777' &&
+      tempClasses.status === 200,
+    { change: changeWithProfile.status, profile: changeWithProfile.json.data && changeWithProfile.json.data.profile, classes: tempClasses.status }
+  );
+
+  // --- the last admin stays -----------------------------------------------
+  const adminUser = (await call('GET', '/auth/me', { token: admin })).json.data.user;
+  const selfDemote = await call('PATCH', `/users/${adminUser.id}`, {
+    token: admin,
+    body: { role: 'teacher', teacher: { employee_code: 'T-900', specialization: 'إدارة', hired_on: '2026-09-01' } }
+  });
+  check('the last admin cannot move themselves out of the office (409)', selfDemote.status === 409, selfDemote.json);
 } catch (err) {
   failed += 1;
   lines.push(`  ERROR ${err.stack || err.message}`);

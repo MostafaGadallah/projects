@@ -16,8 +16,8 @@ const studentSelect = `
 `;
 
 function listStudents(actor, query) {
-  if (actor.scope !== 'all' && actor.scope !== 'classes') {
-    throw HttpError.forbidden('Browsing students needs a role that covers the whole school or its classes');
+  if (!['all', 'classes', 'assigned'].includes(actor.scope)) {
+    throw HttpError.forbidden('استعراض الطلاب متاح للأدوار اللي بتغطي المدرسة أو فصولها');
   }
   const { limit, offset } = validate.paging(query);
   const clauses = ['1 = 1'];
@@ -30,6 +30,13 @@ function listStudents(actor, query) {
         AND (c.homeroom_teacher_id = ?
              OR EXISTS (SELECT 1 FROM class_subjects cs WHERE cs.class_id = c.id AND cs.teacher_id = ?)))`);
     params.push(actor.teacherId, actor.teacherId);
+  }
+  if (actor.scope === 'assigned') {
+    clauses.push(`s.id IN (
+      SELECT e.student_id FROM enrollments e
+      JOIN supervisor_assignments sa ON sa.class_id = e.class_id
+      WHERE e.status = 'active' AND sa.user_id = ?)`);
+    params.push(actor.userId);
   }
   if (query.class_id) {
     clauses.push(`s.id IN (SELECT student_id FROM enrollments WHERE class_id = ? AND status = 'active')`);
@@ -54,7 +61,7 @@ function listStudents(actor, query) {
 function getStudent(actor, studentId) {
   access.assertStudentAccess(actor, studentId);
   const student = db.prepare(`${studentSelect} WHERE s.id = ?`).get(studentId);
-  if (!student) throw HttpError.notFound('No student with that id');
+  if (!student) throw HttpError.notFound('مفيش طالب بالرقم ده');
 
   const classes = db
     .prepare(
@@ -100,7 +107,7 @@ function listTeachers(actor) {
 
 function getTeacher(actor, teacherId) {
   if (actor.scope !== 'all' && actor.teacherId !== teacherId) {
-    throw HttpError.forbidden('You can only read your own teacher record');
+    throw HttpError.forbidden('تقدر تشوف بيانات المدرس الخاصة بيك بس');
   }
   const teacher = db
     .prepare(
@@ -109,7 +116,7 @@ function getTeacher(actor, teacherId) {
        FROM teachers t JOIN users u ON u.id = t.user_id WHERE t.id = ?`
     )
     .get(teacherId);
-  if (!teacher) throw HttpError.notFound('No teacher with that id');
+  if (!teacher) throw HttpError.notFound('مفيش مدرس بالرقم ده');
 
   teacher.teaching = db
     .prepare(
@@ -129,7 +136,7 @@ function getTeacher(actor, teacherId) {
 
 function getParent(actor, parentId) {
   if (actor.scope !== 'all' && actor.parentId !== parentId) {
-    throw HttpError.forbidden('You can only read your own parent record');
+    throw HttpError.forbidden('تقدر تشوف بيانات ولي الأمر الخاصة بيك بس');
   }
   const parent = db
     .prepare(
@@ -137,7 +144,7 @@ function getParent(actor, parentId) {
        FROM parents p JOIN users u ON u.id = p.user_id WHERE p.id = ?`
     )
     .get(parentId);
-  if (!parent) throw HttpError.notFound('No parent with that id');
+  if (!parent) throw HttpError.notFound('مفيش ولي أمر بالرقم ده');
   parent.children = db
     .prepare(
       `SELECT s.id AS student_id, u.full_name, s.student_code, s.grade_level, ps.relationship, ps.is_primary_contact,
@@ -171,13 +178,16 @@ function myChildren(actor) {
 }
 
 function myClasses(actor) {
+  if (actor.scope === 'assigned') {
+    return { role: actor.roleKey, classes: access.assignedClasses(actor.userId) };
+  }
   if (actor.teacherId) {
     return { role: actor.roleKey, classes: access.teacherClasses(actor.teacherId) };
   }
   if (actor.studentId) {
     return { role: actor.roleKey, classes: access.studentClasses(actor.studentId) };
   }
-  throw HttpError.forbidden('This account does not have classes of its own');
+  throw HttpError.forbidden('الحساب ده مش ليه فصول خاصة بيه');
 }
 
 module.exports = { listStudents, getStudent, listTeachers, getTeacher, getParent, myChildren, myClasses };

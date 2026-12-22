@@ -4,7 +4,7 @@ const db = require('../db/connection');
 const HttpError = require('../utils/http-error');
 
 // Everything here keys off the role's scope, not its name. A role added later
-// picks one of the four scopes and inherits these rules as-is.
+// picks one of the five scopes and inherits these rules as-is.
 
 const teacherClassesStmt = db.prepare(`
   SELECT c.id, c.name
@@ -19,6 +19,14 @@ const studentClassesStmt = db.prepare(`
   FROM enrollments e
   JOIN classes c ON c.id = e.class_id
   WHERE e.student_id = ? AND e.status = 'active'
+  ORDER BY c.name
+`);
+
+const assignedClassesStmt = db.prepare(`
+  SELECT c.id, c.name, c.grade_level
+  FROM supervisor_assignments sa
+  JOIN classes c ON c.id = sa.class_id
+  WHERE sa.user_id = ?
   ORDER BY c.name
 `);
 
@@ -62,6 +70,18 @@ const parentClassAccessStmt = db.prepare(`
   LIMIT 1
 `);
 
+const assignedClassAccessStmt = db.prepare(
+  'SELECT 1 FROM supervisor_assignments WHERE class_id = ? AND user_id = ? LIMIT 1'
+);
+
+const assignedStudentAccessStmt = db.prepare(`
+  SELECT 1
+  FROM enrollments e
+  JOIN supervisor_assignments sa ON sa.class_id = e.class_id
+  WHERE e.student_id = ? AND e.status = 'active' AND sa.user_id = ?
+  LIMIT 1
+`);
+
 function teacherClasses(teacherId) {
   if (!teacherId) return [];
   return teacherClassesStmt.all(teacherId, teacherId);
@@ -70,6 +90,11 @@ function teacherClasses(teacherId) {
 function studentClasses(studentId) {
   if (!studentId) return [];
   return studentClassesStmt.all(studentId);
+}
+
+function assignedClasses(userId) {
+  if (!userId) return [];
+  return assignedClassesStmt.all(userId);
 }
 
 function childrenOf(parentId) {
@@ -94,6 +119,8 @@ function canAccessStudent(actor, studentId) {
       return isChildOf(actor.parentId, studentId);
     case 'classes':
       return Boolean(teacherTeachesStudentStmt.get(studentId, actor.teacherId, actor.teacherId));
+    case 'assigned':
+      return Boolean(assignedStudentAccessStmt.get(studentId, actor.userId));
     default:
       return false;
   }
@@ -101,7 +128,7 @@ function canAccessStudent(actor, studentId) {
 
 function assertStudentAccess(actor, studentId) {
   if (!canAccessStudent(actor, studentId)) {
-    throw HttpError.forbidden('You cannot access this student');
+    throw HttpError.forbidden('مش مسموح لك تشوف الطالب ده');
   }
   return studentId;
 }
@@ -116,6 +143,8 @@ function canAccessClass(actor, classId) {
       return Boolean(studentClassAccessStmt.get(classId, actor.studentId));
     case 'children':
       return Boolean(parentClassAccessStmt.get(classId, actor.parentId));
+    case 'assigned':
+      return Boolean(assignedClassAccessStmt.get(classId, actor.userId));
     default:
       return false;
   }
@@ -123,7 +152,7 @@ function canAccessClass(actor, classId) {
 
 function assertClassAccess(actor, classId) {
   if (!canAccessClass(actor, classId)) {
-    throw HttpError.forbidden('You cannot access this class');
+    throw HttpError.forbidden('مش مسموح لك تشوف الفصل ده');
   }
   return classId;
 }
@@ -133,12 +162,13 @@ function assertClassAccess(actor, classId) {
 function assertCanManageClass(actor, classId) {
   if (actor.scope === 'all') return classId;
   if (canAccessClass(actor, classId)) return classId;
-  throw HttpError.forbidden('You can only change content for classes you teach');
+  throw HttpError.forbidden('تقدر تعدل مواد الفصول اللي بتدرّسها انت بس');
 }
 
 module.exports = {
   teacherClasses,
   studentClasses,
+  assignedClasses,
   childrenOf,
   isChildOf,
   canAccessStudent,

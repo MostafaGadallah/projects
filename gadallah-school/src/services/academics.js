@@ -31,7 +31,7 @@ function createAcademicYear(actor, payload) {
   const name = validate.text(payload.name, 'name', { max: 40 });
   const startsOn = validate.dateOnly(payload.starts_on, 'starts_on');
   const endsOn = validate.dateOnly(payload.ends_on, 'ends_on');
-  if (endsOn <= startsOn) throw HttpError.badRequest('ends_on must be after starts_on');
+  if (endsOn <= startsOn) throw HttpError.badRequest('تاريخ النهاية لازم يكون بعد تاريخ البداية');
 
   const run = db.transaction(() => {
     const info = db
@@ -47,7 +47,7 @@ function createAcademicYear(actor, payload) {
 
 function setCurrentAcademicYear(actor, id) {
   const year = db.prepare('SELECT * FROM academic_years WHERE id = ?').get(id);
-  if (!year) throw HttpError.notFound('No academic year with that id');
+  if (!year) throw HttpError.notFound('مفيش سنة دراسية بالرقم ده');
   const run = db.transaction(() => {
     db.prepare('UPDATE academic_years SET is_current = 0').run();
     db.prepare('UPDATE academic_years SET is_current = 1 WHERE id = ?').run(id);
@@ -81,7 +81,7 @@ function createSubject(actor, payload) {
 
 function updateSubject(actor, id, payload) {
   const subject = db.prepare('SELECT * FROM subjects WHERE id = ?').get(id);
-  if (!subject) throw HttpError.notFound('No subject with that id');
+  if (!subject) throw HttpError.notFound('مفيش مادة بالرقم ده');
   const name = payload.name !== undefined ? validate.text(payload.name, 'name', { max: 80 }) : subject.name;
   const code =
     payload.code !== undefined ? validate.text(payload.code, 'code', { max: 20 }).toUpperCase() : subject.code;
@@ -96,7 +96,7 @@ function updateSubject(actor, id, payload) {
 
 function deleteSubject(actor, id) {
   const subject = db.prepare('SELECT * FROM subjects WHERE id = ?').get(id);
-  if (!subject) throw HttpError.notFound('No subject with that id');
+  if (!subject) throw HttpError.notFound('مفيش مادة بالرقم ده');
   db.prepare('DELETE FROM subjects WHERE id = ?').run(id);
   audit.record(actor.userId, 'subject.delete', 'subjects', id, { name: subject.name });
   return { id, deleted: true };
@@ -109,6 +109,13 @@ function listClasses(actor, query) {
     rows = db.prepare(`${classSelect} ORDER BY c.grade_level, c.name`).all();
   } else if (actor.scope === 'classes') {
     const ids = access.teacherClasses(actor.teacherId).map((row) => row.id);
+    if (ids.length) {
+      rows = db
+        .prepare(`${classSelect} WHERE c.id IN (${ids.map(() => '?').join(',')}) ORDER BY c.grade_level, c.name`)
+        .all(...ids);
+    }
+  } else if (actor.scope === 'assigned') {
+    const ids = access.assignedClasses(actor.userId).map((row) => row.id);
     if (ids.length) {
       rows = db
         .prepare(`${classSelect} WHERE c.id IN (${ids.map(() => '?').join(',')}) ORDER BY c.grade_level, c.name`)
@@ -142,7 +149,7 @@ function listClasses(actor, query) {
 
 function getClass(actor, id) {
   const klass = db.prepare(`${classSelect} WHERE c.id = ?`).get(id);
-  if (!klass) throw HttpError.notFound('No class with that id');
+  if (!klass) throw HttpError.notFound('مفيش فصل بالرقم ده');
   access.assertClassAccess(actor, id);
 
   const subjects = db
@@ -173,18 +180,18 @@ function createClass(actor, payload) {
     : null;
   if (!academicYearId) {
     const year = currentYear();
-    if (!year) throw HttpError.badRequest('No current academic year; create one first');
+    if (!year) throw HttpError.badRequest('مفيش سنة دراسية حالية، اعمل واحدة الأول');
     academicYearId = year.id;
   }
   if (!db.prepare('SELECT 1 FROM academic_years WHERE id = ?').get(academicYearId)) {
-    throw HttpError.badRequest('academic_year_id does not match an academic year');
+    throw HttpError.badRequest('السنة الدراسية دي مش موجودة');
   }
 
   let homeroomTeacherId = null;
   if (payload.homeroom_teacher_id) {
     homeroomTeacherId = validate.id(payload.homeroom_teacher_id, 'homeroom_teacher_id');
     if (!db.prepare('SELECT 1 FROM teachers WHERE id = ?').get(homeroomTeacherId)) {
-      throw HttpError.badRequest('homeroom_teacher_id does not match a teacher');
+      throw HttpError.badRequest('مدرس الفصل ده مش موجود');
     }
   }
 
@@ -200,7 +207,7 @@ function createClass(actor, payload) {
 
 function updateClass(actor, id, payload) {
   const klass = db.prepare('SELECT * FROM classes WHERE id = ?').get(id);
-  if (!klass) throw HttpError.notFound('No class with that id');
+  if (!klass) throw HttpError.notFound('مفيش فصل بالرقم ده');
 
   const name = payload.name !== undefined ? validate.text(payload.name, 'name', { max: 60 }) : klass.name;
   const room =
@@ -216,7 +223,7 @@ function updateClass(actor, id, payload) {
     } else {
       homeroom = validate.id(payload.homeroom_teacher_id, 'homeroom_teacher_id');
       if (!db.prepare('SELECT 1 FROM teachers WHERE id = ?').get(homeroom)) {
-        throw HttpError.badRequest('homeroom_teacher_id does not match a teacher');
+        throw HttpError.badRequest('مدرس الفصل ده مش موجود');
       }
     }
   }
@@ -235,8 +242,8 @@ function updateClass(actor, id, payload) {
 function listClassStudents(actor, classId) {
   // A class roster is staff information: the office and the teachers who take
   // that class. A parent sees their own child, not every child in the room.
-  if (actor.scope !== 'all' && actor.scope !== 'classes') {
-    throw HttpError.forbidden('Class rosters are visible to the office and to the teachers of that class');
+  if (!['all', 'classes', 'assigned'].includes(actor.scope)) {
+    throw HttpError.forbidden('كشف الفصل متاح للإدارة ولمدرسين الفصل ده');
   }
   getClass(actor, classId);
   return db
@@ -255,16 +262,16 @@ function listClassStudents(actor, classId) {
 function assignSubject(actor, classId, payload) {
   validate.requireFields(payload, ['subject_id']);
   const klass = db.prepare('SELECT * FROM classes WHERE id = ?').get(classId);
-  if (!klass) throw HttpError.notFound('No class with that id');
+  if (!klass) throw HttpError.notFound('مفيش فصل بالرقم ده');
   const subjectId = validate.id(payload.subject_id, 'subject_id');
   if (!db.prepare('SELECT 1 FROM subjects WHERE id = ?').get(subjectId)) {
-    throw HttpError.badRequest('subject_id does not match a subject');
+    throw HttpError.badRequest('المادة دي مش موجودة');
   }
   let teacherId = null;
   if (payload.teacher_id) {
     teacherId = validate.id(payload.teacher_id, 'teacher_id');
     if (!db.prepare('SELECT 1 FROM teachers WHERE id = ?').get(teacherId)) {
-      throw HttpError.badRequest('teacher_id does not match a teacher');
+      throw HttpError.badRequest('المدرس ده مش موجود');
     }
   }
   const periods = validate.integer(payload.periods_per_week, 'periods_per_week', {
@@ -287,7 +294,7 @@ function removeSubject(actor, classId, subjectId) {
   const result = db
     .prepare('DELETE FROM class_subjects WHERE class_id = ? AND subject_id = ?')
     .run(classId, subjectId);
-  if (!result.changes) throw HttpError.notFound('That subject is not assigned to this class');
+  if (!result.changes) throw HttpError.notFound('المادة دي مش متسجلة في الفصل ده');
   audit.record(actor.userId, 'class_subject.remove', 'classes', classId, { subject_id: subjectId });
   return { class_id: classId, subject_id: subjectId, removed: true };
 }
@@ -295,10 +302,10 @@ function removeSubject(actor, classId, subjectId) {
 function enrollStudent(actor, classId, payload) {
   validate.requireFields(payload, ['student_id']);
   const klass = db.prepare('SELECT * FROM classes WHERE id = ?').get(classId);
-  if (!klass) throw HttpError.notFound('No class with that id');
+  if (!klass) throw HttpError.notFound('مفيش فصل بالرقم ده');
   const studentId = validate.id(payload.student_id, 'student_id');
   if (!db.prepare('SELECT 1 FROM students WHERE id = ?').get(studentId)) {
-    throw HttpError.badRequest('student_id does not match a student');
+    throw HttpError.badRequest('الطالب ده مش موجود');
   }
 
   const already = db
@@ -308,13 +315,13 @@ function enrollStudent(actor, classId, payload) {
     )
     .get(studentId, klass.academic_year_id);
   if (already) {
-    throw HttpError.conflict('That student is already enrolled in a class this year', { class: already.name });
+    throw HttpError.conflict('الطالب ده متسجل في فصل تاني السنة دي', { class: already.name });
   }
 
   const taken = db
     .prepare("SELECT COUNT(*) AS n FROM enrollments WHERE class_id = ? AND status = 'active'")
     .get(classId).n;
-  if (taken >= klass.capacity) throw HttpError.conflict('That class is full', { capacity: klass.capacity });
+  if (taken >= klass.capacity) throw HttpError.conflict('الفصل ده مليان', { capacity: klass.capacity });
 
   const info = db
     .prepare(
@@ -333,7 +340,7 @@ function enrollStudent(actor, classId, payload) {
 
 function withdrawEnrollment(actor, enrollmentId) {
   const row = db.prepare('SELECT * FROM enrollments WHERE id = ?').get(enrollmentId);
-  if (!row) throw HttpError.notFound('No enrolment with that id');
+  if (!row) throw HttpError.notFound('مفيش تسجيل بالرقم ده');
   db.prepare("UPDATE enrollments SET status = 'withdrawn' WHERE id = ?").run(enrollmentId);
   audit.record(actor.userId, 'enrollment.withdraw', 'enrollments', enrollmentId, null);
   return { ...row, status: 'withdrawn' };

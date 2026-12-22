@@ -12,15 +12,15 @@ class HttpError extends Error {
     return new HttpError(400, message, details);
   }
 
-  static unauthorized(message = 'Authentication required') {
+  static unauthorized(message = 'لازم تسجل الدخول') {
     return new HttpError(401, message);
   }
 
-  static forbidden(message = 'You do not have access to this resource') {
+  static forbidden(message = 'مش مسموح لك بالحاجة دي') {
     return new HttpError(403, message);
   }
 
-  static notFound(message = 'Resource not found') {
+  static notFound(message = 'الحاجة المطلوبة مش موجودة') {
     return new HttpError(404, message);
   }
 

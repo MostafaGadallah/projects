@@ -35,7 +35,7 @@ function scopeClause(actor) {
       params: [actor.parentId]
     };
   }
-  throw HttpError.forbidden('Fees are visible to admins and to the parent of the student');
+  throw HttpError.forbidden('المصروفات متاحة للإدارة ولولي أمر الطالب');
 }
 
 function listInvoices(actor, query) {
@@ -67,15 +67,15 @@ function listInvoices(actor, query) {
 
 function getInvoice(actor, id) {
   const row = db.prepare(`${invoiceSelect} WHERE i.id = ?`).get(id);
-  if (!row) throw HttpError.notFound('No invoice with that id');
+  if (!row) throw HttpError.notFound('مفيش فاتورة بالرقم ده');
 
   if (actor.scope === 'children') {
     const owns = db
       .prepare('SELECT 1 FROM parent_students WHERE parent_id = ? AND student_id = ?')
       .get(actor.parentId, row.student_id);
-    if (!owns) throw HttpError.forbidden('That invoice belongs to another family');
+    if (!owns) throw HttpError.forbidden('الفاتورة دي بتاعة أسرة تانية');
   } else if (actor.scope !== 'all') {
-    throw HttpError.forbidden('Fees are visible to the admin office and to the parent of the student');
+    throw HttpError.forbidden('المصروفات متاحة للإدارة ولولي أمر الطالب');
   }
 
   const payments = db
@@ -94,7 +94,7 @@ function createInvoice(actor, payload) {
   validate.requireFields(payload, ['student_id', 'title', 'amount_cents', 'due_date']);
   const studentId = validate.id(payload.student_id, 'student_id');
   const student = db.prepare('SELECT id FROM students WHERE id = ?').get(studentId);
-  if (!student) throw HttpError.badRequest('student_id does not match a student');
+  if (!student) throw HttpError.badRequest('الطالب ده مش موجود');
 
   const title = validate.text(payload.title, 'title', { max: 160 });
   const amountCents = validate.integer(payload.amount_cents, 'amount_cents', { min: 1, max: 100000000 });
@@ -104,7 +104,7 @@ function createInvoice(actor, payload) {
   let academicYearId = payload.academic_year_id ? validate.id(payload.academic_year_id, 'academic_year_id') : null;
   if (!academicYearId) {
     const year = db.prepare('SELECT id FROM academic_years WHERE is_current = 1').get();
-    if (!year) throw HttpError.badRequest('No current academic year; create one first');
+    if (!year) throw HttpError.badRequest('مفيش سنة دراسية حالية، اعمل واحدة الأول');
     academicYearId = year.id;
   }
 
@@ -122,9 +122,9 @@ function createInvoice(actor, payload) {
 function recordPayment(actor, invoiceId, payload) {
   validate.requireFields(payload, ['amount_cents', 'method']);
   const invoice = db.prepare('SELECT * FROM invoices WHERE id = ?').get(invoiceId);
-  if (!invoice) throw HttpError.notFound('No invoice with that id');
-  if (invoice.status === 'void') throw HttpError.conflict('This invoice was cancelled');
-  if (invoice.status === 'paid') throw HttpError.conflict('This invoice is already paid in full');
+  if (!invoice) throw HttpError.notFound('مفيش فاتورة بالرقم ده');
+  if (invoice.status === 'void') throw HttpError.conflict('الفاتورة دي ملغية');
+  if (invoice.status === 'paid') throw HttpError.conflict('الفاتورة دي متدفوعة بالكامل');
 
   const amountCents = validate.integer(payload.amount_cents, 'amount_cents', { min: 1, max: 100000000 });
   const method = validate.oneOf(payload.method, METHODS, 'method');
@@ -134,7 +134,7 @@ function recordPayment(actor, invoiceId, payload) {
   const paidSoFar = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) AS n FROM payments WHERE invoice_id = ?').get(invoiceId).n;
   const remaining = invoice.amount_cents - paidSoFar;
   if (amountCents > remaining) {
-    throw HttpError.badRequest('That payment is larger than the remaining balance', {
+    throw HttpError.badRequest('المبلغ أكبر من الباقي على الفاتورة', {
       remaining_cents: remaining
     });
   }
@@ -161,8 +161,8 @@ function recordPayment(actor, invoiceId, payload) {
 
 function voidInvoice(actor, invoiceId, payload) {
   const invoice = db.prepare('SELECT * FROM invoices WHERE id = ?').get(invoiceId);
-  if (!invoice) throw HttpError.notFound('No invoice with that id');
-  if (invoice.status === 'paid') throw HttpError.conflict('A paid invoice cannot be cancelled');
+  if (!invoice) throw HttpError.notFound('مفيش فاتورة بالرقم ده');
+  if (invoice.status === 'paid') throw HttpError.conflict('مينفعش تلغي فاتورة مدفوعة');
   const reason = payload && payload.reason ? validate.text(payload.reason, 'reason', { max: 200 }) : null;
   db.prepare("UPDATE invoices SET status = 'void', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?").run(
     invoiceId

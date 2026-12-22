@@ -3,12 +3,16 @@
 const db = require('../db/connection');
 const HttpError = require('../utils/http-error');
 const validate = require('../utils/validate');
+const access = require('./access');
 const { hashPassword, verifyPassword } = require('../utils/password');
 const audit = require('../utils/audit');
 
 // Which profile row a role needs, based on its scope rather than its name, so a
-// role added later works as soon as it picks a scope.
+// role added later works as soon as it picks a scope. The "all" and "assigned"
+// scopes need no profile row of their own.
 const PROFILE_FOR_SCOPE = { self: 'student', classes: 'teacher', children: 'parent' };
+const PROFILE_TABLE = { student: 'students', teacher: 'teachers', parent: 'parents' };
+const GENERAL_SUPERVISOR = 'general_supervisor';
 
 const userSelect = `
   SELECT u.id, u.role_id, r.key AS role, r.name AS role_name, r.scope AS role_scope,
@@ -121,14 +125,19 @@ function loadProfile(row) {
     return { user: publicUser(row), profile: parent ? { occupation: parent.occupation, children } : null };
   }
 
+  // A floor supervisor is defined by the classes assigned to them.
+  if (row.role_scope === 'assigned') {
+    return { user: publicUser(row), profile: { classes: access.assignedClasses(row.id) } };
+  }
+
   return { user: publicUser(row), profile: null };
 }
 
 function getUser(actor, userId) {
   const row = db.prepare(`${userSelect} WHERE u.id = ?`).get(userId);
-  if (!row) throw HttpError.notFound('No user with that id');
+  if (!row) throw HttpError.notFound('مفيش حساب بالرقم ده');
   if (actor.userId !== row.id && !actor.can('users.manage')) {
-    throw HttpError.forbidden('You can only read your own account');
+    throw HttpError.forbidden('تقدر تشوف حسابك انت بس');
   }
   return loadProfile(row);
 }
@@ -163,13 +172,167 @@ function listUsers(query) {
   return { users: rows.map(publicUser), total, limit, offset };
 }
 
+// --- who can still run the school -----------------------------------------
+// Counted by permission, not by role name, so a second role allowed to manage
+// accounts also counts as an admin the school can still sign in with.
+function managersLeft(excludeUserId) {
+  return db
+    .prepare(
+      `SELECT COUNT(DISTINCT u.id) AS n
+       FROM users u
+       JOIN role_permissions rp ON rp.role_id = u.role_id
+       JOIN permissions p ON p.id = rp.permission_id
+       WHERE u.is_active = 1 AND p.key IN ('*', 'users.manage') AND u.id <> ?`
+    )
+    .get(excludeUserId || 0).n;
+}
+
+function roleManagesAccounts(roleId) {
+  return Boolean(
+    db
+      .prepare(
+        `SELECT 1 FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id
+         WHERE rp.role_id = ? AND p.key IN ('*', 'users.manage') LIMIT 1`
+      )
+      .get(roleId)
+  );
+}
+
+function assertNotLastManager(row, action) {
+  if (!row.is_active || !roleManagesAccounts(row.role_id)) return;
+  if (managersLeft(row.id) > 0) return;
+  throw HttpError.conflict(`ده آخر حساب يقدر يدير المدرسة، فمينفعش ${action}. ضيف حساب إدارة تاني الأول.`);
+}
+
+function assertSingleGeneralSupervisor(roleKey, excludeUserId) {
+  if (roleKey !== GENERAL_SUPERVISOR) return;
+  const other = db
+    .prepare(
+      `SELECT u.id, u.full_name FROM users u JOIN roles r ON r.id = u.role_id
+       WHERE r.key = ? AND u.is_active = 1 AND u.id <> ? LIMIT 1`
+    )
+    .get(GENERAL_SUPERVISOR, excludeUserId || 0);
+  if (other) {
+    throw HttpError.conflict('فيه مشرف عام بالفعل، والمدرسة ليها مشرف عام واحد.', { user_id: other.id });
+  }
+}
+
 function assertSeatAvailable(klass) {
   const taken = db
     .prepare("SELECT COUNT(*) AS n FROM enrollments WHERE class_id = ? AND status = 'active'")
     .get(klass.id).n;
   if (taken >= klass.capacity) {
-    throw HttpError.conflict('That class is full', { class_id: klass.id, capacity: klass.capacity });
+    throw HttpError.conflict('الفصل ده مليان', { class_id: klass.id, capacity: klass.capacity });
   }
+}
+
+// --- profile rows ----------------------------------------------------------
+function readProfileInputs(payload) {
+  const inputs = { student: null, teacher: null, parent: null };
+
+  if (payload.student) {
+    const student = validate.body(payload.student);
+    student.student_code = validate.text(student.student_code, 'student.student_code', { max: 30 });
+    student.date_of_birth = validate.dateOnly(student.date_of_birth, 'student.date_of_birth');
+    student.grade_level = validate.integer(student.grade_level, 'student.grade_level', { min: 1, max: 12 });
+    if (student.class_id !== undefined && student.class_id !== null) {
+      student.class_id = validate.id(student.class_id, 'student.class_id');
+    }
+    inputs.student = student;
+  }
+
+  if (payload.teacher) {
+    const teacher = validate.body(payload.teacher);
+    teacher.employee_code = validate.text(teacher.employee_code, 'teacher.employee_code', { max: 30 });
+    teacher.specialization = validate.text(teacher.specialization, 'teacher.specialization', {
+      max: 120,
+      optional: true
+    });
+    teacher.hired_on = teacher.hired_on ? validate.dateOnly(teacher.hired_on, 'teacher.hired_on') : null;
+    inputs.teacher = teacher;
+  }
+
+  if (payload.parent) {
+    const parent = validate.body(payload.parent);
+    parent.occupation = validate.text(parent.occupation, 'parent.occupation', { max: 120, optional: true });
+    parent.children = parent.children || [];
+    if (!Array.isArray(parent.children)) {
+      throw HttpError.badRequest('parent.children لازم تكون قائمة من { student_id }');
+    }
+    parent.children = parent.children.map((child) => ({
+      student_id: validate.id(child.student_id, 'parent.children[].student_id'),
+      relationship: validate.text(child.relationship || 'guardian', 'parent.children[].relationship', { max: 40 }),
+      is_primary_contact: child.is_primary_contact
+        ? validate.bool(child.is_primary_contact, 'is_primary_contact')
+        : false
+    }));
+    inputs.parent = parent;
+  }
+
+  return inputs;
+}
+
+// Writes the profile row that the account's scope needs, with the same rules
+// whether the account is being created or moved onto another role.
+function writeProfile(userId, kind, input) {
+  if (kind === 'student') {
+    insertStudent.run(userId, input.student_code, input.date_of_birth, input.grade_level);
+    if (input.class_id) {
+      const klass = db.prepare('SELECT * FROM classes WHERE id = ?').get(input.class_id);
+      if (!klass) throw HttpError.badRequest('الفصل ده مش موجود');
+      assertSeatAvailable(klass);
+      const studentId = db.prepare('SELECT id FROM students WHERE user_id = ?').get(userId).id;
+      insertEnrollment.run(studentId, klass.id, klass.academic_year_id, today());
+    }
+    return;
+  }
+
+  if (kind === 'teacher') {
+    insertTeacher.run(userId, input.employee_code, input.specialization || null, input.hired_on);
+    return;
+  }
+
+  if (kind === 'parent') {
+    const parentId = Number(insertParent.run(userId, input.occupation || null).lastInsertRowid);
+    for (const child of input.children) {
+      if (!db.prepare('SELECT 1 FROM students WHERE id = ?').get(child.student_id)) {
+        throw HttpError.badRequest(`مفيش طالب بالرقم ${child.student_id}`);
+      }
+      linkChild.run(parentId, child.student_id, child.relationship, child.is_primary_contact ? 1 : 0);
+    }
+  }
+}
+
+// A profile row from the account's old role is only removed when nothing else
+// points at it. Anything with history behind it (a student with enrolments, a
+// teacher with sessions) stays in place, and the audit trail says so.
+function profileHasHistory(kind, row) {
+  if (kind === 'student') {
+    const used =
+      db.prepare('SELECT COUNT(*) AS n FROM enrollments WHERE student_id = ?').get(row.id).n +
+      db.prepare('SELECT COUNT(*) AS n FROM parent_students WHERE student_id = ?').get(row.id).n;
+    return used > 0;
+  }
+  if (kind === 'teacher') {
+    const used =
+      db.prepare('SELECT COUNT(*) AS n FROM attendance_sessions WHERE teacher_id = ?').get(row.id).n +
+      db.prepare('SELECT COUNT(*) AS n FROM class_subjects WHERE teacher_id = ?').get(row.id).n +
+      db.prepare('SELECT COUNT(*) AS n FROM classes WHERE homeroom_teacher_id = ?').get(row.id).n;
+    return used > 0;
+  }
+  if (kind === 'parent') {
+    return db.prepare('SELECT COUNT(*) AS n FROM parent_students WHERE parent_id = ?').get(row.id).n > 0;
+  }
+  return true;
+}
+
+function retireProfileIfUnused(userId, kind) {
+  if (!kind) return false;
+  const row = db.prepare(`SELECT * FROM ${PROFILE_TABLE[kind]} WHERE user_id = ?`).get(userId);
+  if (!row) return false;
+  if (profileHasHistory(kind, row)) return false;
+  db.prepare(`DELETE FROM ${PROFILE_TABLE[kind]} WHERE id = ?`).run(row.id);
+  return true;
 }
 
 async function createUser(actor, payload) {
@@ -178,8 +341,9 @@ async function createUser(actor, payload) {
   const role = db.prepare('SELECT * FROM roles WHERE key = ?').get(roleKey);
   if (!role) {
     const known = db.prepare('SELECT key FROM roles ORDER BY id').all().map((row) => row.key);
-    throw HttpError.badRequest(`Unknown role "${roleKey}"`, { known_roles: known });
+    throw HttpError.badRequest(`مفيش دور بالاسم "${roleKey}"`, { known_roles: known });
   }
+  assertSingleGeneralSupervisor(role.key, null);
 
   const fullName = validate.text(payload.full_name, 'full_name', { max: 120 });
   const email = validate.email(payload.email);
@@ -187,89 +351,24 @@ async function createUser(actor, payload) {
   const password = validate.text(payload.password, 'password', { min: 8, max: 200 });
 
   if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) {
-    throw HttpError.conflict('An account with that email already exists');
+    throw HttpError.conflict('فيه حساب مسجل بالإيميل ده بالفعل');
   }
 
   const requiredProfile = PROFILE_FOR_SCOPE[role.scope];
   if (requiredProfile && !payload[requiredProfile]) {
     throw HttpError.badRequest(
-      `The "${role.key}" role has scope "${role.scope}", so the request needs a "${requiredProfile}" object`,
+      `الدور "${role.key}" نطاقه "${role.scope}"، فالطلب لازم يجيب معاه "${requiredProfile}"`,
       { required: requiredProfile }
     );
   }
 
-  let studentInput = null;
-  let teacherInput = null;
-  let parentInput = null;
-
-  if (payload.student) {
-    studentInput = validate.body(payload.student);
-    studentInput.student_code = validate.text(studentInput.student_code, 'student.student_code', { max: 30 });
-    studentInput.date_of_birth = validate.dateOnly(studentInput.date_of_birth, 'student.date_of_birth');
-    studentInput.grade_level = validate.integer(studentInput.grade_level, 'student.grade_level', { min: 1, max: 12 });
-    if (studentInput.class_id !== undefined && studentInput.class_id !== null) {
-      studentInput.class_id = validate.id(studentInput.class_id, 'student.class_id');
-    }
-  }
-
-  if (payload.teacher) {
-    teacherInput = validate.body(payload.teacher);
-    teacherInput.employee_code = validate.text(teacherInput.employee_code, 'teacher.employee_code', { max: 30 });
-    teacherInput.specialization = validate.text(teacherInput.specialization, 'teacher.specialization', {
-      max: 120,
-      optional: true
-    });
-    teacherInput.hired_on = teacherInput.hired_on ? validate.dateOnly(teacherInput.hired_on, 'teacher.hired_on') : null;
-  }
-
-  if (payload.parent) {
-    parentInput = validate.body(payload.parent);
-    parentInput.occupation = validate.text(parentInput.occupation, 'parent.occupation', { max: 120, optional: true });
-    parentInput.children = parentInput.children || [];
-    if (!Array.isArray(parentInput.children)) {
-      throw HttpError.badRequest('parent.children must be an array of { student_id } objects');
-    }
-    parentInput.children = parentInput.children.map((child) => ({
-      student_id: validate.id(child.student_id, 'parent.children[].student_id'),
-      relationship: validate.text(child.relationship || 'guardian', 'parent.children[].relationship', { max: 40 }),
-      is_primary_contact: child.is_primary_contact
-        ? validate.bool(child.is_primary_contact, 'is_primary_contact')
-        : false
-    }));
-  }
-
+  const inputs = readProfileInputs(payload);
   const passwordHash = await hashPassword(password);
 
   const run = db.transaction(() => {
     const info = insertUser.run(role.id, fullName, email, phone || null, passwordHash);
     const userId = Number(info.lastInsertRowid);
-
-    if (studentInput) {
-      insertStudent.run(userId, studentInput.student_code, studentInput.date_of_birth, studentInput.grade_level);
-      if (studentInput.class_id) {
-        const klass = db.prepare('SELECT * FROM classes WHERE id = ?').get(studentInput.class_id);
-        if (!klass) throw HttpError.badRequest('student.class_id does not match a class');
-        assertSeatAvailable(klass);
-        const studentId = db.prepare('SELECT id FROM students WHERE user_id = ?').get(userId).id;
-        insertEnrollment.run(studentId, klass.id, klass.academic_year_id, today());
-      }
-    }
-
-    if (teacherInput) {
-      insertTeacher.run(userId, teacherInput.employee_code, teacherInput.specialization || null, teacherInput.hired_on);
-    }
-
-    if (parentInput) {
-      const parentInfo = insertParent.run(userId, parentInput.occupation || null);
-      const parentId = Number(parentInfo.lastInsertRowid);
-      for (const child of parentInput.children) {
-        if (!db.prepare('SELECT 1 FROM students WHERE id = ?').get(child.student_id)) {
-          throw HttpError.badRequest(`No student with id ${child.student_id}`);
-        }
-        linkChild.run(parentId, child.student_id, child.relationship, child.is_primary_contact ? 1 : 0);
-      }
-    }
-
+    if (requiredProfile) writeProfile(userId, requiredProfile, inputs[requiredProfile]);
     return userId;
   });
 
@@ -281,10 +380,12 @@ async function createUser(actor, payload) {
 function updateUser(actor, userId, payload) {
   validate.body(payload);
   const row = db.prepare(`${userSelect} WHERE u.id = ?`).get(userId);
-  if (!row) throw HttpError.notFound('No user with that id');
+  if (!row) throw HttpError.notFound('مفيش حساب بالرقم ده');
 
   const updates = [];
   const params = [];
+  let nextRole = null;
+  let inputs = null;
 
   if (payload.full_name !== undefined) {
     updates.push('full_name = ?');
@@ -293,7 +394,7 @@ function updateUser(actor, userId, payload) {
   if (payload.email !== undefined) {
     const email = validate.email(payload.email);
     if (db.prepare('SELECT id FROM users WHERE email = ? AND id <> ?').get(email, userId)) {
-      throw HttpError.conflict('An account with that email already exists');
+      throw HttpError.conflict('فيه حساب مسجل بالإيميل ده بالفعل');
     }
     updates.push('email = ?');
     params.push(email);
@@ -305,23 +406,65 @@ function updateUser(actor, userId, payload) {
   if (payload.role !== undefined) {
     const roleKey = validate.text(payload.role, 'role', { max: 40 }).toLowerCase();
     const role = db.prepare('SELECT * FROM roles WHERE key = ?').get(roleKey);
-    if (!role) throw HttpError.badRequest(`Unknown role "${roleKey}"`);
-    updates.push('role_id = ?');
-    params.push(role.id);
+    if (!role) throw HttpError.badRequest(`مفيش دور بالاسم "${roleKey}"`);
+    if (role.id !== row.role_id) {
+      assertNotLastManager(row, 'تنقل الحساب لدور تاني');
+      assertSingleGeneralSupervisor(role.key, userId);
+      nextRole = role;
+      updates.push('role_id = ?');
+      params.push(role.id);
+    }
   }
 
-  if (!updates.length) throw HttpError.badRequest('Nothing to update');
+  if (!updates.length) throw HttpError.badRequest('مفيش حاجة اتعدلت');
 
-  updates.push("updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')");
-  db.prepare(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`).run(...params, userId);
-  audit.record(actor.userId, 'user.update', 'users', userId, { fields: Object.keys(payload) });
+  // A role change is only allowed when the new scope's profile comes with it,
+  // otherwise the account would end up with no profile and a scope that matches
+  // nothing it can reach.
+  let requiredProfile = null;
+  if (nextRole) {
+    requiredProfile = PROFILE_FOR_SCOPE[nextRole.scope] || null;
+    const alreadyHas = requiredProfile
+      ? db.prepare(`SELECT 1 FROM ${PROFILE_TABLE[requiredProfile]} WHERE user_id = ?`).get(userId)
+      : true;
+    if (requiredProfile && !alreadyHas) {
+      if (!payload[requiredProfile]) {
+        throw HttpError.badRequest(
+          `الدور الجديد "${nextRole.key}" محتاج بيانات "${requiredProfile}" مع التعديل`,
+          { required: requiredProfile }
+        );
+      }
+      inputs = readProfileInputs(payload);
+    }
+  }
+
+  const oldProfile = PROFILE_FOR_SCOPE[row.role_scope] || null;
+  const retired = [];
+
+  const run = db.transaction(() => {
+    updates.push("updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')");
+    db.prepare(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`).run(...params, userId);
+    if (nextRole && requiredProfile && inputs) {
+      writeProfile(userId, requiredProfile, inputs[requiredProfile]);
+    }
+    if (nextRole && oldProfile && oldProfile !== requiredProfile) {
+      if (retireProfileIfUnused(userId, oldProfile)) retired.push(oldProfile);
+    }
+  });
+  run();
+
+  audit.record(actor.userId, 'user.update', 'users', userId, {
+    fields: Object.keys(payload),
+    role: nextRole ? nextRole.key : undefined,
+    retired_profiles: retired.length ? retired : undefined
+  });
   return getUser(actor, userId);
 }
 
 async function setPassword(actor, userId, payload) {
   validate.requireFields(payload, ['password']);
   if (!db.prepare('SELECT 1 FROM users WHERE id = ?').get(userId)) {
-    throw HttpError.notFound('No user with that id');
+    throw HttpError.notFound('مفيش حساب بالرقم ده');
   }
   const password = validate.text(payload.password, 'password', { min: 8, max: 200 });
   const hash = await hashPassword(password);
@@ -334,10 +477,10 @@ async function setPassword(actor, userId, payload) {
 }
 
 function setActive(actor, userId, active) {
-  if (actor.userId === userId) throw HttpError.badRequest('You cannot change your own account status');
-  if (!db.prepare('SELECT 1 FROM users WHERE id = ?').get(userId)) {
-    throw HttpError.notFound('No user with that id');
-  }
+  if (actor.userId === userId) throw HttpError.badRequest('مينفعش تغير حالة حسابك انت');
+  const row = db.prepare(`${userSelect} WHERE u.id = ?`).get(userId);
+  if (!row) throw HttpError.notFound('مفيش حساب بالرقم ده');
+  if (!active) assertNotLastManager(row, 'تقفل الحساب');
   db.prepare("UPDATE users SET is_active = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?").run(
     active ? 1 : 0,
     userId
@@ -346,11 +489,39 @@ function setActive(actor, userId, active) {
   return { id: userId, is_active: active };
 }
 
+// What a floor supervisor follows: the classes the admin office assigns.
+function setAssignments(actor, userId, payload) {
+  const row = db.prepare(`${userSelect} WHERE u.id = ?`).get(userId);
+  if (!row) throw HttpError.notFound('مفيش حساب بالرقم ده');
+  if (row.role_scope !== 'assigned') {
+    throw HttpError.badRequest('الإسناد بيتعمل لمشرف دور بس');
+  }
+  if (!Array.isArray(payload.class_ids)) {
+    throw HttpError.badRequest('class_ids لازم تكون قائمة بأرقام الفصول');
+  }
+  const classIds = [...new Set(payload.class_ids.map((id) => validate.id(id, 'class_ids[]')))];
+  for (const classId of classIds) {
+    if (!db.prepare('SELECT 1 FROM classes WHERE id = ?').get(classId)) {
+      throw HttpError.badRequest(`مفيش فصل بالرقم ${classId}`);
+    }
+  }
+
+  const run = db.transaction(() => {
+    db.prepare('DELETE FROM supervisor_assignments WHERE user_id = ?').run(userId);
+    const insert = db.prepare('INSERT OR IGNORE INTO supervisor_assignments (user_id, class_id) VALUES (?, ?)');
+    for (const classId of classIds) insert.run(userId, classId);
+  });
+  run();
+
+  audit.record(actor.userId, 'user.assign_classes', 'users', userId, { class_ids: classIds });
+  return getUser(actor, userId);
+}
+
 async function changeOwnPassword(actor, payload) {
   validate.requireFields(payload, ['current_password', 'new_password']);
   const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(actor.userId);
   if (!(await verifyPassword(String(payload.current_password), row.password_hash))) {
-    throw HttpError.unauthorized('Current password is incorrect');
+    throw HttpError.unauthorized('كلمة المرور الحالية غلط');
   }
   const next = validate.text(payload.new_password, 'new_password', { min: 8, max: 200 });
   const hash = await hashPassword(next);
@@ -370,5 +541,6 @@ module.exports = {
   updateUser,
   setPassword,
   setActive,
+  setAssignments,
   changeOwnPassword
 };

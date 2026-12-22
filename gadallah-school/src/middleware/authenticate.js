@@ -54,18 +54,18 @@ function buildActor(row) {
 function authenticate(req, res, next) {
   const header = req.headers.authorization || '';
   const match = /^Bearer\s+(.+)$/i.exec(header);
-  if (!match) return next(HttpError.unauthorized('Missing bearer token'));
+  if (!match) return next(HttpError.unauthorized('لازم تسجل الدخول الأول'));
 
   let payload;
   try {
     payload = verifyAccessToken(match[1]);
   } catch {
-    return next(HttpError.unauthorized('Invalid or expired token'));
+    return next(HttpError.unauthorized('الجلسة انتهت، سجل الدخول تاني'));
   }
 
   const row = findAccount.get(Number(payload.sub));
-  if (!row) return next(HttpError.unauthorized('This account no longer exists'));
-  if (!row.is_active) return next(HttpError.forbidden('This account has been disabled'));
+  if (!row) return next(HttpError.unauthorized('الحساب ده مش موجود خلاص'));
+  if (!row.is_active) return next(HttpError.forbidden('الحساب ده متوقف'));
 
   req.actor = buildActor(row);
   req.user = { id: row.id, role: row.role_key, full_name: row.full_name, email: row.email };

@@ -39,6 +39,12 @@ router.post(
   })
 );
 
+// Which classes a floor supervisor follows. Replaces the whole list, because the
+// admin office sets it in one go from the account screen.
+router.put('/:id/assignments', requirePermission('users.manage'), (req, res) => {
+  res.json({ data: users.setAssignments(req.actor, validate.id(req.params.id), req.body) });
+});
+
 router.post('/:id/activate', requirePermission('users.manage'), (req, res) => {
   res.json({ data: users.setActive(req.actor, validate.id(req.params.id), true) });
 });

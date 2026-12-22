@@ -5,7 +5,7 @@ const HttpError = require('../utils/http-error');
 const validate = require('../utils/validate');
 const audit = require('../utils/audit');
 
-const SCOPES = ['all', 'classes', 'self', 'children'];
+const SCOPES = ['all', 'classes', 'self', 'children', 'assigned'];
 
 const permissionsForRole = db.prepare(`
   SELECT p.key FROM role_permissions rp
@@ -46,7 +46,7 @@ function getRole(id) {
       `SELECT r.*, (SELECT COUNT(*) FROM users u WHERE u.role_id = r.id) AS user_count FROM roles r WHERE r.id = ?`
     )
     .get(id);
-  if (!role) throw HttpError.notFound('No role with that id');
+  if (!role) throw HttpError.notFound('مفيش دور بالرقم ده');
   return decorate(role);
 }
 
@@ -56,21 +56,21 @@ function createRole(actor, payload) {
   validate.requireFields(payload, ['key', 'name']);
   const key = validate.text(payload.key, 'key', { max: 40 }).toLowerCase();
   if (!/^[a-z][a-z0-9_-]*$/.test(key)) {
-    throw HttpError.badRequest('key must be lowercase letters, digits, dashes or underscores');
+    throw HttpError.badRequest('المفتاح لازم يكون حروف إنجليزي صغيرة وأرقام وشرطات (-) أو (_) بس');
   }
   const name = validate.text(payload.name, 'name', { max: 60 });
   const description = validate.text(payload.description, 'description', { max: 300, optional: true });
   const scope = payload.scope ? validate.oneOf(payload.scope, SCOPES, 'scope') : 'self';
 
   if (db.prepare('SELECT 1 FROM roles WHERE key = ?').get(key)) {
-    throw HttpError.conflict(`A role with key "${key}" already exists`);
+    throw HttpError.conflict(`فيه دور بالمفتاح "${key}" بالفعل`);
   }
 
   const permissionKeys = payload.permissions === undefined ? [] : payload.permissions;
-  if (!Array.isArray(permissionKeys)) throw HttpError.badRequest('permissions must be an array of permission keys');
+  if (!Array.isArray(permissionKeys)) throw HttpError.badRequest('الصلاحيات لازم تتبعت كقائمة');
   const permissionIds = permissionKeys.map((permissionKey) => {
     const row = db.prepare('SELECT id FROM permissions WHERE key = ?').get(String(permissionKey));
-    if (!row) throw HttpError.badRequest(`Unknown permission "${permissionKey}"`);
+    if (!row) throw HttpError.badRequest(`مفيش صلاحية بالاسم "${permissionKey}"`);
     return row.id;
   });
 
@@ -91,19 +91,19 @@ function createRole(actor, payload) {
 
 function setRolePermissions(actor, roleId, payload) {
   const role = db.prepare('SELECT * FROM roles WHERE id = ?').get(roleId);
-  if (!role) throw HttpError.notFound('No role with that id');
+  if (!role) throw HttpError.notFound('مفيش دور بالرقم ده');
   if (!Array.isArray(payload.permissions)) {
-    throw HttpError.badRequest('permissions must be an array of permission keys');
+    throw HttpError.badRequest('الصلاحيات لازم تتبعت كقائمة');
   }
 
   const current = permissionsForRole.all(roleId).map((row) => row.key);
   if (current.includes('*') && !payload.permissions.includes('*')) {
-    throw HttpError.badRequest('The wildcard permission cannot be removed from a role that holds it');
+    throw HttpError.badRequest('مينفعش تشيل صلاحية "كل الصلاحيات" من دور بيملكها');
   }
 
   const permissionIds = payload.permissions.map((permissionKey) => {
     const row = db.prepare('SELECT id FROM permissions WHERE key = ?').get(String(permissionKey));
-    if (!row) throw HttpError.badRequest(`Unknown permission "${permissionKey}"`);
+    if (!row) throw HttpError.badRequest(`مفيش صلاحية بالاسم "${permissionKey}"`);
     return row.id;
   });
 

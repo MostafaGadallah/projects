@@ -12,7 +12,7 @@ cp .env.example .env
 npm run migrate     # tables + the baseline roles and permissions
 npm run seed        # demo school so you can click around
 npm start           # http://localhost:4000
-npm run smoke       # 49 end-to-end checks on a throwaway database
+npm run smoke       # 62 end-to-end checks on a throwaway database
 ```
 
 `npm run reset` wipes the database, migrates and seeds again.
@@ -26,8 +26,9 @@ npm run smoke       # 49 end-to-end checks on a throwaway database
 - **Content library**: videos, documents, links and assignments, filed per class
   and subject. Students and parents see only their own class, published items
   only.
-- **Teacher attendance**: the admin opens a session with a place and a radius;
-  the teacher can check in and out only inside that place, inside that window.
+- **Teacher attendance**: the admin sets the school building once; the admin
+  then opens a session (a window for one teacher) and the teacher can check in
+  and out only inside the building's radius, inside that window.
 - **Fees**: invoices per student, part payments, cancellation, and a summary.
   Parents see their own family's invoices only.
 - **Audit log**: every create/update/delete records who did it.
@@ -36,27 +37,33 @@ npm run smoke       # 49 end-to-end checks on a throwaway database
 
 All seeded accounts use the password in `SEED_DEFAULT_PASSWORD` (`Passw0rd!`).
 
-| Role    | Email                                | Notes                              |
-| ------- | ------------------------------------ | ---------------------------------- |
-| Admin   | admin@gadallah.school                | Nour Abdelrahman, the office       |
-| Teacher | sara.mansour@gadallah.school         | Maths, homeroom of Grade 10 - A    |
-| Teacher | hoda.salem@gadallah.school           | Arabic, homeroom of Grade 10 - B   |
-| Student | adam.hany@student.gadallah.school    | Grade 10 - A                       |
-| Student | ali.nabil@student.gadallah.school    | Grade 11 - A                       |
-| Parent  | hany.mostafa@example.com             | Father of Adam                     |
+| Role               | Email                             | Notes                                |
+| ------------------ | --------------------------------- | ------------------------------------ |
+| Admin              | admin@gadallah.school             | نور عبد الرحمن, the office           |
+| Teacher            | sara.mansour@gadallah.school      | رياضيات, homeroom of الصف العاشر - أ |
+| Teacher            | hoda.salem@gadallah.school        | لغة عربية, homeroom of الصف العاشر - ب |
+| Student            | adam.hany@student.gadallah.school | آدم هاني, الصف العاشر - أ            |
+| Student            | ali.nabil@student.gadallah.school | علي نبيل, الصف الحادي عشر - أ        |
+| Parent             | hany.mostafa@example.com          | هاني مصطفى, father of آدم            |
+| Floor supervisor   | samah.fouad@gadallah.school       | سماح فؤاد, follows الصف العاشر - أ و ب |
+| General supervisor | mahmoud.ezzat@gadallah.school     | محمود عزت, above the floor supervisors |
 
 ## Roles are data, not code
 
-There are four roles to start with, and adding a fifth does not touch a route
-file:
+Six roles ship with the app, and adding a seventh does not touch a route file:
 
-| Role       | Scope      | Can do                                                  |
-| ---------- | ---------- | ------------------------------------------------------- |
-| `admin`    | `all`      | everything (holds the `*` permission)                   |
-| `teacher`  | `classes`  | read their students, their classes, add content, record their own attendance |
-| `student`  | `self`     | read their own class, subjects and materials             |
-| `parent`   | `children` | read their children, their class and materials, their fees |
-| `supervisor` | `all`    | seeded as an example of an extra read-only role          |
+| Role                 | Scope      | Can do                                                  |
+| -------------------- | ---------- | ------------------------------------------------------- |
+| `admin`              | `all`      | everything (holds the `*` permission)                   |
+| `teacher`            | `classes`  | read their students, their classes, add content, record their own attendance |
+| `student`            | `self`     | read their own class, subjects and materials             |
+| `parent`             | `children` | read their children, their class and materials, their fees |
+| `floor_supervisor`   | `assigned` | read the students, attendance and material of the classes assigned to them |
+| `general_supervisor` | `all`      | read the whole school, including the dashboard figures. One per school |
+
+There is no general "supervisor": a parent follows their own child, a floor
+supervisor follows the classes the office assigns, and one general supervisor
+sits above them. The server refuses a second active general supervisor.
 
 Three tables carry this: `roles` (with a `scope`), `permissions` (one row per
 action, e.g. `content.manage`), and `role_permissions`. `authenticate` loads the
@@ -71,6 +78,8 @@ The `scope` decides *which rows* a permission reaches:
 - `classes` - the classes this person teaches (their teacher record)
 - `self` - their own records (their student record)
 - `children` - the students linked to their parent record
+- `assigned` - the classes the office assigned to this supervisor
+  (`supervisor_assignments`, set with `PUT /api/users/:id/assignments`)
 
 `src/services/access.js` is the only place that turns a scope into a query, so a
 new role picks a scope and inherits every rule correctly.
@@ -80,20 +89,26 @@ keys. Then create accounts on it with `POST /api/users`. A role whose scope is
 `self`, `classes` or `children` needs the matching profile block in the request
 (`student`, `teacher` or `parent`), because that is what the scope reads.
 
-## Attendance is tied to a place
+## Attendance is tied to one building
 
-The admin creates a session (`POST /api/attendance/sessions`) with a date, an
-opening and closing time, a latitude, a longitude and a radius in metres. The
-teacher's app sends `{ "latitude": ..., "longitude": ... }` to
-`POST /api/attendance/sessions/:id/check-in` and later `.../check-out`.
+The school is one building and it does not move, so its coordinates are a
+setting the office fills in once: `PUT /api/settings/building` with
+`{ latitude, longitude, radius_meters, name }`, readable by every signed-in
+account at `GET /api/settings/building`. Sessions carry no coordinates of their
+own; `POST /api/attendance/sessions` only takes a teacher, a date, an opening
+and closing time and an optional label.
 
-The server measures the distance itself:
+The teacher's app sends `{ "latitude": ..., "longitude": ... }` to
+`POST /api/attendance/sessions/:id/check-in` and later `.../check-out`. The
+server measures the distance itself against the building, and stamps the time
+from its own clock - a request cannot bring its own `at` time:
 
 - outside the radius -> `422` with the distance it computed and the allowed radius
 - before opening or after closing -> `400` with the window
 - a second check-in, or checking out before checking in -> `409` / `400`
 - a check-in more than `ATTENDANCE_GRACE_MINUTES` after opening is stored as
   `late`, with the minutes recorded
+- no building saved yet -> `409` and a message saying the office has to set it
 
 The app cannot fake this by sending a different id: only the teacher the session
 belongs to may record it, and admins cannot record attendance for them.
@@ -147,8 +162,17 @@ is in the repository. See `.env.example`:
   `POST /api/finance/invoices/:id/payments` without changing the model.
 - **Notifications**: no push or email yet. The pieces exist (audit log, invoices
   with due dates) but nothing sends.
-- **More roles**: `supervisor` is seeded as a read-only example. A schedule
-  organiser would be a second row plus `academic.manage`.
+- **More roles**: a schedule organiser would be one row plus `academic.manage`.
+
+## The interface is Arabic
+
+The app is Arabic-first: every screen reads right to left
+(`I18nManager.forceRTL`) and every string a person sees is Arabic, including the
+API's error messages, which the app shows as they arrive. Documentation, code,
+comments, permission keys and scope names stay English because they are
+identifiers, and `mobile/src/lib/labels.ts` is the one place that turns them into
+Arabic for a screen. The only Latin text left in the interface is what a person
+types into an email or password field, plus names and email addresses.
 
 ## Security notes
 
