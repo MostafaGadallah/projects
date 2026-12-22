@@ -52,7 +52,7 @@ export function LoginScreen() {
             </View>
             <Text style={styles.title}>مدرسة جادالله</Text>
             <Text style={styles.subtitle}>
-              الطلاب وأولياء الأمور والمدرسين وإدارة المدرسة، كل واحد له شاشته.
+              الطلاب وأولياء الأمور والمدرسين والإدارة، كل واحد في شاشته.
             </Text>
             <View style={styles.rule} />
           </View>
