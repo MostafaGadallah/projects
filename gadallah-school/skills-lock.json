@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "application-security-testing": {
+      "commit": "352d8da049f565b261fb0d9c90e52542358e51be",
+      "computedHash": "28c343b8c5cf3dd8daf7dda199d387761132b80f47648eb8aeb08502e158c446",
+      "skillPath": "skills/application-security-testing/SKILL.md",
+      "source": "usestrix/strix",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

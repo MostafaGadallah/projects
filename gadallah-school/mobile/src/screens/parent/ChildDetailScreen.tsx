@@ -1,0 +1,87 @@
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+
+import { api } from '../../api/endpoints';
+import { AppBar } from '../../components/AppBar';
+import { Badge } from '../../components/Badge';
+import { Button } from '../../components/Button';
+import { Card, KeyValue, SectionHeader } from '../../components/Card';
+import { ListRow } from '../../components/ListRow';
+import { Screen } from '../../components/Screen';
+import { ErrorNotice, Loading } from '../../components/States';
+import { useApi } from '../../lib/useApi';
+import { spacing } from '../../theme';
+
+export function ChildDetailScreen() {
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const studentId: number = route.params.studentId;
+  // Staff open this screen from the people list; the fees tab belongs to parents.
+  const showFees = route.params?.showFees !== false;
+
+  const child = useApi(() => api.students.get(studentId), [studentId]);
+  const data = child.data;
+  const current = data?.classes?.find((entry) => entry.status === 'active') ?? data?.classes?.[0];
+
+  return (
+    <Screen>
+      <AppBar title={data?.full_name ?? route.params?.name ?? 'Child'} onBack={() => navigation.goBack()} />
+      {child.error ? <ErrorNotice message={child.error} onRetry={child.reload} /> : null}
+      {child.loading && !data ? <Loading /> : null}
+
+      {data ? (
+        <>
+          <Card>
+            <KeyValue label="Student code" value={data.student_code} />
+            <KeyValue label="Grade" value={data.grade_level ? `Grade ${data.grade_level}` : '-'} />
+            <KeyValue label="Class" value={current?.name ?? 'Not assigned'} strong />
+            {current?.subjects ? <KeyValue label="Subjects" value={current.subjects} /> : null}
+          </Card>
+
+          <View style={styles.actions}>
+            <View style={styles.action}>
+              <Button
+                title="Materials"
+                variant="secondary"
+                onPress={() => navigation.navigate('Materials', { classId: current?.id })}
+              />
+            </View>
+            {showFees ? (
+              <View style={styles.action}>
+                <Button
+                  title="Fees"
+                  variant="secondary"
+                  onPress={() => navigation.navigate('Fees', { studentId: data.student_id, name: data.full_name })}
+                />
+              </View>
+            ) : null}
+          </View>
+
+          {data.guardians?.length ? (
+            <>
+              <SectionHeader title="Guardians" />
+              <Card>
+                {data.guardians.map((guardian, index, all) => (
+                  <ListRow
+                    key={guardian.parent_id}
+                    title={guardian.full_name}
+                    subtitle={`${guardian.relationship}${guardian.is_primary_contact ? ' · primary contact' : ''}`}
+                    meta={guardian.phone ?? guardian.email}
+                    right={<Badge label={guardian.relationship} tone="neutral" />}
+                    last={index === all.length - 1}
+                  />
+                ))}
+              </Card>
+            </>
+          ) : null}
+        </>
+      ) : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.lg },
+  action: { flex: 1 }
+});

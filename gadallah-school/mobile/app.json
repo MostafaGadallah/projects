@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Gadallah School",
+    "slug": "gadallah-school",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "gadallahschool",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F7F9",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "school.gadallah.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Your location is used only to record teacher check-in and check-out at the school."
+      }
+    },
+    "android": {
+      "package": "school.gadallah.app",
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Your location is used only to record teacher check-in and check-out at the school."
+        }
+      ]
+    ]
+  }
+}

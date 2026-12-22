@@ -1,0 +1,111 @@
+import React from 'react';
+import { RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+
+import { api } from '../../api/endpoints';
+import type { ContentItem } from '../../api/types';
+import { useAuth } from '../../auth/AuthContext';
+import { AppBar } from '../../components/AppBar';
+import { Badge } from '../../components/Badge';
+import { Button } from '../../components/Button';
+import { Card, SectionHeader } from '../../components/Card';
+import { ListRow } from '../../components/ListRow';
+import { Screen } from '../../components/Screen';
+import { EmptyState, ErrorNotice, Loading } from '../../components/States';
+import { dateLabel, shortDate } from '../../lib/format';
+import { useApi, useRefreshOnFocus } from '../../lib/useApi';
+import { colors, font, spacing } from '../../theme';
+
+const TYPE_TONE: Record<string, 'primary' | 'info' | 'warning' | 'neutral'> = {
+  video: 'primary',
+  document: 'info',
+  assignment: 'warning',
+  link: 'neutral'
+};
+
+export function StudentHomeScreen() {
+  const { me } = useAuth();
+  const navigation = useNavigation<any>();
+  const classes = useApi(() => api.me.classes(), []);
+  const content = useApi(() => api.content.list(), []);
+  useRefreshOnFocus(classes.reload);
+  useRefreshOnFocus(content.reload);
+
+  const myClass = classes.data?.classes?.[0];
+  const latest: ContentItem[] = (content.data?.items ?? []).slice(0, 3);
+  const firstName = me?.user.full_name.split(' ')[0] ?? 'there';
+
+  return (
+    <Screen
+      refreshControl={
+        <RefreshControl
+          refreshing={classes.loading || content.loading}
+          onRefresh={() => {
+            classes.reload();
+            content.reload();
+          }}
+          tintColor={colors.primary}
+        />
+      }
+    >
+      <AppBar title={`Hello, ${firstName}`} subtitle={dateLabel(new Date().toISOString())} />
+
+      {classes.error ? <ErrorNotice message={classes.error} onRetry={classes.reload} /> : null}
+      {content.error ? <ErrorNotice message={content.error} onRetry={content.reload} /> : null}
+
+      {myClass ? (
+        <Card onPress={() => navigation.navigate('ClassDetail', { classId: myClass.id, title: myClass.name })}>
+          <Text style={styles.cardLabel}>My class</Text>
+          <Text style={styles.className}>{myClass.name}</Text>
+          <Text style={styles.classMeta}>Subjects, teachers and classmates</Text>
+        </Card>
+      ) : (
+        <Card>
+          <Text style={styles.cardLabel}>My class</Text>
+          <Text style={styles.classMeta}>No class assigned yet. The school office can add you.</Text>
+        </Card>
+      )}
+
+      <View style={styles.actions}>
+        <View style={styles.action}>
+          <Button title="All materials" variant="secondary" onPress={() => navigation.navigate('Materials')} />
+        </View>
+        <View style={styles.action}>
+          <Button title="My class" variant="secondary" onPress={() => navigation.navigate('Classes')} />
+        </View>
+      </View>
+
+      <SectionHeader title="Latest materials" />
+      <Card>
+        {content.loading && !content.data ? <Loading /> : null}
+        {!content.loading && latest.length === 0 ? (
+          <EmptyState title="Nothing shared yet" message="Videos and worksheets your teachers add appear here." />
+        ) : null}
+        {latest.map((item, index) => (
+          <ListRow
+            key={item.id}
+            title={item.title}
+            subtitle={`${item.subject ?? 'General'} · ${shortDate(item.created_at)}`}
+            right={<Badge label={item.type} tone={TYPE_TONE[item.type] ?? 'neutral'} />}
+            onPress={() => navigation.navigate('ContentDetail', { contentId: item.id })}
+            last={index === latest.length - 1}
+          />
+        ))}
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  cardLabel: {
+    fontSize: font.small,
+    color: colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    fontWeight: '700'
+  },
+  className: { fontSize: 22, fontWeight: '700', color: colors.text, marginTop: spacing.xs },
+  classMeta: { fontSize: font.small, color: colors.textMuted, marginTop: spacing.xs },
+  actions: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.lg },
+  action: { flex: 1 }
+});
