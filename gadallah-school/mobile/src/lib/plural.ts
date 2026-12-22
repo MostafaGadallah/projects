@@ -29,6 +29,13 @@ export const PERMISSIONS: PluralForms = {
   many: 'صلاحية'
 };
 
+export const REGISTRATIONS: PluralForms = {
+  one: 'متسجل',
+  two: 'متسجلان',
+  few: 'متسجلين',
+  many: 'متسجل'
+};
+
 export const ACCOUNTS: PluralForms = {
   one: 'حساب',
   two: 'حسابان',

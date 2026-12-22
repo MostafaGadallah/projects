@@ -14,7 +14,7 @@ import { ErrorNotice, Loading } from '../../components/States';
 import { dateLabel, timeLabel, timeRange } from '../../lib/format';
 import { currentPosition, distanceMeters, LocationProblem, metres, type Position } from '../../lib/location';
 import { sessionState } from '../../lib/sessions';
-import { messageOf, useApi } from '../../lib/useApi';
+import { messageOf, useApi, useRefreshOnFocus } from '../../lib/useApi';
 import { colors, font, spacing } from '../../theme';
 
 export function SessionDetailScreen() {
@@ -22,8 +22,9 @@ export function SessionDetailScreen() {
   const route = useRoute<any>();
   const sessionId: number = route.params.sessionId;
 
-  const { me } = useAuth();
+  const { me, can } = useAuth();
   const session = useApi(() => api.attendance.session(sessionId), [sessionId]);
+  useRefreshOnFocus(session.reload);
   const building = useApi(() => api.settings.building(), []);
   // Only the teacher the session belongs to records attendance on it; a
   // supervisor opens the same screen to look, not to check in.
@@ -172,6 +173,20 @@ export function SessionDetailScreen() {
             <Text style={styles.hint}>
               بره الوقت ده السيرفر بيرفض تسجيل الحضور والانصراف، حتى لو انت في المكان الصح.
             </Text>
+          ) : null}
+
+          {can('attendance.students.read') ? (
+            <Button
+              title={`حضور الطلاب · ${data.students_recorded ?? 0} من ${data.class_size ?? 0}`}
+              variant="secondary"
+              onPress={() =>
+                navigation.navigate('StudentAttendance', {
+                  sessionId,
+                  className: data.class_name ?? undefined
+                })
+              }
+              fullWidth
+            />
           ) : null}
         </>
       ) : null}

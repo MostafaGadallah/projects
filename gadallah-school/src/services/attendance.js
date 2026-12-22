@@ -10,12 +10,15 @@ const audit = require('../utils/audit');
 
 const sessionSelect = `
   SELECT s.id, s.teacher_id, u.full_name AS teacher, t.employee_code, s.session_date,
-         s.opens_at, s.closes_at, s.label,
+         s.opens_at, s.closes_at, s.label, s.class_id, c.name AS class_name,
+         (SELECT COUNT(*) FROM student_attendance sa WHERE sa.session_id = s.id) AS students_recorded,
+         (SELECT COUNT(*) FROM enrollments en WHERE en.class_id = s.class_id) AS class_size,
          ta.id AS attendance_id, ta.check_in_at, ta.check_out_at, ta.status,
          ta.minutes_late, ta.check_in_distance_m, ta.check_out_distance_m
   FROM attendance_sessions s
   JOIN teachers t ON t.id = s.teacher_id
   JOIN users u ON u.id = t.user_id
+  LEFT JOIN classes c ON c.id = s.class_id
   LEFT JOIN teacher_attendance ta ON ta.session_id = s.id
 `;
 
@@ -99,6 +102,19 @@ function createSession(actor, payload) {
     throw HttpError.badRequest('وقت القفل لازم يكون بعد وقت الفتح');
   }
   const label = validate.text(payload.label, 'label', { max: 80, optional: true });
+  const classId =
+    payload.class_id === undefined || payload.class_id === null || payload.class_id === ''
+      ? null
+      : validate.id(payload.class_id, 'class_id');
+  if (classId) {
+    const teaches = db
+      .prepare(
+        `SELECT 1 FROM class_subjects cs WHERE cs.class_id = ? AND cs.teacher_id = ?
+         UNION SELECT 1 FROM classes c WHERE c.id = ? AND c.homeroom_teacher_id = ?`
+      )
+      .get(classId, teacherId, classId, teacherId);
+    if (!teaches) throw HttpError.badRequest('المدرس ده مش بيدرس الفصل ده');
+  }
 
   const overlap = db
     .prepare(
@@ -116,12 +132,15 @@ function createSession(actor, payload) {
 
   const info = db
     .prepare(
-      `INSERT INTO attendance_sessions (teacher_id, session_date, opens_at, closes_at, label, created_by)
-       VALUES (?, ?, ?, ?, ?, ?)`
+      `INSERT INTO attendance_sessions (teacher_id, class_id, session_date, opens_at, closes_at, label, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(teacherId, sessionDate, opensAt, closesAt, label || null, actor.userId);
+    .run(teacherId, classId, sessionDate, opensAt, closesAt, label || null, actor.userId);
   const id = Number(info.lastInsertRowid);
-  audit.record(actor.userId, 'attendance_session.create', 'attendance_sessions', id, { teacher_id: teacherId });
+  audit.record(actor.userId, 'attendance_session.create', 'attendance_sessions', id, {
+    teacher_id: teacherId,
+    class_id: classId
+  });
   return getSessionRow(id);
 }
 

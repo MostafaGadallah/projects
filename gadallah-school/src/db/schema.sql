@@ -151,6 +151,7 @@ CREATE TABLE IF NOT EXISTS supervisor_assignments (
 CREATE TABLE IF NOT EXISTS attendance_sessions (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   teacher_id    INTEGER NOT NULL REFERENCES teachers(id) ON DELETE CASCADE,
+  class_id      INTEGER REFERENCES classes(id) ON DELETE SET NULL,
   session_date  TEXT    NOT NULL,
   opens_at      TEXT    NOT NULL,
   closes_at     TEXT    NOT NULL,
@@ -158,6 +159,24 @@ CREATE TABLE IF NOT EXISTS attendance_sessions (
   created_by    INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at    TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+
+-- What the teacher saw in the room: one row per student per session. The
+-- teacher records the class, a floor supervisor fixes exceptions in the
+-- classes assigned to them, and an admin can change anything.
+CREATE TABLE IF NOT EXISTS student_attendance (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id   INTEGER NOT NULL REFERENCES attendance_sessions(id) ON DELETE CASCADE,
+  student_id   INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  status       TEXT    NOT NULL CHECK (status IN ('present', 'late', 'absent', 'excused')),
+  minutes_late INTEGER NOT NULL DEFAULT 0,
+  note         TEXT,
+  recorded_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  recorded_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  UNIQUE (session_id, student_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_student_attendance_session ON student_attendance(session_id);
+CREATE INDEX IF NOT EXISTS idx_student_attendance_student ON student_attendance(student_id);
 
 CREATE TABLE IF NOT EXISTS teacher_attendance (
   id                   INTEGER PRIMARY KEY AUTOINCREMENT,

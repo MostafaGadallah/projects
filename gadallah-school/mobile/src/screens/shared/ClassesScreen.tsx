@@ -39,10 +39,10 @@ export function ClassesScreen() {
             <Badge label={`الصف ${klass.grade_level}`} tone="primary" />
           </View>
           <Text style={styles.meta}>
-            {klass.student_count} of {klass.capacity} students
-            {klass.room ? ` · Room ${klass.room}` : ''}
+            {`${klass.student_count} من ${klass.capacity} طالب`}
+            {klass.room ? ` · قاعة ${klass.room}` : ''}
           </Text>
-          {klass.homeroom_teacher ? <Text style={styles.meta}>Homeroom: {klass.homeroom_teacher}</Text> : null}
+          {klass.homeroom_teacher ? <Text style={styles.meta}>مربي الفصل: {klass.homeroom_teacher}</Text> : null}
         </Card>
       ))}
     </Screen>

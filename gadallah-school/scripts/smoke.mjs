@@ -468,6 +468,89 @@ try {
   );
   check('a floor supervisor sees only students of the assigned classes', samahStudents.status === 200 && samahSeesOwnClasses, samahStudents.json.data);
 
+  // --- student attendance: teacher records, supervisor fixes, office overrides --
+  const hodaSession = (await call('GET', '/attendance/sessions?date=' + new Date().toISOString().slice(0, 10), {
+    token: admin
+  })).json.data.find((session) => session.teacher_id === hodaTeacher.teacher_id);
+  check('the seeded session belongs to a class', Boolean(hodaSession && hodaSession.class_id), hodaSession);
+
+  const emptyRoster = await call('GET', `/attendance/sessions/${hodaSession.id}/students`, { token: hoda });
+  check(
+    'the teacher opens the class roster for their session',
+    emptyRoster.status === 200 && emptyRoster.json.data.students.length > 0 && emptyRoster.json.data.recorded === 0,
+    { status: emptyRoster.status, students: emptyRoster.json.data && emptyRoster.json.data.students.length }
+  );
+
+  const rosterIds = emptyRoster.json.data.students.map((student) => student.student_id);
+  const teacherMarks = await call('PUT', `/attendance/sessions/${hodaSession.id}/students`, {
+    token: hoda,
+    body: {
+      records: [
+        { student_id: rosterIds[0], status: 'present' },
+        { student_id: rosterIds[1], status: 'late', minutes_late: 12 }
+      ]
+    }
+  });
+  check(
+    'the teacher records the class in one request',
+    teacherMarks.status === 200 && teacherMarks.json.data.recorded === 2,
+    { status: teacherMarks.status, recorded: teacherMarks.json.data && teacherMarks.json.data.recorded }
+  );
+
+  const supervisorFixes = await call('PUT', `/attendance/sessions/${hodaSession.id}/students/${rosterIds[1]}`, {
+    token: samah,
+    body: { status: 'late', minutes_late: 18, note: 'وصل متأخر 18 دقيقة' }
+  });
+  const fixedRow = (supervisorFixes.json.data.students || []).find((student) => student.student_id === rosterIds[1]);
+  check(
+    'a floor supervisor corrects a late arrival in an assigned class',
+    supervisorFixes.status === 200 && fixedRow && fixedRow.status === 'late' && fixedRow.minutes_late === 18,
+    { status: supervisorFixes.status, row: fixedRow }
+  );
+
+  const foreignSession = await call('POST', '/attendance/sessions', {
+    token: admin,
+    body: {
+      teacher_id: teachers.find((t) => t.full_name === 'كريم فؤاد').teacher_id,
+      class_id: class11.id,
+      session_date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+      opens_at: new Date(Date.now() + 90000000).toISOString(),
+      closes_at: new Date(Date.now() + 100000000).toISOString(),
+      label: 'حصة مش مسندة'
+    }
+  });
+  const supervisorForeign = await call('PUT', `/attendance/sessions/${foreignSession.json.data.id}/students`, {
+    token: samah,
+    body: { records: [{ student_id: rosterIds[0], status: 'present' }] }
+  });
+  check(
+    'a floor supervisor is refused on a class that is not theirs',
+    supervisorForeign.status === 403,
+    supervisorForeign.json
+  );
+
+  const officeOverride = await call('PUT', `/attendance/sessions/${hodaSession.id}/students/${rosterIds[1]}`, {
+    token: admin,
+    body: { status: 'absent', note: 'اتأكد إنه ما حضرش' }
+  });
+  const overridden = (officeOverride.json.data.students || []).find((student) => student.student_id === rosterIds[1]);
+  check(
+    'the office can correct any row',
+    officeOverride.status === 200 && overridden && overridden.status === 'absent',
+    { status: officeOverride.status, row: overridden }
+  );
+
+  const parentReadsChild = await call('GET', `/attendance/students/${adamStudent.student_id}/attendance`, { token: hany });
+  check(
+    'a parent reads their own child attendance',
+    parentReadsChild.status === 200 && Array.isArray(parentReadsChild.json.data) && parentReadsChild.json.data.length > 0,
+    { status: parentReadsChild.status, rows: parentReadsChild.json.data && parentReadsChild.json.data.length }
+  );
+
+  const otherStudent = rosterIds.find((id) => id !== adamStudent.student_id);
+  const adamReadsOther = await call('GET', `/attendance/students/${otherStudent}/attendance`, { token: adam });
+  check('a student cannot read another student attendance (403)', adamReadsOther.status === 403, adamReadsOther.status);
+
   const reassign = await call('PUT', `/users/${samahUser.id}/assignments`, {
     token: admin,
     body: { class_ids: [class11.id] }

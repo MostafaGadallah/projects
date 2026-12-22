@@ -28,6 +28,7 @@ import { ContentListScreen } from '../screens/shared/ContentListScreen';
 import { InvoiceDetailScreen } from '../screens/shared/InvoiceDetailScreen';
 import { InvoiceFormScreen } from '../screens/shared/InvoiceFormScreen';
 import { InvoicesScreen } from '../screens/shared/InvoicesScreen';
+import { StudentAttendanceScreen } from '../screens/shared/StudentAttendanceScreen';
 import { MoreScreen } from '../screens/shared/MoreScreen';
 import { PeopleScreen as StudentRosterScreen } from '../screens/shared/PeopleScreen';
 import { colors, font } from '../theme';
@@ -69,6 +70,9 @@ function tabsFor(scope: Scope, can: (permission: string) => boolean): TabDefinit
     return [
       { name: 'Classes', title: 'الفصول', icon: 'school-outline', component: ClassesScreen },
       { name: 'Students', title: 'الطلاب', icon: 'people-outline', component: StudentRosterScreen },
+      // A floor supervisor needs the sessions of their classes, to see which
+      // ones still have nobody marked and to fix a late arrival.
+      { name: 'Attendance', title: 'الحصص', icon: 'time-outline', component: SessionsScreen },
       { name: 'Materials', title: 'المواد', icon: 'library-outline', component: ContentListScreen },
       { name: 'More', title: 'المزيد', icon: 'ellipsis-horizontal', component: MoreScreen }
     ];
@@ -143,6 +147,7 @@ export function AppNavigator() {
       <Stack.Screen name="InvoiceDetail" component={InvoiceDetailScreen} />
       <Stack.Screen name="InvoiceForm" component={InvoiceFormScreen} />
       <Stack.Screen name="SessionDetail" component={SessionDetailScreen} />
+      <Stack.Screen name="StudentAttendance" component={StudentAttendanceScreen} />
       <Stack.Screen name="SessionForm" component={SessionFormScreen} />
       <Stack.Screen name="UserDetail" component={UserDetailScreen} />
       <Stack.Screen name="UserForm" component={UserFormScreen} />

@@ -11,7 +11,9 @@ import type {
   Role,
   Building,
   Session,
+  SessionRoster,
   Stats,
+  StudentAttendanceStatus,
   StudentDetail,
   StudentSummary,
   UserSummary
@@ -112,11 +114,24 @@ export const api = {
     session: (id: number) => request<Session>(`/attendance/sessions/${id}`),
     createSession: (body: {
       teacher_id: number;
+      class_id?: number;
       session_date: string;
       opens_at: string;
       closes_at: string;
       label?: string;
     }) => request<Session>('/attendance/sessions', { method: 'POST', body }),
+    roster: (id: number) => request<SessionRoster>(`/attendance/sessions/${id}/students`),
+    markStudents: (
+      id: number,
+      records: { student_id: number; status: StudentAttendanceStatus; minutes_late?: number; note?: string }[]
+    ) => request<SessionRoster>(`/attendance/sessions/${id}/students`, { method: 'PUT', body: { records } }),
+    markStudent: (
+      id: number,
+      studentId: number,
+      body: { status: StudentAttendanceStatus; minutes_late?: number; note?: string }
+    ) => request<SessionRoster>(`/attendance/sessions/${id}/students/${studentId}`, { method: 'PUT', body }),
+    studentAttendance: (studentId: number, params: { from?: string; to?: string } = {}) =>
+      request<any[]>(`/attendance/students/${studentId}/attendance${qs(params)}`),
     checkIn: (id: number, latitude: number, longitude: number) =>
       request<Session>(`/attendance/sessions/${id}/check-in`, { method: 'POST', body: { latitude, longitude } }),
     checkOut: (id: number, latitude: number, longitude: number) =>

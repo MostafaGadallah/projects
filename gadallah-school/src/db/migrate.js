@@ -93,6 +93,14 @@ function retireExampleSupervisor() {
 }
 
 runFile('schema.sql');
+
+// A session now belongs to a class, because the students in it are the class
+// roster. Older databases get the column added in place.
+if (!hasColumn('attendance_sessions', 'class_id')) {
+  db.exec('ALTER TABLE attendance_sessions ADD COLUMN class_id INTEGER REFERENCES classes(id)');
+  console.log('Added class_id to attendance_sessions.');
+}
+
 const upgraded = upgradeOlderShape();
 runFile('seed-rbac.sql');
 const retired = retireExampleSupervisor();

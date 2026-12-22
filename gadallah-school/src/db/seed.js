@@ -213,8 +213,11 @@ async function main() {
     // --- attendance sessions ----------------------------------------------
     // Yesterday: closed, with records. Today: still open for the morning.
     const insertSession = db.prepare(
-      `INSERT INTO attendance_sessions (teacher_id, session_date, opens_at, closes_at, label, created_by)
-       VALUES (?, ?, ?, ?, ?, ?)`
+      `INSERT INTO attendance_sessions (teacher_id, class_id, session_date, opens_at, closes_at, label, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    );
+    const classOfTeacher = db.prepare(
+      'SELECT class_id FROM class_subjects WHERE teacher_id = ? ORDER BY class_id LIMIT 1'
     );
     const insertAttendance = db.prepare(
       `INSERT INTO teacher_attendance
@@ -227,6 +230,7 @@ async function main() {
       const yesterday = Number(
         insertSession.run(
           teacherId,
+          (classOfTeacher.get(teacherId) || {}).class_id || null,
           dayOnly(-1),
           iso(at(-1, 5, 30)),
           iso(at(-1, 12, 0)),
@@ -251,7 +255,15 @@ async function main() {
         late ? 35 : 0
       );
 
-      insertSession.run(teacherId, dayOnly(0), iso(at(0, 5, 30)), iso(at(0, 12, 0)), 'يوم دراسي', adminUserId);
+      insertSession.run(
+        teacherId,
+        (classOfTeacher.get(teacherId) || {}).class_id || null,
+        dayOnly(0),
+        iso(at(0, 5, 30)),
+        iso(at(0, 12, 0)),
+        'يوم دراسي',
+        adminUserId
+      );
     });
 
     // --- content library ---------------------------------------------------
