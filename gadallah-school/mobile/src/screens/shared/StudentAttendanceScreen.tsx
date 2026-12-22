@@ -11,10 +11,8 @@ import { Screen } from '../../components/Screen';
 import { ErrorNotice, Loading } from '../../components/States';
 import { notify } from '../../lib/dialogs';
 import { messageOf, useApi } from '../../lib/useApi';
-import { plural, REGISTRATIONS, withCount } from '../../lib/plural';
+import { counted, CHANGES, plural, REGISTRATIONS } from '../../lib/plural';
 import { colors, font, radius, spacing } from '../../theme';
-
-const CHANGES = { one: 'تغيير', two: 'تغييران', few: 'تغييرات', many: 'تغيير' };
 
 const STATES: { value: StudentAttendanceStatus; label: string; tone: string }[] = [
   { value: 'present', label: 'حاضر', tone: colors.success },
@@ -164,7 +162,7 @@ export function StudentAttendanceScreen() {
             />
           </Card>
           <Button
-            title={changed.length > 0 ? `احفظ ${withCount(changed.length, CHANGES)}` : 'احفظ الحضور'}
+            title={changed.length > 0 ? `احفظ ${counted(changed.length, CHANGES)}` : 'احفظ الحضور'}
             onPress={save}
             loading={saving}
             fullWidth
