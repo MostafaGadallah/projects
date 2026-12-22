@@ -1,24 +1,27 @@
 import { Platform } from 'react-native';
 
+// Colours come from the school's logo: deep green, gold and black on white.
+// The green is a shade darker than the wreath so white text on a button keeps
+// its contrast; the gold is an accent, never small text.
 export const colors = {
-  primary: '#0F766E',
-  primaryDark: '#0B4F4A',
-  primarySoft: '#E6F4F1',
-  accent: '#D97706',
-  accentSoft: '#FDF3E3',
-  background: '#F5F6F8',
+  primary: '#0A6B30',
+  primaryDark: '#054E22',
+  primarySoft: '#E7F4EB',
+  accent: '#C08A12',
+  accentSoft: '#FBF1DA',
+  background: '#F7F7F5',
   surface: '#FFFFFF',
-  surfaceMuted: '#F0F2F5',
-  border: '#E3E6EA',
-  text: '#111827',
-  textMuted: '#6B7280',
+  surfaceMuted: '#F1F1EE',
+  border: '#E4E4DE',
+  text: '#1F1B1F',
+  textMuted: '#6B6B6B',
   textInverse: '#FFFFFF',
-  success: '#047857',
-  successSoft: '#E7F6EF',
+  success: '#0A6B30',
+  successSoft: '#E7F4EB',
   warning: '#B45309',
-  warningSoft: '#FEF3C7',
-  danger: '#B91C1C',
-  dangerSoft: '#FEE2E2',
+  warningSoft: '#FDF1D8',
+  danger: '#B3261E',
+  dangerSoft: '#FBE3E1',
   info: '#1D4ED8',
   infoSoft: '#E0E7FF'
 };

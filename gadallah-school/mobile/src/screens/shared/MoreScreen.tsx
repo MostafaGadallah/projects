@@ -139,7 +139,7 @@ export function MoreScreen() {
       <Button title="حدّث بياناتي" variant="ghost" onPress={refresh} />
       <Button title="خروج" variant="danger" onPress={leave} fullWidth />
 
-      <Text style={styles.footer}>تطبيق مدرسة جادالله {Constants.expoConfig?.version ?? '1.0.0'}</Text>
+      <Text style={styles.footer}>تطبيق مدارس جادالله {Constants.expoConfig?.version ?? '1.0.0'}</Text>
     </Screen>
   );
 }

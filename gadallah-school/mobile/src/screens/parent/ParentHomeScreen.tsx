@@ -13,6 +13,7 @@ import { ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
 import { EmptyState, ErrorNotice, Loading } from '../../components/States';
 import { moneyFromCents, shortDate } from '../../lib/format';
+import { contentTypeLabel } from '../../lib/labels';
 import { useApi, useRefreshOnFocus } from '../../lib/useApi';
 import { colors, font, spacing } from '../../theme';
 
@@ -114,7 +115,7 @@ export function ParentHomeScreen() {
                 key={item.id}
                 title={item.title}
                 subtitle={`${item.subject ?? item.class} · ${shortDate(item.created_at)}`}
-                meta={item.type}
+                meta={contentTypeLabel(item.type)}
                 onPress={() => navigation.navigate('ContentDetail', { contentId: item.id })}
                 last={index === latest.length - 1}
               />

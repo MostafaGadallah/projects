@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View, type RefreshControlProps } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, type RefreshControlProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '../theme';
@@ -35,5 +35,8 @@ export function Screen({ children, scroll = true, padded = true, refreshControl 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
-  scrollContent: { paddingBottom: spacing.xxl }
+  scrollContent: {
+    paddingBottom: spacing.xxl,
+    ...(Platform.OS === 'web' ? { width: '100%', maxWidth: 640, alignSelf: 'center' } : null)
+  }
 });

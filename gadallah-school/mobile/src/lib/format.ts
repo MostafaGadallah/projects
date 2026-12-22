@@ -12,7 +12,7 @@ const MONTHS = [
   'نوفمبر',
   'ديسمبر'
 ];
-const DAYS = ['الأحد', 'الاتنين', 'التلاتاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
 // The currency the school bills in, written the way a parent reads it.
 const CURRENCY_LABELS: Record<string, string> = { EGP: 'ج.م' };

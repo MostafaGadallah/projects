@@ -49,7 +49,7 @@ export function StudentHomeScreen() {
         />
       }
     >
-      <AppBar title={`Hello, ${firstName}`} subtitle={dateLabel(new Date().toISOString())} />
+      <AppBar title={`أهلاً ${firstName}`} subtitle={dateLabel(new Date().toISOString())} />
 
       {classes.error ? <ErrorNotice message={classes.error} onRetry={classes.reload} /> : null}
       {content.error ? <ErrorNotice message={content.error} onRetry={content.reload} /> : null}

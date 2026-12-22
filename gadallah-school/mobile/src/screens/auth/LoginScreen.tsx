@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { API_URL } from '../../api/config';
@@ -48,9 +48,9 @@ export function LoginScreen() {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.hero}>
             <View style={styles.mark}>
-              <Text style={styles.markText}>GS</Text>
+              <Image source={require('../../../assets/logo.png')} style={styles.markImage} resizeMode="contain" />
             </View>
-            <Text style={styles.title}>مدرسة جادالله</Text>
+            <Text style={styles.title}>مدارس جادالله</Text>
             <Text style={styles.subtitle}>
               الطلاب وأولياء الأمور والمدرسين وإدارة المدرسة، كل واحد له شاشته.
             </Text>
@@ -114,18 +114,24 @@ export function LoginScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.primary },
   fill: { flex: 1 },
-  content: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  content: {
+    padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+    // A phone screen on a wide browser window keeps one readable column.
+    ...(Platform.OS === 'web' ? { width: '100%', maxWidth: 640, alignSelf: 'center' } : null)
+  },
   hero: { alignItems: 'center', paddingVertical: spacing.xl },
   mark: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    width: 104,
+    height: 104,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
+    padding: 8,
     marginBottom: spacing.md
   },
-  markText: { color: colors.textInverse, fontSize: 24, fontWeight: '700', letterSpacing: 1 },
+  markImage: { width: '100%', height: '100%' },
   title: { color: colors.textInverse, fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
   subtitle: {
     color: 'rgba(255,255,255,0.82)',
@@ -155,7 +161,7 @@ const styles = StyleSheet.create({
   demoDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
   demoText: { flex: 1 },
   demoLabel: { fontSize: font.body, fontWeight: '600', color: colors.text },
-  demoEmail: { fontSize: font.small, color: colors.textMuted, marginTop: 2 },
+  demoEmail: { fontSize: font.small, color: colors.textMuted, marginTop: 2, textAlign: 'right' },
   demoFill: { color: colors.primary, fontWeight: '700', fontSize: font.small },
   demoHint: { fontSize: font.small, color: colors.textMuted, marginTop: spacing.md, lineHeight: 18 },
   api: { color: 'rgba(255,255,255,0.6)', fontSize: font.tiny, textAlign: 'center' }

@@ -16,7 +16,7 @@ export function AppBar({ title, subtitle, onBack, right }: Props) {
       <View style={styles.row}>
         {onBack ? (
           <Pressable onPress={onBack} hitSlop={12} style={styles.back} accessibilityLabel="رجوع">
-            <Text style={styles.backText}>{'<'}</Text>
+            <Text style={styles.backText}>{'›'}</Text>
           </Pressable>
         ) : null}
         <View style={styles.titles}>
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: spacing.md,
+    marginEnd: spacing.md,
     borderWidth: 1,
     borderColor: colors.border
   },
@@ -53,5 +53,5 @@ const styles = StyleSheet.create({
   titles: { flex: 1 },
   title: { fontSize: font.h1, fontWeight: '700', color: colors.text, letterSpacing: -0.4 },
   subtitle: { fontSize: font.small, color: colors.textMuted, marginTop: 2 },
-  right: { marginLeft: spacing.md }
+  right: { marginStart: spacing.md }
 });
