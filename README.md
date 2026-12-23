@@ -2,6 +2,8 @@
 
 Sixteen self-contained projects I built while studying and practising backend and full-stack development. Most of them are Node.js/TypeScript APIs on Express + Prisma, with a React (Vite) web client or a React Native (Expo) mobile app in front of them.
 
+There is a seventeenth folder, [`gadallah-school`](gadallah-school): a school platform built for one real school rather than as a portfolio piece. Express + SQLite with an Expo app in front of it, Arabic-first, roles and permissions stored as data. It follows its own shape (no Prisma, its own port, a smoke suite instead of unit tests), so read its README before the one below.
+
 Each folder has its own `package.json` and its own README with the specifics. This page is the map.
 
 ## What is here
@@ -24,6 +26,7 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`url-shortener-api`](url-shortener-api) | URL shortener API: slug generation, custom aliases, accounts, redirects, click counts | Express, Prisma, SQLite | yes | 6 (48 tests) |
 | [`project-management-app`](project-management-app) | Kanban-style project board (frontend only) | React, Vite, Tailwind | yes | 3 (21 tests) |
 | [`expense-manager`](expense-manager) | Expense tracking mobile app (frontend only) | React Native, Expo | yes | 3 (26 tests) |
+| [`gadallah-school`](gadallah-school) | School platform: students, parents, teachers and the office, attendance, fees, bus | Express, SQLite, Expo | yes | 1 smoke suite (100 checks) |
 
 ## Running a project
 
@@ -61,9 +64,13 @@ at the same time.
 Each server answers a health route on its own port, which is what a deploy or a
 reviewer should probe: `/api/health` for ecommerce, event-management-platform,
 api-monitoring, learning-management-system, job-application-tracker,
-campus-companion, url-shortener-api, social-media, ai-resume-analyzer and
-realtime-chat; `/health` for api-gateway-platform, ai-customer-support,
-delivery-tracking-app and gym-management-ai.
+campus-companion, url-shortener-api, social-media, ai-resume-analyzer,
+realtime-chat and gadallah-school; `/health` for api-gateway-platform,
+ai-customer-support, delivery-tracking-app and gym-management-ai.
+
+gadallah-school is the exception to the steps above: it runs from its own folder
+with `npm install`, `npm run migrate`, `npm run seed` and `npm start` (port 4000),
+and `npm run smoke` runs its 100 checks against a throwaway database.
 
 In a container it is one command: `docker compose up` inside the project's server
 folder (or the project root for the client-only one). [docs/deploy.md](docs/deploy.md)

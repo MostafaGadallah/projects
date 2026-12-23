@@ -55,6 +55,11 @@ curl -X POST http://localhost:4000/api/auth/login \
 `PATCH /users/:id` refuses a role change that would leave the account without
 the profile its new scope needs (`student`, `teacher` or `parent` block), and
 refuses to move or disable the last account that can still manage accounts.
+
+### Roles
+
+| Method | Path                      | Notes                                       |
+| ------ | ------------------------- | ------------------------------------------- |
 | GET    | `/roles`                  | Every role with its permissions and user count |
 | GET    | `/roles/permissions`      | The permission catalogue                    |
 | POST   | `/roles`                  | Add a role: `{ key, name, scope, permissions[] }` |
@@ -152,6 +157,48 @@ Opening a session:
 building's radius, and the record keeps the distance it measured. The time on the
 record always comes from the server clock; a time sent in the body is ignored.
 
+## Student attendance
+
+One row per student per session. `status` is `present`, `late`, `absent` or
+`excused`.
+
+| Method | Path                                       | Permission                  | Notes                                    |
+| ------ | ------------------------------------------ | --------------------------- | ---------------------------------------- |
+| GET    | `/attendance/sessions/:id/students`        | `attendance.students.read`  | The class roster: `class_size`, `recorded`, one row per student |
+| PUT    | `/attendance/sessions/:id/students`        | `attendance.record`         | `{ records: [{ student_id, status, minutes_late?, note? }] }` |
+| PUT    | `/attendance/sessions/:id/students/:studentId` | `attendance.record`     | One student, same body fields           |
+| GET    | `/attendance/students/:studentId/attendance` | `attendance.students.read` | `?from=&to=`; a student's own record, or a parent's child |
+
+`PUT .../students` writes the whole list in one transaction: if one student is
+not enrolled in the session's class, nothing is saved and the answer is `400`.
+The teacher records their own session; a floor supervisor corrects the classes
+assigned to them; a role with scope `all` and `attendance.record` (the office,
+شؤون الطلبة) can change anything. Each row comes back with `counts`, which is the
+calendar's answer for that date.
+
+## Timetable
+
+| Method | Path                 | Permission        | Notes                                     |
+| ------ | -------------------- | ----------------- | ----------------------------------------- |
+| GET    | `/timetable`         | `classes.read`    | `?class_id=&teacher_id=&weekday=`         |
+| POST   | `/timetable`         | `academic.manage` | `{ class_id, subject_id, teacher_id, weekday, starts_at, ends_at, room }`; a teacher cannot be in two places at once (`409`) |
+| POST   | `/timetable/generate`| `academic.manage` | `{ from?, to? }` - fills sessions from the slots and skips what exists; defaults to this week |
+
+Sessions are never typed by hand: `generate` is what puts them in the calendar.
+
+## School calendar
+
+| Method | Path                | Permission        | Notes                                       |
+| ------ | ------------------- | ----------------- | ------------------------------------------- |
+| GET    | `/calendar`         | `classes.read`    | `?from=&to=` - the year, the weekend rule and the days the office changed |
+| PUT    | `/calendar/days/:day` | `academic.manage` | `{ kind: "closed" \| "open", note? }`      |
+| DELETE | `/calendar/days/:day` | `academic.manage` | Back to the normal rule                   |
+
+One module decides whether a date counts (`src/services/school-calendar.js`):
+Friday and Saturday are the weekend, the current academic year has a start and an
+end, and the office can close or re-open a single day. Attendance reads and
+reports ask that module instead of repeating the rule.
+
 ## Content library
 
 | Method | Path           | Permission       | Notes                                        |
@@ -165,7 +212,35 @@ record always comes from the server clock; a time sent in the body is ignored.
 `type` is `video`, `document`, `link` or `assignment`. `url` must be http(s) -
 the file itself lives wherever the school stores it.
 
-## Fees
+## Fees (the rule)
+
+| Method | Path                       | Permission        | Notes                                        |
+| ------ | -------------------------- | ----------------- | -------------------------------------------- |
+| GET    | `/fees`                    | `invoices.read`   | `?year_id=&target_kind=`; the bus supervisor sees only `bus` fees |
+| GET    | `/fees/:id`                | `invoices.read`   |                                              |
+| POST   | `/fees`                    | `fees.manage` (or `bus.manage` for a bus fee) | `{ title, amount_cents, due_date, target_kind, target_grade?, student_ids? }` |
+| POST   | `/fees/:id/generate`       | `fees.manage` (or `bus.manage` for a bus fee) | Creates the invoices; `{ created, skipped }` |
+| GET    | `/fees/:id/adjustments`    | `invoices.read`   |                                              |
+| POST   | `/fees/:id/adjustments`    | `invoices.manage` | `{ student_id, kind: "amount" \| "percent", value, reason? }` |
+
+`target_kind` is `grade` (needs `target_grade`), `bus` (the whole bus roster) or
+`list` (needs `student_ids`). Generating twice bills nobody twice: the unique
+index on `(fee_id, student_id)` skips what exists. An adjustment changes what one
+student pays and keeps the original price in `base_amount_cents`; if that student
+already has the invoice, the new price lands on it at once.
+
+The bus fee bills each student at their own subscription price, not the fee's
+amount.
+
+## Bus roster
+
+| Method | Path                | Permission   | Notes                                          |
+| ------ | ------------------- | ------------ | ---------------------------------------------- |
+| GET    | `/bus`              | `bus.manage` | Every subscription with the student and class  |
+| POST   | `/bus`              | `bus.manage` | `{ student_id, amount_cents, starts_on }`; re-posting updates |
+| DELETE | `/bus/:studentId`   | `bus.manage` | Marks the subscription inactive                |
+
+## Invoices and payments
 
 | Method | Path                            | Permission        | Notes                                   |
 | ------ | ------------------------------- | ----------------- | --------------------------------------- |

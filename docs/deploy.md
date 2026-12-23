@@ -70,6 +70,26 @@ Build command `npm run build`, output directory `dist`.
 Application Services or the app stores, not Vercel, and they take the API base
 URL from `EXPO_PUBLIC_API_URL`.
 
+## gadallah-school
+
+It is not on the sixteen-project pattern: plain SQLite through `better-sqlite3`,
+no Prisma, no build step, port 4000 by default. On Railway the same rules apply
+with different commands:
+
+| Setting | Value |
+| --- | --- |
+| Root directory | `gadallah-school` |
+| Build | `npm ci` |
+| Release | `npm run migrate` (then `npm run seed` once, for a demo school) |
+| Start | `npm start` |
+| Volume | mount at `/data`, with `DATABASE_FILE=/data/school.db` |
+| Env | `NODE_ENV=production`, `JWT_SECRET`, `SEED_DEFAULT_PASSWORD` if you seed |
+
+It has no `Dockerfile`: the process is a single Node entry point and the only
+state is the SQLite file. The Expo app in `mobile/` is built with EAS or run
+through Expo Go, and needs `EXPO_PUBLIC_API_URL` pointing at the deployed API
+(see `mobile/README.md`).
+
 ## What each project needs before it is public
 
 1. A real `JWT_SECRET` (or the project's own secret variable). Development falls

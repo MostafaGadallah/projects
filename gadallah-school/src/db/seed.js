@@ -210,6 +210,25 @@ async function main() {
       passwordHash
     );
 
+    // --- the money desk and the bus ---------------------------------------
+    // شؤون الطلبة owns fees and invoices; مسؤول الباص owns the bus roster and
+    // the bus fee and nothing else in money. One account each, so both can be
+    // opened from the phone without making one first.
+    insertUser.run(
+      roleId('student_affairs'),
+      'منى عبد الحميد',
+      'mona.abdelhamid@gadallah.school',
+      '+201000000501',
+      passwordHash
+    );
+    insertUser.run(
+      roleId('bus_supervisor'),
+      'سامي عبد العال',
+      'samy.abdelal@gadallah.school',
+      '+201000000502',
+      passwordHash
+    );
+
     // --- a second admin, and two more floor supervisors ---------------------
     // More than one of each, so every role can be exercised by logging in as a
     // different person and seeing different logic.
@@ -485,12 +504,16 @@ async function main() {
 
   console.log('Seeded demo data.');
   console.log('  Academic year : 2026/2027 (current)');
-  console.log('  Accounts      : 1 admin, 5 teachers, 8 students, 4 parents, 1 floor supervisor, 1 general supervisor');
+  console.log(
+    '  Accounts      : 2 admins, 5 teachers, 8 students, 4 parents, 3 floor supervisors, 1 general supervisor,'
+  );
+  console.log('                  student affairs, bus supervisor');
   console.log('  Classes       : الصف العاشر - أ, الصف العاشر - ب, الصف الحادي عشر - أ');
   console.log(`  Building      : ${BUILDING.name} at ${BUILDING.latitude}, ${BUILDING.longitude} (${BUILDING.radius_meters} m)`);
   console.log(`  Every account signs in with the password from SEED_DEFAULT_PASSWORD (${PASSWORD}).`);
   console.log('  admin@gadallah.school, sara.mansour@gadallah.school, adam.hany@student.gadallah.school,');
-  console.log('  hany.mostafa@example.com, samah.fouad@gadallah.school, mahmoud.ezzat@gadallah.school');
+  console.log('  hany.mostafa@example.com, samah.fouad@gadallah.school, mahmoud.ezzat@gadallah.school,');
+  console.log('  mona.abdelhamid@gadallah.school, samy.abdelal@gadallah.school');
   db.close();
 }
 

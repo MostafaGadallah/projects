@@ -55,11 +55,18 @@ function tabsFor(scope: Scope, can: (permission: string) => boolean): TabDefinit
     const tabs: TabDefinition[] = [
       can('reports.read')
         ? { name: 'Home', title: 'نظرة عامة', icon: 'home-outline', component: DashboardScreen }
-        : { name: 'Home', title: 'الفصول', icon: 'school-outline', component: ClassesScreen },
-      can('attendance.manage')
-        ? { name: 'Attendance', title: 'الحصص', icon: 'time-outline', component: SessionsScreen }
-        : { name: 'Attendance', title: 'الحضور', icon: 'time-outline', component: SessionsScreen }
+        : { name: 'Home', title: 'الفصول', icon: 'school-outline', component: ClassesScreen }
     ];
+    // Only a role that may read teacher attendance gets the sessions tab: the
+    // bus supervisor has scope `all` but not attendance.read, and the screen
+    // would answer 403.
+    if (can('attendance.read')) {
+      tabs.push(
+        can('attendance.manage')
+          ? { name: 'Attendance', title: 'الحصص', icon: 'time-outline', component: SessionsScreen }
+          : { name: 'Attendance', title: 'الحضور', icon: 'time-outline', component: SessionsScreen }
+      );
+    }
     if (can('invoices.read')) {
       tabs.push({ name: 'Fees', title: 'المصروفات', icon: 'card-outline', component: InvoicesScreen });
     }

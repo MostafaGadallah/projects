@@ -12,7 +12,7 @@ cp .env.example .env
 npm run migrate     # tables + the baseline roles and permissions
 npm run seed        # demo school so you can click around
 npm start           # http://localhost:4000
-npm run smoke       # 62 end-to-end checks on a throwaway database
+npm run smoke       # 100 end-to-end checks on a throwaway database
 ```
 
 `npm run reset` wipes the database, migrates and seeds again.
@@ -29,8 +29,23 @@ npm run smoke       # 62 end-to-end checks on a throwaway database
 - **Teacher attendance**: the admin sets the school building once; the admin
   then opens a session (a window for one teacher) and the teacher can check in
   and out only inside the building's radius, inside that window.
-- **Fees**: invoices per student, part payments, cancellation, and a summary.
-  Parents see their own family's invoices only.
+- **Student attendance**: the teacher records the whole class in one request
+  (`present`, `late`, `absent`, `excused`); a floor supervisor corrects the
+  classes assigned to them; the office can change anything. A student and their
+  parent read the record, and the calendar decides which days can count.
+- **Timetable**: the weekly slots per class, subject and teacher. Sessions are
+  generated from it, never typed by hand.
+- **School calendar**: Friday and Saturday are the weekend, the academic year has
+  a start and an end, and the office can close (or re-open) any single day. A day
+  that does not count never turns into an absence.
+- **Fees as rules**: a fee says who it lands on (a grade, the bus roster, or a
+  named list of students) and how much. Generating it bills each student once and
+  a second run bills nobody. A per-student adjustment (a sibling discount) changes
+  what that one student pays and leaves the original price on the invoice.
+- **Invoices**: per student, part payments, cancellation, and a summary. Parents
+  see their own family's invoices only.
+- **Bus roster**: the subscribed students and what each pays; the bus fee bills
+  the roster at the subscription price.
 - **Audit log**: every create/update/delete records who did it.
 
 ## Demo accounts
@@ -47,10 +62,12 @@ All seeded accounts use the password in `SEED_DEFAULT_PASSWORD` (`Passw0rd!`).
 | Parent             | hany.mostafa@example.com          | هاني مصطفى, father of آدم            |
 | Floor supervisor   | samah.fouad@gadallah.school       | سماح فؤاد, follows الصف العاشر - أ و ب |
 | General supervisor | mahmoud.ezzat@gadallah.school     | محمود عزت, above the floor supervisors |
+| Student affairs    | mona.abdelhamid@gadallah.school   | منى عبد الحميد, the money desk          |
+| Bus supervisor     | samy.abdelal@gadallah.school      | سامي عبد العال, the bus roster          |
 
 ## Roles are data, not code
 
-Six roles ship with the app, and adding a seventh does not touch a route file:
+Eight roles ship with the app, and adding a ninth does not touch a route file:
 
 | Role                 | Scope      | Can do                                                  |
 | -------------------- | ---------- | ------------------------------------------------------- |
@@ -58,8 +75,10 @@ Six roles ship with the app, and adding a seventh does not touch a route file:
 | `teacher`            | `classes`  | read their students, their classes, add content, record their own attendance |
 | `student`            | `self`     | read their own class, subjects and materials             |
 | `parent`             | `children` | read their children, their class and materials, their fees |
-| `floor_supervisor`   | `assigned` | read the students, attendance and material of the classes assigned to them |
+| `floor_supervisor`   | `assigned` | read the students, attendance and material of the classes assigned to them, and record student attendance there |
 | `general_supervisor` | `all`      | read the whole school, including the dashboard figures. One per school |
+| `student_affairs`    | `all`      | fees, invoices and payments, and student attendance across the school |
+| `bus_supervisor`     | `all`      | the bus roster and the bus fee, and the invoices that fee created - no other fee or invoice |
 
 There is no general "supervisor": a parent follows their own child, a floor
 supervisor follows the classes the office assigns, and one general supervisor
@@ -113,6 +132,59 @@ from its own clock - a request cannot bring its own `at` time:
 The app cannot fake this by sending a different id: only the teacher the session
 belongs to may record it, and admins cannot record attendance for them.
 
+## Student attendance is the class, not the teacher
+
+The teacher's own check-in (above) is one record about one adult. What happened
+in the room is a second thing: one row per student per session, with
+`present`, `late`, `absent` or `excused`.
+
+The teacher records the whole class in one request:
+
+```json
+PUT /api/attendance/sessions/12/students
+{ "records": [ { "student_id": 5, "status": "present" },
+                { "student_id": 6, "status": "late", "minutes_late": 10 } ] }
+```
+
+The list is written in one transaction: if one student is not in the session's
+class, the whole request is refused and nothing is saved. A single row can be
+corrected with `PUT /api/attendance/sessions/12/students/6`.
+
+Who may write: the teacher the session belongs to, a floor supervisor of that
+class, and a role with scope `all` that holds `attendance.record` (the office and
+شؤون الطلبة). Who may read: the same people, plus the student and their parent
+through `GET /api/attendance/students/:id/attendance`. `GET
+/api/attendance/sessions/:id/students` answers the class roster with what has
+been recorded so far (`class_size`, `recorded`, then one row per student).
+
+Whether a day counts as a school day is not stored on the attendance row: each
+row comes back with `counts`, decided by the calendar below, so a Friday or a
+day the office closed never turns into an absence.
+
+## Fees are a rule; the invoice is the bill
+
+`POST /api/fees` takes a title, an amount, a due date and a `target_kind`:
+`grade` (with `target_grade`), `bus` (the whole bus roster) or `list` (with
+`student_ids`). `POST /api/fees/:id/generate` then creates one invoice per
+student in that set and answers `{ created, skipped }`; the unique index on
+`(fee_id, student_id)` makes a second run a no-op, so nobody is billed twice.
+
+A per-student adjustment (`POST /api/fees/:id/adjustments`, `kind` `amount` or
+`percent`, with a reason) changes what that one student is billed and keeps the
+original price in `base_amount_cents`. If the student already has the invoice,
+the new price lands on it immediately rather than at the next generation.
+
+Who may do what: a grade or list fee needs `fees.manage`; the bus fee needs
+`bus.manage` or `fees.manage`. The bus supervisor reads the bus fee and the
+invoices that fee created, and nothing else in the money side - the route lets
+them in with `invoices.read` and `src/services/fees.js` does the rest.
+
+The bus roster is its own record: `POST /api/bus` with `{ student_id,
+amount_cents, starts_on }` (one subscription per student, re-posting updates it),
+`GET /api/bus` for the list, `DELETE /api/bus/:studentId` to deactivate. The bus
+fee bills the roster at each student's own subscription price, not the fee's
+amount.
+
 ## Layout
 
 ```
@@ -131,8 +203,11 @@ src/
     authorize.js         requirePermission(...)
     error-handler.js     JSON errors, database constraint translation
   services/              the rules: access, users, roles, academics, people,
-                         attendance, content, finance, audit
+                         attendance, student-attendance, timetable, school-calendar,
+                         content, fees, finance, settings, audit
   routes/                thin HTTP layer, one router per resource family
+                         (auth, users, roles, academics, people, timetable, calendar,
+                         fees, bus, attendance, content, finance, admin, settings)
   utils/                 validation, passwords, tokens, geo, audit, throttle
 scripts/smoke.mjs        end-to-end permission checks
 mobile/                  Expo React Native app for phones (see mobile/README.md)

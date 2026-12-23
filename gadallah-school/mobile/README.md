@@ -36,12 +36,16 @@ working set without app changes:
 | `self` (student) | الرئيسية, المواد, فصلي, المزيد |
 | `children` (parent) | الرئيسية, المصروفات, المواد, المزيد |
 | `classes` (teacher) | النهاردة, الحضور, المواد, المزيد |
-| `assigned` (floor supervisor) | الفصول, الطلاب, المواد, المزيد |
-| `all` (admin, general supervisor) | نظرة عامة, الجلسات, المصروفات, الحسابات, المزيد |
+| `assigned` (floor supervisor) | الفصول, الطلاب, الحصص, المواد, المزيد |
+| `all` (admin, general supervisor, student affairs, bus supervisor) | نظرة عامة, الحصص, المصروفات, الحسابات, المزيد |
 
-The `all` set is trimmed by permission: a general supervisor, who may read the
-school but not run it, gets the overview and the sessions and nothing that would
-answer 403.
+The `all` set is trimmed by permission, so a role that reads the school but does
+not run it never lands on a screen that would answer 403: `reports.read` decides
+between the overview and a plain classes list, `attendance.read` decides whether
+the sessions tab exists at all (the bus supervisor has scope `all` and does not),
+`invoices.read` adds المصروفات, and `users.manage` adds الحسابات. The bus
+supervisor therefore gets الفصول, المصروفات and المزيد, and the bus roster sits
+inside المصروفات because that page is where `bus.manage` is used.
 
 The whole app is Arabic and right to left (`I18nManager.forceRTL` in
 `index.ts`). Strings are written in the screens; `src/lib/labels.ts` turns the
@@ -52,6 +56,22 @@ Admin can run the school from the phone: set the building once (المزيد ث�
 المبنى, it can take the phone's own position), open an attendance session for a
 teacher, add accounts, assign classes to a floor supervisor, create invoices and
 record payments, add materials, edit role permissions.
+
+Student attendance is marked from the session row: the teacher opens a session
+and the class roster with it, one tap marks everyone حاضر, then they set the
+exceptions (متأخر or غايب) and the whole class is sent in one request. A floor
+supervisor opens the same row from الحصص and corrects one student; the office can
+change anything. A student and a parent see the record from their own screens.
+The screen offers حاضر, متأخر and غايب; `excused` exists in the API and has no
+button yet.
+
+Fees are created as a rule on المصروفات (a grade, the bus roster, or a list of
+students), then generated into invoices; a per-student adjustment is entered on
+the fee. The bus supervisor sees only the bus fee there and manages the roster
+from the same page.
+
+The school calendar has no screen yet: closing a day is `PUT /api/calendar/days/:day`
+(see `docs/API.md`).
 
 Teacher check-in: the app reads the phone's GPS, sends the coordinates to
 `/attendance/sessions/:id/check-in`, and the server decides if they are inside
