@@ -76,7 +76,11 @@ export class LogRepository {
     if (params.apiKeyId) whereClause.apiKeyId = params.apiKeyId;
 
     const skip = params.skip || 0;
-    const take = Math.min(params.take || 50, 100);
+    // This has to be the same number the controllers accept, or paging loses
+    // rows: the caller computes `skip = (page - 1) * limit` and reports the
+    // limit it asked for, so a smaller cap here means page 2 skips rows that
+    // page 1 never returned.
+    const take = Math.min(params.take || 50, 200);
 
     const [total, logs] = await Promise.all([
       prisma.apiRequestLog.count({ where: whereClause }),

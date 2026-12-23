@@ -95,7 +95,7 @@ api-gateway-platform/
 
 ```bash
 npm run setup     # installs server + client, creates server/.env, applies the schema, seeds demo data
-npm run dev:all   # runs the API on :5103 and the portal on :3000 together
+npm run dev:all   # runs the API on :5103 and the portal on :3103 together
 ```
 
 Open `http://localhost:3103` and sign in with a seeded account:
@@ -119,13 +119,18 @@ If you would rather run each piece yourself:
 
 ## Testing & Verification
 
-Run the backend integration suite (78 tests in 5 files, all green, on a
+Run the backend integration suite (83 tests in 6 files, all green, on a
 separate test database, no `.env` needed):
 
 ```bash
 cd server
 npm test
 ```
+
+`limits.test.ts` covers two limits that did not hold: a page size of 200 on the
+request log (the repository kept 100, so page 2 skipped rows the caller never
+saw) and an API key expiry far enough in the future to overflow the date, which
+answered 500 with the ORM call in the body instead of refusing the number.
 
 `admin-requests.test.ts` covers the admin request listing: real request rows
 rather than aggregate counts, filtering by project and by status, pagination with
