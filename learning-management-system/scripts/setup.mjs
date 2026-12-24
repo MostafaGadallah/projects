@@ -40,9 +40,13 @@ if (scriptsServer['db:setup']) {
   console.log('  no database schema here, nothing to prepare');
 }
 
-if (scriptsServer.seed) {
+// Some servers name it `seed`, others `db:seed`. Reading only `seed` skipped
+// the seed data on a project that names it `db:seed`, so the demo accounts the
+// README prints did not exist after setup.
+const seedScript = scriptsServer.seed ? 'seed' : scriptsServer['db:seed'] ? 'db:seed' : null;
+if (seedScript) {
   step('Seeding server');
-  run('npm run seed', resolve(root, 'server'));
+  run(`npm run ${seedScript}`, resolve(root, 'server'));
 }
 
 step('Installing dependencies in client');
