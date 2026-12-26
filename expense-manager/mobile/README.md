@@ -15,7 +15,7 @@ Expense Manager enables users to track daily expenses, assign categories, view f
 - 📱 **Clean Mobile Architecture**: Modular React Native component hierarchy built with strict TypeScript typings.
 - 💾 **Offline-First Persistence**: Local storage repository layer backed by `@react-native-async-storage/async-storage` with safe JSON deserialization and corrupted payload recovery.
 - 📊 **Statistics & Visual Charts**: Pure React Native primitive bar charts and category spending distribution bars displaying Month-over-Month spending comparisons.
-- 🔍 **Search, Filter & Sort**: Case-insensitive search across notes and categories, category pill filtering, and sorting (Newest, Oldest, Highest Amount, Lowest Amount).
+- 🔍 **Search, Filter & Sort**: Case-insensitive search across notes, category names and an exact amount, category pill filtering, and sorting (Newest, Oldest, Highest Amount, Lowest Amount).
 - 🎨 **Theme Engine**: System-aware Light and Dark mode with persisted user preference.
 - 📝 **Form Validation**: Strict schema validation using **Zod** and **React Hook Form** for positive monetary amounts, category selection, and valid ISO dates.
 - 🛡️ **Safety & Confirmation**: Destructive action modals (expense deletion, clearing data) with confirmation dialogs.
@@ -125,6 +125,12 @@ through a `vitest.config.ts` alias), so the suite runs in Node with no simulator
 - `tests/transactionStorage.test.ts` — the repository: newest-first inserts,
   updates that stamp `updatedAt`, an update of an unknown id rejecting, deletes,
   clearing, and recovery from corrupted or non-array payloads.
+- `tests/calculations.test.ts` — the figures the screens read from: totals, the
+  date-range filter, the month and category breakdown, search (notes, category
+  names, an exact amount, and no match on digits inside a larger amount), and
+  sorting by date and amount without reordering the caller's array.
+- `tests/currency.test.ts` — formatting (code vs symbol, negatives, the zero
+  fallback) and parsing `1,234.56` / `1.234,56` / `1,234` into numbers.
 
 ## Data Storage & Security
 

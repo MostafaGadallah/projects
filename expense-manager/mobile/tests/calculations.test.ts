@@ -61,6 +61,68 @@ describe('date range filter', () => {
   });
 });
 
+describe('search', () => {
+  const lunch = tx({ amount: 45.5, categoryId: 'food', note: 'Team lunch' });
+  const taxi = tx({ amount: 145, categoryId: 'transport', note: 'Airport ride' });
+  const rows = [lunch, taxi];
+
+  it('matches a word in the note, ignoring case', () => {
+    expect(filterTransactions(rows, { searchQuery: 'LUNCH' }).map((t) => t.id)).toEqual([lunch.id]);
+  });
+
+  it('matches the name of the category, not only its id', () => {
+    expect(filterTransactions(rows, { searchQuery: 'transport' }).map((t) => t.id)).toEqual([taxi.id]);
+    expect(filterTransactions(rows, { searchQuery: 'food & dining' }).map((t) => t.id)).toEqual([lunch.id]);
+  });
+
+  it('matches an amount only when the query is that amount', () => {
+    expect(filterTransactions(rows, { searchQuery: '145' }).map((t) => t.id)).toEqual([taxi.id]);
+    expect(filterTransactions(rows, { searchQuery: '45.5' }).map((t) => t.id)).toEqual([lunch.id]);
+  });
+
+  it('does not match an amount that merely contains the digits', () => {
+    // "5" used to match every amount holding a 5, and "45" also matched 145.
+    expect(filterTransactions(rows, { searchQuery: '5' })).toEqual([]);
+    expect(filterTransactions(rows, { searchQuery: '45' })).toEqual([]);
+  });
+
+  it('trims the query and keeps every row when it is blank', () => {
+    expect(filterTransactions(rows, { searchQuery: '  lunch  ' }).map((t) => t.id)).toEqual([lunch.id]);
+    expect(filterTransactions(rows, { searchQuery: '   ' })).toHaveLength(2);
+  });
+
+  it('combines the search with a category filter', () => {
+    expect(
+      filterTransactions(rows, { searchQuery: 'ride', categoryId: 'transport' }).map((t) => t.id),
+    ).toEqual([taxi.id]);
+    expect(filterTransactions(rows, { searchQuery: 'ride', categoryId: 'food' })).toEqual([]);
+  });
+});
+
+describe('sorting by date', () => {
+  const older = tx({ amount: 5, date: '2026-11-02' });
+  const newer = tx({ amount: 300, date: '2026-12-20' });
+  const middle = tx({ amount: 80, date: '2026-12-01' });
+  const rows = [older, newer, middle];
+
+  it('sorts newest and oldest by date', () => {
+    expect(sortTransactions(rows, 'newest').map((t) => t.id)).toEqual([newer.id, middle.id, older.id]);
+    expect(sortTransactions(rows, 'oldest').map((t) => t.id)).toEqual([older.id, middle.id, newer.id]);
+  });
+
+  it('does not reorder the array it was given', () => {
+    const before = rows.map((t) => t.id);
+    sortTransactions(rows, 'highest');
+    expect(rows.map((t) => t.id)).toEqual(before);
+  });
+
+  it('keeps the given order when two transactions share a date', () => {
+    const first = tx({ amount: 1, date: '2026-12-05' });
+    const second = tx({ amount: 2, date: '2026-12-05' });
+    expect(sortTransactions([first, second], 'newest').map((t) => t.id)).toEqual([first.id, second.id]);
+  });
+});
+
 describe('month and category breakdown', () => {
   it('filters to the month the caller asked for', () => {
     const december = tx({ date: '2026-12-04', amount: 40 });

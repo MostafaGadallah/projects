@@ -216,7 +216,14 @@ export const filterTransactions = (
       const catName = cat ? cat.name.toLowerCase() : '';
       const note = t.note ? t.note.toLowerCase() : '';
 
-      const matchesSearch = catName.includes(q) || note.includes(q) || t.amount.toString().includes(q);
+      // The amount is searched only when the query is that amount. Substring
+      // matching made a search for "5" match every amount with a 5 anywhere in
+      // it, which is nearly every transaction, and a search for "45" match 145.
+      const amountQuery = Number(q.replace(/,/g, ''));
+      const matchesAmount =
+        Number.isFinite(amountQuery) && Math.abs(t.amount - amountQuery) < 0.005;
+
+      const matchesSearch = catName.includes(q) || note.includes(q) || matchesAmount;
       if (!matchesSearch) return false;
     }
 

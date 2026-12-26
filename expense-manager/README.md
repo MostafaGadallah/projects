@@ -28,7 +28,7 @@ cd mobile
 npm test
 ```
 
-Vitest, 26 tests in 3 files, no device or emulator needed. The suite covers the
+Vitest, 44 tests in 4 files, no device or emulator needed. The suite covers the
 zod schema behind the add/edit form (positive amounts, at most two decimals,
 required category, parseable date, 200-character note limit) and the storage
 layer (`add` prepends newest first, `update` stamps `updatedAt` and refuses
@@ -37,7 +37,9 @@ or non-array payload resets to an empty list instead of throwing). AsyncStorage
 is replaced with an in-memory mock through a vitest alias
 (`tests/mocks/asyncStorage.ts`), so the tests run in plain Node. A third file
 covers the calculations the screens read from: totals, the date-range filter,
-the month and category breakdown, sorting and extremes, and month over month.
+the month and category breakdown, sorting and extremes, month over month, the
+search (notes, category names, an exact amount) and the currency formatting and
+amount parsing.
 
 ## Layout
 
