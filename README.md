@@ -14,7 +14,7 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`ecommerce`](ecommerce) | E-commerce backend with cart, orders and stock handling, plus a React storefront | Express, Prisma, SQLite, React | yes | 4 (73 tests) |
 | [`event-management-platform`](event-management-platform) | Event lifecycle: creation, registration, tickets, check-in, role-based access | Express, Prisma, SQLite, React | yes | 4 (56 tests) |
 | [`social-media`](social-media) | Social API: users, posts, comments, likes, follow graph, realtime feed | Express, Prisma, SQLite, Socket.IO, React | yes | 10 (49 tests) |
-| [`ai-customer-support`](ai-customer-support) | Support platform backend with realtime conversations and AI-assisted replies | Express, Prisma, SQLite, Socket.IO, React | yes | 2 (36 tests) |
+| [`ai-customer-support`](ai-customer-support) | Support platform backend with realtime conversations and AI-assisted replies | Express, Prisma, SQLite, Socket.IO, React | yes | 3 (39 tests) |
 | [`ai-resume-analyzer`](ai-resume-analyzer) | Resume upload and analysis service with a React client | Express, React | yes | 5 (29 tests) |
 | [`api-monitoring`](api-monitoring) | Uptime and request monitoring for APIs, with a dashboard | Express, Prisma, SQLite, React, Docker | yes | 1 (24 tests) |
 | [`delivery-tracking-app`](delivery-tracking-app) | Delivery orders with live courier location over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 4 (39 tests) |

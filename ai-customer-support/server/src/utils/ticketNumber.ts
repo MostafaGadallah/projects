@@ -4,7 +4,9 @@ export async function generateTicketNumber(): Promise<string> {
   const currentYear = new Date().getFullYear();
   const prefix = `TKT-${currentYear}-`;
 
-  // Find latest ticket with current year prefix
+  // The highest number for this year, not the newest row: the numbers are
+  // zero-padded to a fixed width, so they sort as strings, while createdAt
+  // ties when two tickets are created in the same millisecond.
   const latestTicket = await prisma.supportTicket.findFirst({
     where: {
       ticketNumber: {
@@ -12,7 +14,7 @@ export async function generateTicketNumber(): Promise<string> {
       },
     },
     orderBy: {
-      createdAt: "desc",
+      ticketNumber: "desc",
     },
     select: {
       ticketNumber: true,

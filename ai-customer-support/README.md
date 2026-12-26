@@ -83,7 +83,7 @@ Frontend runs on `http://localhost:3101`.
 cd server
 npm run typecheck   # 0 errors
 npm run build       # Successful dist compilation
-npm test            # 36/36 PASS
+npm test            # 39/39 PASS
 ```
 
 ### Frontend Verification
@@ -111,6 +111,13 @@ staff room for it, which is where internal notes are published: the REST API
 already refuses to show a customer an internal note, and the socket is not a way
 around that. A reply posted over HTTP is broadcast to the ticket room, so the
 other side sees it without refreshing.
+
+`tests/api.test.ts` walks the product, `tests/hardening.test.ts` the listing and
+status-transition edges, and `tests/concurrency.test.ts` the ticket number: six
+tickets submitted at the same moment each get their own `TKT-YYYY-NNNNNN`, which
+they did not before (one of the simultaneous requests failed on the unique
+index). The three files share one SQLite file and each rebuilds it, so `npm test`
+runs them one at a time (`--test-concurrency=1`).
 
 ## 🔐 Security & Safety Review
 - **Zero-Trust Customer Isolation:** Internal notes are enforced server-side and excluded from customer endpoints.

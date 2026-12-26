@@ -7,6 +7,18 @@ import { NotFoundError, ForbiddenError, BadRequestError } from "../utils/errors"
 import { messageRepository } from "../repositories/message.repository";
 import { aiService } from "../ai/ai.service";
 
+// A concurrent create can take the number between the read and the insert; the
+// unique index then rejects the row with P2002 and the caller retries.
+const TICKET_NUMBER_ATTEMPTS = 5;
+
+function isTicketNumberTaken(err: unknown): boolean {
+  const prismaError = err as { code?: string; meta?: { target?: string[] | string } };
+  if (prismaError?.code !== "P2002") return false;
+  const target = prismaError.meta?.target;
+  const fields = Array.isArray(target) ? target.join(",") : String(target ?? "");
+  return fields.includes("ticketNumber");
+}
+
 // Valid status transitions map
 const VALID_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
   [TicketStatus.OPEN]: [
@@ -51,17 +63,33 @@ export class TicketService {
       throw new BadRequestError("Invalid or inactive category selected");
     }
 
-    const ticketNumber = await generateTicketNumber();
+    // Two customers submitting at the same moment used to read the same last
+    // number and one of them got a 500 on the unique ticket number. The insert
+    // now retries with a freshly read number instead.
+    let ticket: Awaited<ReturnType<typeof ticketRepository.createTicket>> | undefined;
+    for (let attempt = 1; attempt <= TICKET_NUMBER_ATTEMPTS; attempt += 1) {
+      const ticketNumber = await generateTicketNumber();
+      try {
+        ticket = await ticketRepository.createTicket({
+          ticketNumber,
+          customerId: user.id,
+          subject: input.subject,
+          description: input.description,
+          categoryId: input.categoryId,
+          priority: input.priority || TicketPriority.MEDIUM,
+          status: TicketStatus.OPEN,
+        });
+        break;
+      } catch (err) {
+        if (attempt === TICKET_NUMBER_ATTEMPTS || !isTicketNumberTaken(err)) {
+          throw err;
+        }
+      }
+    }
 
-    const ticket = await ticketRepository.createTicket({
-      ticketNumber,
-      customerId: user.id,
-      subject: input.subject,
-      description: input.description,
-      categoryId: input.categoryId,
-      priority: input.priority || TicketPriority.MEDIUM,
-      status: TicketStatus.OPEN,
-    });
+    if (!ticket) {
+      throw new Error("Could not allocate a ticket number");
+    }
 
     // Record initial message
     await messageRepository.createMessage({
