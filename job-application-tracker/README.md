@@ -139,7 +139,7 @@ VITE_API_URL=http://localhost:5110/api
 
 ```bash
 cd server
-npm test        # vitest + supertest, 30 tests
+npm test        # vitest + supertest, 36 tests
 ```
 
 The suite runs against `prisma/test.db`, which a vitest global setup recreates
@@ -157,7 +157,11 @@ A third file checks the tenant boundary on every resource: a second account
 reading, updating, completing, dismissing or deleting the first account's
 interviews, tasks, reminders, notes and contacts gets a 404, list filters by
 another account's ids return nothing, and a record cannot be created against
-another account's application.
+another account's application. A fourth file covers the list query strings: each
+list declares the filter values, sort fields and page bounds it understands, so
+a misspelled status is a 400 instead of an unfiltered list, an unknown sort
+field is a 400 instead of a quiet fallback, and a field the endpoint does not
+own is refused.
 
 ## Production Deployment Considerations
 
