@@ -19,7 +19,7 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`api-monitoring`](api-monitoring) | Uptime and request monitoring for APIs, with a dashboard | Express, Prisma, SQLite, React, Docker | yes | 1 (24 tests) |
 | [`delivery-tracking-app`](delivery-tracking-app) | Delivery orders with live courier location over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 4 (39 tests) |
 | [`gym-management-ai`](gym-management-ai) | Gym management: memberships, sessions, AI coaching plans | Express, Prisma, SQLite, Socket.IO, React | yes | 11 (114 tests) |
-| [`learning-management-system`](learning-management-system) | Courses, lessons, enrolment and progress tracking | Express, Prisma, SQLite, React | yes | 2 (33 tests) |
+| [`learning-management-system`](learning-management-system) | Courses, lessons, enrolment and progress tracking | Express, Prisma, SQLite, React | yes | 3 (45 tests) |
 | [`job-application-tracker`](job-application-tracker) | Job applications, stages and reminders | Express, Prisma, SQLite, React | yes | 3 (30 tests) |
 | [`realtime-chat`](realtime-chat) | Chat with rooms, presence and message history over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 3 (28 tests) |
 | [`campus-companion`](campus-companion) | Campus services API with an Expo mobile client | Express, Prisma, SQLite, Expo | yes | 2 (54 tests) |

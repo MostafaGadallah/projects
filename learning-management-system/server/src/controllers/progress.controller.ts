@@ -1,15 +1,18 @@
 import { Request, Response } from 'express';
 import { ProgressService } from '../services/progress.service';
+import { MarkProgressInput } from '../validators/progress.validator';
 import { sendSuccess } from '../utils/response';
 import { catchAsync } from '../utils/catchAsync';
 
 const progressService = new ProgressService();
 
 export const markLessonProgress = catchAsync(async (req: Request, res: Response) => {
-  const { isCompleted } = req.body;
+  // The route validates the body, so a missing or non-boolean flag never
+  // reaches here; it used to default to true and complete the lesson.
+  const { isCompleted } = req.body as MarkProgressInput;
   const result = await progressService.markLessonProgress(
     req.params.lessonId as string,
-    isCompleted ?? true,
+    isCompleted,
     req.user!
   );
   return sendSuccess(res, result, 'Lesson progress updated successfully', 200);

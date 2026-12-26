@@ -47,8 +47,8 @@ export class ConflictError extends AppError {
 export class ValidationError extends AppError {
   public readonly details?: unknown;
 
-  constructor(message: string = 'Validation failed', details?: unknown) {
-    super(message, 422, 'VALIDATION_ERROR');
+  constructor(message: string = 'Validation failed', details?: unknown, errorCode: string = 'VALIDATION_ERROR') {
+    super(message, 422, errorCode);
     this.details = details;
   }
 }

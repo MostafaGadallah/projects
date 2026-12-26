@@ -124,7 +124,7 @@ The frontend application runs on `http://localhost:3111` and proxies API request
 
 ```bash
 cd server
-npm test        # vitest + supertest, 33 tests
+npm test        # vitest + supertest, 45 tests
 ```
 
 The suite runs against `prisma/test.db`, recreated by a vitest global setup from
@@ -141,7 +141,16 @@ refused to a student. `tests/hardening.test.ts` covers the edges: a non-numeric
 or negative page on the public course listing answers 422 instead of reaching
 the database as a NaN offset, an unknown role filter on the admin user listing
 answers 422 instead of an empty list, and a real page still comes back with its
-pagination metadata.
+pagination metadata. `tests/workflows.test.ts` walks the student's path and the
+rules behind it: a second enrollment refused with 409, enrollment in an
+unpublished course refused with 403, lessons numbered in the order they were
+added, progress at 0, 50, 100 and back down after a lesson is unmarked, a
+progress request without the boolean refused with 422 instead of quietly
+completing the lesson, the answer key absent from a student's quiz view and
+present for the instructor, an attempt scored right, wrong and unanswered, a
+submission graded above its maximum refused with 422 (`INVALID_SCORE`) and by a
+stranger with 403, and the score and feedback readable by the student who
+submitted.
 
 ## Verification & Build Commands
 

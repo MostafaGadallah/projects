@@ -8,7 +8,7 @@ import {
   SubmitAssignmentInput,
   GradeSubmissionInput,
 } from '../validators/assignment.validator';
-import { ForbiddenError, NotFoundError } from '../utils/appError';
+import { ForbiddenError, NotFoundError, ValidationError } from '../utils/appError';
 import { AuthenticatedUser } from '../types';
 
 export class AssignmentService {
@@ -120,8 +120,14 @@ export class AssignmentService {
       throw new ForbiddenError('You can only grade submissions for your own courses', 'OWNERSHIP_REQUIRED');
     }
 
+    // An out-of-range score is a bad value, not a missing permission: 422 like
+    // a negative score, not the 403 the caller used to get.
     if (input.score > submission.assignment.maxPoints) {
-      throw new ForbiddenError(`Score cannot exceed maximum assignment points of ${submission.assignment.maxPoints}`, 'INVALID_SCORE');
+      throw new ValidationError(
+        `Score cannot exceed maximum assignment points of ${submission.assignment.maxPoints}`,
+        undefined,
+        'INVALID_SCORE'
+      );
     }
 
     return this.submissionRepository.gradeSubmission(submissionId, input.score, input.feedback);
