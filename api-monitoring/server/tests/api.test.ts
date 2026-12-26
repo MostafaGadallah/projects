@@ -401,6 +401,36 @@ async function main() {
       assert(checked.length === 2, `Expected both endpoints to be attempted, got ${checked.length}`);
       assert(checked.includes('worker-b'), 'Expected the healthy endpoint to be checked after the failure');
     });
+    await runTest('refuses an endpoint that points back into the host or the private network', async () => {
+      const blocked = [
+        'http://127.0.0.1:3000/health',
+        'http://localhost/health',
+        'http://localhost./health',
+        'http://api.local/health',
+        'http://10.0.0.5/health',
+        'http://192.168.1.10/health',
+        'http://172.16.4.4/health',
+        'http://169.254.169.254/latest/meta-data/',
+        'http://100.64.0.1/health',
+        'http://2130706433/health',
+        'http://[::1]:8080/health',
+        'http://[fd00::1]/health',
+        'http://[fe80::1]/health',
+        'http://[::ffff:7f00:1]/health',
+      ];
+
+      for (const url of blocked) {
+        const res = await request(server).post('/api/endpoints').send({ name: 'internal', url, interval: 60 });
+        assert(res.status === 400, `Expected ${url} to be refused with 400, got ${res.status}`);
+      }
+
+      const allowed = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'public', url: 'https://public-status.example.org/health', interval: 60 });
+      assert(allowed.status === 201, `Expected a public URL to be accepted, got ${allowed.status}`);
+      await prisma.monitoredEndpoint.deleteMany({ where: { id: allowed.body.data.id } });
+    });
+
   } finally {
     if (server.listening) {
       await new Promise<void>((resolve) => server.close(() => resolve()));

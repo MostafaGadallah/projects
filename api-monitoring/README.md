@@ -44,7 +44,7 @@ placeholder secret, and never a real one. On a host it becomes an ordinary secre
 - **Analytics Engine**: Calculates uptime percentages, min/max/avg latency, total checks, and recent failures over sliding time windows (`24h`, `7d`, `30d`, `all`).
 - **Alert State Machine**: Detects state transitions (`HEALTHY ➔ FAILED` and `FAILED ➔ RECOVERED`) and persists immutable alert events (`AlertEvent`).
 - **Security & Hardening**:
-  - **SSRF Protection**: Blocks dangerous target URLs (loopback `127.0.0.1`, private IP ranges `10.x`, `192.168.x`, `172.16-31.x`, `localhost`).
+  - **SSRF Protection**: Blocks dangerous target URLs: loopback (`127.0.0.1`, `::1`), private and link-local ranges (`10.x`, `192.168.x`, `172.16-31.x`, `169.254.x`), carrier-grade NAT (`100.64/10`), multicast and reserved space, IPv6 unique-local (`fc00::/7`) and IPv4-mapped addresses, and the internal names `localhost`, `*.local`, `*.internal`. IPv6 literals are unwrapped from their brackets first, which is how they used to slip through.
   - **Rate Limiting**: Custom sliding window rate limiters for global API access and mutation endpoints.
   - **Graceful Shutdown**: SIGINT / SIGTERM handlers cleanly drain worker timers, HTTP sockets, and Prisma database connections.
 
@@ -152,7 +152,11 @@ with a fake repository and a fake check, so no request leaves the process: a due
 endpoint is checked once and then skipped until its interval elapses, a paused
 endpoint is never polled, a slow check is not started a second time while it is
 still in flight, and one failing endpoint does not stop the worker from checking
-the others. It runs against its own `prisma/test.db` (configured in
+the others. One more posts a list of internal targets at the endpoint route and
+expects a 400 for each: IPv4 loopback, private, link-local and carrier-grade NAT
+addresses, `localhost` with and without a trailing dot, a `.local` name, and the
+IPv6 forms `[::1]`, `[fd00::1]`, `[fe80::1]` and `[::ffff:7f00:1]`, while a
+public URL is still accepted. It runs against its own `prisma/test.db` (configured in
 `.env.test`), so your development database is never opened or cleared:
 
 ```bash
@@ -191,9 +195,10 @@ Expected output:
   ✓ the worker never polls a paused endpoint
   ✓ a slow check is not started a second time while it is still running
   ✓ a failing endpoint does not stop the worker checking the others
+  ✓ refuses an endpoint that points back into the host or the private network
 
 ========================================
- TEST SUMMARY: 24 PASSED, 0 FAILED
+ TEST SUMMARY: 25 PASSED, 0 FAILED
 ========================================
 ```
 
