@@ -121,6 +121,13 @@ describe('note, profile and schedule validation', () => {
     expect(result.success).toBe(true);
   });
 
+  it('refuses an event that ends before it starts', () => {
+    const base = { title: 'Algorithms lecture', dayOfWeek: 1, startTime: '14:00', endTime: '09:00' };
+    expect(createScheduleEventValidationSchema.safeParse(base).success).toBe(false);
+    expect(createScheduleEventValidationSchema.safeParse({ ...base, endTime: '14:00' }).success).toBe(false);
+    expect(createScheduleEventValidationSchema.safeParse({ ...base, endTime: '14:01' }).success).toBe(true);
+  });
+
   it('rejects a bad weekday and a malformed time', () => {
     const base = { title: 'Algorithms lecture', dayOfWeek: 1, startTime: '09:00', endTime: '10:30' };
     expect(createScheduleEventValidationSchema.safeParse({ ...base, dayOfWeek: 7 }).success).toBe(false);

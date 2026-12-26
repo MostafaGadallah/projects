@@ -54,7 +54,7 @@ export async function createScheduleEvent(userId: string, input: CreateScheduleE
 async function requireScheduleWrite(userId: string, eventId: string) {
   const event = await prisma.scheduleEvent.findUnique({
     where: { id: eventId },
-    select: { id: true, userId: true, courseId: true },
+    select: { id: true, userId: true, courseId: true, startTime: true, endTime: true },
   });
 
   if (!event) throw httpError(404, 'Schedule event not found');
@@ -68,8 +68,16 @@ async function requireScheduleWrite(userId: string, eventId: string) {
 }
 
 export async function updateScheduleEvent(userId: string, eventId: string, input: UpdateScheduleEventInput) {
-  await requireScheduleWrite(userId, eventId);
+  const existing = await requireScheduleWrite(userId, eventId);
   if (input.courseId) await requireCourseInstructor(userId, input.courseId);
+
+  // A partial update carries one end of the window, so the check has to be made
+  // against the other end the event already has.
+  const nextStart = input.startTime ?? existing.startTime;
+  const nextEnd = input.endTime ?? existing.endTime;
+  if (nextEnd <= nextStart) {
+    throw httpError(400, 'End time must be after the start time');
+  }
 
   return prisma.scheduleEvent.update({
     where: { id: eventId },

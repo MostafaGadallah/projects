@@ -349,6 +349,42 @@ describe('schedule', () => {
     const own = await request(app).delete(`/api/schedule/${personalEventId}`).set(auth(studentToken));
     expect(own.status).toBe(200);
   });
+
+  it('refuses a class that ends before it starts', async () => {
+    const backwards = await request(app)
+      .post('/api/schedule')
+      .set(auth(teacherToken))
+      .send({ courseId, title: 'Backwards', dayOfWeek: 2, startTime: '14:00', endTime: '09:00' });
+    expect(backwards.status).toBe(400);
+    expect(backwards.body.errors.endTime[0]).toMatch(/after the start/i);
+
+    const zeroLength = await request(app)
+      .post('/api/schedule')
+      .set(auth(teacherToken))
+      .send({ courseId, title: 'Zero length', dayOfWeek: 2, startTime: '14:00', endTime: '14:00' });
+    expect(zeroLength.status).toBe(400);
+  });
+
+  it('refuses a move that would leave the class ending before it starts', async () => {
+    // The class runs 09:00 to 10:30.
+    const tooLate = await request(app)
+      .patch(`/api/schedule/${classEventId}`)
+      .set(auth(teacherToken))
+      .send({ startTime: '11:00' });
+    expect(tooLate.status).toBe(400);
+
+    const stillInside = await request(app)
+      .patch(`/api/schedule/${classEventId}`)
+      .set(auth(teacherToken))
+      .send({ startTime: '09:30' });
+    expect(stillInside.status).toBe(200);
+
+    const endTooEarly = await request(app)
+      .patch(`/api/schedule/${classEventId}`)
+      .set(auth(teacherToken))
+      .send({ endTime: '09:00' });
+    expect(endTooEarly.status).toBe(400);
+  });
 });
 
 describe('notifications', () => {
