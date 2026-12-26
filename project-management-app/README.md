@@ -14,9 +14,9 @@ PlanPulse is a production-oriented, modern web application designed for engineer
 - [x] **Milestone 3:** Project Management (`projectMockService`, `ProjectsPage`, `ProjectModal`, Zod `projectSchema`, Edit/Delete confirmations).
 - [x] **Milestone 4:** Board Foundation (`boardMockService`, `BoardHeader`, `ColumnHeader`, `ColumnModal`, dynamic column creation & renaming).
 - [x] **Milestone 5:** Task Management (`taskMockService`, `TaskCard`, `TaskModal`, `TaskDetailsModal`, stage column assignments, priority tags, due date tracking).
-- [ ] **Milestone 6:** Drag and drop with `@dnd-kit`.
-- [ ] **Milestone 7:** Advanced task details & activity stream.
-- [ ] **Milestone 8:** Global search & multi-field filter matrix.
+- [x] **Milestone 6:** Drag and drop with `@dnd-kit` — columns reorder horizontally, tasks move between columns and reorder inside one, with a keyboard sensor and a drag overlay.
+- [x] **Milestone 7:** Task details, comments and the activity stream (`TaskDetailsModal`, `TaskComments`, `TaskActivity`, `commentMockService`, `activityMockService`).
+- [ ] **Milestone 8:** Multi-field filter matrix — done on the board (search over title and description, plus priority, column and label filters); the global search across projects is not built yet.
 
 ---
 
@@ -118,13 +118,21 @@ src/
 - `npm run build`: Type-check (`tsc -b`) and build production bundle
 - `npm run lint`: Run code linter (`oxlint`)
 - `npm run preview`: Preview production build locally
-- `npm test`: Run the vitest suite (21 tests in 3 files)
+- `npm test`: Run the vitest suite (36 tests in 4 files)
 
 The suite needs nothing but `npm install`: it covers the zod schemas
 (`src/lib/__tests__/schemas.test.ts`), the formatters
-(`src/utils/__tests__/formatters.test.ts`) and the mock services behind the
-service abstraction (`src/services/__tests__/mockServices.test.ts`). There is no
-server to start and no database.
+(`src/utils/__tests__/formatters.test.ts`), the board's filter rules
+(`src/lib/__tests__/taskFilters.test.ts`: search over title and description,
+case and surrounding spaces, each filter alone, all of them together) and the
+mock services behind the service abstraction
+(`src/services/__tests__/mockServices.test.ts`). There is no server to start and
+no database.
+
+Deleting a column deletes the tasks inside it, which is what the confirmation
+dialog says it does; `taskMockService.deleteTasksByColumn` is where that lives,
+and the suite checks it leaves every other column and every other project
+alone.
 
 ---
 

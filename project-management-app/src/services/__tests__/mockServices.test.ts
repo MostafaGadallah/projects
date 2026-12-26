@@ -69,5 +69,41 @@ describe('Mock Data Services', () => {
       const tasks = await taskMockService.getTasksByProjectId('prj-test-1');
       expect(tasks.some((t) => t.id === newTask.id)).toBe(true);
     });
+
+    it('removes the tasks of a deleted column and leaves every other task alone', async () => {
+      const doomed = await taskMockService.createTask('prj-test-2', {
+        boardId: 'brd-prj-test-2',
+        columnId: 'col-doomed',
+        title: 'Goes with the column',
+        priority: 'low',
+      });
+      const keeper = await taskMockService.createTask('prj-test-2', {
+        boardId: 'brd-prj-test-2',
+        columnId: 'col-keeper',
+        title: 'Stays on the board',
+        priority: 'low',
+      });
+      // Another project uses the same column id, which must not be touched.
+      const otherProject = await taskMockService.createTask('prj-test-3', {
+        boardId: 'brd-prj-test-3',
+        columnId: 'col-doomed',
+        title: 'Belongs to another project',
+        priority: 'low',
+      });
+
+      const removed = await taskMockService.deleteTasksByColumn('prj-test-2', 'col-doomed');
+
+      expect(removed).toBe(1);
+      const remaining = await taskMockService.getTasksByProjectId('prj-test-2');
+      expect(remaining.map((t) => t.id)).toEqual([keeper.id]);
+      expect(remaining.some((t) => t.id === doomed.id)).toBe(false);
+      const otherRemaining = await taskMockService.getTasksByProjectId('prj-test-3');
+      expect(otherRemaining.map((t) => t.id)).toEqual([otherProject.id]);
+    });
+
+    it('reports zero when the column had nothing in it', async () => {
+      const removed = await taskMockService.deleteTasksByColumn('prj-test-4', 'col-empty');
+      expect(removed).toBe(0);
+    });
   });
 });

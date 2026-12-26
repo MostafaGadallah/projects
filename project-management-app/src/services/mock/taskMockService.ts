@@ -172,6 +172,23 @@ export const taskMockService = {
     setStoredTasks(filtered);
   },
 
+  /**
+   * The confirm dialog promises that deleting a column removes the tasks inside
+   * it. Until this existed the column went and its tasks stayed behind with a
+   * column id nothing rendered, so they were gone from the board but still
+   * counted and could not be reached. Returns how many were removed.
+   */
+  async deleteTasksByColumn(projectId: string, columnId: string): Promise<number> {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const all = getStoredTasks();
+    const remaining = all.filter((t) => !(t.projectId === projectId && t.columnId === columnId));
+    const removed = all.length - remaining.length;
+    if (removed > 0) {
+      setStoredTasks(remaining);
+    }
+    return removed;
+  },
+
   async reorderTasks(projectId: string, updatedProjectTasks: Task[]): Promise<void> {
     const all = getStoredTasks();
     const otherTasks = all.filter((t) => t.projectId !== projectId);

@@ -132,8 +132,14 @@ export const ProjectDetailPage: React.FC = () => {
   const handleDeleteColumn = async () => {
     if (!projectId || !deletingColumnId) return;
     try {
+      // The dialog says the tasks inside go with the column, so they do.
+      await taskMockService.deleteTasksByColumn(projectId, deletingColumnId);
       await boardMockService.deleteColumn(projectId, deletingColumnId);
+      setTasks((prev) => prev.filter((t) => t.columnId !== deletingColumnId));
       setColumns((prev) => prev.filter((c) => c.id !== deletingColumnId));
+      if (selectedTaskDetails?.columnId === deletingColumnId) {
+        setSelectedTaskDetails(null);
+      }
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to delete column');
     } finally {
