@@ -126,6 +126,33 @@ describe('customer deliveries', () => {
     const res = await api.get('/api/deliveries');
     expect(res.status).toBe(401);
   });
+
+  it('keeps a fee of zero and defaults only an absent one', async () => {
+    const base = {
+      pickupAddressText: '1 Fee Street, New York, NY',
+      deliveryAddressText: '2 Fee Street, Brooklyn, NY',
+      recipientName: 'Fee Tester',
+      recipientPhone: '+15550001',
+      packageDescription: 'A parcel with a fee question',
+    };
+
+    const free = await api
+      .post('/api/deliveries')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({ ...base, deliveryFee: 0 });
+    expect(free.status).toBe(201);
+    expect(Number(free.body.data.deliveryFee)).toBe(0);
+
+    const defaulted = await api
+      .post('/api/deliveries')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send(base);
+    expect(defaulted.status).toBe(201);
+    expect(Number(defaulted.body.data.deliveryFee)).toBe(15);
+
+    // The admin statistics below count every delivery, so these two go away again.
+    await prisma.delivery.deleteMany({ where: { id: { in: [free.body.data.id, defaulted.body.data.id] } } });
+  });
 });
 
 describe('delivery status state machine', () => {

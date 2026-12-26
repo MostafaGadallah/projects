@@ -52,7 +52,9 @@ export class DeliveryService {
           recipientPhone: input.recipientPhone,
           packageDescription: input.packageDescription,
           packageWeight: input.packageWeight || null,
-          deliveryFee: input.deliveryFee || 15.0,
+          // A fee of 0 is a real answer (a free delivery), so only an absent
+          // one falls back to the default.
+          deliveryFee: input.deliveryFee ?? 15.0,
           status: 'PENDING',
           estimatedDeliveryTime: input.estimatedDeliveryTime ? new Date(input.estimatedDeliveryTime) : null,
         },

@@ -128,7 +128,7 @@ not running, the checkpoint is still stored and the REST endpoints still answer.
 cd server
 npm run typecheck  # TypeScript compile check
 npm run build      # Build dist/ outputs
-npm test           # 38 jest integration tests (supertest against the Express app)
+npm test           # 40 jest integration tests (supertest against the Express app)
 ```
 
 `npm test` runs jest with a `globalSetup` that pushes the Prisma schema into a
@@ -136,8 +136,9 @@ throwaway `prisma/test.db` (loaded through `.env.test`), so a run never touches
 the development database or its data. The suite covers registration and login
 for the three roles, the delivery lifecycle from `PENDING` to `DELIVERED`, the
 rejected illegal status jump, driver assignment and acceptance, GPS checkpoints,
-the public tracking lookup, cancellation rules, cross-customer access (403), the
-admin statistics, and the realtime broadcast below.
+the public tracking lookup, cancellation rules, cross-customer access (403), a
+delivery fee of zero kept at zero while an absent one defaults to 15, the admin
+statistics, and the realtime broadcast below.
 
 ### Mobile Verification
 
