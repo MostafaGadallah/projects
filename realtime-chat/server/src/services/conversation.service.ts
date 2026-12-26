@@ -1,8 +1,15 @@
 import { conversationRepository } from '../repositories/conversation.repository';
 import { userRepository } from '../repositories/user.repository';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/errors';
+import { runInQueue } from '../utils/keyedQueue';
 
 export const conversationService = {
+  /**
+   * Opening a chat is check-then-create, so two people tapping "message" on
+   * each other at the same moment each found nothing and created a thread: the
+   * pair ended up with two conversations and their messages split across them.
+   * The pair runs one at a time, and the second caller finds the first thread.
+   */
   createOneToOneConversation: async (currentUserId: string, recipientUserId: string) => {
     if (currentUserId === recipientUserId) {
       throw new BadRequestError('Cannot start a conversation with yourself');
@@ -13,18 +20,20 @@ export const conversationService = {
       throw new NotFoundError('Recipient user not found');
     }
 
-    // Check if 1-to-1 conversation already exists
-    const existingConversation = await conversationRepository.findExistingOneToOne(
-      currentUserId,
-      recipientUserId
-    );
+    const pairKey = [currentUserId, recipientUserId].sort().join(':');
 
-    if (existingConversation) {
-      return existingConversation;
-    }
+    return runInQueue(pairKey, async () => {
+      const existingConversation = await conversationRepository.findExistingOneToOne(
+        currentUserId,
+        recipientUserId
+      );
 
-    // Create new conversation
-    return conversationRepository.createOneToOne(currentUserId, recipientUserId);
+      if (existingConversation) {
+        return existingConversation;
+      }
+
+      return conversationRepository.createOneToOne(currentUserId, recipientUserId);
+    });
   },
 
   getUserConversations: async (userId: string) => {

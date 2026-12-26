@@ -174,7 +174,7 @@ When testing on a physical mobile device, update `mobile/src/constants/api.ts` w
 
 ```bash
 cd server
-npm test        # vitest + supertest + socket.io-client, 28 tests
+npm test        # vitest + supertest + socket.io-client, 30 tests
 ```
 
 The suite runs against `prisma/test.db`, recreated by a vitest global setup from
@@ -184,7 +184,10 @@ password, `/auth/me` with and without a token, creating a conversation with
 another user, a second request reusing it instead of duplicating it, the
 conversation appearing in both members' lists, sending and listing messages, an
 empty message rejected with 400, a third user kept out of the conversation on
-both read and write, and the shared 404 shape.
+both read and write, and the shared 404 shape. `tests/conversation-race.test.ts`
+opens the same chat five times at once, from both sides: one thread is created,
+not five, because a pair runs its open-one-at-a-time queue instead of
+check-then-create.
 
 Two files drive the realtime side with connected clients rather than mocks: a
 message posted over HTTP still reaches the room, and `tests/socket-access.test.ts`
