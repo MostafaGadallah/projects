@@ -1,5 +1,6 @@
 import type { Project } from '@/types';
 import { RECENT_PROJECTS_MOCK } from '@/constants/mockData';
+import { createId } from '@/lib/ids';
 
 const STORAGE_KEY = 'planpulse_projects_mock';
 
@@ -46,7 +47,7 @@ export const projectMockService = {
     const projects = getStoredProjects();
 
     const newProject: Project = {
-      id: `prj-${Date.now()}`,
+      id: createId('prj'),
       key: data.key.toUpperCase(),
       name: data.name,
       description: data.description || '',

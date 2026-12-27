@@ -1,4 +1,5 @@
 import type { Board, Column } from '@/types';
+import { createId } from '@/lib/ids';
 
 const STORAGE_KEY = 'planpulse_boards_mock';
 
@@ -68,7 +69,7 @@ export const boardMockService = {
 
     const board = boards[boardIndex];
     const newColumn: Column = {
-      id: `col-${projectId}-${Date.now()}`,
+      id: createId(`col-${projectId}`),
       boardId: board.id,
       title,
       order: board.columns.length + 1,

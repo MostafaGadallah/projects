@@ -1,5 +1,6 @@
 import type { Task, TaskPriority } from '@/types';
 import type { TaskFormData } from '@/lib/schemas';
+import { createId } from '@/lib/ids';
 
 const STORAGE_KEY = 'planpulse_tasks_mock';
 
@@ -106,7 +107,7 @@ export const taskMockService = {
       : [];
 
     const newTask: Task = {
-      id: `tsk-${Date.now()}`,
+      id: createId('tsk'),
       projectId,
       boardId,
       columnId,

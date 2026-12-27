@@ -1,5 +1,6 @@
 import type { User } from '@/types';
 import { CURRENT_USER_MOCK } from '@/constants/mockData';
+import { createId } from '@/lib/ids';
 
 export interface AuthResponse {
   user: User;
@@ -37,7 +38,7 @@ export const authMockService = {
 
     const mockToken = `mock_jwt_token_${Date.now()}`;
     const user: User = {
-      id: `usr-${Date.now()}`,
+      id: createId('usr'),
       name,
       email,
       avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',

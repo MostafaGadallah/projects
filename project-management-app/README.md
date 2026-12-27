@@ -118,7 +118,7 @@ src/
 - `npm run build`: Type-check (`tsc -b`) and build production bundle
 - `npm run lint`: Run code linter (`oxlint`)
 - `npm run preview`: Preview production build locally
-- `npm test`: Run the vitest suite (36 tests in 4 files)
+- `npm test`: Run the vitest suite (39 tests in 5 files)
 
 The suite needs nothing but `npm install`: it covers the zod schemas
 (`src/lib/__tests__/schemas.test.ts`), the formatters
@@ -126,8 +126,10 @@ The suite needs nothing but `npm install`: it covers the zod schemas
 (`src/lib/__tests__/taskFilters.test.ts`: search over title and description,
 case and surrounding spaces, each filter alone, all of them together) and the
 mock services behind the service abstraction
-(`src/services/__tests__/mockServices.test.ts`). There is no server to start and
-no database.
+(`src/services/__tests__/mockServices.test.ts`), and the id the mock services mint
+(`src/lib/__tests__/ids.test.ts`: two records created in the same millisecond get
+different ids, which a bare `Date.now()` did not give them). There is no server
+to start and no database.
 
 Deleting a column deletes the tasks inside it, which is what the confirmation
 dialog says it does; `taskMockService.deleteTasksByColumn` is where that lives,

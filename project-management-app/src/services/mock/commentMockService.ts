@@ -1,4 +1,5 @@
 import type { TaskComment } from '@/types';
+import { createId } from '@/lib/ids';
 
 const STORAGE_KEY = 'planpulse_comments_mock';
 
@@ -30,7 +31,7 @@ export const commentMockService = {
     await new Promise((resolve) => setTimeout(resolve, 200));
     const comments = getStoredComments();
     const newComment: TaskComment = {
-      id: `cmt-${Date.now()}`,
+      id: createId('cmt'),
       taskId,
       userId: 'usr-demo-1',
       userName,

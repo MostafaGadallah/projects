@@ -1,4 +1,5 @@
 import type { TaskActivity } from '@/types';
+import { createId } from '@/lib/ids';
 
 const STORAGE_KEY = 'planpulse_activities_mock';
 
@@ -29,7 +30,7 @@ export const activityMockService = {
   async logActivity(taskId: string, action: string, details?: string, userName = 'Demo User'): Promise<TaskActivity> {
     const activities = getStoredActivities();
     const newActivity: TaskActivity = {
-      id: `act-${Date.now()}`,
+      id: createId('act'),
       taskId,
       userId: 'usr-demo-1',
       userName,
