@@ -2,6 +2,7 @@ import { Response, NextFunction } from "express";
 import { RequestWithUser } from "../types";
 import { knowledgeService } from "../services/knowledge.service";
 import { createKnowledgeArticleSchema, updateKnowledgeArticleSchema } from "../validators/knowledge.validator";
+import { knowledgeListQuerySchema } from "../validators/query.validator";
 
 function getParam(param: string | string[] | undefined): string {
   if (Array.isArray(param)) return param[0] || "";
@@ -11,11 +12,7 @@ function getParam(param: string | string[] | undefined): string {
 export class KnowledgeController {
   public getPublicArticles = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
-      const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
-      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 20;
-      const search = req.query.search as string;
-      const categoryId = req.query.categoryId as string;
-      const tag = req.query.tag as string;
+      const { page, limit, search, categoryId, tag } = knowledgeListQuerySchema.parse(req.query);
 
       const result = await knowledgeService.getPublicArticles({
         page,

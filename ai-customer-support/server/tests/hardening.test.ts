@@ -139,6 +139,29 @@ describe("Ticket listing and status transitions", () => {
     assert.equal(res.status, 400);
   });
 
+  it("refuses a non-numeric page on the admin user list and the knowledge list", async () => {
+    // Both read their paging with parseInt, so ?page=-1 reached Prisma as NaN
+    // and answered 500 with the ORM message in the body.
+    const adminUsers = await request(app).get("/api/admin/users?page=-1").set(auth(adminToken));
+    assert.equal(adminUsers.status, 400);
+    assert.equal(adminUsers.body.code, "VALIDATION_ERROR");
+
+    const adminUsersWord = await request(app).get("/api/admin/users?page=abc").set(auth(adminToken));
+    assert.equal(adminUsersWord.status, 400);
+
+    const knowledge = await request(app).get("/api/knowledge?page=abc");
+    assert.equal(knowledge.status, 400);
+  });
+
+  it("still lists users and articles with a real page, and caps the page size", async () => {
+    const users = await request(app).get("/api/admin/users?page=1&limit=10000").set(auth(adminToken));
+    assert.equal(users.status, 200);
+    assert.ok(Array.isArray(users.body.data));
+
+    const articles = await request(app).get("/api/knowledge?page=1&limit=5");
+    assert.equal(articles.status, 200);
+  });
+
   it("caps an oversized page size at 100", async () => {
     const res = await request(app).get("/api/tickets?limit=9999").set(auth(agentToken));
     assert.equal(res.status, 200);

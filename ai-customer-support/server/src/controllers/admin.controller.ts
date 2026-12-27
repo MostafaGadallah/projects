@@ -2,6 +2,7 @@ import { Response, NextFunction } from "express";
 import { RequestWithUser, UserRole, UserStatus } from "../types";
 import { adminService } from "../services/admin.service";
 import { z } from "zod";
+import { adminUserListQuerySchema } from "../validators/query.validator";
 
 const updateStatusSchema = z.object({
   status: z.nativeEnum(UserStatus),
@@ -19,10 +20,7 @@ function getParam(param: string | string[] | undefined): string {
 export class AdminController {
   public getUsers = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
-      const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
-      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 20;
-      const role = req.query.role as UserRole;
-      const search = req.query.search as string;
+      const { page, limit, role, search } = adminUserListQuerySchema.parse(req.query);
 
       const result = await adminService.getUsers(req.user!, { page, limit, role, search });
       res.status(200).json({
