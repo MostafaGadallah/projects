@@ -22,3 +22,17 @@ export const updateScheduleEventValidationSchema = scheduleEventFields.partial()
 
 export type CreateScheduleEventInput = z.infer<typeof createScheduleEventValidationSchema>;
 export type UpdateScheduleEventInput = z.infer<typeof updateScheduleEventValidationSchema>;
+
+// The list read dayOfWeek off the query string with parseInt, so a word or an
+// empty value reached the database as NaN and answered 500, while 9, -1 and
+// 1.5 were quietly filtered as something else. The filter is a whole number
+// from 0 to 6 or it is not a filter.
+export const scheduleQueryValidationSchema = z.object({
+  dayOfWeek: z
+    .string()
+    .regex(/^[0-6]$/, 'dayOfWeek must be a whole number from 0 to 6')
+    .optional()
+    .transform((value) => (value === undefined ? undefined : Number(value))),
+});
+
+export type ScheduleQueryInput = z.infer<typeof scheduleQueryValidationSchema>;

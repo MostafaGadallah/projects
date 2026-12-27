@@ -36,17 +36,19 @@ cd server
 npm test
 ```
 
-57 tests in two files, no external services:
+58 tests in two files, no external services:
 
 - `tests/validation.test.ts` (17) — every request schema in `src/validation`.
-- `tests/api.test.ts` (40) — the routes themselves through `supertest` against a
+- `tests/api.test.ts` (41) — the routes themselves through `supertest` against a
   throwaway `prisma/test.db`: registration and login, the course and enrolment
   rules, assignments, exams, notes, the schedule, notifications, the profile, the
   AI endpoint, and the 404 handler. It also covers who is refused: a student
   cannot edit a course, read another user's note or change a class, and a
   non-member sees a 404 rather than the record. A timetable entry is checked
   against the clock: an event that ends before it starts, ends the moment it
-  starts, or is moved so that it would, is refused with a 400.
+  starts, or is moved so that it would, is refused with a 400. The day filter on
+  the schedule is a whole number from 0 to 6 or a 400 as well: a word or an empty
+  value used to reach the database as NaN and answer 500.
 
 The database is rebuilt for every run, so the tests never touch `prisma/dev.db`.
 

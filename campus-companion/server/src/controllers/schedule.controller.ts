@@ -1,13 +1,16 @@
 import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from '../types/auth';
-import { createScheduleEventValidationSchema, updateScheduleEventValidationSchema } from '../validation/schedule.validation';
+import {
+  createScheduleEventValidationSchema,
+  scheduleQueryValidationSchema,
+  updateScheduleEventValidationSchema,
+} from '../validation/schedule.validation';
 import * as scheduleService from '../services/schedule.service';
 
 export async function getSchedule(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
     const userId = req.user!.id;
-    const dayOfWeekStr = req.query.dayOfWeek as string | undefined;
-    const dayOfWeek = dayOfWeekStr !== undefined ? parseInt(dayOfWeekStr, 10) : undefined;
+    const { dayOfWeek } = scheduleQueryValidationSchema.parse(req.query);
     const schedule = await scheduleService.getUserSchedule(userId, dayOfWeek);
     res.status(200).json({
       success: true,

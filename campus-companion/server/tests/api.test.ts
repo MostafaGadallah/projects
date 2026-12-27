@@ -350,6 +350,17 @@ describe('schedule', () => {
     expect(own.status).toBe(200);
   });
 
+  it('refuses a day filter that is not a day', async () => {
+    // A word or an empty value used to reach the database as NaN and answer 500.
+    for (const value of ['abc', '', '9', '-1', '1.5']) {
+      const res = await request(app).get(`/api/schedule?dayOfWeek=${value}`).set(auth(studentToken));
+      expect(res.status).toBe(400);
+    }
+
+    const monday = await request(app).get('/api/schedule?dayOfWeek=1').set(auth(studentToken));
+    expect(monday.status).toBe(200);
+  });
+
   it('refuses a class that ends before it starts', async () => {
     const backwards = await request(app)
       .post('/api/schedule')
