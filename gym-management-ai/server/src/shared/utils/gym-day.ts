@@ -48,16 +48,25 @@ export function localDayStart(date: Date, timeZone: string): Date {
   return new Date(midnight - offset);
 }
 
+/** The local midnight that ends the day starting at `start`. */
+function nextLocalMidnight(start: Date, timeZone: string): Date {
+  // Not start + 24 hours: a day whose UTC offset changes is 23 or 25 hours
+  // long, and a fixed 24 left the last local hour of a 25-hour day outside its
+  // own window, so a check-in in that hour counted as a new day. Going a day
+  // and an hour forward and taking that local midnight covers both lengths.
+  return localDayStart(new Date(start.getTime() + DAY_MS + 60 * 60 * 1000), timeZone);
+}
+
 /** [start, end) of the local day `date` falls in, and of the day `date` names. */
 export function localDayWindow(date: Date, timeZone: string): { start: Date; end: Date } {
   const start = localDayStart(date, timeZone);
-  return { start, end: new Date(start.getTime() + DAY_MS) };
+  return { start, end: nextLocalMidnight(start, timeZone) };
 }
 
 /** The local day named by a YYYY-MM-DD string, as a [start, end) window. */
 export function localDayWindowFor(dateString: string, timeZone: string): { start: Date; end: Date } {
   const start = localDayStart(new Date(`${dateString}T12:00:00.000Z`), timeZone);
-  return { start, end: new Date(start.getTime() + DAY_MS) };
+  return { start, end: nextLocalMidnight(start, timeZone) };
 }
 
 export function daysBefore(date: Date, days: number): Date {

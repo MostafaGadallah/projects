@@ -27,6 +27,18 @@ describe('the gym day', () => {
     expect(window.start.toISOString()).toBe('2026-12-11T22:00:00.000Z');
   });
 
+  it('follows a day whose clock changes length', () => {
+    // Egypt puts the clocks back on the last Thursday of October, so 29 October
+    // 2026 is 25 hours long. A window of start + 24 hours ended an hour early
+    // and left the last local hour outside its own day.
+    const long = localDayWindowFor('2026-10-29', CAIRO);
+    expect(long.end.getTime() - long.start.getTime()).toBe(25 * 60 * 60 * 1000);
+
+    // A normal winter day is still 24.
+    const normal = localDayWindowFor('2026-12-01', CAIRO);
+    expect(normal.end.getTime() - normal.start.getTime()).toBe(24 * 60 * 60 * 1000);
+  });
+
   it('reads a date string as that local day', () => {
     const window = localDayWindowFor('2026-12-12', CAIRO);
     expect(window.start.toISOString()).toBe('2026-12-11T22:00:00.000Z');

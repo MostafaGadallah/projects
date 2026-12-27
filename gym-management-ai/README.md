@@ -61,6 +61,11 @@ SQLite file and a missing JWT secret to a dev-only value, while
 `NODE_ENV=production` refuses to start without real ones. Copy
 `server/.env.example` to `server/.env` only to change the port or a secret.
 
+The gym's day is the gym's, not UTC's: `localDayWindow` takes the timezone from
+the environment and ends the day at the next local midnight, so a day whose
+clock changes length (Egypt's 29 October is 25 hours) still covers all of its
+own hours.
+
 ## Project Structure
 
 ```
@@ -268,7 +273,7 @@ count. It is a demo seed and it clears the tables it owns first.
 
 ```bash
 cd server
-npm test        # vitest + supertest, 114 tests
+npm test        # vitest + supertest, 115 tests
 ```
 
 The integration tests push the schema into `prisma/test.db` themselves, so a
