@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { UserRole } from "../types";
+import { ArticleStatus, UserRole } from "../types";
 
 /**
  * Paging off a query string. A value that is not a whole number used to reach
@@ -30,6 +30,10 @@ export const knowledgeListQuerySchema = z.object({
   search: z.string().optional(),
   categoryId: z.string().uuid("Invalid category ID").optional(),
   tag: z.string().optional(),
+});
+
+export const adminKnowledgeListQuerySchema = knowledgeListQuerySchema.extend({
+  status: z.nativeEnum(ArticleStatus).optional(),
 });
 
 export type AdminUserListQuery = z.infer<typeof adminUserListQuerySchema>;

@@ -151,6 +151,13 @@ describe("Ticket listing and status transitions", () => {
 
     const knowledge = await request(app).get("/api/knowledge?page=abc");
     assert.equal(knowledge.status, 400);
+
+    // The agent/admin article list read its paging the same way.
+    const adminArticles = await request(app).get("/api/knowledge/admin/all?page=-1").set(auth(adminToken));
+    assert.equal(adminArticles.status, 400);
+
+    const badStatus = await request(app).get("/api/knowledge/admin/all?status=NOPE").set(auth(adminToken));
+    assert.equal(badStatus.status, 400);
   });
 
   it("still lists users and articles with a real page, and caps the page size", async () => {
