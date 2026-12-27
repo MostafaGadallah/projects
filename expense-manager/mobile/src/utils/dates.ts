@@ -2,16 +2,30 @@
  * Utility functions for date manipulation and formatting in ISO-compliant format.
  */
 
-export const getTodayISOString = (): string => {
-  const today = new Date();
-  return today.toISOString().split('T')[0];
+/**
+ * The calendar date of a Date in the device's own timezone, as YYYY-MM-DD.
+ *
+ * toISOString() reports the UTC date, which is the day before for anyone east
+ * of Greenwich between midnight and their UTC offset: an expense added at 00:30
+ * in Cairo was filed under yesterday, and on the first of a month under the
+ * previous month.
+ */
+export const toISODate = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 };
+
+export const getTodayISOString = (): string => toISODate(new Date());
 
 export const formatDateDisplay = (dateString: string): string => {
   if (!dateString) return '';
   try {
     const todayStr = getTodayISOString();
-    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    const yesterdayDate = new Date();
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    const yesterday = toISODate(yesterdayDate);
 
     if (dateString === todayStr) return 'Today';
     if (dateString === yesterday) return 'Yesterday';

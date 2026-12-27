@@ -4,7 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { AppText } from './AppText';
 import { AppInput } from './AppInput';
 import { AppButton } from './AppButton';
-import { getTodayISOString, formatDateDisplay } from '../../utils/dates';
+import { getTodayISOString, formatDateDisplay, toISODate } from '../../utils/dates';
 import { Ionicons } from '@expo/vector-icons';
 
 interface DateSelectorProps {
@@ -33,7 +33,9 @@ export const DateSelector: React.FC<DateSelectorProps> = ({
   const [customError, setCustomError] = useState('');
 
   const today = getTodayISOString();
-  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  const yesterdayDate = new Date();
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  const yesterday = toISODate(yesterdayDate);
 
   const handleSelectPreset = (dateStr: string) => {
     onChange(dateStr);

@@ -4,6 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { AppText } from '../common/AppText';
 import { Transaction } from '../../types/transaction';
 import { formatCurrency } from '../../utils/currency';
+import { toISODate } from '../../utils/dates';
 
 interface SpendingTrendChartProps {
   transactions: Transaction[];
@@ -29,7 +30,7 @@ export const SpendingTrendChart: React.FC<SpendingTrendChartProps> = ({
 
     for (let i = days - 1; i >= 0; i--) {
       const d = new Date(now.getTime() - i * 86400000);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = toISODate(d);
       const dayLabel = d.toLocaleDateString('en-US', { weekday: 'narrow' });
 
       const total = transactions
