@@ -13,5 +13,6 @@ module.exports = {
     '^.+\\.tsx?$': ['ts-jest', { tsconfig: '<rootDir>/tests/tsconfig.json' }],
   },
   testTimeout: 30000,
-  forceExit: true,
+  // No forceExit: the suite closes its servers itself, and a forced exit
+  // would hide the day it stops doing that.
 };
