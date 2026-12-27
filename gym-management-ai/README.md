@@ -66,16 +66,18 @@ SQLite file and a missing JWT secret to a dev-only value, while
 ```
 gym-management-ai/
 ├── client/              # React frontend (Vite)
+├── scripts/             # setup.mjs and dev.mjs, the two commands at the top
 ├── server/              # Express backend
-│   ├── prisma/          # Database schema & migrations
+│   ├── prisma/          # Database schema
+│   ├── scripts/         # prepare-db.ts, the schema push before a dev run
 │   ├── src/
 │   │   ├── config/      # Environment & configuration
-│   │   ├── infrastructure/  # Database, Redis, Logger, Storage, AI, Queue
-│   │   ├── shared/      # Middleware, errors, types, utils
+│   │   ├── infrastructure/  # Database, Redis and the logger
 │   │   ├── modules/     # Domain modules (auth, members, subscriptions, etc.)
-│   │   └── jobs/        # Background job processors
-│   └── tests/           # Integration tests
-└── docs/                # Documentation
+│   │   ├── shared/      # Middleware, errors, types and utils
+│   │   └── utils/       # listen.ts, which moves to the next port when one is taken
+│   └── tests/           # Integration and unit tests
+└── package.json         # setup and dev:all
 ```
 
 ## API so far
