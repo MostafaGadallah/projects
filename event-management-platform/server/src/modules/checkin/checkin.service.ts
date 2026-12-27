@@ -1,6 +1,15 @@
 import { prisma } from '../../config/prisma';
 import { NotFoundError, BadRequestError, ConflictError, ForbiddenError } from '../../utils/errors';
 import { CheckInInput } from './checkin.validator';
+import { runInQueue } from '../../utils/keyedQueue';
+
+function isUniqueTicketViolation(err: unknown): boolean {
+  const prismaError = err as { code?: string; meta?: { target?: string[] | string } };
+  if (prismaError?.code !== 'P2002') return false;
+  const target = prismaError.meta?.target;
+  const fields = Array.isArray(target) ? target.join(',') : String(target ?? '');
+  return fields === '' || fields.includes('ticketId') || fields.includes('ticket_id');
+}
 
 export class CheckInService {
   static async performCheckIn(eventId: string, input: CheckInInput, requesterId: string, requesterRole: string) {
@@ -26,6 +35,24 @@ export class CheckInService {
       );
     }
 
+    // Two staff scanning the same ticket at the same moment both read an
+    // unchecked ticket and then wait on each other's SQLite transaction until
+    // Prisma times them out, which surfaced as a 500. Scans of one ticket now
+    // run one at a time, so the later ones get the same answer a sequential
+    // second scan gets: already checked in.
+    return runInQueue(input.ticketCode.trim().toUpperCase(), async () => {
+      try {
+        return await CheckInService.runCheckIn(eventId, input, requesterId, event.title);
+      } catch (err) {
+        if (isUniqueTicketViolation(err)) {
+          throw new ConflictError('Ticket was already checked in', 'TICKET_ALREADY_USED');
+        }
+        throw err;
+      }
+    });
+  }
+
+  private static async runCheckIn(eventId: string, input: CheckInInput, requesterId: string, eventTitle: string) {
     return prisma.$transaction(async (tx) => {
       const ticket = await tx.ticket.findUnique({
         where: { ticketCode: input.ticketCode },
@@ -94,7 +121,7 @@ export class CheckInService {
         checkedInAt: checkIn.checkedInAt,
         ticketCode: ticket.ticketCode,
         attendee: ticket.registration.user,
-        eventTitle: event.title,
+        eventTitle,
       };
     });
   }
