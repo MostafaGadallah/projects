@@ -3,6 +3,28 @@ import { OrderStatus } from '../types/index.js';
 
 export type TimeRange = '7D' | '30D' | '90D' | '1Y';
 
+// Orders are bucketed by the shop's own calendar day. Grouping on the UTC day
+// (`toISOString().split('T')[0]`) put every order placed between midnight and
+// 2am in Cairo into the previous day's column, which is exactly when an evening
+// order lands.
+const SHOP_TIMEZONE = process.env.SHOP_TIMEZONE || 'Africa/Cairo';
+
+const shopDayFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: SHOP_TIMEZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** The calendar day a moment falls on in the shop's timezone, as `YYYY-MM-DD`. */
+const shopDay = (date: Date): string => shopDayFormat.format(date);
+
+/** Move a `YYYY-MM-DD` day by whole days, independent of any timezone. */
+const shiftDay = (day: string, days: number): string => {
+  const [year, month, date] = day.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, date + days)).toISOString().slice(0, 10);
+};
+
 export class AnalyticsService {
   static async getOverview() {
     const [
@@ -85,16 +107,17 @@ export class AnalyticsService {
     const dateMap = new Map<string, { revenue: number; orders: number }>();
 
     // Pre-populate date map for continuous chart line
+    const today = shopDay(now);
     for (let i = daysAgo - 1; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(now.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
-      dateMap.set(dateStr, { revenue: 0, orders: 0 });
+      dateMap.set(shiftDay(today, -i), { revenue: 0, orders: 0 });
     }
 
     orders.forEach((o) => {
-      const dateStr = o.createdAt.toISOString().split('T')[0];
-      const existing = dateMap.get(dateStr) || { revenue: 0, orders: 0 };
+      const dateStr = shopDay(o.createdAt);
+      // The query cut off a few hours into the oldest day; anything older than
+      // the first bucket belongs to no column on this chart.
+      const existing = dateMap.get(dateStr);
+      if (!existing) return;
       dateMap.set(dateStr, {
         revenue: Number((existing.revenue + o.totalAmount).toFixed(2)),
         orders: existing.orders + 1,

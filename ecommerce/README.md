@@ -209,7 +209,7 @@ npm run dev
 cd ecommerce-server
 npm test
 ```
-73 tests in 4 files, on a separate `prisma/test.db`, no server or `.env` needed.
+75 tests in 5 files, on a separate `prisma/test.db`, no server or `.env` needed.
 `tests/checkout-stock.test.ts` covers the last unit of a product: checkout takes
 the stock inside the transaction with a conditional update, so a cart that was
 filled before the unit sold is refused instead of creating a second order and
@@ -219,6 +219,12 @@ pushing the stock below zero.
 when an order that has not shipped is cancelled, a shipped order cannot be
 cancelled at all and its stock is left alone, and a second cancellation is
 refused.
+
+`tests/analytics-timezone.test.ts` covers the revenue chart's days: the shop
+keeps its own calendar (Africa/Cairo unless `SHOP_TIMEZONE` says otherwise), so an
+order placed at 22:30 UTC, which is already tomorrow in Cairo, lands on tomorrow's
+column instead of yesterday's, and a 7-day range returns exactly seven days ending
+today.
 
 `tests/api.test.ts` covers auth, the public listing, product creation and the
 checkout path including stock rejection. `tests/coverage.test.ts` covers the
@@ -328,7 +334,7 @@ To verify the project build and end-to-end integration:
 cd ecommerce-server
 npx tsc --noEmit
 
-# Run the backend test suite (4 files, 73 tests)
+# Run the backend test suite (5 files, 75 tests)
 npm test
 
 # Verify frontend production bundle build
