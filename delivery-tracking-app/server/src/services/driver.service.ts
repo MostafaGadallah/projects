@@ -403,13 +403,23 @@ export class DriverService {
       throw new ForbiddenError('You are not assigned to this delivery');
     }
 
+    // A checkpoint says where the courier is, not what state the delivery is
+    // in. Status changes go through the status endpoint, which checks the
+    // transition and writes the delivery itself; accepting a status here let a
+    // ping put a state in the timeline that the delivery never reached.
+    if (input.status !== undefined && input.status !== delivery.status) {
+      throw new BadRequestError(
+        `A tracking update cannot move the delivery from ${delivery.status} to ${input.status}; use the status endpoint`
+      );
+    }
+
     return await prisma.$transaction(async (tx) => {
       const trackingEvent = await tx.trackingEvent.create({
         data: {
           deliveryId,
           latitude: input.latitude,
           longitude: input.longitude,
-          status: input.status || delivery.status,
+          status: delivery.status,
           note: input.note || null,
         },
         include: { delivery: { select: { trackingNumber: true } } },

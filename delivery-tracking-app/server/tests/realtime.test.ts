@@ -96,7 +96,9 @@ it('broadcasts a driver checkpoint to the delivery room', async () => {
   const checkpoint = await api
     .post(`/api/driver/deliveries/${deliveryId}/tracking`)
     .set('Authorization', `Bearer ${driverToken}`)
-    .send({ latitude: 30.0444, longitude: 31.2357, status: 'IN_TRANSIT', note: 'On the bridge' });
+    // A checkpoint carries the delivery's own status; moving it to another one
+    // is the status endpoint's job.
+    .send({ latitude: 30.0444, longitude: 31.2357, note: 'On the bridge' });
 
   expect(checkpoint.status).toBe(201);
   expect(emitted).toHaveLength(1);

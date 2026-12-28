@@ -7,6 +7,7 @@ const api = request(app);
 
 let adminToken: string;
 let driverUserId: string;
+let driverToken: string;
 
 const register = async (body: Record<string, unknown>) => {
   const res = await api.post('/api/auth/register').send(body);
@@ -30,6 +31,7 @@ beforeAll(async () => {
     role: 'DRIVER',
   });
   driverUserId = driver.user.id;
+  driverToken = driver.token;
 });
 
 afterAll(async () => {
@@ -134,6 +136,64 @@ describe('driver status updates', () => {
       .send({ availabilityStatus: 'BUSY' });
     expect(res.status).toBe(200);
     expect(res.body.data.availabilityStatus).toBe('BUSY');
+  });
+});
+
+describe('driver tracking checkpoints', () => {
+  it('refuses a checkpoint that tries to move the delivery to another status', async () => {
+    const customer = await register({
+      email: 'hardening.track.customer@example.com',
+      password: 'password123',
+      name: 'Hardening Tracking Customer',
+      phone: '+15550995',
+      role: 'CUSTOMER',
+    });
+
+    const created = await api
+      .post('/api/deliveries')
+      .set('Authorization', `Bearer ${customer.token}`)
+      .send({
+        pickupAddressText: '1 Tracking Street',
+        deliveryAddressText: '2 Tracking Street',
+        recipientName: 'Tracking Recipient',
+        recipientPhone: '+15550994',
+        packageDescription: 'A parcel',
+      });
+    expect(created.status).toBe(201);
+    const deliveryId = created.body.data.id as string;
+
+    const assigned = await api
+      .post(`/api/admin/deliveries/${deliveryId}/assign`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ driverId: driverUserId });
+    expect(assigned.status).toBe(200);
+    const accepted = await api
+      .post(`/api/driver/deliveries/${deliveryId}/accept`)
+      .set('Authorization', `Bearer ${driverToken}`);
+    expect(accepted.status).toBe(200);
+
+    const current = await api
+      .get(`/api/driver/deliveries/${deliveryId}`)
+      .set('Authorization', `Bearer ${driverToken}`);
+    const statusAfterAccept = current.body.data.status as string;
+
+    const forged = await api
+      .post(`/api/driver/deliveries/${deliveryId}/tracking`)
+      .set('Authorization', `Bearer ${driverToken}`)
+      .send({ latitude: 40.7, longitude: -74, status: 'DELIVERED' });
+    expect(forged.status).toBe(400);
+
+    const after = await api
+      .get(`/api/driver/deliveries/${deliveryId}`)
+      .set('Authorization', `Bearer ${driverToken}`);
+    expect(after.body.data.status).toBe(statusAfterAccept);
+
+    // A checkpoint that repeats the current status is what the driver app sends.
+    const honest = await api
+      .post(`/api/driver/deliveries/${deliveryId}/tracking`)
+      .set('Authorization', `Bearer ${driverToken}`)
+      .send({ latitude: 40.7, longitude: -74, status: statusAfterAccept });
+    expect(honest.status).toBe(201);
   });
 });
 

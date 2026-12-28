@@ -120,6 +120,12 @@ that delivery's room. When the courier submits a checkpoint through
 `tracking:update` to the room, so the map moves without polling. If realtime is
 not running, the checkpoint is still stored and the REST endpoints still answer.
 
+A checkpoint says where the courier is, not what state the delivery is in: it
+carries the delivery's own status, and moving the delivery to another status is
+`PATCH /api/driver/deliveries/:id/status`, which checks the transition, stamps
+`actualDeliveredTime` and writes the status history. A checkpoint that names a
+different status is refused with a `400`.
+
 ## Testing & Verification
 
 ### Backend Verification
@@ -128,7 +134,7 @@ not running, the checkpoint is still stored and the REST endpoints still answer.
 cd server
 npm run typecheck  # TypeScript compile check
 npm run build      # Build dist/ outputs
-npm test           # 40 jest integration tests (supertest against the Express app)
+npm test           # 41 jest integration tests (supertest against the Express app)
 ```
 
 `npm test` runs jest with a `globalSetup` that pushes the Prisma schema into a
