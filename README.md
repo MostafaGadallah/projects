@@ -2,7 +2,7 @@
 
 Sixteen self-contained projects I built while studying and practising backend and full-stack development. Most of them are Node.js/TypeScript APIs on Express + Prisma, with a React (Vite) web client or a React Native (Expo) mobile app in front of them.
 
-There is a seventeenth folder, [`gadallah-school`](gadallah-school): a school platform built for one real school rather than as a portfolio piece. Express + SQLite with an Expo app in front of it, Arabic-first, roles and permissions stored as data. It follows its own shape (no Prisma, its own port, a smoke suite instead of unit tests), so read its README before the one below.
+There is a seventeenth folder, [`gadallah-school`](gadallah-school): a school platform built for one real school rather than as a portfolio piece. Express + SQLite with an Expo app in front of it, Arabic-first, roles and permissions stored as data. It follows its own shape (no Prisma, its own port, a smoke suite for the flows plus a small unit suite for the pure helpers), so read its README before the one below.
 
 Each folder has its own `package.json` and its own README with the specifics. This page is the map.
 
@@ -26,7 +26,7 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`url-shortener-api`](url-shortener-api) | URL shortener API: slug generation, custom aliases, accounts, redirects, click counts | Express, Prisma, SQLite | yes | 6 (48 tests) |
 | [`project-management-app`](project-management-app) | Kanban-style project board (frontend only) | React, Vite, Tailwind | yes | 5 (39 tests) |
 | [`expense-manager`](expense-manager) | Expense tracking mobile app (frontend only) | React Native, Expo | yes | 5 (44 tests) |
-| [`gadallah-school`](gadallah-school) | School platform: students, parents, teachers and the office, attendance, fees, bus | Express, SQLite, Expo | yes | 1 smoke suite (100 checks) |
+| [`gadallah-school`](gadallah-school) | School platform: students, parents, teachers and the office, attendance, fees, bus | Express, SQLite, Expo | yes | 3 (17 tests) + 100 smoke checks |
 
 The test column counts the files the project's own `npm test` runs. That command
 runs the server suite; a web client or mobile app that has tests of its own runs

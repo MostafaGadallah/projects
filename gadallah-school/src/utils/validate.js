@@ -80,8 +80,20 @@ function oneOf(value, allowed, field) {
 
 function dateOnly(value, field) {
   const value2 = text(value, field, { max: 10 });
-  if (!DATE_RE.test(value2) || Number.isNaN(Date.parse(`${value2}T00:00:00Z`))) {
+  if (!DATE_RE.test(value2)) {
     throw HttpError.badRequest(`الحقل ${field} لازم يكون تاريخ بصيغة YYYY-MM-DD`);
+  }
+  // Date.parse rolls an impossible day over instead of refusing it:
+  // '2026-02-31' becomes 3 March, so the check is that the date it builds is
+  // the date that was written.
+  const [year, month, day] = value2.split('-').map(Number);
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month - 1 ||
+    probe.getUTCDate() !== day
+  ) {
+    throw HttpError.badRequest(`الحقل ${field} مش تاريخ حقيقي`);
   }
   return value2;
 }

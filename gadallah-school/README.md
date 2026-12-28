@@ -13,9 +13,16 @@ npm run migrate     # tables + the baseline roles and permissions
 npm run seed        # demo school so you can click around
 npm start           # http://localhost:4000
 npm run smoke       # 100 end-to-end checks on a throwaway database
+npm test            # 17 unit tests over the pure helpers (no database)
 ```
 
 `npm run reset` wipes the database, migrates and seeds again.
+
+The smoke suite is the end-to-end proof and needs a database; `npm test` covers
+the pure helpers on their own with `node --test` and nothing else: the request
+validators every route body goes through (`src/utils/validate.js`, including a
+calendar day that does not exist, which `Date.parse` happily rolls over), the
+distance check behind the bus and building geofences, and the login throttle.
 
 ## What it does today
 
