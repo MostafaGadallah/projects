@@ -44,6 +44,11 @@ export interface AnalyticsSummary {
  */
 export async function getAnalyticsSummary(userId: string): Promise<AnalyticsSummary> {
   const now = new Date();
+  // A task due today is not late yet. `dueDate` holds a calendar day, so
+  // comparing it with the current instant marked everything due today as
+  // overdue from midnight onwards.
+  const startOfToday = new Date(now);
+  startOfToday.setUTCHours(0, 0, 0, 0);
 
   const [statusGroups, companies, upcomingInterviews, openTasks, overdueTasks, pendingReminders] =
     await Promise.all([
@@ -62,7 +67,7 @@ export async function getAnalyticsSummary(userId: string): Promise<AnalyticsSumm
       }),
       prisma.task.count({ where: { userId, status: { in: OPEN_TASK_STATES } } }),
       prisma.task.count({
-        where: { userId, status: { in: OPEN_TASK_STATES }, dueDate: { lt: now } },
+        where: { userId, status: { in: OPEN_TASK_STATES }, dueDate: { lt: startOfToday } },
       }),
       prisma.reminder.count({ where: { userId, status: ReminderStatus.PENDING } }),
     ]);

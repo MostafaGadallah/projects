@@ -139,7 +139,7 @@ VITE_API_URL=http://localhost:5110/api
 
 ```bash
 cd server
-npm test        # vitest + supertest, 36 tests
+npm test        # vitest + supertest, 38 tests
 ```
 
 The suite runs against `prisma/test.db`, which a vitest global setup recreates
@@ -153,6 +153,11 @@ the application, deletion followed by a 404, and the shared 404 shape. It also
 covers `/analytics/summary`: the empty account, the stage counts and the two
 rates, per-user isolation, and the open-work counts (a scheduled interview in
 the future but not one in the past, open and overdue tasks, pending reminders).
+A task due today is not overdue, because `dueDate` is a calendar day and the
+count used to compare it with the current instant. The same file checks that a
+date the server cannot read (`next tuesday`, `soon`, `tomorrow morning`) is
+refused with a 400 on a task, a reminder and an interview instead of becoming an
+Invalid Date that Prisma answered with a 500.
 A third file checks the tenant boundary on every resource: a second account
 reading, updating, completing, dismissing or deleting the first account's
 interviews, tasks, reminders, notes and contacts gets a 404, list filters by

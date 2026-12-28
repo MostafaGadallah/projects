@@ -1,5 +1,22 @@
 import { z } from "zod";
 
+// A date the server can actually store. The services hand these strings to
+// `new Date()`, and an unreadable one became an Invalid Date that Prisma
+// answered with a 500, so the shape is checked here and answered with a 400.
+const isStorableDate = (value: string): boolean => !Number.isNaN(Date.parse(value));
+
+const requiredDate = (label: string) =>
+  z
+    .string()
+    .min(1, `${label} is required`)
+    .refine(isStorableDate, `${label} must be a real date, like 2026-03-14T09:30:00.000Z`);
+
+const optionalDate = (label: string) =>
+  z
+    .string()
+    .optional()
+    .refine((value) => value === undefined || isStorableDate(value), `${label} must be a real date, like 2026-03-14`);
+
 // Interview Validators
 export const interviewTypeEnum = z.enum(["PHONE", "VIDEO", "ONSITE", "TECHNICAL", "HR", "OTHER"]);
 export const interviewStatusEnum = z.enum(["SCHEDULED", "COMPLETED", "CANCELLED", "RESCHEDULED"]);
@@ -7,7 +24,7 @@ export const interviewStatusEnum = z.enum(["SCHEDULED", "COMPLETED", "CANCELLED"
 export const createInterviewSchema = z.object({
   applicationId: z.string().min(1, "Application ID is required"),
   type: interviewTypeEnum.optional().default("VIDEO"),
-  scheduledAt: z.string().min(1, "Scheduled date/time is required"),
+  scheduledAt: requiredDate("Scheduled date/time"),
   duration: z.number().int().positive().optional(),
   location: z.string().optional(),
   meetingUrl: z.string().url("Invalid URL format").optional().or(z.literal("")),
@@ -51,7 +68,7 @@ export const createTaskSchema = z.object({
   applicationId: z.string().optional(),
   title: z.string().min(1, "Task title is required"),
   description: z.string().optional(),
-  dueDate: z.string().optional(),
+  dueDate: optionalDate("dueDate"),
   priority: taskPriorityEnum.optional().default("MEDIUM"),
   status: taskStatusEnum.optional().default("PENDING"),
 });
@@ -64,7 +81,7 @@ export const reminderStatusEnum = z.enum(["PENDING", "DISMISSED", "COMPLETED"]);
 export const createReminderSchema = z.object({
   applicationId: z.string().optional(),
   title: z.string().min(1, "Reminder title is required"),
-  remindAt: z.string().min(1, "Reminder date/time is required"),
+  remindAt: requiredDate("Reminder date/time"),
   status: reminderStatusEnum.optional().default("PENDING"),
 });
 

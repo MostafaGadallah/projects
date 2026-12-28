@@ -124,6 +124,51 @@ describe('analytics summary', () => {
     expect(res.body.data.byStatus.REJECTED).toBe(0);
   });
 
+  it('does not call a task due today overdue', async () => {
+    const token = await registerUser('Analytics Due Today', 'analytics-due-today@example.com');
+    const companyId = await createCompany(token, 'Due Today Co');
+    const applicationId = await createApplication(token, companyId, 'Backend Engineer', 'APPLIED');
+
+    // A calendar day, the way a date input sends it.
+    const today = new Date();
+    const todayOnly = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())).toISOString();
+
+    const dueToday = await request(app)
+      .post('/api/tasks')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ applicationId, title: 'Reply to the recruiter', dueDate: todayOnly });
+    expect(dueToday.status).toBe(201);
+
+    const res = await summaryFor(token);
+    expect(res.status).toBe(200);
+    expect(res.body.data.workload.openTasks).toBe(1);
+    expect(res.body.data.workload.overdueTasks).toBe(0);
+  });
+
+  it('refuses a date it cannot read instead of failing on it later', async () => {
+    const token = await registerUser('Analytics Bad Date', 'analytics-bad-date@example.com');
+    const companyId = await createCompany(token, 'Bad Date Co');
+    const applicationId = await createApplication(token, companyId, 'Backend Engineer', 'APPLIED');
+
+    const task = await request(app)
+      .post('/api/tasks')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ title: 'Send the portfolio', dueDate: 'next tuesday' });
+    expect(task.status).toBe(400);
+
+    const reminder = await request(app)
+      .post('/api/reminders')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ applicationId, title: 'Chase the recruiter', remindAt: 'soon' });
+    expect(reminder.status).toBe(400);
+
+    const interview = await request(app)
+      .post('/api/interviews')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ applicationId, scheduledAt: 'tomorrow morning' });
+    expect(interview.status).toBe(400);
+  });
+
   it('counts the work still open: upcoming interviews, open and overdue tasks, pending reminders', async () => {
     const token = await registerUser('Analytics Workload', 'analytics-workload@example.com');
     const companyId = await createCompany(token, 'Workload Co');
