@@ -103,7 +103,7 @@ export class AnalyticsService {
       orderBy: { createdAt: 'asc' },
     });
 
-    // Group by Date YYYY-MM-DD
+    // Group by the shop's calendar day
     const dateMap = new Map<string, { revenue: number; orders: number }>();
 
     // Pre-populate date map for continuous chart line
@@ -114,8 +114,8 @@ export class AnalyticsService {
 
     orders.forEach((o) => {
       const dateStr = shopDay(o.createdAt);
-      // The query cut off a few hours into the oldest day; anything older than
-      // the first bucket belongs to no column on this chart.
+      // The query window opens before the first bucket, so orders from the day
+      // ahead of it come back too; they have no column on this chart.
       const existing = dateMap.get(dateStr);
       if (!existing) return;
       dateMap.set(dateStr, {
