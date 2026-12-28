@@ -202,6 +202,28 @@ describe('expiring links', () => {
     expect(after.body.data.clicks).toBe(0);
   });
 
+  it('refuses a HEAD request once the link has expired, without counting a click', async () => {
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    const created = await request(app)
+      .post('/api/links')
+      .send({ targetUrl: 'https://example.com/head-expiring', expiresAt });
+    const code = created.body.data.code as string;
+
+    await prisma.shortLink.update({
+      where: { code },
+      data: { expiresAt: new Date(Date.now() - 60 * 1000) },
+    });
+
+    // A link preview or uptime check sends HEAD; it must not reach the target
+    // after the link has expired.
+    const res = await request(app).head(`/${code}`).redirects(0);
+    // A HEAD answer has no body, so the status is the whole answer.
+    expect(res.status).toBe(410);
+
+    const after = await request(app).get(`/api/links/${code}`);
+    expect(after.body.data.clicks).toBe(0);
+  });
+
   it('still redirects a link with no expiry', async () => {
     const created = await request(app)
       .post('/api/links')

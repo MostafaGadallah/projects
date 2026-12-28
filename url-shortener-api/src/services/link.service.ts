@@ -156,18 +156,35 @@ export class LinkService {
     }
   }
 
-  /** Returns the link and records the visit. */
-  async resolve(code: string): Promise<ShortLink> {
+  /**
+   * The link, if it may still send anyone to its target. An expired link is
+   * gone on purpose: 410 says so.
+   */
+  private async findLive(code: string): Promise<ShortLink> {
     const link = await this.repo.findByCode(code);
     if (!link) {
       throw new ApiError(404, 'LINK_NOT_FOUND', `No short link with code '${code}'`);
     }
-    // An expired link is gone on purpose: 410 says so, and the click is not
-    // counted because nobody reached the target.
     if (isExpired(link)) {
       throw new ApiError(410, 'LINK_EXPIRED', `The short link '${code}' has expired`);
     }
+    return link;
+  }
+
+  /** Returns the link and records the visit. */
+  async resolve(code: string): Promise<ShortLink> {
+    const link = await this.findLive(code);
     return this.repo.registerVisit(link.id);
+  }
+
+  /**
+   * The same answer as `resolve` without counting a visit, for the requests
+   * that are not a person following the link (HEAD, sent by link previews,
+   * uptime checks and crawlers). Expiry applies to those too: a HEAD used to
+   * redirect to the target after the link had expired.
+   */
+  async resolveWithoutVisit(code: string): Promise<ShortLink> {
+    return this.findLive(code);
   }
 
   async getLink(code: string): Promise<ShortLink> {

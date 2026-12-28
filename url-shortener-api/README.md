@@ -24,7 +24,7 @@ secret or the rate limits. `NODE_ENV=production` refuses to start without a real
 `JWT_SECRET`.
 
 ```bash
-npm test             # vitest + supertest, 48 tests
+npm test             # vitest + supertest, 49 tests
 npm run build        # tsc to dist/
 ```
 
@@ -42,7 +42,7 @@ npm run build        # tsc to dist/
 | GET | `/api/links/:code` | One link with its click count and last visit |
 | DELETE | `/api/links/:code` | Delete your own link. Needs a token |
 | GET | `/:code` | 302 redirect to the target and one more click |
-| HEAD | `/:code` | The same redirect, without counting a click |
+| HEAD | `/:code` | The same redirect (and the same 410 once expired), without counting a click |
 
 Codes are seven characters from an alphabet without `0/O/1/l/I`, so they can be
 read aloud. A collision is retried before the request fails. Only absolute
@@ -57,6 +57,8 @@ expiry in the past is refused when the link is created.
 
 Only a real visit counts as a click. A `HEAD` request answers the same redirect
 but is not counted, because link previews, uptime checks and crawlers send it.
+It is refused with the same `410` once the link has expired, so an expiry cannot
+be walked past by a crawler.
 
 Errors share one shape: `{ "success": false, "error": { "code", "message" } }`.
 
@@ -113,12 +115,12 @@ instance needs a shared store (Redis, or the database).
 
 `npm test` runs the suite against `prisma/test.db`, which a vitest global setup
 recreates from `.env.test` before every run. The development database is never
-opened. 48 tests in six files:
+opened. 49 tests in six files:
 
 - `links.test.ts` — health, creation and its code shape, the rejection cases,
   unique codes, redirect plus click counting, a HEAD not counting as a click,
   URLs with credentials refused, unknown codes, listing order, the shared 404
-  shape, expiry and its 410.
+  shape, expiry and its 410, and a HEAD on an expired link refused too.
 - `accounts.test.ts` — registration, duplicate email, short password, login and
   its single answer for a wrong password or an unknown address, `/auth/me`,
   owning a link, the public gallery excluding owned links, and the delete rules.

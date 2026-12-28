@@ -92,7 +92,9 @@ export class LinkController {
       // an uptime check or a crawler sends HEAD all day. Counting those as
       // clicks inflated the number the owner sees.
       const link =
-        req.method === 'HEAD' ? await this.service.getLink(code) : await this.service.resolve(code);
+        req.method === 'HEAD'
+          ? await this.service.resolveWithoutVisit(code)
+          : await this.service.resolve(code);
       res.redirect(302, link.targetUrl);
     } catch (error) {
       next(error);
