@@ -187,6 +187,7 @@ Expected output:
   ✓ GET /api/alerts should return alert event pagination
   ✓ alert transitions persist a validated type and object metadata
   ✓ a failed check does not count the retry backoff as latency
+  ✓ a successful check records the request time
   ✓ a restarted process reports the recovery instead of repeating the failure
   ✓ PATCH /api/endpoints/:id should update endpoint interval
   ✓ DELETE /api/endpoints/:id should remove endpoint
@@ -198,7 +199,7 @@ Expected output:
   ✓ refuses an endpoint that points back into the host or the private network
 
 ========================================
- TEST SUMMARY: 25 PASSED, 0 FAILED
+ TEST SUMMARY: 26 PASSED, 0 FAILED
 ========================================
 ```
 

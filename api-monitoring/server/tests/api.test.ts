@@ -247,6 +247,35 @@ async function main() {
       }
     });
 
+    // Test 10e: a healthy check records how long the request took
+    await runTest('a successful check records the request time', async () => {
+      const slow = http.createServer((_req, res) => {
+        setTimeout(() => {
+          res.statusCode = 200;
+          res.end('ok');
+        }, 60);
+      });
+      await new Promise<void>((resolve) => slow.listen(0, '127.0.0.1', () => resolve()));
+      const port = (slow.address() as { port: number }).port;
+
+      try {
+        const endpoint = await prisma.monitoredEndpoint.create({
+          data: { name: 'Healthy Slow Probe', url: `http://127.0.0.1:${port}/ok`, interval: 60 },
+        });
+
+        const check = await monitoringService.checkEndpoint(endpoint);
+
+        assert(check.isSuccess === true, 'Expected the check to succeed');
+        // The probe answers after 60ms, so a healthy check cannot read 0ms.
+        assert(
+          check.responseTime >= 40,
+          `Expected the request time of a healthy check, got ${check.responseTime}ms`
+        );
+      } finally {
+        await new Promise<void>((resolve) => slow.close(() => resolve()));
+      }
+    });
+
     // Test 10c: a restarted process still knows the last state from the database
     await runTest('a restarted process reports the recovery instead of repeating the failure', async () => {
       const endpoint = await prisma.monitoredEndpoint.create({

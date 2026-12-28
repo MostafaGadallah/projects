@@ -39,6 +39,10 @@ export class MonitoringService {
       const attemptStart = performance.now();
       try {
         const response = await this.executeHttpRequest(endpoint.url);
+        // A healthy check used to leave this at 0: the success branch breaks out
+        // of the loop before the measurement below, so every endpoint that was
+        // up reported a latency of 0ms and the averages were built on it.
+        responseTime = Math.round(performance.now() - attemptStart);
         statusCode = response.status;
         isSuccess = statusCode >= 200 && statusCode < 400;
 
@@ -51,6 +55,7 @@ export class MonitoringService {
         }
       } catch (error) {
         isSuccess = false;
+        responseTime = Math.round(performance.now() - attemptStart);
         if (axios.isAxiosError(error)) {
           const axiosErr = error as AxiosError;
           if (axiosErr.code === 'ECONNABORTED' || axiosErr.message.includes('timeout')) {
@@ -68,8 +73,6 @@ export class MonitoringService {
           errorMessage = 'An unexpected error occurred';
         }
       }
-
-      responseTime = Math.round(performance.now() - attemptStart);
 
       // If attempt failed and retries remain, wait 500ms before retry
       if (!isSuccess && attempts < maxAttempts) {
