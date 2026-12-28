@@ -34,5 +34,3 @@ export const scheduleQueryValidationSchema = z.object({
     .optional()
     .transform((value) => (value === undefined ? undefined : Number(value))),
 });
-
-export type ScheduleQueryInput = z.infer<typeof scheduleQueryValidationSchema>;

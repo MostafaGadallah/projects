@@ -35,6 +35,3 @@ export const knowledgeListQuerySchema = z.object({
 export const adminKnowledgeListQuerySchema = knowledgeListQuerySchema.extend({
   status: z.nativeEnum(ArticleStatus).optional(),
 });
-
-export type AdminUserListQuery = z.infer<typeof adminUserListQuerySchema>;
-export type KnowledgeListQuery = z.infer<typeof knowledgeListQuerySchema>;
