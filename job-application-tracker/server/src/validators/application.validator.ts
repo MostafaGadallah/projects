@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalDate } from "./dates";
 
 export const applicationStatusEnum = z.enum([
   "SAVED",
@@ -19,7 +20,7 @@ export const createApplicationSchema = z.object({
   location: z.string().optional(),
   employmentType: z.string().optional(),
   salary: z.string().optional(),
-  appliedAt: z.string().optional(),
+  appliedAt: optionalDate("appliedAt"),
 });
 
 // A stage is changed through PATCH /applications/:id/status, which writes the

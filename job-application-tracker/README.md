@@ -155,9 +155,9 @@ rates, per-user isolation, and the open-work counts (a scheduled interview in
 the future but not one in the past, open and overdue tasks, pending reminders).
 A task due today is not overdue, because `dueDate` is a calendar day and the
 count used to compare it with the current instant. The same file checks that a
-date the server cannot read (`next tuesday`, `soon`, `tomorrow morning`) is
-refused with a 400 on a task, a reminder and an interview instead of becoming an
-Invalid Date that Prisma answered with a 500.
+date the server cannot read (`next tuesday`, `soon`, `tomorrow morning`,
+`last week`) is refused with a 400 on a task, a reminder, an interview and an
+application instead of becoming an Invalid Date that Prisma answered with a 500.
 A third file checks the tenant boundary on every resource: a second account
 reading, updating, completing, dismissing or deleting the first account's
 interviews, tasks, reminders, notes and contacts gets a 404, list filters by

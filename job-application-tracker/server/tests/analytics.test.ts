@@ -167,6 +167,12 @@ describe('analytics summary', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ applicationId, scheduledAt: 'tomorrow morning' });
     expect(interview.status).toBe(400);
+
+    const application = await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ companyId, positionTitle: 'Platform Engineer', appliedAt: 'last week' });
+    expect(application.status).toBe(400);
   });
 
   it('counts the work still open: upcoming interviews, open and overdue tasks, pending reminders', async () => {
