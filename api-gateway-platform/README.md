@@ -157,7 +157,8 @@ refusing a fresh key, an owner deleting the project, an admin suspension blockin
 the login and reactivation restoring it, the profile endpoint with a missing,
 garbage and valid token, an expired key refused at the gateway, the demo
 upstream echoing an unmapped path with a request id and answering 404 for a
-product that does not exist, the request log paging, and the global analytics
+product that does not exist, with `success: false` and the upstream's message
+because a miss is not a success, the request log paging, and the global analytics
 refusing a developer, log filtering by status code, another developer refused
 on a project's logs, the usage summary, and a suspension taking effect on a token issued before it, and non-numeric query
 parameters falling back instead of crashing the admin and log endpoints, and the user status

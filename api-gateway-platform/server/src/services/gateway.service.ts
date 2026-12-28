@@ -192,10 +192,25 @@ export class GatewayService {
         ipAddress: req.ip,
       });
 
-      res.status(demoResult.statusCode).json({
-        success: true,
-        data: demoResult.data,
-      });
+      // The upstream's own 404 is not a success: a gateway that answered
+      // `success: true` with a 404 taught every client to trust a miss.
+      if (demoResult.statusCode >= 200 && demoResult.statusCode < 300) {
+        res.status(demoResult.statusCode).json({
+          success: true,
+          data: demoResult.data,
+        });
+      } else {
+        const upstreamMessage =
+          (demoResult.data as { message?: string } | undefined)?.message ??
+          'The upstream service answered with an error';
+        res.status(demoResult.statusCode).json({
+          success: false,
+          error: {
+            code: 'UPSTREAM_ERROR_RESPONSE',
+            message: upstreamMessage,
+          },
+        });
+      }
     } catch (err: any) {
       const responseTimeMs = Date.now() - startTime;
 
@@ -212,12 +227,13 @@ export class GatewayService {
         errorCode: 'UPSTREAM_ERROR',
       });
 
+      // The caller gets a stable answer; the cause goes to the log, not to the
+      // response, the same way an ORM message used to leak here.
       res.status(500).json({
         success: false,
         error: {
           code: 'UPSTREAM_ERROR',
           message: 'Error executing upstream API request',
-          details: err.message,
         },
       });
     }

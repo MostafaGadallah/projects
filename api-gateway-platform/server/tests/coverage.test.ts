@@ -257,6 +257,10 @@ describe('key expiry, gateway errors and analytics', () => {
       .get(`/gateway/${projectId2}/demo-api/products/00000000-0000-4000-8000-000000000000`)
       .set('X-API-Key', fresh.body.data.secretKey);
     expect(res.status).toBe(404);
+    // A miss is not a success: the body has to say so, or a client that trusts
+    // `success` reads an empty product as a real one.
+    expect(res.body.success).toBe(false);
+    expect(res.body.error.message).toContain('not found');
   });
 
   test('the request log records the calls and pages them', async () => {
