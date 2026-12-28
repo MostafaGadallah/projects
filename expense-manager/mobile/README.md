@@ -75,7 +75,7 @@ mobile/
 │   ├── screens/              # Dashboard, Transactions, Statistics, Add, Edit, Categories, Settings
 │   ├── storage/              # AsyncStorage CRUD abstraction
 │   ├── types/                # TypeScript interfaces (Transaction, Category, Theme)
-│   └── utils/                # Calculation, date, currency, and verification utilities
+│   └── utils/                # Calculation, date and currency utilities
 ├── App.tsx                   # Main entry point
 ├── app.json                  # Expo config
 ├── package.json              # Project dependencies
@@ -129,8 +129,9 @@ through a `vitest.config.ts` alias), so the suite runs in Node with no simulator
   date-range filter, the month and category breakdown, search (notes, category
   names, an exact amount, and no match on digits inside a larger amount), and
   sorting by date and amount without reordering the caller's array.
-- `tests/currency.test.ts` — formatting (code vs symbol, negatives, the zero
-  fallback) and parsing `1,234.56` / `1.234,56` / `1,234` into numbers.
+- `tests/currency.test.ts` — formatting: a currency code gets a space before the
+  number and a symbol does not, a negative keeps its sign in front, and a NaN
+  falls back to zero.
 
 ## Data Storage & Security
 
