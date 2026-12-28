@@ -4,6 +4,7 @@ import { notificationRepository, NotificationRepository } from '../repositories/
 import { NotFoundError } from '../utils/errors';
 import { NOTIFICATION_TYPE } from '../domain/notification';
 import { socketManager } from '../sockets/socketManager';
+import { isUniqueViolation } from '../utils/prismaErrors';
 
 export class LikeService {
   constructor(
@@ -20,10 +21,19 @@ export class LikeService {
 
     const existingLike = await this.likeRepo.findLike(postId, userId);
     if (!existingLike) {
-      await this.likeRepo.addLike(postId, userId);
+      // A double tap sends two likes at once, and both can get past the check
+      // above. (postId, userId) is unique, so the loser is answered as an
+      // already-liked post instead of a 500.
+      const added = await this.likeRepo
+        .addLike(postId, userId)
+        .then(() => true)
+        .catch((error: unknown) => {
+          if (isUniqueViolation(error)) return false;
+          throw error;
+        });
 
       // Create notification if not liking own post
-      if (post.authorId !== userId) {
+      if (added && post.authorId !== userId) {
         const notification = await this.notificationRepo.createNotification({
           recipientId: post.authorId,
           actorId: userId,

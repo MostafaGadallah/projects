@@ -13,18 +13,15 @@ export class FollowRepository {
   }
 
   async followUser(followerId: string, followingId: string) {
-    return prisma.follow.upsert({
-      where: {
-        followerId_followingId: {
-          followerId,
-          followingId,
-        },
-      },
-      create: {
+    // `create`, not `upsert`: a follow that arrives twice at once must be told
+    // apart from the first one, or both write a "followed you" notification.
+    // The unique (followerId, followingId) makes the loser fail with P2002,
+    // which the service answers as already following.
+    return prisma.follow.create({
+      data: {
         followerId,
         followingId,
       },
-      update: {},
     });
   }
 

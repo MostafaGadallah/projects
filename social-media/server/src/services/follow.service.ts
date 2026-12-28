@@ -4,6 +4,7 @@ import { notificationRepository, NotificationRepository } from '../repositories/
 import { NotFoundError, BadRequestError } from '../utils/errors';
 import { NOTIFICATION_TYPE } from '../domain/notification';
 import { socketManager } from '../sockets/socketManager';
+import { isUniqueViolation } from '../utils/prismaErrors';
 
 export class FollowService {
   constructor(
@@ -24,13 +25,25 @@ export class FollowService {
 
     const existingFollow = await this.followRepo.findFollow(followerId, followingId);
     if (!existingFollow) {
-      await this.followRepo.followUser(followerId, followingId);
-      const notification = await this.notificationRepo.createNotification({
-        recipientId: followingId,
-        actorId: followerId,
-        type: NOTIFICATION_TYPE.FOLLOW,
-      });
-      socketManager.sendNotificationToUser(followingId, notification);
+      // Two follows arriving together both pass the check; (followerId,
+      // followingId) is unique, so the second is answered as already following
+      // rather than a 500, and only one notification is written.
+      const added = await this.followRepo
+        .followUser(followerId, followingId)
+        .then(() => true)
+        .catch((error: unknown) => {
+          if (isUniqueViolation(error)) return false;
+          throw error;
+        });
+
+      if (added) {
+        const notification = await this.notificationRepo.createNotification({
+          recipientId: followingId,
+          actorId: followerId,
+          type: NOTIFICATION_TYPE.FOLLOW,
+        });
+        socketManager.sendNotificationToUser(followingId, notification);
+      }
     }
 
     return {

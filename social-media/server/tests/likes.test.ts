@@ -47,6 +47,20 @@ describe('Likes API Module', () => {
     expect(res.body.data.likeCount).toBe(1);
   });
 
+  it('answers two likes that arrive together with one like and no 500', async () => {
+    const [first, second] = await Promise.all([
+      request(app).post(`/api/posts/${postId}/like`).set('Authorization', `Bearer ${token2}`),
+      request(app).post(`/api/posts/${postId}/like`).set('Authorization', `Bearer ${token2}`),
+    ]);
+
+    expect([first.status, second.status].every((status) => status === 200)).toBe(true);
+
+    const post = await request(app)
+      .get(`/api/posts/${postId}`)
+      .set('Authorization', `Bearer ${token2}`);
+    expect(post.body.data.likeCount).toBe(1);
+  });
+
   it('should handle duplicate likes cleanly', async () => {
     await request(app)
       .post(`/api/posts/${postId}/like`)

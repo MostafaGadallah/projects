@@ -13,18 +13,15 @@ export class LikeRepository {
   }
 
   async addLike(postId: string, userId: string) {
-    return prisma.like.upsert({
-      where: {
-        postId_userId: {
-          postId,
-          userId,
-        },
-      },
-      create: {
+    // `create`, not `upsert`: a double tap sends two likes at once, and only
+    // the one that really created the row should notify the author. The unique
+    // (postId, userId) makes the loser fail with P2002, which the service
+    // answers as already liked.
+    return prisma.like.create({
+      data: {
         postId,
         userId,
       },
-      update: {},
     });
   }
 

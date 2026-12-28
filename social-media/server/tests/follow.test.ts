@@ -43,6 +43,23 @@ describe('Follow System API Module', () => {
     expect(res.body.data.isFollowing).toBe(true);
   });
 
+  it('answers two follows that arrive together with one follow and one notification', async () => {
+    const [first, second] = await Promise.all([
+      request(app).post(`/api/users/${user2Id}/follow`).set('Authorization', `Bearer ${token1}`),
+      request(app).post(`/api/users/${user2Id}/follow`).set('Authorization', `Bearer ${token1}`),
+    ]);
+
+    expect([first.status, second.status].every((status) => status === 200)).toBe(true);
+
+    const notifications = await request(app)
+      .get('/api/notifications')
+      .set('Authorization', `Bearer ${token2}`);
+    const follows = notifications.body.data.filter(
+      (item: { type: string }) => item.type === 'FOLLOW'
+    );
+    expect(follows).toHaveLength(1);
+  });
+
   it('should handle duplicate follow cleanly', async () => {
     await request(app)
       .post(`/api/users/${user2Id}/follow`)
