@@ -118,7 +118,7 @@ src/
 - `npm run build`: Type-check (`tsc -b`) and build production bundle
 - `npm run lint`: Run code linter (`oxlint`)
 - `npm run preview`: Preview production build locally
-- `npm test`: Run the vitest suite (39 tests in 5 files)
+- `npm test`: Run the vitest suite (40 tests in 5 files)
 
 The suite needs nothing but `npm install`: it covers the zod schemas
 (`src/lib/__tests__/schemas.test.ts`), the formatters
@@ -135,6 +135,11 @@ Deleting a column deletes the tasks inside it, which is what the confirmation
 dialog says it does; `taskMockService.deleteTasksByColumn` is where that lives,
 and the suite checks it leaves every other column and every other project
 alone.
+
+The board drags the cards it is showing, which with a filter on is only some of
+the project's tasks. `taskMockService.reorderTasks` keeps the cards it was sent
+in their new order and leaves the rest alone, so reordering while a filter hides
+half the board cannot delete the hidden half.
 
 ---
 

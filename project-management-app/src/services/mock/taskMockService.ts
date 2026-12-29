@@ -190,9 +190,16 @@ export const taskMockService = {
     return removed;
   },
 
-  async reorderTasks(projectId: string, updatedProjectTasks: Task[]): Promise<void> {
+  // The project id stays in the signature the service interface declares; the
+  // merge below works from the ids it was given, not from the project.
+  async reorderTasks(_projectId: string, updatedProjectTasks: Task[]): Promise<void> {
     const all = getStoredTasks();
-    const otherTasks = all.filter((t) => t.projectId !== projectId);
-    setStoredTasks([...updatedProjectTasks, ...otherTasks]);
+    // The board sends the cards it is showing, which is only the tasks that pass
+    // the active filters. Writing that list back as the project's tasks deleted
+    // every hidden one, so the cards that were sent keep their new order and
+    // the rest of the project's tasks stay where they were.
+    const sentIds = new Set(updatedProjectTasks.map((t) => t.id));
+    const untouched = all.filter((t) => !sentIds.has(t.id));
+    setStoredTasks([...updatedProjectTasks, ...untouched]);
   },
 };

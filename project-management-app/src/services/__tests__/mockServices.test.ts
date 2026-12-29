@@ -101,6 +101,22 @@ describe('Mock Data Services', () => {
       expect(otherRemaining.map((t) => t.id)).toEqual([otherProject.id]);
     });
 
+    it('keeps the tasks a filtered board did not send when the visible ones are reordered', async () => {
+      const first = await taskMockService.createTask('prj-reorder-1', { title: 'Visible card', columnId: 'col-a' });
+      const hidden = await taskMockService.createTask('prj-reorder-1', { title: 'Hidden by the filter', columnId: 'col-b' });
+      const other = await taskMockService.createTask('prj-reorder-2', { title: 'Another project', columnId: 'col-a' });
+
+      // What the board sends while a filter hides the second card.
+      await taskMockService.reorderTasks('prj-reorder-1', [{ ...first, columnId: 'col-b' }]);
+
+      const kept = await taskMockService.getTasksByProjectId('prj-reorder-1');
+      expect(kept.map((t) => t.id).sort()).toEqual([first.id, hidden.id].sort());
+      expect(kept.find((t) => t.id === first.id)?.columnId).toBe('col-b');
+
+      const untouched = await taskMockService.getTasksByProjectId('prj-reorder-2');
+      expect(untouched.map((t) => t.id)).toEqual([other.id]);
+    });
+
     it('reports zero when the column had nothing in it', async () => {
       const removed = await taskMockService.deleteTasksByColumn('prj-test-4', 'col-empty');
       expect(removed).toBe(0);
