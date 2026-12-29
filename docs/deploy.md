@@ -1,8 +1,11 @@
 # Deploying these projects
 
-Every project runs locally with two commands (`npm run setup`, then
-`npm run dev:all`) and in a container with `docker compose up`. This page is what
-a hosted deployment needs, project by project.
+The sixteen projects run locally with two commands (`npm run setup`, then
+`npm run dev:all`), and fifteen of them also carry a `docker-compose.yml` for
+`docker compose up`; `expense-manager` is an Expo app with no server, so it has
+no container. `gadallah-school` is not on this pattern at all and has its own
+section at the end. This page is what a hosted deployment needs, project by
+project.
 
 Two rules cover all sixteen:
 
