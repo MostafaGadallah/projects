@@ -2,6 +2,7 @@ import { EnrollmentRepository } from '../repositories/enrollment.repository';
 import { CourseRepository } from '../repositories/course.repository';
 import { ConflictError, ForbiddenError, NotFoundError } from '../utils/appError';
 import { AuthenticatedUser } from '../types';
+import { isUniqueViolation } from '../utils/prismaErrors';
 
 export class EnrollmentService {
   private enrollmentRepository: EnrollmentRepository;
@@ -33,7 +34,17 @@ export class EnrollmentService {
       throw new ConflictError('You are already enrolled in this course', 'ALREADY_ENROLLED');
     }
 
-    return this.enrollmentRepository.create(currentUser.userId, courseId);
+    // Two clicks on Enroll both get past the check above; (studentId, courseId)
+    // is unique, so the second one used to answer a generic
+    // UNIQUE_CONSTRAINT_VIOLATION while the first answered ALREADY_ENROLLED.
+    try {
+      return await this.enrollmentRepository.create(currentUser.userId, courseId);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictError('You are already enrolled in this course', 'ALREADY_ENROLLED');
+      }
+      throw error;
+    }
   }
 
   async getMyEnrollments(studentId: string) {

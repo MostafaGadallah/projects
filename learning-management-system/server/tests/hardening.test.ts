@@ -46,6 +46,36 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
+describe('enrolling twice at once', () => {
+  it('answers the second request with the same ALREADY_ENROLLED as a sequential one', async () => {
+    const student = await register('Hardening Student', 'hardening.student@lms.local', 'STUDENT');
+    expect(student.status).toBe(201);
+    const studentToken = body(student).token;
+
+    // A student can only enroll in a published course.
+    const published = await request(app)
+      .patch(`/api/courses/${courseId}/publish`)
+      .set('Authorization', `Bearer ${instructorToken}`)
+      .send({ isPublished: true });
+    expect(published.status).toBe(200);
+
+    const [first, second] = await Promise.all([
+      request(app).post(`/api/courses/${courseId}/enroll`).set('Authorization', `Bearer ${studentToken}`),
+      request(app).post(`/api/courses/${courseId}/enroll`).set('Authorization', `Bearer ${studentToken}`),
+    ]);
+
+    const statuses = [first.status, second.status].sort();
+    expect(statuses).toEqual([201, 409]);
+
+    const refused = [first, second].find((res) => res.status === 409)!;
+    expect(refused.body.error.code).toBe('ALREADY_ENROLLED');
+
+    const mine = await request(app).get('/api/enrollments/me').set('Authorization', `Bearer ${studentToken}`);
+    const forThisCourse = body(mine).filter((row: { courseId: string }) => row.courseId === courseId);
+    expect(forThisCourse).toHaveLength(1);
+  });
+});
+
 describe('public course listing', () => {
   it('answers 422 for a non-numeric page instead of reaching Prisma with NaN', async () => {
     const res = await request(app).get('/api/courses?page=abc&limit=abc');

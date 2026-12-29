@@ -124,7 +124,7 @@ The frontend application runs on `http://localhost:3111` and proxies API request
 
 ```bash
 cd server
-npm test        # vitest + supertest, 45 tests
+npm test        # vitest + supertest, 46 tests
 ```
 
 The suite runs against `prisma/test.db`, recreated by a vitest global setup from
@@ -141,7 +141,9 @@ refused to a student. `tests/hardening.test.ts` covers the edges: a non-numeric
 or negative page on the public course listing answers 422 instead of reaching
 the database as a NaN offset, an unknown role filter on the admin user listing
 answers 422 instead of an empty list, and a real page still comes back with its
-pagination metadata. `tests/workflows.test.ts` walks the student's path and the
+pagination metadata. Two enrollments that arrive together answer `201` and the
+same `409 ALREADY_ENROLLED` a second sequential click gets, with one row in the
+table, instead of the loser falling through to a generic constraint error. `tests/workflows.test.ts` walks the student's path and the
 rules behind it: a second enrollment refused with 409, enrollment in an
 unpublished course refused with 403, lessons numbered in the order they were
 added, progress at 0, 50, 100 and back down after a lesson is unmarked, a
