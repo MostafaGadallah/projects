@@ -58,7 +58,14 @@ async function requireAssignmentWrite(userId: string, assignmentId: string) {
   });
 
   if (!assignment) throw httpError(404, 'Assignment not found');
-  if (assignment.userId === userId) return assignment;
+
+  // A personal assignment belongs to the student who made it, even inside a
+  // course. The instructor cannot see it in their list, so it must not be
+  // writable by id either: it answers 404, the same as the read.
+  if (assignment.userId) {
+    if (assignment.userId === userId) return assignment;
+    throw httpError(404, 'Assignment not found');
+  }
 
   const role = await getCourseRole(userId, assignment.courseId);
   if (role === 'instructor') return assignment;

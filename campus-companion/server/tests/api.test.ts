@@ -186,6 +186,25 @@ describe('assignments', () => {
     expect(outsiderRead.status).toBe(404);
   });
 
+  it('keeps the instructor out of a student own assignment', async () => {
+    const edit = await request(app)
+      .patch(`/api/assignments/${personalAssignmentId}`)
+      .set(auth(teacherToken))
+      .send({ title: 'Changed by the instructor' });
+    expect(edit.status).toBe(404);
+
+    const remove = await request(app)
+      .delete(`/api/assignments/${personalAssignmentId}`)
+      .set(auth(teacherToken));
+    expect(remove.status).toBe(404);
+
+    const still = await request(app)
+      .get(`/api/assignments/${personalAssignmentId}`)
+      .set(auth(studentToken));
+    expect(still.status).toBe(200);
+    expect(still.body.data.assignment.title).toBe('My own revision plan');
+  });
+
   it('refuses a student changing course work but allows their own', async () => {
     const blocked = await request(app)
       .patch(`/api/assignments/${courseAssignmentId}`)
