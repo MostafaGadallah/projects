@@ -139,6 +139,52 @@ describe('driver status updates', () => {
   });
 });
 
+describe('reassigning a delivery', () => {
+  it('refuses to reassign a delivery to the driver who already has it', async () => {
+    const customer = await register({
+      email: 'hardening.reassign.customer@example.com',
+      password: 'password123',
+      name: 'Hardening Reassign Customer',
+      phone: '+15550993',
+      role: 'CUSTOMER',
+    });
+
+    const created = await api
+      .post('/api/deliveries')
+      .set('Authorization', `Bearer ${customer.token}`)
+      .send({
+        pickupAddressText: '1 Reassign Street',
+        deliveryAddressText: '2 Reassign Street',
+        recipientName: 'Reassign Recipient',
+        recipientPhone: '+15550992',
+        packageDescription: 'A parcel',
+      });
+    expect(created.status).toBe(201);
+    const deliveryId = created.body.data.id as string;
+
+    const assigned = await api
+      .post(`/api/admin/deliveries/${deliveryId}/assign`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ driverId: driverUserId });
+    expect(assigned.status).toBe(200);
+
+    const again = await api
+      .post(`/api/admin/deliveries/${deliveryId}/reassign`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ driverId: driverUserId });
+    expect(again.status).toBe(400);
+
+    // One delivery, one count: the second call must not add another.
+    const drivers = await api
+      .get('/api/admin/drivers')
+      .set('Authorization', `Bearer ${adminToken}`);
+    const row = (
+      drivers.body.data as { id: string; driverProfile: { activeDeliveryCount: number } | null }[]
+    ).find((d) => d.id === driverUserId);
+    expect(row?.driverProfile?.activeDeliveryCount ?? 0).toBe(1);
+  });
+});
+
 describe('driver tracking checkpoints', () => {
   it('refuses a checkpoint that tries to move the delivery to another status', async () => {
     const customer = await register({

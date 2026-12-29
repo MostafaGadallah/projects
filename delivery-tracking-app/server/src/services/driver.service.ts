@@ -203,6 +203,13 @@ export class DriverService {
       throw new BadRequestError(`Cannot reassign delivery in terminal status ${delivery.status}`);
     }
 
+    // Reassigning to the driver who already has it added another active
+    // delivery to their count, so one job read as two and they could never be
+    // marked available again.
+    if (delivery.driverId === input.driverId) {
+      throw new BadRequestError('This delivery is already assigned to that driver');
+    }
+
     const previousDriverId = delivery.driverId;
 
     const newDriverUser = await prisma.user.findFirst({

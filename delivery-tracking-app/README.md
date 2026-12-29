@@ -134,7 +134,7 @@ different status is refused with a `400`.
 cd server
 npm run typecheck  # TypeScript compile check
 npm run build      # Build dist/ outputs
-npm test           # 41 jest integration tests (supertest against the Express app)
+npm test           # 42 jest integration tests (supertest against the Express app)
 ```
 
 `npm test` runs jest with a `globalSetup` that pushes the Prisma schema into a
