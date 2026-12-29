@@ -34,7 +34,10 @@ them from its own folder (`npm test` inside `client/` or `mobile/`).
 
 ## Running a project
 
-Node 20 or newer. Every `package.json` in the repository declares it, and CI runs
+Node 20 or newer. Every `package.json` in the repository declares it.
+
+There is no CI workflow in this repository: the suites run when you run them, and
+every number in the table above was produced by running `npm test` in that folder
 on Node 20.
 
 Every backend follows the same shape. Replace `server` with the actual folder name from the table above.
