@@ -40,7 +40,9 @@ There is no CI workflow in this repository: the suites run when you run them, an
 every number in the table above was produced by running `npm test` in that folder
 on Node 20.
 
-Every backend follows the same shape. Replace `server` with the actual folder name from the table above.
+Every backend follows the same shape, and the folder is `server` inside the
+project except in two: `ecommerce` keeps it in `ecommerce-server`, and
+`url-shortener-api` has it at the project root.
 
 ```bash
 cd <project>/server
