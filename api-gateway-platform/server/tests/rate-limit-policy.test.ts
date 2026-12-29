@@ -73,6 +73,26 @@ describe('rate limit policy changes', () => {
     expect(blocked.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
   });
 
+  it('does not hand out a second allowance when the window boundary passes', async () => {
+    await new Promise((resolve) => setTimeout(resolve, 2100));
+    expect((await setPolicy(2, 2)).status).toBe(200);
+
+    // One request now, one near the end of the two seconds.
+    expect((await hit()).status).toBe(200);
+    await new Promise((resolve) => setTimeout(resolve, 1900));
+    expect((await hit()).status).toBe(200);
+
+    // Past the two-second mark. A counter that reset at a fixed boundary hands
+    // out two more here; a window that slides still counts the hit from a
+    // moment ago, so only one of these two gets through.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const first = await hit();
+    const second = await hit();
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(429);
+  });
+
   it('keeps a raised limit inside the same window', async () => {
     await new Promise((resolve) => setTimeout(resolve, 1100));
     await setPolicy(3, 1);

@@ -119,7 +119,7 @@ If you would rather run each piece yourself:
 
 ## Testing & Verification
 
-Run the backend integration suite (83 tests in 6 files, all green, on a
+Run the backend integration suite (84 tests in 6 files, all green, on a
 separate test database, no `.env` needed):
 
 ```bash
@@ -144,7 +144,10 @@ average rather than the newest thousand rows, and a developer is refused.
 `rate-limit-policy.test.ts` covers what a policy change does to counters that are
 already running: shortening the window starts a fresh window instead of leaving
 the client blocked for the rest of the old one, the shortened window is then
-enforced, and a raised limit applies inside the window it belongs to.
+enforced, and a raised limit applies inside the window it belongs to. It also
+pins the window's shape: the hits inside the last window are what counts, so a
+client cannot spend the whole allowance just before a boundary and the whole
+allowance again just after it.
 
 `gateway.test.ts` walks the platform end to end: registration and login, project
 ownership, one-time key reveal, the proxied demo API with and without a key,

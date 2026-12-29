@@ -2,24 +2,31 @@ import { RateLimitResult, RateLimitStore } from '../types';
 
 /**
  * In-memory sliding window rate limiter store.
+ *
+ * The window really slides: the hits inside the last `windowMs` are kept and
+ * counted, so the allowance frees up one request at a time as each hit ages
+ * out. A counter that resets at a fixed boundary is easier, but it lets a
+ * client spend the whole allowance at the end of one window and the whole
+ * allowance again at the start of the next, which is twice the limit in a
+ * couple of seconds and not what the policy says.
+ *
  * Cleanly decouples rate-limit storage logic from Express / Gateway logic.
  * Can be swapped with RedisRateLimitStore in production environments without changing gateway logic.
  */
 export class MemoryRateLimitStore implements RateLimitStore {
-  private hits: Map<string, { count: number; expiresAt: number }> = new Map();
+  private hits: Map<string, { times: number[]; windowMs: number }> = new Map();
 
   async increment(key: string, windowMs: number): Promise<{ total: number; resetTimeMs: number }> {
     const now = Date.now();
+    const cutoff = now - windowMs;
     const entry = this.hits.get(key);
+    const recent = (entry?.times ?? []).filter((at) => at > cutoff);
 
-    if (!entry || entry.expiresAt <= now) {
-      const expiresAt = now + windowMs;
-      this.hits.set(key, { count: 1, expiresAt });
-      return { total: 1, resetTimeMs: expiresAt };
-    }
+    recent.push(now);
+    this.hits.set(key, { times: recent, windowMs });
 
-    entry.count += 1;
-    return { total: entry.count, resetTimeMs: entry.expiresAt };
+    // The next slot opens when the oldest hit in the window ages out.
+    return { total: recent.length, resetTimeMs: recent[0] + windowMs };
   }
 
   async reset(key: string): Promise<void> {
@@ -27,13 +34,17 @@ export class MemoryRateLimitStore implements RateLimitStore {
   }
 
   /**
-   * Periodic cleanup of expired keys to prevent memory leak
+   * Periodic cleanup of keys with nothing left inside their window, so the map
+   * does not keep every API key that ever called the gateway.
    */
   cleanup(): void {
     const now = Date.now();
     for (const [key, entry] of this.hits.entries()) {
-      if (entry.expiresAt <= now) {
+      const recent = entry.times.filter((at) => at > now - entry.windowMs);
+      if (recent.length === 0) {
         this.hits.delete(key);
+      } else if (recent.length !== entry.times.length) {
+        this.hits.set(key, { times: recent, windowMs: entry.windowMs });
       }
     }
   }
