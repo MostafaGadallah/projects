@@ -43,6 +43,12 @@ export class ConflictError extends AppError {
   }
 }
 
+export class ServiceUnavailableError extends AppError {
+  constructor(message = "The service is busy. Please try again.", details?: any) {
+    super(message, 503, "SERVICE_UNAVAILABLE", details);
+  }
+}
+
 export class ValidationError extends AppError {
   constructor(message = "Validation failed", details?: any) {
     super(message, 422, "VALIDATION_ERROR", details);

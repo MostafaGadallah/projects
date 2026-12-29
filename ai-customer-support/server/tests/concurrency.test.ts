@@ -69,6 +69,21 @@ describe("Ticket numbering under concurrent creation", () => {
     }
   });
 
+  it("survives a burst of twelve at the same moment", async () => {
+    const names = Array.from({ length: 12 }, (_, i) => `Burst ${i + 1}`);
+    const responses = await Promise.all(names.map((name) => createTicket(name)));
+
+    const statuses = responses.map((res) => res.status);
+    assert.deepEqual(
+      statuses,
+      names.map(() => 201),
+      `expected every ticket to be accepted, got ${statuses.join(", ")}`
+    );
+
+    const numbers = responses.map((res) => res.body.data.ticketNumber as string);
+    assert.equal(new Set(numbers).size, numbers.length, `duplicate numbers: ${numbers.join(", ")}`);
+  });
+
   it("numbers the tickets after that one by one, in order", async () => {
     const first = await createTicket("Sequential first");
     const second = await createTicket("Sequential second");
@@ -85,7 +100,7 @@ describe("Ticket numbering under concurrent creation", () => {
   it("stores one row per ticket that was accepted", async () => {
     const rows = await prisma.supportTicket.findMany({ select: { ticketNumber: true } });
     const numbers = rows.map((row) => row.ticketNumber);
-    assert.equal(numbers.length, 8);
-    assert.equal(new Set(numbers).size, 8);
+    assert.equal(numbers.length, 20);
+    assert.equal(new Set(numbers).size, 20);
   });
 });

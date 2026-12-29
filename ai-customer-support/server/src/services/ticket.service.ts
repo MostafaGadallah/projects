@@ -3,13 +3,16 @@ import { categoryRepository } from "../repositories/category.repository";
 import { generateTicketNumber } from "../utils/ticketNumber";
 import { CreateTicketInput, UpdateTicketInput, UpdateTicketStatusInput, EscalateTicketInput } from "../validators/ticket.validator";
 import { AuthenticatedUser, TicketPriority, TicketStatus, UserRole, SenderType, MessageType } from "../types";
-import { NotFoundError, ForbiddenError, BadRequestError } from "../utils/errors";
+import { NotFoundError, ForbiddenError, BadRequestError, ServiceUnavailableError } from "../utils/errors";
 import { messageRepository } from "../repositories/message.repository";
 import { aiService } from "../ai/ai.service";
 
 // A concurrent create can take the number between the read and the insert; the
-// unique index then rejects the row with P2002 and the caller retries.
-const TICKET_NUMBER_ATTEMPTS = 5;
+// unique index then rejects the row with P2002 and the caller retries. Five was
+// not enough for a burst: six tickets submitted at the same moment collide with
+// each other, not just with the row that was there, and the last one ran out of
+// attempts and answered 500.
+const TICKET_NUMBER_ATTEMPTS = 12;
 
 function isTicketNumberTaken(err: unknown): boolean {
   const prismaError = err as { code?: string; meta?: { target?: string[] | string } };
@@ -81,9 +84,19 @@ export class TicketService {
         });
         break;
       } catch (err) {
-        if (attempt === TICKET_NUMBER_ATTEMPTS || !isTicketNumberTaken(err)) {
+        if (!isTicketNumberTaken(err)) {
           throw err;
         }
+        if (attempt === TICKET_NUMBER_ATTEMPTS) {
+          // Every attempt lost the race. That is a busy server, not a bad
+          // request, and the caller gets a clean answer instead of the ORM's.
+          throw new ServiceUnavailableError(
+            "Could not allocate a ticket number just now. Please submit the ticket again."
+          );
+        }
+        // Retrying in lockstep let the same two contenders collide again on the
+        // next attempt; a short, growing pause spreads them out.
+        await new Promise((resolve) => setTimeout(resolve, Math.random() * 10 * attempt));
       }
     }
 
