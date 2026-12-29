@@ -430,6 +430,36 @@ async function main() {
       assert(checked.length === 2, `Expected both endpoints to be attempted, got ${checked.length}`);
       assert(checked.includes('worker-b'), 'Expected the healthy endpoint to be checked after the failure');
     });
+    await runTest('an endpoint with no checks yet reports UNKNOWN and zero uptime, not a null or a NaN', async () => {
+      const created = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'Never checked', url: 'https://never-checked.example.org/health', interval: 300 });
+      assert(created.status === 201, `Expected the endpoint to be created, got ${created.status}`);
+      const id = created.body.data.id as string;
+
+      const status = await request(server).get(`/api/endpoints/${id}/status`);
+      assert(status.status === 200, `Expected 200 from the status route, got ${status.status}`);
+      assert(status.body.data.status === 'UNKNOWN', `Expected UNKNOWN, got ${status.body.data.status}`);
+      assert(status.body.data.latestCheck === null, 'Expected no latest check');
+
+      const stats = await request(server).get(`/api/endpoints/${id}/stats?range=24h`);
+      assert(stats.status === 200, `Expected 200 from the stats route, got ${stats.status}`);
+      const metrics = stats.body.data.metrics;
+      assert(metrics.totalChecks === 0, `Expected zero checks, got ${metrics.totalChecks}`);
+      assert(metrics.uptimePercentage === 0, `Expected 0 uptime, got ${metrics.uptimePercentage}`);
+      assert(
+        metrics.averageResponseTime === 0 || metrics.averageResponseTime === null,
+        `Expected no average latency yet, got ${metrics.averageResponseTime}`
+      );
+
+      const failures = await request(server).get(`/api/endpoints/${id}/failures`);
+      assert(failures.status === 200, `Expected 200 from the failures route, got ${failures.status}`);
+      assert(failures.body.data.items.length === 0, 'Expected no failures');
+      assert(failures.body.data.pagination.totalPages === 0, 'Expected zero pages of failures');
+
+      await prisma.monitoredEndpoint.deleteMany({ where: { id } });
+    });
+
     await runTest('refuses an endpoint that points back into the host or the private network', async () => {
       const blocked = [
         'http://127.0.0.1:3000/health',

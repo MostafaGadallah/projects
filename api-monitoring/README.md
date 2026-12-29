@@ -188,6 +188,7 @@ Expected output:
   ✓ alert transitions persist a validated type and object metadata
   ✓ a failed check does not count the retry backoff as latency
   ✓ a successful check records the request time
+  ✓ an endpoint with no checks yet reports UNKNOWN and zero uptime, not a null or a NaN
   ✓ a restarted process reports the recovery instead of repeating the failure
   ✓ PATCH /api/endpoints/:id should update endpoint interval
   ✓ DELETE /api/endpoints/:id should remove endpoint
@@ -199,7 +200,7 @@ Expected output:
   ✓ refuses an endpoint that points back into the host or the private network
 
 ========================================
- TEST SUMMARY: 26 PASSED, 0 FAILED
+ TEST SUMMARY: 27 PASSED, 0 FAILED
 ========================================
 ```
 
