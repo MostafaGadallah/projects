@@ -174,7 +174,7 @@ When testing on a physical mobile device, update `mobile/src/constants/api.ts` w
 
 ```bash
 cd server
-npm test        # vitest + supertest + socket.io-client, 30 tests
+npm test        # vitest + supertest + socket.io-client, 31 tests
 ```
 
 The suite runs against `prisma/test.db`, recreated by a vitest global setup from
@@ -190,7 +190,9 @@ not five, because a pair runs its open-one-at-a-time queue instead of
 check-then-create.
 
 Two files drive the realtime side with connected clients rather than mocks: a
-message posted over HTTP still reaches the room, and `tests/socket-access.test.ts`
+message posted over HTTP still reaches the room, `tests/api.test.ts` pages through
+messages that share one timestamp and gets each of them exactly once, and
+`tests/socket-access.test.ts`
 proves the handshake refuses a socket with no token or a forged one, that a user
 outside the conversation can neither join its room, post into it nor read its
 history, that a message one member sends arrives at the other and is stored with

@@ -48,7 +48,10 @@ export const messageRepository = {
             },
           },
         },
-        orderBy: { createdAt: 'desc' },
+        // `id` breaks the tie: messages written in the same millisecond (a
+        // seed, a burst of sends) otherwise came back in a different order on
+        // each page request, so paging could repeat one and skip another.
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip,
         take: limit,
       }),

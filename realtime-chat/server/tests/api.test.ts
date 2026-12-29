@@ -145,6 +145,44 @@ describe('conversations and messages', () => {
   });
 });
 
+describe('messages written in the same millisecond', () => {
+  it('pages through them once each, with no repeats and no gaps', async () => {
+    const sent: string[] = [];
+    for (const content of ['same-ms one', 'same-ms two', 'same-ms three']) {
+      const res = await request(app)
+        .post(`/api/conversations/${conversationId}/messages`)
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({ content });
+      expect(res.status).toBe(201);
+      sent.push(res.body.data.id);
+    }
+
+    // One timestamp for all three, as a burst of inserts can produce.
+    const stamp = new Date();
+    await prisma.message.updateMany({ where: { id: { in: sent } }, data: { createdAt: stamp } });
+
+    const pageOf = async (page: number) => {
+      const res = await request(app)
+        .get(`/api/conversations/${conversationId}/messages?page=${page}&limit=2`)
+        .set('Authorization', `Bearer ${tokenA}`);
+      expect(res.status).toBe(200);
+      const payload = res.body.data;
+      return (Array.isArray(payload) ? payload : (payload?.messages ?? payload?.items ?? [])) as {
+        id: string;
+      }[];
+    };
+
+    const seen: string[] = [];
+    for (let page = 1; page <= 3; page++) {
+      for (const message of await pageOf(page)) seen.push(message.id);
+    }
+
+    const seenOnce = seen.filter((id) => sent.includes(id));
+    expect(new Set(seenOnce).size).toBe(seenOnce.length);
+    expect(new Set(seenOnce)).toEqual(new Set(sent));
+  });
+});
+
 describe('message pagination', () => {
   it('rejects a page that is not a whole number instead of failing on the database', async () => {
     const res = await request(app)
