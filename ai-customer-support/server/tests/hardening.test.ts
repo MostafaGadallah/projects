@@ -72,6 +72,20 @@ describe("Ticket listing and status transitions", () => {
     categoryId = category.body.data.id;
   });
 
+  it("refuses to delete a category that tickets still point at, instead of a 500", async () => {
+    await createTicket("Ticket that keeps its category in use");
+
+    const res = await request(app)
+      .delete(`/api/categories/${categoryId}`)
+      .set(auth(adminToken));
+
+    assert.equal(res.status, 409, `expected 409, got ${res.status}`);
+    assert.equal(res.body.code, "CONFLICT");
+
+    const still = await request(app).get(`/api/categories/${categoryId}`).set(auth(adminToken));
+    assert.equal(still.status, 200);
+  });
+
   it("closes a ticket sent with no body instead of crashing", async () => {
     const id = await createTicket("Ticket closed with no body at all");
     const res = await request(app).post(`/api/tickets/${id}/close`).set(auth(agentToken));

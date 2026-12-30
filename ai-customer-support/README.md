@@ -117,7 +117,9 @@ status-transition edges (including the admin user list and the knowledge list,
 which answered 500 with the ORM message for `?page=-1`), and `tests/concurrency.test.ts` the ticket number: six
 tickets submitted at the same moment each get their own `TKT-YYYY-NNNNNN`, which
 they did not before (one of the simultaneous requests failed on the unique
-index). A burst of twelve is there too, because five retries were not enough for
+index). Deleting a category that tickets or articles still point at answers 409
+with the counts instead of the foreign-key 500 the database used to produce, and
+the category can be deactivated instead. A burst of twelve is there too, because five retries were not enough for
 that many contenders: the ones that lost the race kept colliding with each other
 and the last ran out of attempts. The insert now retries twelve times with a
 short growing pause, and a server that still cannot find a number answers 503

@@ -2,6 +2,7 @@ import { categoryRepository } from "../repositories/category.repository";
 import { AuthenticatedUser, UserRole } from "../types";
 import { CreateCategoryInput, UpdateCategoryInput } from "../validators/category.validator";
 import { ConflictError, ForbiddenError, NotFoundError } from "../utils/errors";
+import { prisma } from "../config/prisma";
 
 function slugify(text: string): string {
   return text
@@ -79,6 +80,22 @@ export class CategoryService {
     const category = await categoryRepository.findById(id);
     if (!category) {
       throw new NotFoundError("Category not found");
+    }
+
+    // Tickets and articles point at the category, so the database refuses the
+    // delete with a foreign-key error and the caller got a 500. Say what is in
+    // the way instead: the category can be deactivated, which keeps the history.
+    const inUse = await prisma.category.findUnique({
+      where: { id },
+      select: { _count: { select: { tickets: true, knowledgeArticles: true } } },
+    });
+    const tickets = inUse?._count.tickets ?? 0;
+    const articles = inUse?._count.knowledgeArticles ?? 0;
+    if (tickets > 0 || articles > 0) {
+      throw new ConflictError(
+        `This category is still used by ${tickets} ticket(s) and ${articles} article(s); deactivate it instead`,
+        { tickets, articles }
+      );
     }
 
     return categoryRepository.delete(id);
