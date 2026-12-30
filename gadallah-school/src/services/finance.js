@@ -180,6 +180,19 @@ function voidInvoice(actor, invoiceId, payload) {
   const invoice = db.prepare('SELECT * FROM invoices WHERE id = ?').get(invoiceId);
   if (!invoice) throw HttpError.notFound('مفيش فاتورة بالرقم ده');
   if (invoice.status === 'paid') throw HttpError.conflict('مينفعش تلغي فاتورة مدفوعة');
+  // A partly paid invoice is the case that bites: voiding it drops the debt
+  // while the money stays recorded, so the office loses the balance it is owed
+  // and the cash it took no longer matches a bill. There is no refund path, so
+  // the payment has to be dealt with outside the system first.
+  const paidSoFar = db
+    .prepare('SELECT COALESCE(SUM(amount_cents), 0) AS n FROM payments WHERE invoice_id = ?')
+    .get(invoiceId).n;
+  if (paidSoFar > 0) {
+    throw HttpError.conflict('الفاتورة دي عليها مدفوعات، لازم تتسوى الأول', {
+      paid_cents: paidSoFar,
+      remaining_cents: invoice.amount_cents - paidSoFar
+    });
+  }
   const reason = payload && payload.reason ? validate.text(payload.reason, 'reason', { max: 200 }) : null;
   db.prepare("UPDATE invoices SET status = 'void', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?").run(
     invoiceId

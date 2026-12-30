@@ -248,12 +248,14 @@ amount.
 | POST   | `/finance/invoices`             | `invoices.manage` | `{ student_id, title, amount_cents, due_date }` |
 | GET    | `/finance/invoices/:id`         | `invoices.read`   | Includes the payments                   |
 | POST   | `/finance/invoices/:id/payments`| `invoices.manage` | `{ amount_cents, method, paid_at, reference }` |
-| POST   | `/finance/invoices/:id/void`    | `invoices.manage` | `{ reason }`                            |
+| POST   | `/finance/invoices/:id/void`    | `invoices.manage` | `{ reason }`; refused once a payment exists |
 | GET    | `/finance/summary`              | `invoices.manage` | `?from=&to=` billed, collected, outstanding |
 
 Amounts are integers in piastres (`amount_cents`); responses also carry
 `amount`, `paid` and `balance` in pounds. `method` is `cash`, `bank_transfer`,
-`card` or `other`. Paying more than the remaining balance is refused.
+`card` or `other`. Paying more than the remaining balance is refused, and so
+is voiding an invoice that already has a payment on it (there is no refund
+flow, so the office settles that outside the system).
 
 ## Admin and health
 

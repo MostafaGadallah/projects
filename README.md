@@ -26,7 +26,7 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`url-shortener-api`](url-shortener-api) | URL shortener API: slug generation, custom aliases, accounts, redirects, click counts | Express, Prisma, SQLite | yes | 6 (49 tests) |
 | [`project-management-app`](project-management-app) | Kanban-style project board (frontend only) | React, Vite, Tailwind | yes | 5 (40 tests) |
 | [`expense-manager`](expense-manager) | Expense tracking mobile app (frontend only) | React Native, Expo | yes | 5 (44 tests) |
-| [`gadallah-school`](gadallah-school) | School platform: students, parents, teachers and the office, attendance, fees, bus | Express, SQLite, Expo | yes | 3 (17 tests) + 100 smoke checks |
+| [`gadallah-school`](gadallah-school) | School platform: students, parents, teachers and the office, attendance, fees, bus | Express, SQLite, Expo | yes | 3 (17 tests) + 103 smoke checks |
 
 The test column counts the files the project's own `npm test` runs. That command
 runs the server suite; a web client or mobile app that has tests of its own runs

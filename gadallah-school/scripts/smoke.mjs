@@ -210,11 +210,33 @@ try {
   });
   check('payment larger than the balance is rejected (400)', overpay.status === 400, overpay.status);
 
+  const partPayment = await call('POST', `/finance/invoices/${newInvoice.json.data.id}/payments`, {
+    token: admin,
+    body: { amount_cents: 10000, method: 'cash' }
+  });
+  check('part payment leaves the invoice partial', partPayment.status === 201 && partPayment.json.data.status === 'partial', partPayment.json && partPayment.json.data && partPayment.json.data.status);
+
+  const voidPartPaid = await call('POST', `/finance/invoices/${newInvoice.json.data.id}/void`, {
+    token: admin,
+    body: { reason: 'written off by mistake' }
+  });
+  check('an invoice with payments cannot be voided (409)', voidPartPaid.status === 409, voidPartPaid.status);
+
   const payment = await call('POST', `/finance/invoices/${newInvoice.json.data.id}/payments`, {
     token: admin,
-    body: { amount_cents: 25000, method: 'cash', reference: 'REC-9' }
+    body: { amount_cents: 15000, method: 'cash', reference: 'REC-9' }
   });
-  check('full payment marks the invoice paid', payment.status === 201 && payment.json.data.status === 'paid', payment.json && payment.json.data && payment.json.data.status);
+  check('the rest of the payment marks the invoice paid', payment.status === 201 && payment.json.data.status === 'paid', payment.json && payment.json.data && payment.json.data.status);
+
+  const voidableInvoice = await call('POST', '/finance/invoices', {
+    token: admin,
+    body: { student_id: adamStudent.student_id, title: 'Trip fee, cancelled', amount_cents: 5000, due_date: '2027-02-01' }
+  });
+  const voided = await call('POST', `/finance/invoices/${voidableInvoice.json.data.id}/void`, {
+    token: admin,
+    body: { reason: 'trip cancelled' }
+  });
+  check('an invoice with no payments can still be voided', voided.status === 200 && voided.json.data.status === 'void', voided.json && voided.json.data && voided.json.data.status);
 
   const parentPayment = await call('POST', `/finance/invoices/${newInvoice.json.data.id}/payments`, {
     token: hany,

@@ -12,7 +12,7 @@ cp .env.example .env
 npm run migrate     # tables + the baseline roles and permissions
 npm run seed        # demo school so you can click around
 npm start           # http://localhost:4000
-npm run smoke       # 100 end-to-end checks on a throwaway database
+npm run smoke       # 103 end-to-end checks on a throwaway database
 npm test            # 17 unit tests over the pure helpers (no database)
 ```
 
