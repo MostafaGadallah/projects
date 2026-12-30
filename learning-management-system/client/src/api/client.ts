@@ -1,8 +1,12 @@
 import axios, { AxiosError } from 'axios';
 import { ApiResponse } from '../types';
 
+// `VITE_API_URL` is what a deployment sets (see docs/deploy.md). In development
+// it is unset and the Vite proxy answers `/api`, so nothing changes locally.
+export const API_BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
+
 export const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },

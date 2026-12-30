@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-export const API_BASE_URL = 'http://localhost:5107/api';
+// `VITE_API_URL` is what a deployment sets (see docs/deploy.md). Without it the
+// storefront talks to the API on its own development port.
+export const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5107/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,

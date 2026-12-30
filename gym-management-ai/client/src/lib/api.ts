@@ -76,8 +76,12 @@ function toApiError(error: AxiosError<ErrorBody>): ApiError {
   return new ApiError(message, code, response.status, body?.error?.details);
 }
 
+// `VITE_API_URL` is what a deployment sets (see docs/deploy.md); in development
+// it is unset and the Vite proxy answers `/api`.
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
+
 export const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   timeout: 20000,
   headers: { 'Content-Type': 'application/json' },
 });

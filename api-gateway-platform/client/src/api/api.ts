@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+// Empty in development, where the Vite proxy answers `/api`. A deployment sets
+// `VITE_API_URL` to the API host, which is what docs/deploy.md describes.
+export const API_BASE_URL = import.meta.env.VITE_API_URL ?? '';
+
 export const api = axios.create({
-  baseURL: '', // Uses Vite proxy
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
