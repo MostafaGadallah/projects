@@ -2,7 +2,7 @@ import { prisma } from '../config/prisma';
 import { containsInsensitive } from '../utils/search';
 import { Prisma } from '@prisma/client';
 import { Role } from '../domain/enums';
-import { NotFoundError } from '../utils/appError';
+import { ConflictError, NotFoundError } from '../utils/appError';
 
 export class AdminService {
   async getPlatformStats() {
@@ -84,6 +84,21 @@ export class AdminService {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundError('User not found', 'USER_NOT_FOUND');
+    }
+
+    // The only admin is what makes the admin routes reachable. Demoting that
+    // account leaves nobody able to reach them, and there is no way back in
+    // through the API.
+    if (user.role === Role.ADMIN && role !== Role.ADMIN) {
+      const otherAdmins = await prisma.user.count({
+        where: { role: Role.ADMIN, id: { not: user.id } },
+      });
+      if (otherAdmins === 0) {
+        throw new ConflictError(
+          'This is the only admin account; make another account an admin first',
+          'LAST_ADMIN'
+        );
+      }
     }
 
     return prisma.user.update({

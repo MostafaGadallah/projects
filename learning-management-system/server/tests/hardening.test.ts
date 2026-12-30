@@ -95,6 +95,38 @@ describe('public course listing', () => {
   });
 });
 
+describe('admin roles', () => {
+  it('refuses to demote the only admin account', async () => {
+    const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${adminToken}`);
+    expect(me.status).toBe(200);
+    const adminId = body(me).id as string;
+
+    const refused = await request(app)
+      .patch(`/api/admin/users/${adminId}/role`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ role: 'STUDENT' });
+    expect(refused.status).toBe(409);
+    expect(refused.body.error.code).toBe('LAST_ADMIN');
+
+    // Still an admin, so the admin routes are still reachable.
+    const stats = await request(app).get('/api/admin/stats').set('Authorization', `Bearer ${adminToken}`);
+    expect(stats.status).toBe(200);
+  });
+
+  it('demotes an admin once there is another one', async () => {
+    const second = await register('Second Admin', 'hardening.admin2@lms.local', 'ADMIN');
+    expect(second.status).toBe(201);
+    const secondId = body(second).user.id as string;
+
+    const changed = await request(app)
+      .patch(`/api/admin/users/${secondId}/role`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ role: 'INSTRUCTOR' });
+    expect(changed.status).toBe(200);
+    expect(changed.body.data.role).toBe('INSTRUCTOR');
+  });
+});
+
 describe('admin user listing', () => {
   it('answers 422 for a non-numeric page instead of crashing', async () => {
     const res = await request(app)
