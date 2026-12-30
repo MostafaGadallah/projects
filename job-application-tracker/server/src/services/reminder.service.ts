@@ -1,6 +1,6 @@
 import { prisma } from "../config/prisma";
 import { AppError } from "../utils/appError";
-import { parsePaginationParams, buildPaginatedResult } from "../utils/pagination";
+import { parsePaginationParams, buildPaginatedResult, buildOrderBy } from "../utils/pagination";
 import { CreateReminderInput, UpdateReminderInput } from "../validators/workflow.validator";
 
 export async function createReminder(userId: string, input: CreateReminderInput) {
@@ -44,7 +44,7 @@ export async function getReminders(userId: string, query: Record<string, any>) {
       where,
       skip: params.skip,
       take: params.limit,
-      orderBy: { remindAt: "asc" },
+      orderBy: buildOrderBy(params, { remindAt: "asc" }),
       include: {
         application: {
           include: { company: true },

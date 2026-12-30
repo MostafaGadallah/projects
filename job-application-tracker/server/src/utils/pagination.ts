@@ -47,6 +47,18 @@ export function parsePaginationParams(
   };
 }
 
+/**
+ * The list routes validate a `sortBy` field, but the services that are not the
+ * application, company or task lists hardcoded their own order and ignored it.
+ * Fall back to that order only when the client did not ask for one.
+ */
+export function buildOrderBy(
+  params: PaginationParams,
+  fallback: Record<string, "asc" | "desc">
+): Record<string, "asc" | "desc"> {
+  return params.sortBy ? { [params.sortBy]: params.sortOrder } : fallback;
+}
+
 export function buildPaginatedResult<T>(
   data: T[],
   total: number,

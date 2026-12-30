@@ -88,3 +88,59 @@ describe('list query strings', () => {
     expect((await request(app).get('/api/activity?action=MADE_UP').set(auth())).status).toBe(400);
   });
 });
+
+describe('sort fields the routes accept', () => {
+  it('sorts reminders by the requested field instead of always by remindAt', async () => {
+    const days = [3, 1, 2];
+    const created: string[] = [];
+    for (const day of days) {
+      const reminder = await request(app)
+        .post('/api/reminders')
+        .set(auth())
+        .send({ title: `Follow up in ${day} days`, remindAt: new Date(Date.now() + day * 86400000).toISOString() });
+      expect(reminder.status).toBe(201);
+      created.push(reminder.body.data.id);
+    }
+
+    const byRemindAt = await request(app).get('/api/reminders').set(auth());
+    expect(byRemindAt.status).toBe(200);
+    expect(byRemindAt.body.data.map((r: { id: string }) => r.id)).toEqual([
+      created[1],
+      created[2],
+      created[0],
+    ]);
+
+    const byCreatedAt = await request(app)
+      .get('/api/reminders?sortBy=createdAt&sortOrder=asc')
+      .set(auth());
+    expect(byCreatedAt.status).toBe(200);
+    expect(byCreatedAt.body.data.map((r: { id: string }) => r.id)).toEqual(created);
+  });
+
+  it('sorts interviews by createdAt when asked', async () => {
+    const first = await request(app)
+      .post('/api/interviews')
+      .set(auth())
+      .send({ applicationId, scheduledAt: new Date(Date.now() + 5 * 86400000).toISOString() });
+    const second = await request(app)
+      .post('/api/interviews')
+      .set(auth())
+      .send({ applicationId, scheduledAt: new Date(Date.now() + 2 * 86400000).toISOString() });
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+
+    const defaultOrder = await request(app).get('/api/interviews').set(auth());
+    expect(defaultOrder.body.data.map((i: { id: string }) => i.id)).toEqual([
+      second.body.data.id,
+      first.body.data.id,
+    ]);
+
+    const byCreatedAt = await request(app)
+      .get('/api/interviews?sortBy=createdAt&sortOrder=asc')
+      .set(auth());
+    expect(byCreatedAt.body.data.map((i: { id: string }) => i.id)).toEqual([
+      first.body.data.id,
+      second.body.data.id,
+    ]);
+  });
+});

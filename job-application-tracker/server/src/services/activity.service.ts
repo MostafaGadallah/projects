@@ -1,5 +1,5 @@
 import { prisma } from "../config/prisma";
-import { parsePaginationParams, buildPaginatedResult } from "../utils/pagination";
+import { parsePaginationParams, buildPaginatedResult, buildOrderBy } from "../utils/pagination";
 import { ActivityAction } from "@prisma/client";
 
 export interface LogActivityParams {
@@ -42,7 +42,7 @@ export async function getUserActivities(userId: string, query: Record<string, an
       where,
       skip: params.skip,
       take: params.limit,
-      orderBy: { createdAt: "desc" },
+      orderBy: buildOrderBy(params, { createdAt: "desc" }),
       include: {
         application: {
           select: {

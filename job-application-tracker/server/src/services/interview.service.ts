@@ -1,6 +1,6 @@
 import { prisma } from "../config/prisma";
 import { AppError } from "../utils/appError";
-import { parsePaginationParams, buildPaginatedResult } from "../utils/pagination";
+import { parsePaginationParams, buildPaginatedResult, buildOrderBy } from "../utils/pagination";
 import { CreateInterviewInput, UpdateInterviewInput } from "../validators/workflow.validator";
 import { logActivity } from "./activity.service";
 
@@ -69,7 +69,7 @@ export async function getInterviews(userId: string, query: Record<string, any>) 
       where,
       skip: params.skip,
       take: params.limit,
-      orderBy: { scheduledAt: "asc" },
+      orderBy: buildOrderBy(params, { scheduledAt: "asc" }),
       include: {
         application: {
           include: { company: true },

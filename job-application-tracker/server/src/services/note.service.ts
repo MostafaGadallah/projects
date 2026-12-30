@@ -1,6 +1,6 @@
 import { prisma } from "../config/prisma";
 import { AppError } from "../utils/appError";
-import { parsePaginationParams, buildPaginatedResult } from "../utils/pagination";
+import { parsePaginationParams, buildPaginatedResult, buildOrderBy } from "../utils/pagination";
 import { CreateNoteInput, UpdateNoteInput } from "../validators/workflow.validator";
 import { logActivity } from "./activity.service";
 
@@ -67,7 +67,7 @@ export async function getNotes(userId: string, query: Record<string, any>) {
       where,
       skip: params.skip,
       take: params.limit,
-      orderBy: { createdAt: "desc" },
+      orderBy: buildOrderBy(params, { createdAt: "desc" }),
     }),
     prisma.note.count({ where }),
   ]);

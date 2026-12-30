@@ -1,6 +1,6 @@
 import { prisma } from "../config/prisma";
 import { AppError } from "../utils/appError";
-import { parsePaginationParams, buildPaginatedResult } from "../utils/pagination";
+import { parsePaginationParams, buildPaginatedResult, buildOrderBy } from "../utils/pagination";
 import { CreateContactInput, UpdateContactInput } from "../validators/workflow.validator";
 
 export async function createContact(userId: string, input: CreateContactInput) {
@@ -67,7 +67,7 @@ export async function getContacts(userId: string, query: Record<string, any>) {
       where,
       skip: params.skip,
       take: params.limit,
-      orderBy: { createdAt: "desc" },
+      orderBy: buildOrderBy(params, { createdAt: "desc" }),
       include: {
         company: true,
         application: true,
