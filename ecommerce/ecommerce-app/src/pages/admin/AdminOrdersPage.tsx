@@ -48,7 +48,7 @@ export const AdminOrdersPage: React.FC = () => {
     if (statusFilter && o.status !== statusFilter) return false;
     const q = search.trim().toLowerCase();
     if (!q) return true;
-    const haystack = [formatOrderNumber(o.id), o.id, o.user?.name ?? '', o.user?.email ?? '', o.shippingAddress ?? '', o.city ?? '']
+    const haystack = [formatOrderNumber(o.id), o.id, o.user?.name ?? '', o.user?.email ?? '', o.shippingAddress ?? '']
       .join(' ')
       .toLowerCase();
     return haystack.includes(q);

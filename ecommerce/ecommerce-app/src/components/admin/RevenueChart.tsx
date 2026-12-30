@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { RevenuePoint } from '../../services/analytics.service.js';
+import { formatCurrency } from '../../utils/formatters';
 
 interface RevenueChartProps {
   data: RevenuePoint[];
