@@ -97,12 +97,26 @@ describe('public course listing', () => {
 
 describe('admin roles', () => {
   it('refuses to demote the only admin account', async () => {
-    const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${adminToken}`);
-    expect(me.status).toBe(200);
-    const adminId = body(me).id as string;
+    // Whatever the database started with, leave exactly one admin: every
+    // demotion while another admin exists is allowed.
+    const listed = await request(app)
+      .get('/api/admin/users?role=ADMIN&limit=100')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(listed.status).toBe(200);
+    const adminIds = (body(listed) as { id: string }[]).map((user) => user.id);
+    expect(adminIds.length).toBeGreaterThan(0);
 
+    for (const id of adminIds.slice(1)) {
+      const allowed = await request(app)
+        .patch(`/api/admin/users/${id}/role`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ role: 'INSTRUCTOR' });
+      expect(allowed.status).toBe(200);
+    }
+
+    const onlyAdminId = adminIds[0];
     const refused = await request(app)
-      .patch(`/api/admin/users/${adminId}/role`)
+      .patch(`/api/admin/users/${onlyAdminId}/role`)
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ role: 'STUDENT' });
     expect(refused.status).toBe(409);
