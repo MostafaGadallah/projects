@@ -7,7 +7,8 @@ import {
   CreateQuestionInput,
   SubmitQuizAttemptInput,
 } from '../validators/quiz.validator';
-import { ForbiddenError, NotFoundError } from '../utils/appError';
+import { ConflictError, ForbiddenError, NotFoundError } from '../utils/appError';
+import { prisma } from '../config/prisma';
 import { AuthenticatedUser } from '../types';
 
 export class QuizService {
@@ -109,6 +110,16 @@ export class QuizService {
 
     if (currentUser.role === 'INSTRUCTOR' && quiz.course.instructorId !== currentUser.userId) {
       throw new ForbiddenError('You can only delete quizzes in your own courses', 'OWNERSHIP_REQUIRED');
+    }
+
+    // Attempts cascade with the quiz: deleting it would take the students'
+    // scores with it, with nothing on the way to say so.
+    const attempts = await prisma.quizAttempt.count({ where: { quizId } });
+    if (attempts > 0) {
+      throw new ConflictError(
+        `This quiz has ${attempts} submitted attempt(s); their scores would be deleted with it`,
+        'QUIZ_HAS_ATTEMPTS'
+      );
     }
 
     return this.quizRepository.deleteQuiz(quizId);

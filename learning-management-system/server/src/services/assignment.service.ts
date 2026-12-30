@@ -8,7 +8,8 @@ import {
   SubmitAssignmentInput,
   GradeSubmissionInput,
 } from '../validators/assignment.validator';
-import { ForbiddenError, NotFoundError, ValidationError } from '../utils/appError';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/appError';
+import { prisma } from '../config/prisma';
 import { AuthenticatedUser } from '../types';
 
 export class AssignmentService {
@@ -79,6 +80,16 @@ export class AssignmentService {
 
     if (currentUser.role === 'INSTRUCTOR' && assignment.course.instructorId !== currentUser.userId) {
       throw new ForbiddenError('You can only delete assignments in your own courses', 'OWNERSHIP_REQUIRED');
+    }
+
+    // Submissions cascade with the assignment, grades included. Refuse while
+    // anyone has handed work in.
+    const submissions = await prisma.submission.count({ where: { assignmentId } });
+    if (submissions > 0) {
+      throw new ConflictError(
+        `This assignment has ${submissions} submission(s); their grades would be deleted with it`,
+        'ASSIGNMENT_HAS_SUBMISSIONS'
+      );
     }
 
     return this.assignmentRepository.delete(assignmentId);

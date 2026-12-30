@@ -145,6 +145,72 @@ describe('deleting a course', () => {
   });
 });
 
+describe('deleting course work that students have already answered', () => {
+  it('refuses an assignment with submissions and a quiz with attempts', async () => {
+    const student = await register('Work Student', 'hardening.work.student@lms.local', 'STUDENT');
+    expect(student.status).toBe(201);
+    const studentToken = body(student).token;
+
+    const course = await request(app)
+      .post('/api/courses')
+      .set('Authorization', `Bearer ${instructorToken}`)
+      .send({ title: 'Course With Work', description: 'Assignments and a quiz live here.', categoryId, price: 0 });
+    expect(course.status).toBe(201);
+    const courseId = body(course).id as string;
+
+    await request(app)
+      .patch(`/api/courses/${courseId}/publish`)
+      .set('Authorization', `Bearer ${instructorToken}`)
+      .send({ isPublished: true });
+    expect((await request(app).post(`/api/courses/${courseId}/enroll`).set('Authorization', `Bearer ${studentToken}`)).status).toBe(201);
+
+    const assignment = await request(app)
+      .post(`/api/courses/${courseId}/assignments`)
+      .set('Authorization', `Bearer ${instructorToken}`)
+      .send({ title: 'Essay', description: 'Write something.', dueDate: '2026-06-01T21:00:00.000Z', maxPoints: 10 });
+    expect(assignment.status).toBe(201);
+    const assignmentId = body(assignment).id as string;
+
+    const submitted = await request(app)
+      .post(`/api/assignments/${assignmentId}/submit`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ content: 'Here is my essay.' });
+    expect(submitted.status).toBe(201);
+
+    const refusedAssignment = await request(app)
+      .delete(`/api/assignments/${assignmentId}`)
+      .set('Authorization', `Bearer ${instructorToken}`);
+    expect(refusedAssignment.status).toBe(409);
+    expect(refusedAssignment.body.error.code).toBe('ASSIGNMENT_HAS_SUBMISSIONS');
+
+    const quiz = await request(app)
+      .post(`/api/courses/${courseId}/quizzes`)
+      .set('Authorization', `Bearer ${instructorToken}`)
+      .send({ title: 'Quick quiz', description: 'One question.', passingScore: 50 });
+    expect(quiz.status).toBe(201);
+    const quizId = body(quiz).id as string;
+
+    const question = await request(app)
+      .post(`/api/quizzes/${quizId}/questions`)
+      .set('Authorization', `Bearer ${instructorToken}`)
+      .send({ questionText: 'What is 2 + 2?', options: ['3', '4'], correctAnswer: '4', points: 5 });
+    expect(question.status).toBe(201);
+    const questionId = body(question).id as string;
+
+    const attempt = await request(app)
+      .post(`/api/quizzes/${quizId}/submit`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ answers: { [questionId]: '4' } });
+    expect(attempt.status).toBe(201);
+
+    const refusedQuiz = await request(app)
+      .delete(`/api/quizzes/${quizId}`)
+      .set('Authorization', `Bearer ${instructorToken}`);
+    expect(refusedQuiz.status).toBe(409);
+    expect(refusedQuiz.body.error.code).toBe('QUIZ_HAS_ATTEMPTS');
+  });
+});
+
 describe('admin roles', () => {
   it('refuses to demote the only admin account', async () => {
     // Whatever the database started with, leave exactly one admin: every
