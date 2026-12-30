@@ -89,6 +89,21 @@ export class MemberService {
 
   async delete(id: string): Promise<void> {
     await this.getById(id);
+
+    // Deleting a member cascades into their subscriptions and from there into
+    // every payment they made, so the revenue the gym already took changes and
+    // the money records are gone. A member who has paid is set to CANCELLED
+    // instead; the row and its history stay.
+    const paid = await getPrismaClient().payment.count({
+      where: { subscription: { memberId: id } },
+    });
+    if (paid > 0) {
+      throw new ConflictError(
+        `This member has ${paid} payment(s) on record; set them to CANCELLED instead of deleting`,
+        'MEMBER_HAS_PAYMENTS'
+      );
+    }
+
     await memberRepository.delete(id);
   }
 }

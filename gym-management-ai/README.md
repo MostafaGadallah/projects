@@ -273,7 +273,7 @@ count. It is a demo seed and it clears the tables it owns first.
 
 ```bash
 cd server
-npm test        # vitest + supertest, 115 tests
+npm test        # vitest + supertest, 116 tests
 ```
 
 The integration tests push the schema into `prisma/test.db` themselves, so a
@@ -281,7 +281,10 @@ fresh clone needs nothing but `npm install`. They never touch `prisma/dev.db`.
 They cover the account rules (first account is the admin, no role from the
 caller, argon2 hashing, identical answers for a wrong password and an unknown
 email, a deactivated account refused), the role guard on the account list, and
-the member module end to end including the 401 without a token. Subscriptions
+the member module end to end including the 401 without a token, and a member
+who has paid cannot be deleted (409 `MEMBER_HAS_PAYMENTS`): the delete cascades
+into their subscription and its payments, which would change the revenue the gym
+already took. Subscriptions
 are covered for the plan-length end date, the one-open-subscription rule, freeze
 and resume pushing the end date out, a freeze that ends too early refused,
 cancel twice, and the expiry sweep being idempotent. Check-ins are covered for

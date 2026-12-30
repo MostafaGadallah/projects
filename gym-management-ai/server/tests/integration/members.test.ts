@@ -226,6 +226,33 @@ describe('DELETE /api/members/:id', () => {
   });
 });
 
+describe('deleting a member who has paid', () => {
+  it('refuses, because the payments would go with them', async () => {
+    const created = await create({ fullName: 'Paying Member', email: 'paying@example.com', planId: plan.id });
+    const memberId = created.body.data.id as string;
+
+    const subscription = await request(app)
+      .post('/api/subscriptions')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ memberId, planId: plan.id });
+    expect(subscription.status).toBe(201);
+
+    const payment = await request(app)
+      .post('/api/payments')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ subscriptionId: subscription.body.data.id, amountCents: 45000 });
+    expect(payment.status).toBe(201);
+
+    const refused = await del(`/api/members/${memberId}`);
+    expect(refused.status).toBe(409);
+    expect(refused.body.error.code).toBe('MEMBER_HAS_PAYMENTS');
+
+    // Still there, and the payment is still on record.
+    const still = await request(app).get(`/api/members/${memberId}`).set('Authorization', `Bearer ${token}`);
+    expect(still.status).toBe(200);
+  });
+});
+
 describe('cancelling a member', () => {
   it('cancels the subscription they were still on', async () => {
     const created = await create({ fullName: 'Yara Adel', email: 'yara@example.com', planId: plan.id });
