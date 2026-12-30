@@ -30,7 +30,7 @@ projects=(
   "url-shortener-api:."
   "project-management-app:."
   "expense-manager:mobile"
-  "gadallah-school:server"
+  "gadallah-school:."
 )
 
 selected=("$@")
