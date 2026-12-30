@@ -124,7 +124,7 @@ The frontend application runs on `http://localhost:3111` and proxies API request
 
 ```bash
 cd server
-npm test        # vitest + supertest, 48 tests
+npm test        # vitest + supertest, 49 tests
 ```
 
 The suite runs against `prisma/test.db`, recreated by a vitest global setup from
@@ -145,7 +145,9 @@ pagination metadata. Two enrollments that arrive together answer `201` and the
 same `409 ALREADY_ENROLLED` a second sequential click gets, with one row in the
 table, instead of the loser falling through to a generic constraint error. The
 only admin account cannot be demoted (`409 LAST_ADMIN`): with nobody left in the
-role, no admin route is reachable and there is no way back in through the API. `tests/workflows.test.ts` walks the student's path and the
+role, no admin route is reachable and there is no way back in through the API. A
+course with students enrolled cannot be deleted (`409 COURSE_HAS_ENROLLMENTS`):
+the delete cascades into their progress, submissions and grades. `tests/workflows.test.ts` walks the student's path and the
 rules behind it: a second enrollment refused with 409, enrollment in an
 unpublished course refused with 403, lessons numbered in the order they were
 added, progress at 0, 50, 100 and back down after a lesson is unmarked, a

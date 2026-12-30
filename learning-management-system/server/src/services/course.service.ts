@@ -1,7 +1,8 @@
 import { CourseRepository, CourseFilterOptions } from '../repositories/course.repository';
 import { CategoryRepository } from '../repositories/category.repository';
 import { CreateCourseInput, UpdateCourseInput } from '../validators/course.validator';
-import { ForbiddenError, NotFoundError } from '../utils/appError';
+import { ConflictError, ForbiddenError, NotFoundError } from '../utils/appError';
+import { prisma } from '../config/prisma';
 import { AuthenticatedUser } from '../types';
 
 export class CourseService {
@@ -94,6 +95,17 @@ export class CourseService {
 
     if (currentUser.role === 'INSTRUCTOR' && course.instructorId !== currentUser.userId) {
       throw new ForbiddenError('You do not have permission to delete another instructor\'s course', 'OWNERSHIP_REQUIRED');
+    }
+
+    // Deleting a course cascades into its enrollments, lessons, progress,
+    // assignments, quizzes and submissions: a student's whole record of the
+    // course goes with it, silently. Refuse while anyone is enrolled.
+    const enrolled = await prisma.enrollment.count({ where: { courseId } });
+    if (enrolled > 0) {
+      throw new ConflictError(
+        `This course has ${enrolled} enrolled student(s); their progress and submissions would be deleted with it`,
+        'COURSE_HAS_ENROLLMENTS'
+      );
     }
 
     return this.courseRepository.delete(courseId);

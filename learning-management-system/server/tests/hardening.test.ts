@@ -95,6 +95,56 @@ describe('public course listing', () => {
   });
 });
 
+describe('deleting a course', () => {
+  it('refuses while students are enrolled, and deletes once nobody is', async () => {
+    const student = await register('Course Student', 'hardening.course.student@lms.local', 'STUDENT');
+    expect(student.status).toBe(201);
+    const studentToken = body(student).token;
+
+    const course = await request(app)
+      .post('/api/courses')
+      .set('Authorization', `Bearer ${instructorToken}`)
+      .send({
+        title: 'Course With Students',
+        description: 'A course the delete rule is checked on.',
+        categoryId,
+        price: 0,
+      });
+    expect(course.status).toBe(201);
+    const courseId = body(course).id as string;
+
+    await request(app)
+      .patch(`/api/courses/${courseId}/publish`)
+      .set('Authorization', `Bearer ${instructorToken}`)
+      .send({ isPublished: true });
+    const enrolled = await request(app)
+      .post(`/api/courses/${courseId}/enroll`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    expect(enrolled.status).toBe(201);
+
+    const refused = await request(app)
+      .delete(`/api/courses/${courseId}`)
+      .set('Authorization', `Bearer ${instructorToken}`);
+    expect(refused.status).toBe(409);
+    expect(refused.body.error.code).toBe('COURSE_HAS_ENROLLMENTS');
+
+    // Still there, and still readable by the student.
+    const still = await request(app).get(`/api/courses/${courseId}`).set('Authorization', `Bearer ${studentToken}`);
+    expect(still.status).toBe(200);
+
+    // An empty course of the same instructor can be deleted.
+    const empty = await request(app)
+      .post('/api/courses')
+      .set('Authorization', `Bearer ${instructorToken}`)
+      .send({ title: 'Empty Course', description: 'Nobody is enrolled in this one.', categoryId, price: 0 });
+    expect(empty.status).toBe(201);
+    const removed = await request(app)
+      .delete(`/api/courses/${body(empty).id}`)
+      .set('Authorization', `Bearer ${instructorToken}`);
+    expect(removed.status).toBe(200);
+  });
+});
+
 describe('admin roles', () => {
   it('refuses to demote the only admin account', async () => {
     // Whatever the database started with, leave exactly one admin: every
