@@ -16,7 +16,10 @@ import {
   ArticleStatus,
 } from "../types";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+// docs/deploy.md tells a deployer to set VITE_API_URL; this client used to read
+// only VITE_API_BASE_URL, so following the doc left it pointing at /api.
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || "/api";
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
