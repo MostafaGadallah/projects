@@ -54,5 +54,8 @@
     "test": "TZ=UTC jest",
     "typecheck": "tsc --noEmit"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
 }
