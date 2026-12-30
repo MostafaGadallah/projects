@@ -161,6 +161,25 @@ describe('api keys and the gateway', () => {
   });
 });
 
+describe('the last admin', () => {
+  test('cannot be suspended, because nobody would be left to lift it', async () => {
+    const me = await request.get('/api/auth/me').set('Authorization', `Bearer ${adminToken}`);
+    expect(me.status).toBe(200);
+    const adminId = me.body.data.user.id as string;
+
+    const refused = await request
+      .patch(`/api/admin/users/${adminId}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'SUSPENDED' });
+    expect(refused.status).toBe(409);
+    expect(refused.body.error.code).toBe('LAST_ADMIN');
+
+    // Still able to reach the admin routes.
+    const users = await request.get('/api/admin/users').set('Authorization', `Bearer ${adminToken}`);
+    expect(users.status).toBe(200);
+  });
+});
+
 describe('accounts and access', () => {
   test('an admin suspends a developer and the suspension blocks the login', async () => {
     const suspended = await request

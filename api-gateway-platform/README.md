@@ -119,7 +119,7 @@ If you would rather run each piece yourself:
 
 ## Testing & Verification
 
-Run the backend integration suite (84 tests in 6 files, all green, on a
+Run the backend integration suite (85 tests in 6 files, all green, on a
 separate test database, no `.env` needed):
 
 ```bash
@@ -167,7 +167,9 @@ on a project's logs, the usage summary, and a suspension taking effect on a toke
 parameters falling back instead of crashing the admin and log endpoints, and the user status
 endpoint refusing a missing or unknown status instead of storing it, a policy
 switched off not limiting the calls, and a token signed with another secret
-being rejected.
+being rejected, and the last admin account refusing to suspend itself (409
+`LAST_ADMIN`), because a suspended admin cannot log in and nobody would be left
+to lift the suspension.
 
 Run TypeScript typechecks:
 
