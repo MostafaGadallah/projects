@@ -134,7 +134,7 @@ different status is refused with a `400`.
 cd server
 npm run typecheck  # TypeScript compile check
 npm run build      # Build dist/ outputs
-npm test           # 42 jest integration tests (supertest against the Express app)
+npm test           # 43 jest integration tests (supertest against the Express app)
 ```
 
 `npm test` runs jest with a `globalSetup` that pushes the Prisma schema into a
@@ -144,7 +144,8 @@ for the three roles, the delivery lifecycle from `PENDING` to `DELIVERED`, the
 rejected illegal status jump, driver assignment and acceptance, GPS checkpoints,
 the public tracking lookup, cancellation rules, cross-customer access (403), a
 delivery fee of zero kept at zero while an absent one defaults to 15, the admin
-statistics, and the realtime broadcast below.
+statistics, a driver who cannot be deactivated while a delivery is still in
+progress (and can once it is closed), and the realtime broadcast below.
 
 ### Mobile Verification
 

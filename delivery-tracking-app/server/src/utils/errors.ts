@@ -36,7 +36,7 @@ export class ForbiddenError extends AppError {
 }
 
 export class ConflictError extends AppError {
-  constructor(message: string = 'Resource conflict') {
-    super(message, 409);
+  constructor(message: string = 'Resource conflict', code?: string) {
+    super(message, 409, code);
   }
 }

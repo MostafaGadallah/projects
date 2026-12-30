@@ -185,6 +185,68 @@ describe('reassigning a delivery', () => {
   });
 });
 
+describe('deactivating a driver', () => {
+  it('refuses while the driver still has a delivery in progress', async () => {
+    // A driver of its own, so the other tests' deliveries do not count here.
+    const driver = await register({
+      email: 'hardening.deactivate.driver@example.com',
+      password: 'password123',
+      name: 'Hardening Deactivate Driver',
+      phone: '+15550989',
+      role: 'DRIVER',
+    });
+    const ownDriverId = driver.user.id;
+
+    const customer = await register({
+      email: 'hardening.deactivate.customer@example.com',
+      password: 'password123',
+      name: 'Hardening Deactivate Customer',
+      phone: '+15550991',
+      role: 'CUSTOMER',
+    });
+
+    const created = await api
+      .post('/api/deliveries')
+      .set('Authorization', `Bearer ${customer.token}`)
+      .send({
+        pickupAddressText: '1 Deactivate Street',
+        deliveryAddressText: '2 Deactivate Street',
+        recipientName: 'Deactivate Recipient',
+        recipientPhone: '+15550990',
+        packageDescription: 'A parcel',
+      });
+    expect(created.status).toBe(201);
+    const deliveryId = created.body.data.id as string;
+
+    const assigned = await api
+      .post(`/api/admin/deliveries/${deliveryId}/assign`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ driverId: ownDriverId });
+    expect(assigned.status).toBe(200);
+
+    const refused = await api
+      .patch(`/api/admin/drivers/${ownDriverId}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ active: false });
+    expect(refused.status).toBe(409);
+    expect(refused.body.message).toContain('in progress');
+
+    // Close the delivery (an admin can cancel an assigned one; the customer
+    // cannot once it is assigned), and then the driver can be deactivated.
+    const cancelled = await api
+      .patch(`/api/deliveries/${deliveryId}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'CANCELLED' });
+    expect(cancelled.status).toBe(200);
+
+    const allowed = await api
+      .patch(`/api/admin/drivers/${ownDriverId}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ active: false });
+    expect(allowed.status).toBe(200);
+  });
+});
+
 describe('driver tracking checkpoints', () => {
   it('refuses a checkpoint that tries to move the delivery to another status', async () => {
     const customer = await register({

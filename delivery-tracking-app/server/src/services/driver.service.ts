@@ -1,6 +1,6 @@
 import { prisma } from '../config/database';
 import { AssignDriverInput, UpdateTrackingInput, UpdateDriverStatusInput } from '../validators/delivery.validator';
-import { NotFoundError, BadRequestError, ForbiddenError } from '../utils/errors';
+import { NotFoundError, BadRequestError, ForbiddenError, ConflictError } from '../utils/errors';
 import { runInQueue } from '../utils/queue';
 
 export class DriverService {
@@ -69,6 +69,23 @@ export class DriverService {
     }
 
     return await prisma.$transaction(async (tx) => {
+      if (input.active === false) {
+        // Deactivating a driver who is still carrying deliveries leaves them
+        // assigned to an account that cannot accept, move or complete anything,
+        // and the customer watches a delivery that has stopped.
+        const openDeliveries = await tx.delivery.count({
+          where: {
+            driverId: driverUserId,
+            status: { notIn: ['DELIVERED', 'CANCELLED', 'FAILED'] },
+          },
+        });
+        if (openDeliveries > 0) {
+          throw new ConflictError(
+            `This driver still has ${openDeliveries} delivery(ies) in progress; reassign or close them first`
+          );
+        }
+      }
+
       if (input.active !== undefined) {
         await tx.user.update({
           where: { id: driverUserId },
