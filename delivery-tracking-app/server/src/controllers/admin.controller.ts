@@ -70,8 +70,11 @@ export class AdminController {
     try {
       const query = deliveryListQuerySchema.parse(req.query);
       const status = query.status;
-      const page = query.page ? parseInt(query.page, 10) : 1;
-      const limit = query.limit ? parseInt(query.limit, 10) : 20;
+      // The validator only checks that these are digits, so `page=0` used to
+      // reach Prisma as a negative skip and `limit=100000` as an unbounded
+      // read. Clamp them the way the customer listing already does.
+      const page = Math.max(1, parseInt(query.page ?? '1', 10) || 1);
+      const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? '20', 10) || 20));
       const skip = (page - 1) * limit;
 
       const where: any = {};

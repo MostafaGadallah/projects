@@ -367,3 +367,20 @@ describe('account creation policy', () => {
     expect(res.status).toBe(403);
   });
 });
+
+describe('admin delivery listing pagination', () => {
+  it('clamps page and limit instead of trusting digits', async () => {
+    const negative = await api
+      .get('/api/admin/deliveries?page=0')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(negative.status).toBe(200);
+    expect(negative.body.meta.page).toBe(1);
+
+    const huge = await api
+      .get('/api/admin/deliveries?limit=100000')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(huge.status).toBe(200);
+    expect(huge.body.meta.limit).toBe(100);
+    expect(huge.body.data.length).toBeLessThanOrEqual(100);
+  });
+});
