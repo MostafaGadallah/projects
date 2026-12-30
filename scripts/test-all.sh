@@ -12,6 +12,7 @@ set -u
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# project:server-folder[:client-or-mobile-folder that has its own tests]
 projects=(
   "api-gateway-platform:server"
   "ecommerce:ecommerce-server"
@@ -20,8 +21,8 @@ projects=(
   "ai-customer-support:server"
   "ai-resume-analyzer:server"
   "api-monitoring:server"
-  "delivery-tracking-app:server"
-  "gym-management-ai:server"
+  "delivery-tracking-app:server:mobile"
+  "gym-management-ai:server:client"
   "learning-management-system:server"
   "job-application-tracker:server"
   "realtime-chat:server"
@@ -42,18 +43,18 @@ want() {
 
 failed=()
 for entry in "${projects[@]}"; do
-  IFS=':' read -r project server_dir <<<"$entry"
+  IFS=':' read -r project server_dir extra_dir <<<"$entry"
   want "$project" || continue
   dir="$root/$project/$server_dir"
 
   if [ ! -d "$dir/node_modules" ]; then
-    printf '%-28s skipped: run npm install in %s\n' "$project" "${dir#"$root"/}"
+    printf '%-32s skipped: run npm install in %s\n' "$project" "${dir#"$root"/}"
     continue
   fi
 
   out="$(cd "$dir" && npm test 2>&1)"
   if [ $? -ne 0 ]; then
-    printf '%-28s FAILED\n' "$project"
+    printf '%-32s FAILED\n' "$project"
     printf '%s\n' "$out" | tail -20
     failed+=("$project")
     continue
@@ -71,7 +72,24 @@ for entry in "${projects[@]}"; do
   if [ -z "$count" ]; then
     count="$(printf '%s\n' "$plain" | grep -oE 'TEST SUMMARY: [0-9]+ PASSED' | head -1 | grep -oE '[0-9]+')"
   fi
-  printf '%-28s %s passed\n' "$project" "${count:-?}"
+  printf '%-32s %s passed\n' "$project" "${count:-?}"
+
+  # A client or mobile app with its own suite runs from its own folder.
+  if [ -n "${extra_dir:-}" ]; then
+    extra="$root/$project/$extra_dir"
+    if [ -d "$extra/node_modules" ]; then
+      extra_out="$(cd "$extra" && npm test 2>&1)"
+      if [ $? -ne 0 ]; then
+        printf '%-32s FAILED\n' "$project ($extra_dir)"
+        printf '%s\n' "$extra_out" | tail -20
+        failed+=("$project ($extra_dir)")
+      else
+        extra_plain="$(printf '%s\n' "$extra_out" | sed -E 's/\x1B\[[0-9;]*[a-zA-Z]//g')"
+        extra_count="$(printf '%s\n' "$extra_plain" | grep -oE 'Tests[: ]+[0-9]+ passed' | head -1 | grep -oE '[0-9]+')"
+        printf '%-32s %s passed\n' "$project ($extra_dir)" "${extra_count:-?}"
+      fi
+    fi
+  fi
 done
 
 if [ ${#failed[@]} -gt 0 ]; then

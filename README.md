@@ -40,7 +40,8 @@ There is no CI workflow in this repository: the suites run when you run them, an
 every number in the table above was produced by running `npm test` in that folder
 on Node 20. To run them all at once (after `npm install` in each project),
 `scripts/test-all.sh` walks the seventeen folders and prints the count for each
-one; pass folder names to run only those.
+one, plus the two clients that keep tests of their own (the delivery mobile app
+and the gym client); pass folder names to run only those.
 
 Every backend follows the same shape, and the folder is `server` inside the
 project except in two: `ecommerce` keeps it in `ecommerce-server`, and
