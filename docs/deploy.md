@@ -56,7 +56,7 @@ a volume the SQLite file is lost on every deploy, which is why the volume and th
 | --- | --- | --- | --- |
 | ai-customer-support | `client` | Vite | `VITE_API_URL=https://<api-host>/api` |
 | ai-resume-analyzer | `client` | Vite | `VITE_API_URL=https://<api-host>/api` |
-| api-gateway-platform | `client` | Vite | API base URL for the portal |
+| api-gateway-platform | `client` | Vite | `VITE_API_URL=https://<api-host>/api`; leave it unset when the gateway serves the portal itself (same origin) |
 | api-monitoring | `dashboard` | Vite | `VITE_API_BASE_URL=https://<api-host>/api` |
 | ecommerce | `ecommerce-app` | Vite | `VITE_API_URL=https://<api-host>/api` |
 | event-management-platform | `client` | Vite | `VITE_API_URL=https://<api-host>/api` |
