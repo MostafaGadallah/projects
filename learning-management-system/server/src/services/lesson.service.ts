@@ -1,6 +1,7 @@
 import { LessonRepository } from '../repositories/lesson.repository';
 import { CourseRepository } from '../repositories/course.repository';
 import { EnrollmentRepository } from '../repositories/enrollment.repository';
+import { ProgressRepository } from '../repositories/progress.repository';
 import { CreateLessonInput, UpdateLessonInput } from '../validators/lesson.validator';
 import { ForbiddenError, NotFoundError } from '../utils/appError';
 import { AuthenticatedUser } from '../types';
@@ -9,11 +10,13 @@ export class LessonService {
   private lessonRepository: LessonRepository;
   private courseRepository: CourseRepository;
   private enrollmentRepository: EnrollmentRepository;
+  private progressRepository: ProgressRepository;
 
   constructor() {
     this.lessonRepository = new LessonRepository();
     this.courseRepository = new CourseRepository();
     this.enrollmentRepository = new EnrollmentRepository();
+    this.progressRepository = new ProgressRepository();
   }
 
   async getLessonsForCourse(courseId: string, currentUser?: AuthenticatedUser) {
@@ -86,12 +89,15 @@ export class LessonService {
       order = maxOrder + 1;
     }
 
-    return this.lessonRepository.create({
+    const lesson = await this.lessonRepository.create({
       title: input.title,
       content: input.content,
       order,
       courseId,
     });
+
+    await this.progressRepository.recalculateCourseProgress(courseId);
+    return lesson;
   }
 
   async updateLesson(lessonId: string, input: UpdateLessonInput, currentUser: AuthenticatedUser) {
@@ -117,6 +123,8 @@ export class LessonService {
       throw new ForbiddenError('You can only delete lessons in your own courses', 'OWNERSHIP_REQUIRED');
     }
 
-    return this.lessonRepository.delete(lessonId);
+    const removed = await this.lessonRepository.delete(lessonId);
+    await this.progressRepository.recalculateCourseProgress(lesson.courseId);
+    return removed;
   }
 }

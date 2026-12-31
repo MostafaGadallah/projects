@@ -19,11 +19,11 @@ export class ProgressRepository {
         studentId,
         lessonId,
         isCompleted,
-        completedAt: new Date(),
+        completedAt: isCompleted ? new Date() : null,
       },
       update: {
         isCompleted,
-        completedAt: new Date(),
+        completedAt: isCompleted ? new Date() : null,
       },
     });
   }
@@ -69,6 +69,39 @@ export class ProgressRepository {
         completedAt: isCompleted ? new Date() : null,
       },
     });
+  }
+
+  /**
+   * The percentage is stored, so it goes stale the moment the lesson list
+   * changes: a finished course that gains a lesson still read 100%, and a
+   * course that loses a lesson a student had not reached kept the old number.
+   */
+  async recalculateCourseProgress(courseId: string): Promise<void> {
+    const totalLessons = await prisma.lesson.count({ where: { courseId } });
+    const rows = await prisma.courseProgress.findMany({ where: { courseId } });
+
+    for (const row of rows) {
+      const completedCount = await prisma.lessonProgress.count({
+        where: {
+          studentId: row.studentId,
+          isCompleted: true,
+          lesson: { courseId },
+        },
+      });
+
+      const percentComplete =
+        totalLessons > 0 ? parseFloat(((completedCount / totalLessons) * 100).toFixed(2)) : 0;
+      const isCompleted = totalLessons > 0 && completedCount >= totalLessons;
+
+      await prisma.courseProgress.update({
+        where: { id: row.id },
+        data: {
+          percentComplete,
+          isCompleted,
+          completedAt: isCompleted ? row.completedAt ?? new Date() : null,
+        },
+      });
+    }
   }
 
   async getCompletedLessonIdsForStudent(studentId: string, courseId: string): Promise<string[]> {
