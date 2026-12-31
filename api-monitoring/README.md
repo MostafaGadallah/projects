@@ -198,9 +198,13 @@ Expected output:
   ✓ a slow check is not started a second time while it is still running
   ✓ a failing endpoint does not stop the worker checking the others
   ✓ refuses an endpoint that points back into the host or the private network
+  ✓ stats describe only the requested window
+  ✓ a check history pages without repeating or skipping a row
+  ✓ deleting an endpoint takes its checks and alerts with it
+  ✓ one outage produces one failure alert and one recovery
 
 ========================================
- TEST SUMMARY: 27 PASSED, 0 FAILED
+ TEST SUMMARY: 31 PASSED, 0 FAILED
 ========================================
 ```
 

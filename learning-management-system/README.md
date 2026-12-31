@@ -124,7 +124,7 @@ The frontend application runs on `http://localhost:3111` and proxies API request
 
 ```bash
 cd server
-npm test        # vitest + supertest, 50 tests
+npm test        # vitest + supertest, 53 tests
 ```
 
 The suite runs against `prisma/test.db`, recreated by a vitest global setup from

@@ -139,7 +139,7 @@ VITE_API_URL=http://localhost:5110/api
 
 ```bash
 cd server
-npm test        # vitest + supertest, 38 tests
+npm test        # vitest + supertest, 48 tests
 ```
 
 The suite runs against `prisma/test.db`, which a vitest global setup recreates

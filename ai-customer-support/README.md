@@ -83,7 +83,7 @@ Frontend runs on `http://localhost:3101`.
 cd server
 npm run typecheck   # 0 errors
 npm run build       # Successful dist compilation
-npm test            # 41/41 PASS
+npm test            # 48/48 PASS
 ```
 
 ### Frontend Verification
@@ -112,7 +112,7 @@ already refuses to show a customer an internal note, and the socket is not a way
 around that. A reply posted over HTTP is broadcast to the ticket room, so the
 other side sees it without refreshing.
 
-`tests/api.test.ts` walks the product, `tests/hardening.test.ts` the listing and
+`tests/api.test.ts` walks the product, `tests/lifecycle.test.ts` the state a ticket keeps as it moves, `tests/hardening.test.ts` the listing and
 status-transition edges (including the admin user list and the knowledge list,
 which answered 500 with the ORM message for `?page=-1`), and `tests/concurrency.test.ts` the ticket number: six
 tickets submitted at the same moment each get their own `TKT-YYYY-NNNNNN`, which
