@@ -490,6 +490,143 @@ async function main() {
       await prisma.monitoredEndpoint.deleteMany({ where: { id: allowed.body.data.id } });
     });
 
+    // The metrics a dashboard shows have to describe the window it asked for,
+    // and the rows behind them have to page and disappear with their endpoint.
+    await runTest('stats describe only the requested window', async () => {
+      const created = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'windowed', url: 'https://windowed.example.org/health', interval: 60 });
+      assert(created.status === 201, `Expected 201, got ${created.status}`);
+      const endpointId = created.body.data.id;
+
+      const now = Date.now();
+      await prisma.monitoringCheck.createMany({
+        data: [
+          { endpointId, checkedAt: new Date(now - 10 * 24 * 60 * 60 * 1000), responseTime: 900, statusCode: 500, isSuccess: false, errorMessage: 'HTTP 500 response' },
+          { endpointId, checkedAt: new Date(now - 60 * 60 * 1000), responseTime: 100, statusCode: 200, isSuccess: true },
+          { endpointId, checkedAt: new Date(now - 30 * 60 * 1000), responseTime: 300, statusCode: 200, isSuccess: true },
+        ],
+      });
+
+      const day = await request(server).get(`/api/endpoints/${endpointId}/stats?range=24h`);
+      assert(day.status === 200, `Expected 200, got ${day.status}`);
+      assert(day.body.data.metrics.totalChecks === 2, `24h should see two checks, saw ${day.body.data.metrics.totalChecks}`);
+      assert(day.body.data.metrics.uptimePercentage === 100, `24h uptime should be 100, got ${day.body.data.metrics.uptimePercentage}`);
+      assert(day.body.data.metrics.averageResponseTime === 200, `24h average should be 200ms, got ${day.body.data.metrics.averageResponseTime}`);
+      assert(day.body.data.metrics.maximumResponseTime === 300, `24h max should be 300ms, got ${day.body.data.metrics.maximumResponseTime}`);
+
+      const week = await request(server).get(`/api/endpoints/${endpointId}/stats?range=7d`);
+      assert(week.body.data.metrics.totalChecks === 2, `7d should still see two checks, saw ${week.body.data.metrics.totalChecks}`);
+
+      const all = await request(server).get(`/api/endpoints/${endpointId}/stats?range=all`);
+      assert(all.body.data.metrics.totalChecks === 3, `all should see three checks, saw ${all.body.data.metrics.totalChecks}`);
+      assert(all.body.data.metrics.uptimePercentage === 66.67, `all uptime should be 66.67, got ${all.body.data.metrics.uptimePercentage}`);
+      assert(all.body.data.metrics.minimumResponseTime === 100, `all min should be 100ms, got ${all.body.data.metrics.minimumResponseTime}`);
+
+      const unknown = await request(server).get(`/api/endpoints/${endpointId}/stats?range=last-year`);
+      assert(unknown.status === 400, `An unknown range should be refused, got ${unknown.status}`);
+
+      await prisma.monitoringCheck.deleteMany({ where: { endpointId } });
+      await prisma.monitoredEndpoint.delete({ where: { id: endpointId } });
+    });
+
+    await runTest('a check history pages without repeating or skipping a row', async () => {
+      const created = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'paged', url: 'https://paged.example.org/health', interval: 60 });
+      const endpointId = created.body.data.id;
+
+      const base = Date.now() - 60 * 60 * 1000;
+      await prisma.monitoringCheck.createMany({
+        data: [0, 1, 2, 3, 4].map((index) => ({
+          endpointId,
+          checkedAt: new Date(base + index * 1000),
+          responseTime: 100 + index,
+          statusCode: 200,
+          isSuccess: true,
+        })),
+      });
+
+      const seen: string[] = [];
+      for (const page of [1, 2, 3]) {
+        const res = await request(server).get(`/api/endpoints/${endpointId}/checks?page=${page}&limit=2`);
+        assert(res.status === 200, `Expected 200 on page ${page}, got ${res.status}`);
+        assert(res.body.data.pagination.total === 5, `Expected a total of 5, got ${res.body.data.pagination.total}`);
+        seen.push(...res.body.data.items.map((item: { id: string }) => item.id));
+      }
+
+      assert(seen.length === 5, `Expected five rows across the pages, got ${seen.length}`);
+      assert(new Set(seen).size === 5, 'A row appeared on two pages');
+      const first = await request(server).get(`/api/endpoints/${endpointId}/checks?page=1&limit=2`);
+      assert(
+        first.body.data.items[0].responseTime === 104,
+        `The newest check should come first, got ${first.body.data.items[0].responseTime}`
+      );
+
+      await prisma.monitoringCheck.deleteMany({ where: { endpointId } });
+      await prisma.monitoredEndpoint.delete({ where: { id: endpointId } });
+    });
+
+    await runTest('deleting an endpoint takes its checks and alerts with it', async () => {
+      const created = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'short-lived', url: 'https://short-lived.example.org/health', interval: 60 });
+      const endpointId = created.body.data.id;
+
+      await prisma.monitoringCheck.create({
+        data: { endpointId, responseTime: 500, statusCode: 503, isSuccess: false, errorMessage: 'HTTP 503 response' },
+      });
+      await prisma.alertEvent.create({
+        data: { endpointId, type: 'FAILURE', message: 'Endpoint went DOWN', metadata: '{"statusCode":503}' },
+      });
+
+      const removed = await request(server).delete(`/api/endpoints/${endpointId}`);
+      assert(removed.status === 200 || removed.status === 204, `Expected the delete to succeed, got ${removed.status}`);
+
+      const checks = await prisma.monitoringCheck.count({ where: { endpointId } });
+      const alerts = await prisma.alertEvent.count({ where: { endpointId } });
+      assert(checks === 0, `Expected no checks left, found ${checks}`);
+      assert(alerts === 0, `Expected no alerts left, found ${alerts}`);
+    });
+
+    await runTest('one outage produces one failure alert and one recovery', async () => {
+      const endpoint = await endpointRepository.create({
+        name: 'flapping',
+        url: 'https://flapping.example.org/health',
+        interval: 60,
+      });
+
+      const record = async (isSuccess: boolean, offsetSeconds: number) => {
+        const check = await prisma.monitoringCheck.create({
+          data: {
+            endpointId: endpoint.id,
+            checkedAt: new Date(Date.now() + offsetSeconds * 1000),
+            responseTime: 120,
+            statusCode: isSuccess ? 200 : 500,
+            isSuccess,
+            errorMessage: isSuccess ? null : 'HTTP 500 response',
+          },
+        });
+        await alertService.processCheckTransition(endpoint, check);
+        return check;
+      };
+
+      await record(true, -40);
+      await record(false, -30);
+      await record(false, -20);
+      await record(true, -10);
+
+      const alerts = await prisma.alertEvent.findMany({ where: { endpointId: endpoint.id } });
+      const failures = alerts.filter((alert) => alert.type === 'FAILURE');
+      const recoveries = alerts.filter((alert) => alert.type === 'RECOVERY');
+      assert(failures.length === 1, `Expected one failure alert, got ${failures.length}`);
+      assert(recoveries.length === 1, `Expected one recovery alert, got ${recoveries.length}`);
+
+      await prisma.alertEvent.deleteMany({ where: { endpointId: endpoint.id } });
+      await prisma.monitoringCheck.deleteMany({ where: { endpointId: endpoint.id } });
+      await prisma.monitoredEndpoint.delete({ where: { id: endpoint.id } });
+    });
+
   } finally {
     if (server.listening) {
       await new Promise<void>((resolve) => server.close(() => resolve()));
