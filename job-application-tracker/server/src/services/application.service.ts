@@ -5,6 +5,17 @@ import { ApplicationStatus } from "@prisma/client";
 import { CreateApplicationInput, UpdateApplicationInput, ChangeStatusInput } from "../validators/application.validator";
 import { logActivity } from "./activity.service";
 
+/**
+ * SAVED means the application has not been sent yet; every other stage means
+ * it has, so the date it was sent belongs to it. Creating an application
+ * straight at INTERVIEW used to leave appliedAt empty, and the list, the
+ * sorting and the analytics all read that column.
+ */
+function appliedAtFor(status: ApplicationStatus, provided?: string): Date | null {
+  if (provided) return new Date(provided);
+  return status === "SAVED" ? null : new Date();
+}
+
 export async function createApplication(userId: string, input: CreateApplicationInput) {
   const company = await prisma.company.findFirst({
     where: { id: input.companyId, userId },
@@ -14,11 +25,7 @@ export async function createApplication(userId: string, input: CreateApplication
     throw AppError.notFound("Company not found or does not belong to user");
   }
 
-  const appliedAtDate = input.appliedAt
-    ? new Date(input.appliedAt)
-    : input.status === "APPLIED"
-    ? new Date()
-    : null;
+  const appliedAtDate = appliedAtFor((input.status || "SAVED") as ApplicationStatus, input.appliedAt);
 
   const application = await prisma.jobApplication.create({
     data: {
@@ -193,7 +200,11 @@ export async function changeApplicationStatus(
     status: newStatus,
   };
 
-  if (newStatus === "APPLIED" && !application.appliedAt) {
+  if (newStatus === "SAVED") {
+    // Back to the pile of applications not sent yet: the date it was sent no
+    // longer describes it.
+    dataToUpdate.appliedAt = null;
+  } else if (!application.appliedAt) {
     dataToUpdate.appliedAt = new Date();
   }
 
