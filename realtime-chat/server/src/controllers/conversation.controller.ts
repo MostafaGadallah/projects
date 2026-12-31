@@ -2,6 +2,8 @@ import { Response, NextFunction } from 'express';
 import { conversationService } from '../services/conversation.service';
 import { AuthenticatedRequest } from '../types';
 import { sendSuccess } from '../utils/response';
+import { getIOIfReady } from '../realtime/socket';
+import { joinMemberSocketsToRoom } from '../realtime/socketRooms';
 
 export const conversationController = {
   createConversation: async (
@@ -16,6 +18,17 @@ export const conversationController = {
         currentUserId,
         recipientUserId
       );
+      // The sockets of both members are already connected when a thread is
+      // opened from the app, so they have to be moved into its room now.
+      const io = getIOIfReady();
+      if (io) {
+        joinMemberSocketsToRoom(
+          io,
+          conversation.id,
+          conversation.members.map((member) => member.userId)
+        );
+      }
+
       sendSuccess(res, conversation, 'Conversation retrieved or created', 201);
     } catch (error) {
       next(error);
