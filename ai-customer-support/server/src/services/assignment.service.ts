@@ -29,10 +29,24 @@ export class AssignmentService {
     }
 
     // Update ticket assignedAgentId
+    const nextStatus = ticket.status === TicketStatus.OPEN ? TicketStatus.IN_PROGRESS : ticket.status;
     const updatedTicket = await ticketRepository.updateTicket(ticketId, {
       assignedAgentId: agentId,
-      status: ticket.status === TicketStatus.OPEN ? TicketStatus.IN_PROGRESS : ticket.status,
+      status: nextStatus,
     });
+
+    // Starting work through an assignment moves the ticket just as a status
+    // request does, so it leaves the same history entry instead of a status
+    // that changed with nothing to explain it.
+    if (nextStatus !== ticket.status) {
+      await ticketRepository.recordStatusHistory({
+        ticketId,
+        previousStatus: ticket.status as TicketStatus,
+        newStatus: nextStatus as TicketStatus,
+        changedById: user.id,
+        reason: `Assigned to ${targetAgent.name}`,
+      });
+    }
 
     // Record Assignment History
     await ticketRepository.recordAssignment({

@@ -59,6 +59,14 @@ const VALID_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
   ],
 };
 
+/**
+ * Escalation raises priority; it never lowers a ticket somebody already marked
+ * urgent. Used by the explicit escalation route and by the AI's automatic one.
+ */
+export function escalatedPriority(currentPriority: string): TicketPriority {
+  return currentPriority === TicketPriority.URGENT ? TicketPriority.URGENT : TicketPriority.HIGH;
+}
+
 export class TicketService {
   public async createTicket(user: AuthenticatedUser, input: CreateTicketInput) {
     const category = await categoryRepository.findById(input.categoryId);
@@ -217,10 +225,16 @@ export class TicketService {
       status: newStatus,
     };
 
+    // A ticket that goes back to work is not resolved and not closed any more,
+    // so the moment it happened has to go with the status it belonged to.
     if (newStatus === TicketStatus.RESOLVED) {
       updateData.resolvedAt = new Date();
+      updateData.closedAt = null;
     } else if (newStatus === TicketStatus.CLOSED) {
       updateData.closedAt = new Date();
+    } else if (newStatus === TicketStatus.OPEN) {
+      updateData.resolvedAt = null;
+      updateData.closedAt = null;
     }
 
     const updated = await ticketRepository.updateTicket(ticketId, updateData);
@@ -265,7 +279,7 @@ export class TicketService {
 
     const updated = await ticketRepository.updateTicket(ticketId, {
       status: TicketStatus.ESCALATED,
-      priority: TicketPriority.HIGH,
+      priority: escalatedPriority(ticket.priority),
     });
 
     await ticketRepository.recordStatusHistory({

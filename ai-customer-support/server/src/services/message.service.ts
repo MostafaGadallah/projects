@@ -4,6 +4,7 @@ import { AuthenticatedUser, MessageType, SenderType, TicketStatus, UserRole } fr
 import { ForbiddenError, NotFoundError, BadRequestError } from "../utils/errors";
 import { CreateMessageInput, CreateInternalNoteInput } from "../validators/message.validator";
 import { aiService } from "../ai/ai.service";
+import { escalatedPriority } from "./ticket.service";
 
 export class MessageService {
   public async getMessages(user: AuthenticatedUser, ticketId: string) {
@@ -87,7 +88,7 @@ export class MessageService {
           if (aiResponse.shouldEscalate && ticket.status !== TicketStatus.ESCALATED) {
             await ticketRepository.updateTicket(ticketId, {
               status: TicketStatus.ESCALATED,
-              priority: "HIGH",
+              priority: escalatedPriority(ticket.priority),
             });
             await ticketRepository.recordStatusHistory({
               ticketId,
