@@ -44,7 +44,7 @@ placeholder secret, and never a real one. On a host it becomes an ordinary secre
 - **Analytics Engine**: Calculates uptime percentages, min/max/avg latency, total checks, and recent failures over sliding time windows (`24h`, `7d`, `30d`, `all`).
 - **Alert State Machine**: Detects state transitions (`HEALTHY ➔ FAILED` and `FAILED ➔ RECOVERED`) and persists immutable alert events (`AlertEvent`).
 - **Security & Hardening**:
-  - **SSRF Protection**: Blocks dangerous target URLs: loopback (`127.0.0.1`, `::1`), private and link-local ranges (`10.x`, `192.168.x`, `172.16-31.x`, `169.254.x`), carrier-grade NAT (`100.64/10`), multicast and reserved space, IPv6 unique-local (`fc00::/7`) and IPv4-mapped addresses, and the internal names `localhost`, `*.local`, `*.internal`. IPv6 literals are unwrapped from their brackets first, which is how they used to slip through.
+  - **SSRF Protection**: Blocks dangerous target URLs: loopback (`127.0.0.1`, `::1`), private and link-local ranges (`10.x`, `192.168.x`, `172.16-31.x`, `169.254.x`), carrier-grade NAT (`100.64/10`), multicast and reserved space, IPv6 unique-local (`fc00::/7`) and IPv4-mapped addresses, and the internal names `localhost`, `*.local`, `*.internal`. IPv6 literals are unwrapped from their brackets first, which is how they used to slip through. Every redirect hop is checked the same way before it is requested: a public URL answering 302 to `169.254.169.254` used to be followed and reported healthy.
   - **Rate Limiting**: Custom sliding window rate limiters for global API access and mutation endpoints.
   - **Graceful Shutdown**: SIGINT / SIGTERM handlers cleanly drain worker timers, HTTP sockets, and Prisma database connections.
 
@@ -204,7 +204,7 @@ Expected output:
   ✓ one outage produces one failure alert and one recovery
 
 ========================================
- TEST SUMMARY: 31 PASSED, 0 FAILED
+ TEST SUMMARY: 33 PASSED, 0 FAILED
 ========================================
 ```
 

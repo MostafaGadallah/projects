@@ -83,7 +83,7 @@ Frontend runs on `http://localhost:3101`.
 cd server
 npm run typecheck   # 0 errors
 npm run build       # Successful dist compilation
-npm test            # 48/48 PASS
+npm test            # 52/52 PASS
 ```
 
 ### Frontend Verification
@@ -112,7 +112,7 @@ already refuses to show a customer an internal note, and the socket is not a way
 around that. A reply posted over HTTP is broadcast to the ticket room, so the
 other side sees it without refreshing.
 
-`tests/api.test.ts` walks the product, `tests/lifecycle.test.ts` the state a ticket keeps as it moves, `tests/hardening.test.ts` the listing and
+`tests/api.test.ts` walks the product, `tests/lifecycle.test.ts` the state a ticket keeps as it moves, `tests/admin-guards.test.ts` the administrator who would otherwise lock the desk out of itself, `tests/hardening.test.ts` the listing and
 status-transition edges (including the admin user list and the knowledge list,
 which answered 500 with the ORM message for `?page=-1`), and `tests/concurrency.test.ts` the ticket number: six
 tickets submitted at the same moment each get their own `TKT-YYYY-NNNNNN`, which
@@ -123,7 +123,7 @@ the category can be deactivated instead. A burst of twelve is there too, because
 that many contenders: the ones that lost the race kept colliding with each other
 and the last ran out of attempts. The insert now retries twelve times with a
 short growing pause, and a server that still cannot find a number answers 503
-instead of the ORM's 500. The three files share one SQLite file and each rebuilds it, so `npm test`
+instead of the ORM's 500. The five files share one SQLite file and each rebuilds it, so `npm test`
 runs them one at a time (`--test-concurrency=1`).
 
 ## 🔐 Security & Safety Review

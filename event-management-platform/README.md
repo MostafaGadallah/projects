@@ -150,7 +150,7 @@ To run full TypeScript typechecking, builds, and automated E2E test suites:
 cd server
 npm run typecheck    # Verifies zero TypeScript errors
 npm run build        # Builds production distribution (dist/)
-npm test             # 58 API tests in 5 files, on a separate prisma/test.db
+npm test             # 62 API tests in 6 files, on a separate prisma/test.db
 ```
 
 `tests/cancellation.test.ts` covers what cancelling an event does to the people

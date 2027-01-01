@@ -36,10 +36,10 @@ cd server
 npm test
 ```
 
-59 tests in two files, no external services:
+61 tests in two files, no external services:
 
 - `tests/validation.test.ts` (17) — every request schema in `src/validation`.
-- `tests/api.test.ts` (42) — the routes themselves through `supertest` against a
+- `tests/api.test.ts` (44) — the routes themselves through `supertest` against a
   throwaway `prisma/test.db`: registration and login, the course and enrolment
   rules, assignments, exams, notes, the schedule, notifications, the profile, the
   AI endpoint, and the 404 handler. It also covers who is refused: a student
