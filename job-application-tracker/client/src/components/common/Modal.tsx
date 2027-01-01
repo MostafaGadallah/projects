@@ -66,6 +66,7 @@ export const Modal: React.FC<ModalProps> = ({
           <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--text-main)" }}>{title}</h3>
           <button
             onClick={onClose}
+            aria-label="Close"
             style={{
               background: "none",
               border: "none",
