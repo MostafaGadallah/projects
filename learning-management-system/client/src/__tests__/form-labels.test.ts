@@ -54,3 +54,29 @@ describe('form labels', () => {
     expect(dangling).toEqual([]);
   });
 });
+
+describe('icon buttons', () => {
+  it('gives every button that is only an icon a name', () => {
+    // A button whose whole body is an icon is announced as "button": the icon
+    // carries no text a screen reader can read.
+    const offenders: string[] = [];
+
+    for (const file of files) {
+      const source = readFileSync(file, 'utf8');
+      for (const match of source.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/g)) {
+        const block = match[0];
+        const inner = match[1];
+        if (/aria-label|title=/.test(block)) continue;
+        const withoutIcons = inner
+          .replace(/<[A-Z][^>]*\/>/g, '')
+          .replace(/<[A-Z][^>]*>[\s\S]*?<\/[A-Z][^>]*>/g, '')
+          .trim();
+        if (withoutIcons === '' && inner.includes('<')) {
+          offenders.push(`${file}: ${block.slice(0, 60).replace(/\s+/g, ' ')}`);
+        }
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+});

@@ -102,7 +102,7 @@ export const UserManagement: React.FC = () => {
             <option value={UserRole.ADMIN}>ADMIN</option>
           </select>
 
-          <button className="btn btn-secondary" onClick={fetchUsers}>
+          <button className="btn btn-secondary" onClick={fetchUsers} aria-label="Refresh the user list">
             <RefreshCw size={16} />
           </button>
         </div>

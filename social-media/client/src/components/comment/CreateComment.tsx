@@ -50,6 +50,7 @@ export const CreateComment: React.FC<CreateCommentProps> = ({ postId, onCommentA
           />
           <button
             type="submit"
+            aria-label="Send comment"
             disabled={isSubmitting || !content.trim()}
             className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-purple-400 disabled:opacity-40 hover:text-purple-300 transition-colors"
           >

@@ -125,7 +125,8 @@ export const TicketList: React.FC = () => {
             ))}
           </select>
 
-          <button className="btn btn-secondary" onClick={fetchTickets}>
+          <button className="btn btn-secondary" onClick={fetchTickets}
+            aria-label="Refresh the ticket list">
             <RefreshCw size={16} />
           </button>
         </div>

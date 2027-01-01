@@ -38,6 +38,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
           </h3>
           <button
             onClick={onClose}
+            aria-label="Close"
             style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}
           >
             <X size={20} />

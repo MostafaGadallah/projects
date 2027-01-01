@@ -32,7 +32,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             <AlertTriangle size={24} />
             <h3 style={{ fontSize: '1.2rem' }}>{title}</h3>
           </div>
-          <button onClick={onCancel} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+          <button onClick={onCancel}
+            aria-label="Close" style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
             <X size={20} />
           </button>
         </div>

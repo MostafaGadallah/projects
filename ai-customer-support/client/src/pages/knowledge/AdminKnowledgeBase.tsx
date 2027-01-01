@@ -206,7 +206,8 @@ export const AdminKnowledgeBase: React.FC = () => {
             <option value={ArticleStatus.ARCHIVED}>ARCHIVED</option>
           </select>
 
-          <button className="btn btn-secondary" onClick={fetchAdminArticles}>
+          <button className="btn btn-secondary" onClick={fetchAdminArticles}
+            aria-label="Refresh the article list">
             <RefreshCw size={16} />
           </button>
         </div>
