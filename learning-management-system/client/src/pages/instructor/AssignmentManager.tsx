@@ -135,8 +135,8 @@ export const AssignmentManager: React.FC<{ courseId: string }> = ({ courseId }) 
 
             <form onSubmit={handleCreateAssignment}>
               <div className="form-group">
-                <label className="form-label">Assignment Title</label>
-                <input
+                <label htmlFor="assignmentmanager-assignment-title" className="form-label">Assignment Title</label>
+                <input id="assignmentmanager-assignment-title"
                   type="text"
                   className="form-input"
                   required
@@ -147,8 +147,8 @@ export const AssignmentManager: React.FC<{ courseId: string }> = ({ courseId }) 
               </div>
 
               <div className="form-group">
-                <label className="form-label">Maximum Points</label>
-                <input
+                <label htmlFor="assignmentmanager-maximum-points" className="form-label">Maximum Points</label>
+                <input id="assignmentmanager-maximum-points"
                   type="number"
                   className="form-input"
                   required
@@ -159,8 +159,8 @@ export const AssignmentManager: React.FC<{ courseId: string }> = ({ courseId }) 
               </div>
 
               <div className="form-group">
-                <label className="form-label">Description & Submission Instructions</label>
-                <textarea
+                <label htmlFor="assignmentmanager-description-submission-instructions" className="form-label">Description & Submission Instructions</label>
+                <textarea id="assignmentmanager-description-submission-instructions"
                   className="form-textarea"
                   required
                   placeholder="Provide detailed submission requirements..."

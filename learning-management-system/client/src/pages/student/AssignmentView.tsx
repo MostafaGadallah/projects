@@ -101,8 +101,8 @@ export const AssignmentView: React.FC = () => {
         {/* Submission Form */}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Your Submission Content / Link</label>
-            <textarea
+            <label htmlFor="assignmentview-your-submission-content-link" className="form-label">Your Submission Content / Link</label>
+            <textarea id="assignmentview-your-submission-content-link"
               className="form-textarea"
               placeholder="Paste your assignment submission text, code links, or solution documentation here..."
               value={content}

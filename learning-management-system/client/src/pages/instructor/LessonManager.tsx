@@ -158,8 +158,8 @@ export const LessonManager: React.FC<{ courseId: string }> = ({ courseId }) => {
 
             <form onSubmit={handleSaveLesson}>
               <div className="form-group">
-                <label className="form-label">Lesson Title</label>
-                <input
+                <label htmlFor="lessonmanager-lesson-title" className="form-label">Lesson Title</label>
+                <input id="lessonmanager-lesson-title"
                   type="text"
                   className="form-input"
                   required
@@ -170,8 +170,8 @@ export const LessonManager: React.FC<{ courseId: string }> = ({ courseId }) => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Sequence Order</label>
-                <input
+                <label htmlFor="lessonmanager-sequence-order" className="form-label">Sequence Order</label>
+                <input id="lessonmanager-sequence-order"
                   type="number"
                   className="form-input"
                   required
@@ -182,8 +182,8 @@ export const LessonManager: React.FC<{ courseId: string }> = ({ courseId }) => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Lesson Content</label>
-                <textarea
+                <label htmlFor="lessonmanager-lesson-content" className="form-label">Lesson Content</label>
+                <textarea id="lessonmanager-lesson-content"
                   className="form-textarea"
                   required
                   placeholder="Write the detailed lesson text content..."

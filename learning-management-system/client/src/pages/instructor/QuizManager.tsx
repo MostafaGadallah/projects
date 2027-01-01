@@ -157,8 +157,8 @@ export const QuizManager: React.FC<{ courseId: string }> = ({ courseId }) => {
 
             <form onSubmit={handleCreateQuiz}>
               <div className="form-group">
-                <label className="form-label">Quiz Title</label>
-                <input
+                <label htmlFor="quizmanager-quiz-title" className="form-label">Quiz Title</label>
+                <input id="quizmanager-quiz-title"
                   type="text"
                   className="form-input"
                   required
@@ -169,8 +169,8 @@ export const QuizManager: React.FC<{ courseId: string }> = ({ courseId }) => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Passing Threshold Percentage (%)</label>
-                <input
+                <label htmlFor="quizmanager-passing-threshold-percentage" className="form-label">Passing Threshold Percentage (%)</label>
+                <input id="quizmanager-passing-threshold-percentage"
                   type="number"
                   className="form-input"
                   required
@@ -182,8 +182,8 @@ export const QuizManager: React.FC<{ courseId: string }> = ({ courseId }) => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Description (Optional)</label>
-                <textarea
+                <label htmlFor="quizmanager-description-optional" className="form-label">Description (Optional)</label>
+                <textarea id="quizmanager-description-optional"
                   className="form-textarea"
                   placeholder="Overview of topics tested in this quiz..."
                   value={description}
@@ -217,8 +217,8 @@ export const QuizManager: React.FC<{ courseId: string }> = ({ courseId }) => {
 
             <form onSubmit={handleAddQuestion}>
               <div className="form-group">
-                <label className="form-label">Question Text</label>
-                <input
+                <label htmlFor="quizmanager-question-text" className="form-label">Question Text</label>
+                <input id="quizmanager-question-text"
                   type="text"
                   className="form-input"
                   required
@@ -230,26 +230,26 @@ export const QuizManager: React.FC<{ courseId: string }> = ({ courseId }) => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div className="form-group">
-                  <label className="form-label">Option A</label>
-                  <input type="text" className="form-input" required placeholder="Option A text" value={opt1} onChange={(e) => setOpt1(e.target.value)} />
+                  <label htmlFor="quizmanager-option-a" className="form-label">Option A</label>
+                  <input id="quizmanager-option-a" type="text" className="form-input" required placeholder="Option A text" value={opt1} onChange={(e) => setOpt1(e.target.value)} />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Option B</label>
-                  <input type="text" className="form-input" required placeholder="Option B text" value={opt2} onChange={(e) => setOpt2(e.target.value)} />
+                  <label htmlFor="quizmanager-option-b" className="form-label">Option B</label>
+                  <input id="quizmanager-option-b" type="text" className="form-input" required placeholder="Option B text" value={opt2} onChange={(e) => setOpt2(e.target.value)} />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Option C</label>
-                  <input type="text" className="form-input" placeholder="Option C text (optional)" value={opt3} onChange={(e) => setOpt3(e.target.value)} />
+                  <label htmlFor="quizmanager-option-c" className="form-label">Option C</label>
+                  <input id="quizmanager-option-c" type="text" className="form-input" placeholder="Option C text (optional)" value={opt3} onChange={(e) => setOpt3(e.target.value)} />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Option D</label>
-                  <input type="text" className="form-input" placeholder="Option D text (optional)" value={opt4} onChange={(e) => setOpt4(e.target.value)} />
+                  <label htmlFor="quizmanager-option-d" className="form-label">Option D</label>
+                  <input id="quizmanager-option-d" type="text" className="form-input" placeholder="Option D text (optional)" value={opt4} onChange={(e) => setOpt4(e.target.value)} />
                 </div>
               </div>
 
               <div className="form-group">
-                <label className="form-label">Secret Correct Answer String (Must match an option exactly)</label>
-                <input
+                <label htmlFor="quizmanager-secret-correct-answer-string-must-match-" className="form-label">Secret Correct Answer String (Must match an option exactly)</label>
+                <input id="quizmanager-secret-correct-answer-string-must-match-"
                   type="text"
                   className="form-input"
                   required
@@ -260,8 +260,8 @@ export const QuizManager: React.FC<{ courseId: string }> = ({ courseId }) => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Points Value</label>
-                <input
+                <label htmlFor="quizmanager-points-value" className="form-label">Points Value</label>
+                <input id="quizmanager-points-value"
                   type="number"
                   className="form-input"
                   required

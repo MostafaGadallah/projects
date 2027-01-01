@@ -161,8 +161,8 @@ export const CategoriesManager: React.FC = () => {
 
             <form onSubmit={handleSave}>
               <div className="form-group">
-                <label className="form-label">Category Name</label>
-                <input
+                <label htmlFor="categoriesmanager-category-name" className="form-label">Category Name</label>
+                <input id="categoriesmanager-category-name"
                   type="text"
                   className="form-input"
                   required
@@ -173,8 +173,8 @@ export const CategoriesManager: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Description (Optional)</label>
-                <textarea
+                <label htmlFor="categoriesmanager-description-optional" className="form-label">Description (Optional)</label>
+                <textarea id="categoriesmanager-description-optional"
                   className="form-textarea"
                   placeholder="Summary of courses under this category..."
                   value={description}

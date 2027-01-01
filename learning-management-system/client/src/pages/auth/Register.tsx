@@ -66,8 +66,8 @@ export const Register: React.FC = () => {
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="form-group">
-            <label className="form-label">Full Name</label>
-            <input
+            <label htmlFor="register-name" className="form-label">Full Name</label>
+            <input id="register-name"
               type="text"
               className="form-input"
               placeholder="John Doe"
@@ -77,8 +77,8 @@ export const Register: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Email Address</label>
-            <input
+            <label htmlFor="register-email" className="form-label">Email Address</label>
+            <input id="register-email"
               type="email"
               className="form-input"
               placeholder="user@example.com"
@@ -88,8 +88,8 @@ export const Register: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Password</label>
-            <input
+            <label htmlFor="register-password" className="form-label">Password</label>
+            <input id="register-password"
               type="password"
               className="form-input"
               placeholder="••••••••"
@@ -99,8 +99,8 @@ export const Register: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Account Role</label>
-            <select className="form-select" {...register('role')}>
+            <label htmlFor="register-role" className="form-label">Account Role</label>
+            <select id="register-role" className="form-select" {...register('role')}>
               <option value="STUDENT">Student (Learn & Take Courses)</option>
               <option value="INSTRUCTOR">Instructor (Create & Manage Courses)</option>
               <option value="ADMIN">Administrator (Manage Platform)</option>

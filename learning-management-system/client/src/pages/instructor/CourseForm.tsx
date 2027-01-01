@@ -152,8 +152,8 @@ export const CourseForm: React.FC = () => {
         <div className="glass-card">
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="form-group">
-              <label className="form-label">Course Title</label>
-              <input
+              <label htmlFor="courseform-title" className="form-label">Course Title</label>
+              <input id="courseform-title"
                 type="text"
                 className="form-input"
                 placeholder="e.g. Masterclass in Full-Stack Backend Architecture"
@@ -163,8 +163,8 @@ export const CourseForm: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Category</label>
-              <select className="form-select" {...register('categoryId')}>
+              <label htmlFor="courseform-categoryId" className="form-label">Category</label>
+              <select id="courseform-categoryId" className="form-select" {...register('categoryId')}>
                 <option value="">Select a category...</option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -176,8 +176,8 @@ export const CourseForm: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Description</label>
-              <textarea
+              <label htmlFor="courseform-description" className="form-label">Description</label>
+              <texta id="courseform-description"rea
                 className="form-textarea"
                 placeholder="Detailed explanation of learning objectives, prerequisites, and course curriculum..."
                 {...register('description')}
