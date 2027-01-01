@@ -49,6 +49,17 @@ Every backend follows the same shape, and the folder is `server` inside the
 project except in two: `ecommerce` keeps it in `ecommerce-server`, and
 `url-shortener-api` has it at the project root.
 
+Two commands from the project folder start everything - the API, its database and
+the web client or mobile app - with each log line labelled by its source:
+
+```bash
+cd <project>
+npm run setup      # installs both sides, writes .env from the example, prepares the database, seeds it
+npm run dev:all    # the API and the client together
+```
+
+One side on its own is the same thing in two steps:
+
 ```bash
 cd <project>/server
 npm install
