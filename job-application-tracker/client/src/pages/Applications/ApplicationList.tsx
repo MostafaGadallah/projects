@@ -254,13 +254,13 @@ export const ApplicationList: React.FC = () => {
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Create Job Application">
         <form onSubmit={handleCreateApplication}>
           <div className="form-group">
-            <label className="form-label">Company</label>
+            <label htmlFor="applicationlist-company" className="form-label">Company</label>
             {companies.length === 0 ? (
               <p style={{ fontSize: "0.85rem", color: "#f87171" }}>
                 No companies created yet. Please create a company first under the Companies tab.
               </p>
             ) : (
-              <select className="form-select" value={companyId} onChange={(e) => setCompanyId(e.target.value)} required>
+              <select id="applicationlist-company" className="form-select" value={companyId} onChange={(e) => setCompanyId(e.target.value)} required>
                 {companies.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} ({c.location || "No location"})
@@ -271,8 +271,8 @@ export const ApplicationList: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Position Title *</label>
-            <input
+            <label htmlFor="applicationlist-position-title" className="form-label">Position Title *</label>
+            <input id="applicationlist-position-title"
               type="text"
               className="form-input"
               placeholder="e.g. Senior Frontend Engineer"
@@ -284,8 +284,8 @@ export const ApplicationList: React.FC = () => {
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
             <div className="form-group">
-              <label className="form-label">Initial Status</label>
-              <select className="form-select" value={status} onChange={(e) => setStatus(e.target.value as ApplicationStatus)}>
+              <label htmlFor="applicationlist-initial-status" className="form-label">Initial Status</label>
+              <select id="applicationlist-initial-status" className="form-select" value={status} onChange={(e) => setStatus(e.target.value as ApplicationStatus)}>
                 <option value="SAVED">Saved</option>
                 <option value="APPLIED">Applied</option>
                 <option value="SCREENING">Screening</option>
@@ -296,8 +296,8 @@ export const ApplicationList: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Employment Type</label>
-              <select className="form-select" value={employmentType} onChange={(e) => setEmploymentType(e.target.value)}>
+              <label htmlFor="applicationlist-employment-type" className="form-label">Employment Type</label>
+              <select id="applicationlist-employment-type" className="form-select" value={employmentType} onChange={(e) => setEmploymentType(e.target.value)}>
                 <option value="FULL_TIME">Full-time</option>
                 <option value="PART_TIME">Part-time</option>
                 <option value="CONTRACT">Contract</option>
@@ -309,8 +309,8 @@ export const ApplicationList: React.FC = () => {
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
             <div className="form-group">
-              <label className="form-label">Location</label>
-              <input
+              <label htmlFor="applicationlist-location" className="form-label">Location</label>
+              <input id="applicationlist-location"
                 type="text"
                 className="form-input"
                 placeholder="e.g. New York, NY / Remote"
@@ -320,8 +320,8 @@ export const ApplicationList: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Salary Range</label>
-              <input
+              <label htmlFor="applicationlist-salary-range" className="form-label">Salary Range</label>
+              <input id="applicationlist-salary-range"
                 type="text"
                 className="form-input"
                 placeholder="e.g. $140,000 - $160,000"
@@ -332,8 +332,8 @@ export const ApplicationList: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Job URL</label>
-            <input
+            <label htmlFor="applicationlist-job-url" className="form-label">Job URL</label>
+            <input id="applicationlist-job-url"
               type="url"
               className="form-input"
               placeholder="https://company.careers/job/123"

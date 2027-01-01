@@ -20,7 +20,7 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`delivery-tracking-app`](delivery-tracking-app) | Delivery orders with live courier location over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 4 (44 tests) |
 | [`gym-management-ai`](gym-management-ai) | Gym management: memberships, sessions, AI coaching plans | Express, Prisma, SQLite, Socket.IO, React | yes | 11 (116 tests) |
 | [`learning-management-system`](learning-management-system) | Courses, lessons, enrolment and progress tracking | Express, Prisma, SQLite, React | yes | 5 (61 tests) |
-| [`job-application-tracker`](job-application-tracker) | Job applications, stages and reminders | Express, Prisma, SQLite, React | yes | 5 (48 tests) |
+| [`job-application-tracker`](job-application-tracker) | Job applications, stages and reminders | Express, Prisma, SQLite, React | yes | 6 (51 tests) |
 | [`realtime-chat`](realtime-chat) | Chat with rooms, presence and message history over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 5 (37 tests) |
 | [`campus-companion`](campus-companion) | Campus services API with an Expo mobile client | Express, Prisma, SQLite, Expo | yes | 2 (60 tests) |
 | [`url-shortener-api`](url-shortener-api) | URL shortener API: slug generation, custom aliases, accounts, redirects, click counts | Express, Prisma, SQLite | yes | 6 (49 tests) |
@@ -40,9 +40,10 @@ There is no CI workflow in this repository: the suites run when you run them, an
 every number in the table above was produced by running `npm test` in that folder
 on Node 20. To run them all at once (after `npm install` in each project),
 `scripts/test-all.sh` walks the seventeen folders and prints the count for each
-one, plus the six clients that keep tests of their own (the delivery mobile app,
-the gym client, the ecommerce storefront, the social client, the gateway portal
-and the LMS client); pass folder names to run only those.
+one, plus the seven clients that keep tests of their own (the delivery mobile
+app, the gym client, the ecommerce storefront, the social client, the gateway
+portal, the LMS client and the job tracker); pass folder names to run only
+those.
 
 Every backend follows the same shape, and the folder is `server` inside the
 project except in two: `ecommerce` keeps it in `ecommerce-server`, and

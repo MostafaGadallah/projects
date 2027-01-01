@@ -139,30 +139,30 @@ export const CompanyList: React.FC = () => {
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Add Company Record">
         <form onSubmit={handleCreateCompany}>
           <div className="form-group">
-            <label className="form-label">Company Name *</label>
-            <input type="text" className="form-input" placeholder="e.g. Acme Corporation" value={name} onChange={(e) => setName(e.target.value)} required />
+            <label htmlFor="companylist-company-name" className="form-label">Company Name *</label>
+            <input id="companylist-company-name" type="text" className="form-input" placeholder="e.g. Acme Corporation" value={name} onChange={(e) => setName(e.target.value)} required />
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
             <div className="form-group">
-              <label className="form-label">Industry</label>
-              <input type="text" className="form-input" placeholder="e.g. Fintech / AI" value={industry} onChange={(e) => setIndustry(e.target.value)} />
+              <label htmlFor="companylist-industry" className="form-label">Industry</label>
+              <input id="companylist-industry" type="text" className="form-input" placeholder="e.g. Fintech / AI" value={industry} onChange={(e) => setIndustry(e.target.value)} />
             </div>
 
             <div className="form-group">
-              <label className="form-label">Location</label>
-              <input type="text" className="form-input" placeholder="e.g. San Francisco, CA" value={location} onChange={(e) => setLocation(e.target.value)} />
+              <label htmlFor="companylist-location" className="form-label">Location</label>
+              <input id="companylist-location" type="text" className="form-input" placeholder="e.g. San Francisco, CA" value={location} onChange={(e) => setLocation(e.target.value)} />
             </div>
           </div>
 
           <div className="form-group">
-            <label className="form-label">Website</label>
-            <input type="url" className="form-input" placeholder="https://acme.tech" value={website} onChange={(e) => setWebsite(e.target.value)} />
+            <label htmlFor="companylist-website" className="form-label">Website</label>
+            <input id="companylist-website" type="url" className="form-input" placeholder="https://acme.tech" value={website} onChange={(e) => setWebsite(e.target.value)} />
           </div>
 
           <div className="form-group">
-            <label className="form-label">Description</label>
-            <textarea className="form-textarea" placeholder="Company mission or notes..." value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+            <label htmlFor="companylist-description" className="form-label">Description</label>
+            <textarea id="companylist-description" className="form-textarea" placeholder="Company mission or notes..." value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
           </div>
 
           <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: "12px" }} disabled={submitting}>

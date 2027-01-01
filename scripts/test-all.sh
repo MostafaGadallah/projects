@@ -24,7 +24,7 @@ projects=(
   "delivery-tracking-app:server:mobile"
   "gym-management-ai:server:client"
   "learning-management-system:server:client"
-  "job-application-tracker:server"
+  "job-application-tracker:server:client"
   "realtime-chat:server"
   "campus-companion:server"
   "url-shortener-api:."

@@ -386,8 +386,8 @@ export const ApplicationDetail: React.FC = () => {
       <Modal isOpen={isInterviewModalOpen} onClose={() => setIsInterviewModalOpen(false)} title="Schedule Interview">
         <form onSubmit={handleAddInterview}>
           <div className="form-group">
-            <label className="form-label">Interview Type</label>
-            <select className="form-select" value={interviewType} onChange={(e) => setInterviewType(e.target.value)}>
+            <label htmlFor="applicationdetail-interview-type" className="form-label">Interview Type</label>
+            <select id="applicationdetail-interview-type" className="form-select" value={interviewType} onChange={(e) => setInterviewType(e.target.value)}>
               <option value="PHONE">Phone Screening</option>
               <option value="VIDEO">Video Interview</option>
               <option value="TECHNICAL">Technical Challenge</option>
@@ -396,16 +396,16 @@ export const ApplicationDetail: React.FC = () => {
             </select>
           </div>
           <div className="form-group">
-            <label className="form-label">Scheduled Date & Time *</label>
-            <input type="datetime-local" className="form-input" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} required />
+            <label htmlFor="applicationdetail-scheduled-date-time" className="form-label">Scheduled Date & Time *</label>
+            <input id="applicationdetail-scheduled-date-time" type="datetime-local" className="form-input" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} required />
           </div>
           <div className="form-group">
-            <label className="form-label">Meeting URL</label>
-            <input type="url" className="form-input" placeholder="https://meet.google.com/xyz" value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} />
+            <label htmlFor="applicationdetail-meeting-url" className="form-label">Meeting URL</label>
+            <input id="applicationdetail-meeting-url" type="url" className="form-input" placeholder="https://meet.google.com/xyz" value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} />
           </div>
           <div className="form-group">
-            <label className="form-label">Notes</label>
-            <textarea className="form-textarea" placeholder="Topics to prepare..." value={notesText} onChange={(e) => setNotesText(e.target.value)} rows={3} />
+            <label htmlFor="applicationdetail-notes" className="form-label">Notes</label>
+            <textarea id="applicationdetail-notes" className="form-textarea" placeholder="Topics to prepare..." value={notesText} onChange={(e) => setNotesText(e.target.value)} rows={3} />
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: "12px" }} disabled={submitting}>
             {submitting ? "Saving..." : "Schedule Interview"}
@@ -416,12 +416,12 @@ export const ApplicationDetail: React.FC = () => {
       <Modal isOpen={isTaskModalOpen} onClose={() => setIsTaskModalOpen(false)} title="Add Task">
         <form onSubmit={handleAddTask}>
           <div className="form-group">
-            <label className="form-label">Task Title *</label>
-            <input type="text" className="form-input" placeholder="e.g. Prepare system design architecture" value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} required />
+            <label htmlFor="applicationdetail-task-title" className="form-label">Task Title *</label>
+            <input id="applicationdetail-task-title" type="text" className="form-input" placeholder="e.g. Prepare system design architecture" value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} required />
           </div>
           <div className="form-group">
-            <label className="form-label">Priority</label>
-            <select className="form-select" value={taskPriority} onChange={(e) => setTaskPriority(e.target.value)}>
+            <label htmlFor="applicationdetail-priority" className="form-label">Priority</label>
+            <select id="applicationdetail-priority" className="form-select" value={taskPriority} onChange={(e) => setTaskPriority(e.target.value)}>
               <option value="LOW">Low</option>
               <option value="MEDIUM">Medium</option>
               <option value="HIGH">High</option>
@@ -429,8 +429,8 @@ export const ApplicationDetail: React.FC = () => {
             </select>
           </div>
           <div className="form-group">
-            <label className="form-label">Due Date</label>
-            <input type="date" className="form-input" value={taskDueDate} onChange={(e) => setTaskDueDate(e.target.value)} />
+            <label htmlFor="applicationdetail-due-date" className="form-label">Due Date</label>
+            <input id="applicationdetail-due-date" type="date" className="form-input" value={taskDueDate} onChange={(e) => setTaskDueDate(e.target.value)} />
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: "12px" }} disabled={submitting}>
             {submitting ? "Saving..." : "Add Task"}
@@ -441,16 +441,16 @@ export const ApplicationDetail: React.FC = () => {
       <Modal isOpen={isContactModalOpen} onClose={() => setIsContactModalOpen(false)} title="Add Contact">
         <form onSubmit={handleAddContact}>
           <div className="form-group">
-            <label className="form-label">Contact Name *</label>
-            <input type="text" className="form-input" placeholder="e.g. Sarah Jenkins" value={contactName} onChange={(e) => setContactName(e.target.value)} required />
+            <label htmlFor="applicationdetail-contact-name" className="form-label">Contact Name *</label>
+            <input id="applicationdetail-contact-name" type="text" className="form-input" placeholder="e.g. Sarah Jenkins" value={contactName} onChange={(e) => setContactName(e.target.value)} required />
           </div>
           <div className="form-group">
-            <label className="form-label">Job Title</label>
-            <input type="text" className="form-input" placeholder="e.g. Technical Recruiter" value={contactTitle} onChange={(e) => setContactTitle(e.target.value)} />
+            <label htmlFor="applicationdetail-job-title" className="form-label">Job Title</label>
+            <input id="applicationdetail-job-title" type="text" className="form-input" placeholder="e.g. Technical Recruiter" value={contactTitle} onChange={(e) => setContactTitle(e.target.value)} />
           </div>
           <div className="form-group">
-            <label className="form-label">Email Address</label>
-            <input type="email" className="form-input" placeholder="sarah@company.com" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
+            <label htmlFor="applicationdetail-email-address" className="form-label">Email Address</label>
+            <input id="applicationdetail-email-address" type="email" className="form-input" placeholder="sarah@company.com" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: "12px" }} disabled={submitting}>
             {submitting ? "Saving..." : "Add Contact"}
@@ -461,8 +461,8 @@ export const ApplicationDetail: React.FC = () => {
       <Modal isOpen={isNoteModalOpen} onClose={() => setIsNoteModalOpen(false)} title="Add Application Note">
         <form onSubmit={handleAddNote}>
           <div className="form-group">
-            <label className="form-label">Note Content *</label>
-            <textarea className="form-textarea" placeholder="Record interview notes or follow-up details..." value={noteContent} onChange={(e) => setNoteContent(e.target.value)} rows={4} required />
+            <label htmlFor="applicationdetail-note-content" className="form-label">Note Content *</label>
+            <textarea id="applicationdetail-note-content" className="form-textarea" placeholder="Record interview notes or follow-up details..." value={noteContent} onChange={(e) => setNoteContent(e.target.value)} rows={4} required />
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: "12px" }} disabled={submitting}>
             {submitting ? "Saving..." : "Save Note"}
