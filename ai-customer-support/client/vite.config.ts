@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -5,6 +6,9 @@ import { defineConfig } from 'vite'
 // the dev server has to proxy it. Without this every request 404s against Vite.
 export default defineConfig({
   plugins: [react()],
+  test: {
+    include: ['tests/**/*.test.ts'],
+  },
   server: {
     port: 3101,
     proxy: {

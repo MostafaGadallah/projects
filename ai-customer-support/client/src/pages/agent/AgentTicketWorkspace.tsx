@@ -223,8 +223,8 @@ export const AgentTicketWorkspace: React.FC = () => {
 
           {/* Status Dropdown */}
           <div className="form-group" style={{ margin: 0 }}>
-            <label className="form-label" style={{ fontSize: "0.75rem" }}>Change Status</label>
-            <select
+            <label htmlFor="agentticketworkspace-change-status" className="form-label" style={{ fontSize: "0.75rem" }}>Change Status</label>
+            <select id="agentticketworkspace-change-status"
               className="form-select"
               value={status}
               onChange={(e) => handleStatusChange(e.target.value as TicketStatus)}
@@ -240,8 +240,8 @@ export const AgentTicketWorkspace: React.FC = () => {
 
           {/* Assign Agent Dropdown */}
           <div className="form-group" style={{ margin: 0 }}>
-            <label className="form-label" style={{ fontSize: "0.75rem" }}>Assign Agent</label>
-            <select
+            <label htmlFor="agentticketworkspace-assign-agent" className="form-label" style={{ fontSize: "0.75rem" }}>Assign Agent</label>
+            <select id="agentticketworkspace-assign-agent"
               className="form-select"
               value={ticket.assignedAgentId || ""}
               onChange={(e) => handleAssignAgent(e.target.value)}

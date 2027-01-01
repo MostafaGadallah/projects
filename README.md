@@ -12,10 +12,10 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | --- | --- | --- | --- | --- |
 | [`api-gateway-platform`](api-gateway-platform) | Developer API gateway: multi-tenant projects, one-time-reveal API keys, sliding-window rate limiting, request logs, usage analytics, admin portal | Express, Prisma, SQLite, React | yes | 9 (98 tests) |
 | [`ecommerce`](ecommerce) | E-commerce backend with cart, orders and stock handling, plus a React storefront | Express, Prisma, SQLite, React | yes | 9 (98 tests) |
-| [`event-management-platform`](event-management-platform) | Event lifecycle: creation, registration, tickets, check-in, role-based access | Express, Prisma, SQLite, React | yes | 5 (58 tests) |
-| [`social-media`](social-media) | Social API: users, posts, comments, likes, follow graph, realtime feed | Express, Prisma, SQLite, Socket.IO, React | yes | 13 (68 tests) |
+| [`event-management-platform`](event-management-platform) | Event lifecycle: creation, registration, tickets, check-in, role-based access | Express, Prisma, SQLite, React | yes | 6 (61 tests) |
+| [`social-media`](social-media) | Social API: users, posts, comments, likes, follow graph, realtime feed | Express, Prisma, SQLite, Socket.IO, React | yes | 14 (71 tests) |
 | [`ai-customer-support`](ai-customer-support) | Support platform backend with realtime conversations and AI-assisted replies | Express, Prisma, SQLite, Socket.IO, React | yes | 5 (52 tests) |
-| [`ai-resume-analyzer`](ai-resume-analyzer) | Resume upload and analysis service with a React client | Express, React | yes | 5 (29 tests) |
+| [`ai-resume-analyzer`](ai-resume-analyzer) | Resume upload and analysis service with a React client | Express, React | yes | 6 (32 tests) |
 | [`api-monitoring`](api-monitoring) | Uptime and request monitoring for APIs, with a dashboard | Express, Prisma, SQLite, React, Docker | yes | 1 (33 tests) |
 | [`delivery-tracking-app`](delivery-tracking-app) | Delivery orders with live courier location over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 4 (44 tests) |
 | [`gym-management-ai`](gym-management-ai) | Gym management: memberships, sessions, AI coaching plans | Express, Prisma, SQLite, Socket.IO, React | yes | 11 (116 tests) |
@@ -40,10 +40,10 @@ There is no CI workflow in this repository: the suites run when you run them, an
 every number in the table above was produced by running `npm test` in that folder
 on Node 20. To run them all at once (after `npm install` in each project),
 `scripts/test-all.sh` walks the seventeen folders and prints the count for each
-one, plus the seven clients that keep tests of their own (the delivery mobile
+one, plus the nine clients that keep tests of their own (the delivery mobile
 app, the gym client, the ecommerce storefront, the social client, the gateway
-portal, the LMS client and the job tracker); pass folder names to run only
-those.
+portal, the LMS client, the job tracker, the resume analyzer and the event
+platform); pass folder names to run only those.
 
 Every backend follows the same shape, and the folder is `server` inside the
 project except in two: `ecommerce` keeps it in `ecommerce-server`, and

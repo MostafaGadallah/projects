@@ -117,8 +117,8 @@ export const CreateEventPage: React.FC = () => {
           />
 
           <div className="input-group">
-            <label className="label">Description</label>
-            <textarea
+            <label htmlFor="createeventpage-capacity" className="label">Description</label>
+            <textarea id="createeventpage-capacity"
               className={`textarea ${errors.description ? 'input-error' : ''}`}
               rows={4}
               placeholder="Detailed agenda, keynotes, and schedule description..."

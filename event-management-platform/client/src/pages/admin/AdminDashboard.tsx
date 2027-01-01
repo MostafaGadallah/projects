@@ -153,8 +153,8 @@ export const AdminDashboard: React.FC = () => {
           />
 
           <div className="input-group">
-            <label className="label">Description (Optional)</label>
-            <textarea
+            <label htmlFor="admindashboard-description-optional" className="label">Description (Optional)</label>
+            <textarea id="admindashboard-description-optional"
               className="textarea"
               rows={3}
               placeholder="Brief overview of events in this category..."

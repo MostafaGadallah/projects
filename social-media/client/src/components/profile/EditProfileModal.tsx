@@ -75,8 +75,8 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
         />
 
         <div className="flex flex-col gap-1.5 text-left">
-          <label className="text-xs font-semibold text-zinc-300 tracking-wide uppercase">Bio</label>
-          <textarea
+          <label htmlFor="editprofilemodal-avatarUrl" className="text-xs font-semibold text-zinc-300 tracking-wide uppercase">Bio</label>
+          <textarea id="editprofilemodal-avatarUrl"
             rows={3}
             placeholder="Tell us about yourself..."
             className="w-full px-3.5 py-2.5 bg-zinc-950/80 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-500 text-sm focus:outline-none focus:border-purple-500/80"

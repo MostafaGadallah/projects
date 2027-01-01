@@ -105,8 +105,8 @@ export const CreateTicket: React.FC = () => {
         <form onSubmit={handleSubmit}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
             <div className="form-group">
-              <label className="form-label">Support Category *</label>
-              <select
+              <label htmlFor="createticket-support-category" className="form-label">Support Category *</label>
+              <select id="createticket-support-category"
                 className="form-select"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
@@ -122,8 +122,8 @@ export const CreateTicket: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Priority</label>
-              <select
+              <label htmlFor="createticket-priority" className="form-label">Priority</label>
+              <select id="createticket-priority"
                 className="form-select"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as TicketPriority)}
@@ -138,8 +138,8 @@ export const CreateTicket: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Subject / Issue Summary *</label>
-            <input
+            <label htmlFor="createticket-subject-issue-summary" className="form-label">Subject / Issue Summary *</label>
+            <input id="createticket-subject-issue-summary"
               type="text"
               className="form-input"
               placeholder="e.g. Unable to process payment or reset password"
@@ -151,8 +151,8 @@ export const CreateTicket: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Detailed Description *</label>
-            <textarea
+            <label htmlFor="createticket-detailed-description" className="form-label">Detailed Description *</label>
+            <textarea id="createticket-detailed-description"
               className="form-textarea"
               placeholder="Please describe what happened, steps to reproduce, or any error messages received..."
               value={description}

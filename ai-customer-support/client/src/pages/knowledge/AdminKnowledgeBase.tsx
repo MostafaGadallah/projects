@@ -340,8 +340,8 @@ export const AdminKnowledgeBase: React.FC = () => {
             <form onSubmit={handleSaveArticle}>
               <div className="modal-body">
                 <div className="form-group">
-                  <label className="form-label">Article Title *</label>
-                  <input
+                  <label htmlFor="adminknowledgebase-article-title" className="form-label">Article Title *</label>
+                  <input id="adminknowledgebase-article-title"
                     type="text"
                     className="form-input"
                     placeholder="e.g. How to Reset Your Account Password"
@@ -353,8 +353,8 @@ export const AdminKnowledgeBase: React.FC = () => {
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                   <div className="form-group">
-                    <label className="form-label">Category *</label>
-                    <select
+                    <label htmlFor="adminknowledgebase-category" className="form-label">Category *</label>
+                    <select id="adminknowledgebase-category"
                       className="form-select"
                       value={categoryId}
                       onChange={(e) => setCategoryId(e.target.value)}
@@ -369,8 +369,8 @@ export const AdminKnowledgeBase: React.FC = () => {
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">Status</label>
-                    <select
+                    <label htmlFor="adminknowledgebase-status" className="form-label">Status</label>
+                    <select id="adminknowledgebase-status"
                       className="form-select"
                       value={status}
                       onChange={(e) => setStatus(e.target.value as ArticleStatus)}
@@ -383,8 +383,8 @@ export const AdminKnowledgeBase: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Custom Slug (Optional)</label>
-                  <input
+                  <label htmlFor="adminknowledgebase-custom-slug-optional" className="form-label">Custom Slug (Optional)</label>
+                  <input id="adminknowledgebase-custom-slug-optional"
                     type="text"
                     className="form-input"
                     placeholder="how-to-reset-password"
@@ -394,8 +394,8 @@ export const AdminKnowledgeBase: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Tags (Comma-separated)</label>
-                  <input
+                  <label htmlFor="adminknowledgebase-tags-comma-separated" className="form-label">Tags (Comma-separated)</label>
+                  <input id="adminknowledgebase-tags-comma-separated"
                     type="text"
                     className="form-input"
                     placeholder="password, reset, account, login"
@@ -405,8 +405,8 @@ export const AdminKnowledgeBase: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Article Content (Markdown supported) *</label>
-                  <textarea
+                  <label htmlFor="adminknowledgebase-article-content-markdown-supported" className="form-label">Article Content (Markdown supported) *</label>
+                  <textarea id="adminknowledgebase-article-content-markdown-supported"
                     className="form-textarea"
                     rows={8}
                     placeholder="Write the full support article content here..."

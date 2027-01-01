@@ -175,8 +175,8 @@ export const CategoryManagement: React.FC = () => {
             <form onSubmit={handleSave}>
               <div className="modal-body">
                 <div className="form-group">
-                  <label className="form-label">Category Name *</label>
-                  <input
+                  <label htmlFor="categorymanagement-category-name" className="form-label">Category Name *</label>
+                  <input id="categorymanagement-category-name"
                     type="text"
                     className="form-input"
                     placeholder="e.g. Billing & Payments"
@@ -187,8 +187,8 @@ export const CategoryManagement: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Custom Slug (Optional)</label>
-                  <input
+                  <label htmlFor="categorymanagement-custom-slug-optional" className="form-label">Custom Slug (Optional)</label>
+                  <input id="categorymanagement-custom-slug-optional"
                     type="text"
                     className="form-input"
                     placeholder="billing-payments"
@@ -198,8 +198,8 @@ export const CategoryManagement: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Description</label>
-                  <textarea
+                  <label htmlFor="categorymanagement-description" className="form-label">Description</label>
+                  <textarea id="categorymanagement-description"
                     className="form-textarea"
                     rows={3}
                     placeholder="Brief description of support topics covered by this category..."

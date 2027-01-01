@@ -106,7 +106,7 @@ export function AnalyzePage() {
         <form onSubmit={handleSubmit(onSubmit)} style={styles.form}>
           {/* Resume Upload Section */}
           <div style={styles.fieldGroup}>
-            <label style={styles.label}>Resume / CV (PDF)</label>
+            <span style={{ ...styles.label, display: 'block' }}>Resume / CV (PDF)</span>
             {!selectedFile ? (
               <div style={styles.dropzone}>
                 <input
@@ -170,12 +170,12 @@ export function AnalyzePage() {
           {/* Job Description Section */}
           <div style={styles.fieldGroup}>
             <div style={styles.labelRow}>
-              <label style={styles.label}>Job Description</label>
+              <label htmlFor="analyzepage-jobDescription" style={styles.label}>Job Description</label>
               <span style={styles.charCounter}>
                 {jobDescriptionValue.length} / 10,000 chars
               </span>
             </div>
-            <textarea
+            <textarea id="analyzepage-jobDescription"
               {...register('jobDescription')}
               placeholder="Paste the target job description here..."
               rows={6}

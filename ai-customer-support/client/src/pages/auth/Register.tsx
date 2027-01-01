@@ -93,8 +93,8 @@ export const Register: React.FC = () => {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Full Name</label>
-            <input
+            <label htmlFor="register-full-name" className="form-label">Full Name</label>
+            <input id="register-full-name"
               type="text"
               className="form-input"
               placeholder="Jane Doe"
@@ -105,8 +105,8 @@ export const Register: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Email Address</label>
-            <input
+            <label htmlFor="register-email-address" className="form-label">Email Address</label>
+            <input id="register-email-address"
               type="email"
               className="form-input"
               placeholder="name@example.com"
@@ -117,8 +117,8 @@ export const Register: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Password</label>
-            <input
+            <label htmlFor="register-password" className="form-label">Password</label>
+            <input id="register-password"
               type="password"
               className="form-input"
               placeholder="At least 6 characters"
@@ -129,8 +129,8 @@ export const Register: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Account Role</label>
-            <select
+            <label htmlFor="register-account-role" className="form-label">Account Role</label>
+            <select id="register-account-role"
               className="form-select"
               value={role}
               onChange={(e) => setRole(e.target.value as UserRole)}

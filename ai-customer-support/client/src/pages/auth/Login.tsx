@@ -107,8 +107,8 @@ export const Login: React.FC = () => {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Email Address</label>
-            <input
+            <label htmlFor="login-email-address" className="form-label">Email Address</label>
+            <input id="login-email-address"
               type="email"
               className="form-input"
               placeholder="name@example.com"
@@ -119,8 +119,8 @@ export const Login: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Password</label>
-            <input
+            <label htmlFor="login-password" className="form-label">Password</label>
+            <input id="login-password"
               type="password"
               className="form-input"
               placeholder="••••••••"

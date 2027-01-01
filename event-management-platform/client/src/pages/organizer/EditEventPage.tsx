@@ -108,8 +108,8 @@ export const EditEventPage: React.FC = () => {
           />
 
           <div className="input-group">
-            <label className="label">Description</label>
-            <textarea
+            <label htmlFor="editeventpage-capacity" className="label">Description</label>
+            <textarea id="editeventpage-capacity"
               className={`textarea ${errors.description ? 'input-error' : ''}`}
               rows={4}
               {...register('description')}
