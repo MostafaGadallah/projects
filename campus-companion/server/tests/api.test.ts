@@ -369,6 +369,30 @@ describe('schedule', () => {
     expect(own.status).toBe(200);
   });
 
+  it('makes an event moved onto a course visible to the whole class', async () => {
+    const personal = await request(app)
+      .post('/api/schedule')
+      .set(auth(teacherToken))
+      .send({ title: 'Draft lecture', dayOfWeek: 4, startTime: '08:00', endTime: '09:00' });
+    expect(personal.status).toBe(201);
+    const eventId = personal.body.data.event.id;
+
+    const hidden = await request(app).get('/api/schedule?dayOfWeek=4').set(auth(studentToken));
+    expect(hidden.body.data.schedule.map((e: any) => e.id)).not.toContain(eventId);
+
+    const moved = await request(app)
+      .patch(`/api/schedule/${eventId}`)
+      .set(auth(teacherToken))
+      .send({ courseId });
+    expect(moved.status).toBe(200);
+    expect(moved.body.data.event.courseId).toBe(courseId);
+
+    const shown = await request(app).get('/api/schedule?dayOfWeek=4').set(auth(studentToken));
+    expect(shown.body.data.schedule.map((e: any) => e.id)).toContain(eventId);
+
+    await request(app).delete(`/api/schedule/${eventId}`).set(auth(teacherToken));
+  });
+
   it('refuses a day filter that is not a day', async () => {
     // A word or an empty value used to reach the database as NaN and answer 500.
     for (const value of ['abc', '', '9', '-1', '1.5']) {

@@ -87,7 +87,11 @@ export async function updateScheduleEvent(userId: string, eventId: string, input
       ...(input.startTime !== undefined ? { startTime: input.startTime } : {}),
       ...(input.endTime !== undefined ? { endTime: input.endTime } : {}),
       ...(input.location !== undefined ? { location: input.location } : {}),
-      ...(input.courseId !== undefined ? { courseId: input.courseId } : {}),
+      // A class belongs to its course and nothing else: keeping the author on it
+      // left the class visible only to the instructor who moved it there.
+      ...(input.courseId !== undefined
+        ? { courseId: input.courseId, userId: input.courseId ? null : userId }
+        : {}),
     },
     include: { course: courseSummary },
   });
