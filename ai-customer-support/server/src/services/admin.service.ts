@@ -1,7 +1,7 @@
 import { userRepository } from "../repositories/user.repository";
 import { prisma } from "../config/prisma";
 import { AuthenticatedUser, UserRole, UserStatus } from "../types";
-import { ForbiddenError, NotFoundError } from "../utils/errors";
+import { ConflictError, ForbiddenError, NotFoundError } from "../utils/errors";
 
 export class AdminService {
   public async getUsers(user: AuthenticatedUser, params: { page?: number; limit?: number; role?: UserRole; search?: string }) {
@@ -23,6 +23,31 @@ export class AdminService {
     return safeUser;
   }
 
+  /**
+   * The system needs one account that can still administer it. Nothing checked
+   * that, so an admin could demote or suspend themselves and leave a support
+   * desk nobody could get back into.
+   */
+  private async assertAnAdminRemains(target: { role: UserRole; status: UserStatus }, stillActiveAdmin: boolean) {
+    if (stillActiveAdmin) {
+      return;
+    }
+
+    if (target.role !== UserRole.ADMIN || target.status !== UserStatus.ACTIVE) {
+      return;
+    }
+
+    const activeAdmins = await prisma.user.count({
+      where: { role: UserRole.ADMIN, status: UserStatus.ACTIVE },
+    });
+
+    if (activeAdmins <= 1) {
+      throw new ConflictError(
+        "This is the last active administrator; the system would be left with nobody able to administer it"
+      );
+    }
+  }
+
   public async updateUserStatus(user: AuthenticatedUser, userId: string, status: UserStatus) {
     if (user.role !== UserRole.ADMIN) {
       throw new ForbiddenError("Only administrators can update user account status");
@@ -31,6 +56,12 @@ export class AdminService {
     if (!targetUser) {
       throw new NotFoundError("User not found");
     }
+
+    await this.assertAnAdminRemains(
+      { role: targetUser.role as UserRole, status: targetUser.status as UserStatus },
+      status === UserStatus.ACTIVE
+    );
+
     return userRepository.updateUser(userId, { status });
   }
 
@@ -42,6 +73,12 @@ export class AdminService {
     if (!targetUser) {
       throw new NotFoundError("User not found");
     }
+
+    await this.assertAnAdminRemains(
+      { role: targetUser.role as UserRole, status: targetUser.status as UserStatus },
+      role === UserRole.ADMIN
+    );
+
     return userRepository.updateUser(userId, { role });
   }
 
