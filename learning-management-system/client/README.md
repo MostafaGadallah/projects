@@ -1,32 +1,43 @@
-# React + TypeScript + Vite
+# Learning management system: web client
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Courses, lessons, assignments and quizzes for the API in [`../server`](../server),
+seen from three sides: a student enrols, reads the lessons and takes the quizzes;
+an instructor writes the course, sets the work and grades what comes back; an
+admin manages categories and accounts.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+cd ../server
+npm install && npm run db:setup && npm run dev    # the API, on :5111
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+cd ../client
+npm install
+npm run dev                                       # the client, on :3111
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The dev server proxies `/api` to `http://localhost:5111`. The login screen has
+demo quick-login buttons for a student, an instructor and an admin once the
+server's seed has run (`npm run db:seed`).
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server on :3111 |
+| `npm run build` | `tsc` then a production build into `dist/` |
+| `npm run typecheck` | the same type check without a build |
+| `npm run lint` | oxlint |
+| `npm run preview` | serve the production build |
+| `npm test` | the client tests |
+
+## Tests
+
+`src/__tests__/form-labels.test.ts` walks the source and fails on any label that
+neither points at a field nor wraps its own input, and on any `htmlFor` naming an
+id that is not in the same file.
+
+## Layout
+
+`src/pages` is split by role (`student`, `instructor`, `admin`, `auth`) with the
+shared cards, tables and modals under `src/components`.

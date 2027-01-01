@@ -1,32 +1,44 @@
-# React + TypeScript + Vite
+# AI customer support: web client
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The desk the API in [`../server`](../server) serves: a customer opens a ticket and
+replies to it, an agent works the queue and can leave internal notes the customer
+never sees, an admin manages categories, knowledge articles, users and the AI
+usage figures. Messages arrive over Socket.IO, so a reply appears without a
+refresh.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+cd ../server
+npm install && npm run db:push && npm run dev    # the API, on :5101
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+cd ../client
+npm install
+npm run dev                                      # the client, on :3101
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The dev server proxies `/api` to `http://localhost:5101`, so no environment
+variable is needed for the documented flow.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server on :3101 |
+| `npm run build` | `tsc -b` then a production build into `dist/` |
+| `npm run typecheck` | the same type check without a build |
+| `npm run lint` | oxlint |
+| `npm run preview` | serve the production build |
+| `npm test` | the client tests |
+
+## Tests
+
+`src/__tests__/form-labels.test.ts` walks the source and fails on any label that
+neither points at a field nor wraps its own input, and on any `htmlFor` naming an
+id that is not in the same file.
+
+## Layout
+
+`src/pages` holds one folder per role (`customer`, `agent`, `admin`, `knowledge`),
+`src/components` the shared pieces, `src/api` the calls to the server and
+`src/context` the auth and socket state.

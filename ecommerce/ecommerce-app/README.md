@@ -1,32 +1,45 @@
-# React + TypeScript + Vite
+# E-commerce storefront
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The shop the API in [`../ecommerce-server`](../ecommerce-server) serves: a product
+catalogue with categories and search, a cart, checkout, order history, reviews,
+and an admin side for products, categories, orders and the revenue dashboard.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+cd ../ecommerce-server
+npm install && npm run prisma:push && npm run seed && npm run dev   # the API, on :5107
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+cd ../ecommerce-app
+npm install
+npm run dev                                                         # the client, on :3107
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The client calls `VITE_API_URL` when it is set (a deployment sets it, see
+[`../docs/deploy.md`](../../docs/deploy.md)) and `http://localhost:5107/api`
+otherwise.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server on :3107 |
+| `npm run build` | `tsc --noEmit` then a production build into `dist/` |
+| `npm run typecheck` | the same type check without a build |
+| `npm run lint` | oxlint |
+| `npm run preview` | serve the production build |
+| `npm test` | the client tests |
+
+## Tests
+
+Vitest with jsdom and React Testing Library. Covered: the currency, order-number
+and date formatters; the shared Badge, EmptyState, ErrorMessage, LoadingSpinner
+and Modal (Escape, backdrop click, the scroll lock); and
+`src/__tests__/form-labels.test.ts`, which walks the source and fails on any label
+that neither points at a field nor wraps its own input.
+
+## Layout
+
+`src/pages` holds the storefront (home, products, product detail, cart, checkout,
+orders, profile) and the admin screens; `src/components` the product card, charts,
+tables and the shared pieces; `src/context` the auth and cart state.
