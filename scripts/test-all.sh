@@ -17,7 +17,7 @@ projects=(
   "api-gateway-platform:server"
   "ecommerce:ecommerce-server:ecommerce-app"
   "event-management-platform:server"
-  "social-media:server"
+  "social-media:server:client"
   "ai-customer-support:server"
   "ai-resume-analyzer:server"
   "api-monitoring:server"
