@@ -175,7 +175,10 @@ ticket code validating with the attendee name, an organizer of another event
 refused on that ticket, the check-in summary before check-in, and search over
 the public listing. The last two cover registration cancellation: the seat is
 freed, the ticket stops validating and someone else can take the seat, and a
-cancellation with no active registration answers 404. Two more pin visibility:
+cancellation with no active registration answers 404. A registration whose ticket
+has already been scanned at the door cannot be cancelled (409 `ALREADY_CHECKED_IN`):
+doing so left the check-in row in place and dropped the person out of the
+attendance count. Two more pin visibility:
 a draft is refused to an attendee and served to its organizer, and the public
 listing reports pagination metadata, and assigned check-in staff can validate a
 ticket only after they are assigned to that event. Query strings are checked as well: a

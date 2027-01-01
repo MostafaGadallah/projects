@@ -46,7 +46,7 @@ Prisma ORM (SQLite / PostgreSQL Database)
 ### 3. ADMIN ROLE
 - **System Support Analytics:** Overview metrics for total tickets, status distribution, user role distribution, and category breakdowns.
 - **AI Telemetry Analytics:** Monitor AI interaction counts, prompt/response token usage, average latency (ms), escalation rates %, and telemetry logs.
-- **User Management:** Search users, suspend/activate accounts, and update user permission roles (`CUSTOMER`, `AGENT`, `ADMIN`).
+- **User Management:** Search users, suspend/activate accounts, and update user permission roles (`CUSTOMER`, `AGENT`, `ADMIN`). A change that would leave no active administrator - the last one demoting or suspending itself - is refused with 409, so the desk cannot lock itself out.
 - **Category Management:** Create, edit, and deactivate support ticket categories.
 
 ---
