@@ -27,7 +27,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         padding: '4rem 1.5rem',
         backgroundColor: 'var(--color-surface)',
         borderRadius: 'var(--radius-lg)',
-        border: '1px border var(--color-border)',
+        border: '1px solid var(--color-border)',
         margin: '2rem 0',
       }}
     >
