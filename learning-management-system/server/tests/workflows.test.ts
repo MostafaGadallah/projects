@@ -236,6 +236,20 @@ describe('assignments and grading', () => {
     expect(body(mine).score).toBe(18);
     expect(body(mine).feedback).toBe('Good work');
   });
+
+  it('refuses a resubmission that would leave a stale grade on it', async () => {
+    // The submission was graded 18 above. Handing it in again used to keep the
+    // score and the feedback while the status went back to SUBMITTED, so the
+    // student read a grade for work the instructor had never seen.
+    const again = await request(app)
+      .post(`/api/assignments/${assignmentId}/submit`)
+      .set(auth(student))
+      .send({ content: 'a second attempt' });
+
+    expect(again.status).toBe(409);
+    expect(again.body.error.code).toBe('SUBMISSION_ALREADY_GRADED');
+  });
+
 });
 
 // A quiz belongs to the course whose lessons it hangs off. Nothing checked the

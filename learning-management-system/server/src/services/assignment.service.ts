@@ -106,6 +106,17 @@ export class AssignmentService {
       throw new ForbiddenError('You must be enrolled in the course to submit this assignment', 'ENROLLMENT_REQUIRED');
     }
 
+    // Handing work in again after it was graded left the old score and feedback
+    // on a submission that said it was waiting to be marked, so the student read
+    // a grade for work the instructor had never seen.
+    const existing = await this.submissionRepository.findUnique(assignmentId, currentUser.userId);
+    if (existing && existing.status === 'GRADED') {
+      throw new ConflictError(
+        'This submission has already been graded; ask the instructor to reopen it before handing it in again',
+        'SUBMISSION_ALREADY_GRADED'
+      );
+    }
+
     return this.submissionRepository.upsertSubmission({
       assignmentId,
       studentId: currentUser.userId,
