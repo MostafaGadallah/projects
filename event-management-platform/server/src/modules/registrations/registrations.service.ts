@@ -136,6 +136,16 @@ export class RegistrationsService {
         );
       }
 
+      // A scanned ticket means the person is at the event. Cancelling after that
+      // took someone standing in the room out of the attendance count while the
+      // check-in row still said they arrived.
+      if (registration.ticket?.status === 'USED') {
+        throw new ConflictError(
+          'This ticket has already been checked in at the event, so the registration cannot be cancelled',
+          'ALREADY_CHECKED_IN'
+        );
+      }
+
       // Update registration status
       const updatedRegistration = await tx.registration.update({
         where: { id: registration.id },
