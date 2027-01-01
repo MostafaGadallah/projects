@@ -237,3 +237,53 @@ describe('assignments and grading', () => {
     expect(body(mine).feedback).toBe('Good work');
   });
 });
+
+// A quiz belongs to the course whose lessons it hangs off. Nothing checked the
+// lesson, so a quiz could be pinned to another instructor's lesson, or to an id
+// that does not exist at all and came back as a 500 from the database.
+describe('quiz placement', () => {
+  it('refuses a quiz pinned to a lesson in another course', async () => {
+    const res = await request(app)
+      .post(`/api/courses/${otherCourseId}/quizzes`)
+      .set(auth(otherInstructor))
+      .send({ title: 'Borrowed lesson quiz', lessonId: lessonIds[0] });
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('LESSON_NOT_IN_COURSE');
+  });
+
+  it('answers 422, not a database error, for a lesson that does not exist', async () => {
+    const res = await request(app)
+      .post(`/api/courses/${courseId}/quizzes`)
+      .set(auth(instructor))
+      .send({ title: 'Ghost lesson quiz', lessonId: '00000000-0000-4000-8000-000000000000' });
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('LESSON_NOT_IN_COURSE');
+  });
+
+  it('refuses to move a quiz onto another course lesson', async () => {
+    const res = await request(app)
+      .put(`/api/quizzes/${quizId}`)
+      .set(auth(instructor))
+      .send({ lessonId: '00000000-0000-4000-8000-000000000000' });
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('LESSON_NOT_IN_COURSE');
+  });
+
+  it('updates the title of a quiz without touching anything else', async () => {
+    const res = await request(app)
+      .put(`/api/quizzes/${quizId}`)
+      .set(auth(instructor))
+      .send({ title: 'Workflow quiz, renamed' });
+    expect(res.status).toBe(200);
+    expect(body(res).title).toBe('Workflow quiz, renamed');
+  });
+
+  it('accepts a lesson of its own course', async () => {
+    const res = await request(app)
+      .put(`/api/quizzes/${quizId}`)
+      .set(auth(instructor))
+      .send({ lessonId: lessonIds[0] });
+    expect(res.status).toBe(200);
+    expect(body(res).lessonId).toBe(lessonIds[0]);
+  });
+});

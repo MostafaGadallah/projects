@@ -7,7 +7,7 @@ import {
   CreateQuestionInput,
   SubmitQuizAttemptInput,
 } from '../validators/quiz.validator';
-import { ConflictError, ForbiddenError, NotFoundError } from '../utils/appError';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/appError';
 import { prisma } from '../config/prisma';
 import { AuthenticatedUser } from '../types';
 
@@ -73,6 +73,26 @@ export class QuizService {
     return quiz;
   }
 
+  /**
+   * A quiz hangs off a lesson of its own course. Nothing checked that, so a
+   * quiz could be pinned to another instructor's lesson, and an id that does
+   * not exist reached the foreign key and came back as a 500.
+   */
+  private async assertLessonBelongsToCourse(lessonId: string | undefined, courseId: string): Promise<void> {
+    if (lessonId === undefined) {
+      return;
+    }
+
+    const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { courseId: true } });
+    if (!lesson || lesson.courseId !== courseId) {
+      throw new ValidationError(
+        'lessonId must name a lesson of the course the quiz belongs to',
+        undefined,
+        'LESSON_NOT_IN_COURSE'
+      );
+    }
+  }
+
   async createQuiz(courseId: string, input: CreateQuizInput, currentUser: AuthenticatedUser) {
     const course = await this.courseRepository.findById(courseId);
     if (!course) {
@@ -82,6 +102,8 @@ export class QuizService {
     if (currentUser.role === 'INSTRUCTOR' && course.instructorId !== currentUser.userId) {
       throw new ForbiddenError('You can only create quizzes in your own courses', 'OWNERSHIP_REQUIRED');
     }
+
+    await this.assertLessonBelongsToCourse(input.lessonId, courseId);
 
     return this.quizRepository.createQuiz({
       ...input,
@@ -98,6 +120,8 @@ export class QuizService {
     if (currentUser.role === 'INSTRUCTOR' && quiz.course.instructorId !== currentUser.userId) {
       throw new ForbiddenError('You can only update quizzes in your own courses', 'OWNERSHIP_REQUIRED');
     }
+
+    await this.assertLessonBelongsToCourse(input.lessonId, quiz.courseId);
 
     return this.quizRepository.updateQuiz(quizId, input);
   }

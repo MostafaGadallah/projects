@@ -15,7 +15,15 @@ export const createQuizSchema = z.object({
   questions: z.array(createQuestionSchema).optional().default([]),
 });
 
-export const updateQuizSchema = createQuizSchema.partial();
+// A partial update of the fields the quiz table actually owns. `.partial()` of
+// the create schema kept the defaults, so a PUT without questions sent
+// `questions: []` to the quiz table and every update answered 500.
+export const updateQuizSchema = z.object({
+  title: z.string().min(3, 'Quiz title must be at least 3 characters').max(150).optional(),
+  description: z.string().optional(),
+  passingScore: z.number().int().min(0).max(100).optional(),
+  lessonId: z.string().uuid().optional(),
+});
 
 export const submitQuizAttemptSchema = z.object({
   answers: z.record(z.string(), z.string()), // questionId -> selectedOption
