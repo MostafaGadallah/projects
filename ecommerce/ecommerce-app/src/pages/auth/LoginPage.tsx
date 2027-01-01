@@ -59,9 +59,9 @@ export const LoginPage: React.FC = () => {
 
         <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div>
-            <label className="input-label">Email Address</label>
+            <label htmlFor="loginpage-email" className="input-label">Email Address</label>
             <div style={{ position: 'relative' }}>
-              <input
+              <input id="loginpage-email"
                 type="email"
                 placeholder="customer@ecommerce.com"
                 {...register('email')}
@@ -74,9 +74,9 @@ export const LoginPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="input-label">Password</label>
+            <label htmlFor="loginpage-password" className="input-label">Password</label>
             <div style={{ position: 'relative' }}>
-              <input
+              <input id="loginpage-password"
                 type="password"
                 placeholder="••••••••"
                 {...register('password')}

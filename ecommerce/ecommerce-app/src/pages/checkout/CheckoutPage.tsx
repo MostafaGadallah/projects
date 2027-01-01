@@ -84,8 +84,8 @@ export const CheckoutPage: React.FC = () => {
           </h3>
 
           <div>
-            <label className="input-label">Street Address</label>
-            <input
+            <label htmlFor="checkoutpage-shippingAddress" className="input-label">Street Address</label>
+            <input id="checkoutpage-shippingAddress"
               type="text"
               placeholder="14 El-Nasr St, Nasr City"
               {...register('shippingAddress')}
@@ -96,21 +96,21 @@ export const CheckoutPage: React.FC = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div>
-              <label className="input-label">City / Region</label>
-              <input type="text" placeholder="Cairo" {...register('city')} className="input-field" />
+              <label htmlFor="checkoutpage-city" className="input-label">City / Region</label>
+              <input id="checkoutpage-city" type="text" placeholder="Cairo" {...register('city')} className="input-field" />
               {errors.city && <p className="input-error">{errors.city.message}</p>}
             </div>
 
             <div>
-              <label className="input-label">Phone Number</label>
-              <input type="text" placeholder="+20 100 000 0000" {...register('phone')} className="input-field" />
+              <label htmlFor="checkoutpage-phone" className="input-label">Phone Number</label>
+              <input id="checkoutpage-phone" type="text" placeholder="+20 100 000 0000" {...register('phone')} className="input-field" />
               {errors.phone && <p className="input-error">{errors.phone.message}</p>}
             </div>
           </div>
 
           <div>
-            <label className="input-label">Delivery Notes (Optional)</label>
-            <textarea rows={2} placeholder="Building, floor or landmark" {...register('notes')} className="input-field" />
+            <label htmlFor="checkoutpage-notes" className="input-label">Delivery Notes (Optional)</label>
+            <textarea id="checkoutpage-notes" rows={2} placeholder="Building, floor or landmark" {...register('notes')} className="input-field" />
           </div>
 
           <button type="submit" disabled={isSubmitting} className="btn btn-primary" style={{ width: '100%', padding: '0.875rem', fontSize: '1rem', marginTop: '0.5rem' }}>

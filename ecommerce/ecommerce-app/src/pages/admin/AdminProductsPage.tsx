@@ -207,18 +207,18 @@ export const AdminProductsPage: React.FC = () => {
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div>
-            <label className="input-label">Product Name</label>
-            <input type="text" value={name} onChange={(e) => handleNameChange(e.target.value)} required className="input-field" />
+            <label htmlFor="adminproductspage-product-name" className="input-label">Product Name</label>
+            <input id="adminproductspage-product-name" type="text" value={name} onChange={(e) => handleNameChange(e.target.value)} required className="input-field" />
           </div>
 
           <div>
-            <label className="input-label">Slug</label>
-            <input type="text" value={slug} onChange={(e) => setSlug(e.target.value)} required className="input-field" />
+            <label htmlFor="adminproductspage-slug" className="input-label">Slug</label>
+            <input id="adminproductspage-slug" type="text" value={slug} onChange={(e) => setSlug(e.target.value)} required className="input-field" />
           </div>
 
           <div>
-            <label className="input-label">Category</label>
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required className="input-field">
+            <label htmlFor="adminproductspage-category" className="input-label">Category</label>
+            <select id="adminproductspage-category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required className="input-field">
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -229,23 +229,23 @@ export const AdminProductsPage: React.FC = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div>
-              <label className="input-label">Price ($)</label>
-              <input type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value ? parseFloat(e.target.value) : '')} required className="input-field" />
+              <label htmlFor="adminproductspage-price" className="input-label">Price ($)</label>
+              <input id="adminproductspage-price" type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value ? parseFloat(e.target.value) : '')} required className="input-field" />
             </div>
             <div>
-              <label className="input-label">Stock Quantity</label>
-              <input type="number" value={stock} onChange={(e) => setStock(e.target.value ? parseInt(e.target.value, 10) : '')} required className="input-field" />
+              <label htmlFor="adminproductspage-stock-quantity" className="input-label">Stock Quantity</label>
+              <input id="adminproductspage-stock-quantity" type="number" value={stock} onChange={(e) => setStock(e.target.value ? parseInt(e.target.value, 10) : '')} required className="input-field" />
             </div>
           </div>
 
           <div>
-            <label className="input-label">Image URL</label>
-            <input type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://images.unsplash.com/..." required className="input-field" />
+            <label htmlFor="adminproductspage-image-url" className="input-label">Image URL</label>
+            <input id="adminproductspage-image-url" type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://images.unsplash.com/..." required className="input-field" />
           </div>
 
           <div>
-            <label className="input-label">Description</label>
-            <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} required className="input-field" />
+            <label htmlFor="adminproductspage-description" className="input-label">Description</label>
+            <textarea id="adminproductspage-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} required className="input-field" />
           </div>
 
           <button type="submit" disabled={submitting} className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>

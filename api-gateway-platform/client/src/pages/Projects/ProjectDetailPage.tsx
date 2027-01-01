@@ -525,7 +525,7 @@ export const ProjectDetailPage: React.FC = () => {
 
             <form onSubmit={handleSendConsoleRequest} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                <label htmlFor="projectdetailpage-target-api-key" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                   Target API Key *
                 </label>
                 {keys.length === 0 ? (
@@ -533,7 +533,7 @@ export const ProjectDetailPage: React.FC = () => {
                     No API keys found. Generate a key first to test the gateway.
                   </div>
                 ) : (
-                  <select
+                  <select id="projectdetailpage-target-api-key"
                     value={consoleApiKey}
                     onChange={(e) => setConsoleApiKey(e.target.value)}
                     className="input-field"
@@ -559,10 +559,10 @@ export const ProjectDetailPage: React.FC = () => {
 
               <div style={{ display: 'flex', gap: '12px' }}>
                 <div style={{ width: '120px' }}>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                  <label htmlFor="projectdetailpage-method" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                     Method
                   </label>
-                  <select
+                  <select id="projectdetailpage-method"
                     value={consoleMethod}
                     onChange={(e) => setConsoleMethod(e.target.value as any)}
                     className="input-field"
@@ -575,10 +575,10 @@ export const ProjectDetailPage: React.FC = () => {
                 </div>
 
                 <div style={{ flex: 1 }}>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                  <label htmlFor="projectdetailpage-sub-path" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                     Sub-Path
                   </label>
-                  <input
+                  <input id="projectdetailpage-sub-path"
                     type="text"
                     value={consoleSubPath}
                     onChange={(e) => setConsoleSubPath(e.target.value)}
@@ -590,10 +590,10 @@ export const ProjectDetailPage: React.FC = () => {
 
               {consoleMethod !== 'GET' && (
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                  <label htmlFor="projectdetailpage-json-request-body" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                     JSON Request Body
                   </label>
-                  <textarea
+                  <textarea id="projectdetailpage-json-request-body"
                     rows={4}
                     value={consoleBody}
                     onChange={(e) => setConsoleBody(e.target.value)}
@@ -670,10 +670,10 @@ export const ProjectDetailPage: React.FC = () => {
 
             <form onSubmit={handleUpdatePolicy} style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '400px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                <label htmlFor="projectdetailpage-requests-per-window" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                   Requests per Window
                 </label>
-                <input
+                <input id="projectdetailpage-requests-per-window"
                   type="number"
                   required
                   min={1}
@@ -685,10 +685,10 @@ export const ProjectDetailPage: React.FC = () => {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                <label htmlFor="projectdetailpage-window-duration-seconds" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                   Window Duration (Seconds)
                 </label>
-                <input
+                <input id="projectdetailpage-window-duration-seconds"
                   type="number"
                   required
                   min={1}
@@ -711,10 +711,10 @@ export const ProjectDetailPage: React.FC = () => {
       <Modal isOpen={createKeyModalOpen} onClose={() => setCreateKeyModalOpen(false)} title="Generate New API Key">
         <form onSubmit={handleCreateApiKey} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+            <label htmlFor="projectdetailpage-key-name" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
               Key Name *
             </label>
-            <input
+            <input id="projectdetailpage-key-name"
               type="text"
               required
               placeholder="e.g. Production Mobile Key"

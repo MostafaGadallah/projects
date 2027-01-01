@@ -93,10 +93,10 @@ export const TestingConsolePage: React.FC = () => {
 
           <form onSubmit={handleExecute} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+              <label htmlFor="testingconsolepage-select-target-project" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                 Select Target Project *
               </label>
-              <select
+              <select id="testingconsolepage-select-target-project"
                 value={selectedProjectId}
                 onChange={(e) => setSelectedProjectId(e.target.value)}
                 className="input-field"
@@ -110,10 +110,10 @@ export const TestingConsolePage: React.FC = () => {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+              <label htmlFor="testingconsolepage-api-key-x-api-key-header" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                 API Key (X-API-Key Header) *
               </label>
-              <select
+              <select id="testingconsolepage-api-key-x-api-key-header"
                 value={apiKeySecret}
                 onChange={(e) => setApiKeySecret(e.target.value)}
                 className="input-field"
@@ -138,10 +138,10 @@ export const TestingConsolePage: React.FC = () => {
 
             <div style={{ display: 'flex', gap: '12px' }}>
               <div style={{ width: '120px' }}>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                <label htmlFor="testingconsolepage-method" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                   Method
                 </label>
-                <select
+                <select id="testingconsolepage-method"
                   value={method}
                   onChange={(e) => setMethod(e.target.value as any)}
                   className="input-field"
@@ -154,10 +154,10 @@ export const TestingConsolePage: React.FC = () => {
               </div>
 
               <div style={{ flex: 1 }}>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                <label htmlFor="testingconsolepage-sub-path-endpoint" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                   Sub-Path Endpoint
                 </label>
-                <input
+                <input id="testingconsolepage-sub-path-endpoint"
                   type="text"
                   value={subPath}
                   onChange={(e) => setSubPath(e.target.value)}
@@ -169,10 +169,10 @@ export const TestingConsolePage: React.FC = () => {
 
             {method !== 'GET' && (
               <div>
-                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                <label htmlFor="testingconsolepage-request-json-payload" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                   Request JSON Payload
                 </label>
-                <textarea
+                <textarea id="testingconsolepage-request-json-payload"
                   rows={4}
                   value={jsonBody}
                   onChange={(e) => setJsonBody(e.target.value)}
@@ -223,9 +223,9 @@ export const TestingConsolePage: React.FC = () => {
               )}
 
               <div>
-                <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   Response Body Payload
-                </label>
+                </span>
                 <div style={{ marginTop: '6px' }}>
                   <CodeBlock code={JSON.stringify(response.data, null, 2)} />
                 </div>

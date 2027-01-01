@@ -244,8 +244,10 @@ export const ProductDetailPage: React.FC = () => {
 
             <form onSubmit={handleReviewSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div>
-                <label className="input-label">Select Rating</label>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <span className="input-label" id="review-rating-label">
+                  Select Rating
+                </span>
+                <div role="group" aria-labelledby="review-rating-label" style={{ display: 'flex', gap: '0.5rem' }}>
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
@@ -267,8 +269,8 @@ export const ProductDetailPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="input-label">Your Experience / Review</label>
-                <textarea
+                <label htmlFor="productdetailpage-your-experience-review" className="input-label">Your Experience / Review</label>
+                <textarea id="productdetailpage-your-experience-review"
                   rows={3}
                   placeholder="Share details about build quality, performance, and features..."
                   value={newComment}

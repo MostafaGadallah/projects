@@ -160,10 +160,10 @@ export const ProjectsPage: React.FC = () => {
           )}
 
           <div>
-            <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+            <label htmlFor="projectspage-project-name" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
               Project Name *
             </label>
-            <input
+            <input id="projectspage-project-name"
               type="text"
               required
               placeholder="e.g. Weather & Climate API"
@@ -174,10 +174,10 @@ export const ProjectsPage: React.FC = () => {
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+            <label htmlFor="projectspage-description" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
               Description
             </label>
-            <textarea
+            <textarea id="projectspage-description"
               rows={3}
               placeholder="Brief description of the API project scope..."
               value={description}

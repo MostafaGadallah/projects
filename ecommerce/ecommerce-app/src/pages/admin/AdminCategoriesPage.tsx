@@ -152,18 +152,18 @@ export const AdminCategoriesPage: React.FC = () => {
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div>
-            <label className="input-label">Category Name</label>
-            <input type="text" value={name} onChange={(e) => handleNameChange(e.target.value)} required className="input-field" />
+            <label htmlFor="admincategoriespage-category-name" className="input-label">Category Name</label>
+            <input id="admincategoriespage-category-name" type="text" value={name} onChange={(e) => handleNameChange(e.target.value)} required className="input-field" />
           </div>
 
           <div>
-            <label className="input-label">Slug</label>
-            <input type="text" value={slug} onChange={(e) => setSlug(e.target.value)} required className="input-field" />
+            <label htmlFor="admincategoriespage-slug" className="input-label">Slug</label>
+            <input id="admincategoriespage-slug" type="text" value={slug} onChange={(e) => setSlug(e.target.value)} required className="input-field" />
           </div>
 
           <div>
-            <label className="input-label">Description (Optional)</label>
-            <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className="input-field" />
+            <label htmlFor="admincategoriespage-description-optional" className="input-label">Description (Optional)</label>
+            <textarea id="admincategoriespage-description-optional" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className="input-field" />
           </div>
 
           <button type="submit" disabled={submitting} className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>

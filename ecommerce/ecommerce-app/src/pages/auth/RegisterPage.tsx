@@ -57,9 +57,9 @@ export const RegisterPage: React.FC = () => {
 
         <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div>
-            <label className="input-label">Full Name</label>
+            <label htmlFor="registerpage-name" className="input-label">Full Name</label>
             <div style={{ position: 'relative' }}>
-              <input
+              <input id="registerpage-name"
                 type="text"
                 placeholder="John Doe"
                 {...register('name')}
@@ -72,9 +72,9 @@ export const RegisterPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="input-label">Email Address</label>
+            <label htmlFor="registerpage-email" className="input-label">Email Address</label>
             <div style={{ position: 'relative' }}>
-              <input
+              <input id="registerpage-email"
                 type="email"
                 placeholder="john@example.com"
                 {...register('email')}
@@ -87,9 +87,9 @@ export const RegisterPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="input-label">Password</label>
+            <label htmlFor="registerpage-password" className="input-label">Password</label>
             <div style={{ position: 'relative' }}>
-              <input
+              <input id="registerpage-password"
                 type="password"
                 placeholder="••••••••"
                 {...register('password')}

@@ -94,10 +94,10 @@ export const Register: React.FC = () => {
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+              <label htmlFor="register-full-name" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                 Full Name
               </label>
-              <input
+              <input id="register-full-name"
                 type="text"
                 required
                 value={name}
@@ -108,10 +108,10 @@ export const Register: React.FC = () => {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+              <label htmlFor="register-email-address" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                 Email Address
               </label>
-              <input
+              <input id="register-email-address"
                 type="email"
                 required
                 value={email}
@@ -122,10 +122,10 @@ export const Register: React.FC = () => {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+              <label htmlFor="register-password" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                 Password
               </label>
-              <input
+              <input id="register-password"
                 type="password"
                 required
                 minLength={6}
@@ -137,10 +137,10 @@ export const Register: React.FC = () => {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+              <label htmlFor="register-confirm-password" style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                 Confirm Password
               </label>
-              <input
+              <input id="register-confirm-password"
                 type="password"
                 required
                 value={confirmPassword}

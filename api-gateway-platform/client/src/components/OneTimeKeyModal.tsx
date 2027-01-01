@@ -56,9 +56,9 @@ export const OneTimeKeyModal: React.FC<OneTimeKeyModalProps> = ({
         </div>
 
         <div>
-          <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Secret API Key
-          </label>
+          </span>
           <div
             style={{
               marginTop: '6px',
