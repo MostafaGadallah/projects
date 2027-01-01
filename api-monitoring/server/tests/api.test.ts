@@ -627,6 +627,73 @@ async function main() {
       await prisma.monitoredEndpoint.delete({ where: { id: endpoint.id } });
     });
 
+    await runTest('two spellings of one address cannot both be monitored', async () => {
+      const first = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'canonical', url: 'https://Example.ORG/status', interval: 60 });
+      assert(first.status === 201, `Expected the first monitor to be created, got ${first.status}`);
+      assert(
+        first.body.data.url === 'https://example.org/status',
+        `Expected the stored URL to be the canonical form, got ${first.body.data.url}`
+      );
+
+      const otherPort = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'explicit default port', url: 'https://example.org:443/status', interval: 60 });
+      assert(otherPort.status === 409, `Expected 409 for the same target on the default port, got ${otherPort.status}`);
+
+      const fragment = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'fragment only', url: 'https://example.org/status#top', interval: 60 });
+      assert(fragment.status === 409, `Expected 409 for a fragment-only difference, got ${fragment.status}`);
+
+      const differentPath = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'other path', url: 'https://example.org/status/deep', interval: 60 });
+      assert(differentPath.status === 201, `Expected a different path to be a new monitor, got ${differentPath.status}`);
+
+      await prisma.monitoredEndpoint.deleteMany({ where: { id: { in: [first.body.data.id, differentPath.body.data.id] } } });
+    });
+
+    await runTest('a redirect into the private network is refused instead of followed', async () => {
+      let privateHits = 0;
+      const privateServer = http.createServer((_req, res) => {
+        privateHits += 1;
+        res.statusCode = 200;
+        res.end('secret');
+      });
+      await new Promise<void>((resolve) => privateServer.listen(0, '127.0.0.1', () => resolve()));
+      const privatePort = (privateServer.address() as { port: number }).port;
+
+      const redirecting = http.createServer((_req, res) => {
+        res.statusCode = 302;
+        res.setHeader('Location', `http://127.0.0.1:${privatePort}/latest/meta-data/`);
+        res.end();
+      });
+      await new Promise<void>((resolve) => redirecting.listen(0, '127.0.0.1', () => resolve()));
+      const redirectPort = (redirecting.address() as { port: number }).port;
+
+      try {
+        // Straight through the repository: the API refuses a loopback URL on
+        // purpose, and this test needs a local target that then redirects.
+        const endpoint = await prisma.monitoredEndpoint.create({
+          data: { name: 'Redirect Probe', url: `http://127.0.0.1:${redirectPort}/go`, interval: 60 },
+        });
+
+        const check = await monitoringService.checkEndpoint(endpoint);
+
+        assert(privateHits === 0, `The redirect target was requested ${privateHits} time(s)`);
+        assert(check.isSuccess === false, 'Expected the refused redirect to fail the check');
+        assert(
+          (check.errorMessage || '').toLowerCase().includes('redirect'),
+          `Expected the error to name the refused redirect, got: ${check.errorMessage}`
+        );
+      } finally {
+        await new Promise<void>((resolve) => redirecting.close(() => resolve()));
+        await new Promise<void>((resolve) => privateServer.close(() => resolve()));
+      }
+    });
+
   } finally {
     if (server.listening) {
       await new Promise<void>((resolve) => server.close(() => resolve()));

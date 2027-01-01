@@ -3,6 +3,7 @@ import { MonitoredEndpoint, MonitoringCheck } from '@prisma/client';
 import { monitoringRepository, MonitoringRepository } from '../repositories/monitoring.repository';
 import { alertService, AlertService } from './alert.service';
 import { env } from '../config/env';
+import { validateUrlSsrf } from '../utils/ssrfValidator';
 
 export class MonitoringService {
   constructor(
@@ -14,6 +15,19 @@ export class MonitoringService {
     return axios.get(url, {
       timeout: env.MONITOR_REQUEST_TIMEOUT_MS,
       validateStatus: () => true,
+      // A redirect is a request to a host the create-time guard never saw: a
+      // public URL that answers 302 to 169.254.169.254 was followed there and
+      // reported healthy, which is the SSRF hole the guard exists to close.
+      beforeRedirect: (options: Record<string, unknown>) => {
+        const protocol = String(options.protocol ?? 'http:');
+        const hostname = String(options.hostname ?? '');
+        const port = options.port ? `:${String(options.port)}` : '';
+        const target = `${protocol}//${hostname}${port}/`;
+        const verdict = validateUrlSsrf(target, process.env.ALLOW_PRIVATE_IPS === 'true');
+        if (!verdict.isValid) {
+          throw new Error(`Refused to follow a redirect to ${hostname}: ${verdict.error}`);
+        }
+      },
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; API-Monitoring-Platform/1.0)',
         Accept: '*/*',

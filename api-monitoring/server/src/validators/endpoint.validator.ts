@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { validateUrlSsrf } from '../utils/ssrfValidator';
+import { canonicalEndpointUrl } from '../utils/url';
 import { env } from '../config/env';
 
 export const createEndpointSchema = z.object({
@@ -8,6 +9,7 @@ export const createEndpointSchema = z.object({
     .string()
     .trim()
     .url('URL must be a valid URL')
+    .transform(canonicalEndpointUrl)
     .refine(
       (val) => {
         const allowPrivate = process.env.ALLOW_PRIVATE_IPS === 'true';
