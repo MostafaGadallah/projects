@@ -14,7 +14,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # project:server-folder[:client-or-mobile-folder that has its own tests]
 projects=(
-  "api-gateway-platform:server"
+  "api-gateway-platform:server:client"
   "ecommerce:ecommerce-server:ecommerce-app"
   "event-management-platform:server"
   "social-media:server:client"
