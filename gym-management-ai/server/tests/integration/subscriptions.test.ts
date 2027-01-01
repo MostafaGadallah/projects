@@ -52,14 +52,26 @@ const subscribe = (body: Record<string, unknown>) =>
 const post = (path: string, body: Record<string, unknown> = {}) =>
   request(app).post(path).set('Authorization', `Bearer ${token}`).send(body);
 
+/**
+ * A calendar day relative to today. The freeze tests pinned December 2026 as a
+ * running membership, so the morning the year turned they were freezing an
+ * expired subscription and failed with a 409 nobody had changed.
+ */
+const dayFromToday = (offsetDays: number): string => {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + offsetDays);
+  return date.toISOString().slice(0, 10);
+};
+
 describe('POST /api/subscriptions', () => {
   it('runs for the length of the plan from the start date', async () => {
-    const res = await subscribe({ memberId, planId: plan.id, startDate: '2026-12-01' });
+    const startDate = dayFromToday(-10);
+    const res = await subscribe({ memberId, planId: plan.id, startDate });
 
     expect(res.status).toBe(201);
     expect(res.body.data.status).toBe('ACTIVE');
-    expect(res.body.data.startDate.slice(0, 10)).toBe('2026-12-01');
-    expect(res.body.data.endDate.slice(0, 10)).toBe('2026-12-31');
+    expect(res.body.data.startDate.slice(0, 10)).toBe(startDate);
+    expect(res.body.data.endDate.slice(0, 10)).toBe(dayFromToday(-10 + plan.durationDays));
     expect(res.body.data.plan.name).toBe('Monthly');
     expect(res.body.data.member.fullName).toBe('Yara Adel');
   });
@@ -94,14 +106,15 @@ describe('POST /api/subscriptions', () => {
 
 describe('freeze and resume', () => {
   it('pushes the end date out by the days the membership was frozen', async () => {
-    const created = await subscribe({ memberId, planId: plan.id, startDate: '2026-12-01' });
+    const created = await subscribe({ memberId, planId: plan.id, startDate: dayFromToday(-10) });
     const id = created.body.data.id;
     const originalEnd = created.body.data.endDate;
 
-    const frozen = await post(`/api/subscriptions/${id}/freeze`, { frozenUntil: '2027-01-15' });
+    const frozenUntil = dayFromToday(40);
+    const frozen = await post(`/api/subscriptions/${id}/freeze`, { frozenUntil });
     expect(frozen.status).toBe(200);
     expect(frozen.body.data.status).toBe('FROZEN');
-    expect(frozen.body.data.frozenUntil.slice(0, 10)).toBe('2027-01-15');
+    expect(frozen.body.data.frozenUntil.slice(0, 10)).toBe(frozenUntil);
     expect(frozen.body.data.endDate).toBe(originalEnd);
 
     const resumed = await post(`/api/subscriptions/${id}/unfreeze`);
@@ -118,16 +131,16 @@ describe('freeze and resume', () => {
     const id = created.body.data.id;
     await post(`/api/subscriptions/${id}/cancel`);
 
-    const res = await post(`/api/subscriptions/${id}/freeze`, { frozenUntil: '2027-01-15' });
+    const res = await post(`/api/subscriptions/${id}/freeze`, { frozenUntil: dayFromToday(40) });
 
     expect(res.status).toBe(409);
   });
 
   it('refuses a freeze that ends before the subscription would', async () => {
-    const created = await subscribe({ memberId, planId: plan.id, startDate: '2026-12-01' });
+    const created = await subscribe({ memberId, planId: plan.id, startDate: dayFromToday(-10) });
 
     const res = await post(`/api/subscriptions/${created.body.data.id}/freeze`, {
-      frozenUntil: '2026-12-10',
+      frozenUntil: dayFromToday(10),
     });
 
     expect(res.status).toBe(400);
