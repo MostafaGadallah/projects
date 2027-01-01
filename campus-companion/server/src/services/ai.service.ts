@@ -18,7 +18,11 @@ export async function processAiStudyRequest(userId: string, userPrompt: string) 
 
   const courseNames = userCourses.map((c) => `${c.code}: ${c.title}`).join(', ') || 'General Studies';
   const upcomingAssignCount = userAssignments.filter((a) => !a.isCompleted).length;
-  const upcomingExamCount = userExams.length;
+  // Only the exams still ahead: the study plan is built on this number, and
+  // counting every exam ever recorded told a student with last term's papers
+  // behind them that they had exams coming up.
+  const now = new Date();
+  const upcomingExamCount = userExams.filter((exam) => new Date(exam.examDate) >= now).length;
 
   const apiKey = process.env.AI_API_KEY;
   if (apiKey) {

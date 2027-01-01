@@ -509,6 +509,36 @@ describe('AI study helper', () => {
     expect(res.body.data.academicContext.enrolledCoursesCount).toBe(1);
   });
 
+  it('counts only the exams that are still ahead', async () => {
+    // The study plan is built on this number. Counting every exam ever recorded
+    // told a student with last term's papers behind them that they had exams
+    // coming up.
+    const past = await request(app)
+      .post('/api/exams')
+      .set(auth(teacherToken))
+      .send({ courseId, title: 'Last term paper', examDate: '2020-05-01T09:00:00.000Z', durationMinutes: 60 });
+    expect(past.status).toBe(201);
+
+    const ahead = await request(app)
+      .post('/api/exams')
+      .set(auth(teacherToken))
+      .send({
+        courseId,
+        title: 'Next week paper',
+        examDate: new Date(Date.now() + 7 * 86400000).toISOString(),
+        durationMinutes: 60,
+      });
+    expect(ahead.status).toBe(201);
+
+    const res = await request(app)
+      .post('/api/ai/chat')
+      .set(auth(studentToken))
+      .send({ message: 'build me a study plan for my exams' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.academicContext.upcomingExamsCount).toBe(1);
+  });
+
   it('requires a message', async () => {
     const res = await request(app).post('/api/ai/chat').set(auth(studentToken)).send({ message: '' });
     expect(res.status).toBe(400);
