@@ -586,7 +586,18 @@ describe('deleting an account', () => {
     expect(res.status).toBe(200);
 
     const me = await request(app).get('/api/auth/me').set(auth(outsiderToken));
-    expect(me.status).toBe(404);
+    expect(me.status).toBe(401);
+  });
+
+  it('stops the token that was signed for it', async () => {
+    const notes = await request(app).get('/api/notes').set(auth(outsiderToken));
+    expect(notes.status).toBe(401);
+
+    const created = await request(app)
+      .post('/api/notes')
+      .set(auth(outsiderToken))
+      .send({ title: 'Ghost note', content: 'written after the account was gone' });
+    expect(created.status).toBe(401);
   });
 });
 
