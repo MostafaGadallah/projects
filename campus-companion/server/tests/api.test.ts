@@ -302,6 +302,24 @@ describe('notes', () => {
     expect(res.status).toBe(404);
   });
 
+  it('files an empty course id as no course instead of failing on the database', async () => {
+    const created = await request(app)
+      .post('/api/notes')
+      .set(auth(studentToken))
+      .send({ title: 'Unfiled note', content: 'no course yet', courseId: '' });
+    expect(created.status).toBe(201);
+    expect(created.body.data.note.courseId).toBeNull();
+
+    const cleared = await request(app)
+      .patch(`/api/notes/${created.body.data.note.id}`)
+      .set(auth(studentToken))
+      .send({ courseId: '' });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.data.note.courseId).toBeNull();
+
+    await request(app).delete(`/api/notes/${created.body.data.note.id}`).set(auth(studentToken));
+  });
+
   it('keeps notes private and lets the owner edit them', async () => {
     const mine = await request(app).get(`/api/notes/${noteId}`).set(auth(studentToken));
     expect(mine.status).toBe(200);

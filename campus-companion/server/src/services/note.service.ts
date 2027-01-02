@@ -30,6 +30,9 @@ export async function createNote(userId: string, input: CreateNoteInput) {
   return prisma.note.create({
     data: {
       userId,
+      // An empty courseId is "no course", not a course with an empty id: the
+      // mobile client sends "" for the unfiled option and the foreign key
+      // answered it with a 500.
       courseId: input.courseId || null,
       title: input.title,
       content: input.content,
@@ -47,7 +50,7 @@ export async function updateNote(userId: string, noteId: string, input: UpdateNo
     data: {
       ...(input.title !== undefined ? { title: input.title } : {}),
       ...(input.content !== undefined ? { content: input.content } : {}),
-      ...(input.courseId !== undefined ? { courseId: input.courseId } : {}),
+      ...(input.courseId !== undefined ? { courseId: input.courseId || null } : {}),
     },
     include: { course: courseSummary },
   });
