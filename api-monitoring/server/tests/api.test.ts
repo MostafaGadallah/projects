@@ -737,6 +737,43 @@ async function main() {
       await prisma.monitoredEndpoint.deleteMany({ where: { id: { in: [first.body.data.id, differentPath.body.data.id] } } });
     });
 
+    // A restarted worker used to treat every endpoint as never checked.
+    await runTest('a restarted worker waits out the interval an endpoint already served', async () => {
+      const checked: string[] = [];
+      const repository = {
+        findAll: async () => [
+          fakeEndpoint({ id: 'recently-checked', interval: 300 }),
+          fakeEndpoint({ id: 'long-overdue', interval: 300 }),
+        ],
+      } as any;
+      const service = {
+        checkEndpoint: async (endpoint: { id: string }) => {
+          checked.push(endpoint.id);
+          return { isSuccess: true };
+        },
+      } as any;
+      const monRepository = {
+        findLatestCheckTime: async (endpointId: string) =>
+          endpointId === 'recently-checked'
+            ? new Date(Date.now() - 10_000)
+            : new Date(Date.now() - 20 * 60_000),
+      } as any;
+
+      const worker = new MonitoringWorker(repository, service, monRepository);
+      await worker.tick();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      assert(
+        checked.length === 1 && checked[0] === 'long-overdue',
+        `Expected only the overdue endpoint to be checked, got: ${checked.join(', ') || 'nothing'}`
+      );
+
+      // The second tick asks the store again only for endpoints it has not seen.
+      await worker.tick();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      assert(checked.length === 1, `Expected no second check yet, got: ${checked.join(', ')}`);
+    });
+
     await runTest('a redirect into the private network is refused instead of followed', async () => {
       let privateHits = 0;
       const privateServer = http.createServer((_req, res) => {

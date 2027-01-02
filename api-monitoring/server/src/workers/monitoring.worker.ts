@@ -1,5 +1,6 @@
 import { endpointRepository, EndpointRepository } from '../repositories/endpoint.repository';
 import { monitoringService, MonitoringService } from '../services/monitoring.service';
+import { monitoringRepository, MonitoringRepository } from '../repositories/monitoring.repository';
 
 export class MonitoringWorker {
   private isRunning: boolean = false;
@@ -10,8 +11,28 @@ export class MonitoringWorker {
 
   constructor(
     private epRepository: EndpointRepository = endpointRepository,
-    private monService: MonitoringService = monitoringService
+    private monService: MonitoringService = monitoringService,
+    private monRepository: MonitoringRepository = monitoringRepository
   ) {}
+
+  /**
+   * When this endpoint was last checked. The map answers for a running process
+   * and starts empty, so after a restart every endpoint looked due and a
+   * deploy fired a fresh check on all of them at once - an endpoint on a
+   * one-hour interval was checked the moment the process came up. The stored
+   * check fills the gap; the normal interval decides from there.
+   */
+  private async lastCheckedAt(endpointId: string): Promise<number | undefined> {
+    const known = this.lastCheckTimes.get(endpointId);
+    if (known !== undefined) return known;
+
+    const stored = await this.monRepository.findLatestCheckTime(endpointId);
+    if (!stored) return undefined;
+
+    const timestamp = stored.getTime();
+    this.lastCheckTimes.set(endpointId, timestamp);
+    return timestamp;
+  }
 
   public start(): void {
     if (this.isRunning) {
@@ -57,7 +78,7 @@ export class MonitoringWorker {
           continue;
         }
 
-        const lastChecked = this.lastCheckTimes.get(endpoint.id);
+        const lastChecked = await this.lastCheckedAt(endpoint.id);
         const intervalMs = endpoint.interval * 1000;
 
         // Perform initial check immediately if never checked, or if interval has elapsed

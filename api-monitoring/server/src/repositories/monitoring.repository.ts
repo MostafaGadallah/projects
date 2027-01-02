@@ -50,6 +50,16 @@ export class MonitoringRepository {
     });
   }
 
+  /** When this endpoint was last checked, for a worker that has just started. */
+  async findLatestCheckTime(endpointId: string): Promise<Date | null> {
+    const latest = await prisma.monitoringCheck.findFirst({
+      where: { endpointId },
+      orderBy: [{ checkedAt: 'desc' }, { id: 'desc' }],
+      select: { checkedAt: true },
+    });
+    return latest ? latest.checkedAt : null;
+  }
+
   async countChecksByEndpoint(endpointId: string): Promise<number> {
     return prisma.monitoringCheck.count({
       where: { endpointId },
