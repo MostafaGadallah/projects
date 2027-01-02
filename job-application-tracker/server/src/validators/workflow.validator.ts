@@ -5,10 +5,23 @@ import { optionalDate, requiredDate } from "./dates";
 export const interviewTypeEnum = z.enum(["PHONE", "VIDEO", "ONSITE", "TECHNICAL", "HR", "OTHER"]);
 export const interviewStatusEnum = z.enum(["SCHEDULED", "COMPLETED", "CANCELLED", "RESCHEDULED"]);
 
-export const createInterviewSchema = z.object({
+// The fields an interview has, with no defaults in them. A partial update is
+// built from this and not from the create schema: `.partial()` kept the create
+// defaults, so moving an interview's location put it back to SCHEDULED and its
+// type back to VIDEO.
+const interviewFields = z.object({
+  type: interviewTypeEnum,
+  scheduledAt: requiredDate("Scheduled date/time"),
+  duration: z.number().int().positive(),
+  location: z.string(),
+  meetingUrl: z.string().url("Invalid URL format").or(z.literal("")),
+  notesText: z.string(),
+  status: interviewStatusEnum,
+});
+
+export const createInterviewSchema = interviewFields.extend({
   applicationId: z.string().min(1, "Application ID is required"),
   type: interviewTypeEnum.optional().default("VIDEO"),
-  scheduledAt: requiredDate("Scheduled date/time"),
   duration: z.number().int().positive().optional(),
   location: z.string().optional(),
   meetingUrl: z.string().url("Invalid URL format").optional().or(z.literal("")),
@@ -16,7 +29,7 @@ export const createInterviewSchema = z.object({
   status: interviewStatusEnum.optional().default("SCHEDULED"),
 });
 
-export const updateInterviewSchema = createInterviewSchema.partial().omit({ applicationId: true }).strict();
+export const updateInterviewSchema = interviewFields.partial().strict();
 
 // Contact Validators
 export const createContactSchema = z.object({
@@ -48,28 +61,45 @@ export const updateNoteSchema = z.object({
 export const taskPriorityEnum = z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]);
 export const taskStatusEnum = z.enum(["PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"]);
 
-export const createTaskSchema = z.object({
-  applicationId: z.string().optional(),
+// Same rule as the interview: renaming a finished task used to reopen it as
+// PENDING at MEDIUM priority, because the update schema carried the create
+// defaults for the fields the request never mentioned.
+const taskFields = z.object({
+  applicationId: z.string(),
   title: z.string().min(1, "Task title is required"),
-  description: z.string().optional(),
+  description: z.string(),
   dueDate: optionalDate("dueDate"),
+  priority: taskPriorityEnum,
+  status: taskStatusEnum,
+});
+
+export const createTaskSchema = taskFields.extend({
+  applicationId: z.string().optional(),
+  description: z.string().optional(),
   priority: taskPriorityEnum.optional().default("MEDIUM"),
   status: taskStatusEnum.optional().default("PENDING"),
 });
 
-export const updateTaskSchema = createTaskSchema.partial().strict();
+export const updateTaskSchema = taskFields.partial().strict();
 
 // Reminder Validators
 export const reminderStatusEnum = z.enum(["PENDING", "DISMISSED", "COMPLETED"]);
 
-export const createReminderSchema = z.object({
-  applicationId: z.string().optional(),
+// A dismissed reminder stayed dismissed only until its title was edited: the
+// update schema defaulted status back to PENDING.
+const reminderFields = z.object({
+  applicationId: z.string(),
   title: z.string().min(1, "Reminder title is required"),
   remindAt: requiredDate("Reminder date/time"),
+  status: reminderStatusEnum,
+});
+
+export const createReminderSchema = reminderFields.extend({
+  applicationId: z.string().optional(),
   status: reminderStatusEnum.optional().default("PENDING"),
 });
 
-export const updateReminderSchema = createReminderSchema.partial().strict();
+export const updateReminderSchema = reminderFields.partial().strict();
 
 export type CreateInterviewInput = z.infer<typeof createInterviewSchema>;
 export type UpdateInterviewInput = z.infer<typeof updateInterviewSchema>;

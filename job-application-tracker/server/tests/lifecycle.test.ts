@@ -137,6 +137,29 @@ describe('a finished task', () => {
     );
     expect(completions).toHaveLength(1);
   });
+
+  it('keeps its status and its priority when only its title changes', async () => {
+    const created = await request(app)
+      .post('/api/tasks')
+      .set(auth(token))
+      .send({ title: 'Draft the thank-you note', priority: 'HIGH' });
+    expect(created.status).toBe(201);
+    const taskId = created.body.data.id as string;
+
+    const done = await request(app).patch(`/api/tasks/${taskId}/complete`).set(auth(token));
+    expect(done.status).toBe(200);
+
+    const renamed = await request(app)
+      .put(`/api/tasks/${taskId}`)
+      .set(auth(token))
+      .send({ title: 'Draft the thank-you note to Rana' });
+
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.data.title).toBe('Draft the thank-you note to Rana');
+    expect(renamed.body.data.status).toBe('COMPLETED');
+    expect(renamed.body.data.priority).toBe('HIGH');
+    expect(renamed.body.data.completedAt).not.toBeNull();
+  });
 });
 
 describe('a dismissed reminder', () => {
@@ -160,6 +183,55 @@ describe('a dismissed reminder', () => {
 
     const after = await request(app).get('/api/analytics/summary').set(auth(token));
     expect(after.body.data.workload.pendingReminders).toBe(pendingBefore - 1);
+  });
+
+  it('stays dismissed when its title changes', async () => {
+    const remindAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
+    const created = await request(app)
+      .post('/api/reminders')
+      .set(auth(token))
+      .send({ title: 'Ping the recruiter', remindAt });
+    expect(created.status).toBe(201);
+    const reminderId = created.body.data.id as string;
+
+    const dismissed = await request(app).patch(`/api/reminders/${reminderId}/dismiss`).set(auth(token));
+    expect(dismissed.status).toBe(200);
+
+    const renamed = await request(app)
+      .put(`/api/reminders/${reminderId}`)
+      .set(auth(token))
+      .send({ title: 'Ping the recruiter about the offer' });
+
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.data.title).toBe('Ping the recruiter about the offer');
+    expect(renamed.body.data.status).toBe('DISMISSED');
+  });
+});
+
+describe('a cancelled interview', () => {
+  it('stays cancelled and keeps its type when another field changes', async () => {
+    const application = await createApplication('Interview owner');
+    const created = await request(app)
+      .post('/api/interviews')
+      .set(auth(token))
+      .send({
+        applicationId: application.id,
+        type: 'ONSITE',
+        scheduledAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        status: 'CANCELLED',
+      });
+    expect(created.status).toBe(201);
+    const interviewId = created.body.data.id as string;
+
+    const moved = await request(app)
+      .put(`/api/interviews/${interviewId}`)
+      .set(auth(token))
+      .send({ location: 'Their office, third floor' });
+
+    expect(moved.status).toBe(200);
+    expect(moved.body.data.location).toBe('Their office, third floor');
+    expect(moved.body.data.status).toBe('CANCELLED');
+    expect(moved.body.data.type).toBe('ONSITE');
   });
 });
 
