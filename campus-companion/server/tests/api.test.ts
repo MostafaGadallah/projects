@@ -58,6 +58,23 @@ describe('authentication', () => {
     expect(teacherToken).toEqual(expect.any(String));
   });
 
+  it('treats one address in any case as one account', async () => {
+    const first = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Case Person', email: 'Case.Person@Example.edu', password: 'secret123' });
+    expect(first.status).toBe(201);
+
+    const duplicate = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'Case Person', email: 'case.person@example.EDU', password: 'secret123' });
+    expect(duplicate.status).toBe(409);
+
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'CASE.PERSON@example.edu', password: 'secret123' });
+    expect(login.status).toBe(200);
+  });
+
   it('refuses a duplicate email', async () => {
     const res = await request(app)
       .post('/api/auth/register')
