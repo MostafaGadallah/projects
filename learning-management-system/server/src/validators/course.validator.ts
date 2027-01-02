@@ -1,13 +1,21 @@
 import { z } from 'zod';
 
-export const createCourseSchema = z.object({
+// The course fields with no defaults in them, so a partial update built from
+// this carries only what the request sent. `.partial()` of the create schema
+// kept its `isPublished: false` default: editing a published course's title
+// took the course out of the catalogue for every student.
+const courseFields = z.object({
   title: z.string().min(3, 'Course title must be at least 3 characters').max(150),
   description: z.string().min(10, 'Description must be at least 10 characters'),
   categoryId: z.string().uuid('Invalid category ID'),
+  isPublished: z.boolean(),
+});
+
+export const createCourseSchema = courseFields.extend({
   isPublished: z.boolean().optional().default(false),
 });
 
-export const updateCourseSchema = createCourseSchema.partial();
+export const updateCourseSchema = courseFields.partial();
 
 // The public course listing took page and limit as text and turned a typo into
 // NaN: ?page=abc reached Prisma as a NaN offset and answered 500 instead of

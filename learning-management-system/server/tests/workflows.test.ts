@@ -191,6 +191,33 @@ describe('quizzes', () => {
   });
 });
 
+describe('a partial update', () => {
+  it('keeps a published course published when only its title changes', async () => {
+    const before = await request(app).get(`/api/courses/${courseId}`).set(auth(instructor));
+    expect(body(before).isPublished).toBe(true);
+
+    const edited = await request(app)
+      .put(`/api/courses/${courseId}`)
+      .set(auth(instructor))
+      .send({ title: 'Workflow course, renamed' });
+
+    expect(edited.status).toBe(200);
+    expect(body(edited).title).toBe('Workflow course, renamed');
+    expect(body(edited).isPublished).toBe(true);
+  });
+
+  it('keeps an assignment at its own max points when only its title changes', async () => {
+    const edited = await request(app)
+      .put(`/api/assignments/${assignmentId}`)
+      .set(auth(instructor))
+      .send({ title: 'Workflow assignment, renamed' });
+
+    expect(edited.status).toBe(200);
+    expect(body(edited).title).toBe('Workflow assignment, renamed');
+    expect(body(edited).maxPoints).toBe(20);
+  });
+});
+
 describe('assignments and grading', () => {
   it('takes a submission from the enrolled student', async () => {
     const submitted = await request(app).post(`/api/assignments/${assignmentId}/submit`).set(auth(student)).send({ content: 'my answer' });
