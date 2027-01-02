@@ -44,6 +44,12 @@ export const messageService = {
       throw new NotFoundError('Message not found in this conversation');
     }
 
+    // A read receipt says the other side has seen it. The sender writing one
+    // for their own message told them a message nobody had opened was read.
+    if (message.senderId === userId) {
+      throw new BadRequestError('A message cannot be marked as read by its own sender');
+    }
+
     // If message is already read, return it as is
     if (message.readAt) {
       return message;

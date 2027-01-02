@@ -222,6 +222,33 @@ describe('a read receipt', () => {
     closeAll();
   });
 
+  it('cannot be set by the message sender', async () => {
+    const alice = client('alice');
+    await connected(alice);
+
+    const opened = await request(app)
+      .post('/api/conversations')
+      .set('Authorization', `Bearer ${tokens.alice}`)
+      .send({ recipientUserId: userIds.bob });
+    const conversationId = opened.body.data.id;
+
+    const sent = await request(app)
+      .post(`/api/conversations/${conversationId}/messages`)
+      .set('Authorization', `Bearer ${tokens.alice}`)
+      .send({ content: 'not read by anyone yet' });
+
+    const ack = await emitWithAck(alice, 'messageRead', {
+      conversationId,
+      messageId: sent.body.data.id,
+    });
+    expect(ack.success).toBe(false);
+
+    const stored = await prisma.message.findUnique({ where: { id: sent.body.data.id } });
+    expect(stored!.readAt).toBeNull();
+
+    closeAll();
+  });
+
   it('cannot be set by someone outside the conversation', async () => {
     const alice = client('alice');
     const watcher = client('watcher');
