@@ -14,18 +14,18 @@ Each folder has its own `package.json` and its own README with the specifics. Th
 | [`ecommerce`](ecommerce) | E-commerce backend with cart, orders and stock handling, plus a React storefront | Express, Prisma, SQLite, React | yes | 9 (99 tests) |
 | [`event-management-platform`](event-management-platform) | Event lifecycle: creation, registration, tickets, check-in, role-based access | Express, Prisma, SQLite, React | yes | 9 (78 tests) |
 | [`social-media`](social-media) | Social API: users, posts, comments, likes, follow graph, realtime feed | Express, Prisma, SQLite, Socket.IO, React | yes | 14 (72 tests) |
-| [`ai-customer-support`](ai-customer-support) | Support platform backend with realtime conversations and AI-assisted replies | Express, Prisma, SQLite, Socket.IO, React | yes | 7 (56 tests) |
+| [`ai-customer-support`](ai-customer-support) | Support platform backend with realtime conversations and AI-assisted replies | Express, Prisma, SQLite, Socket.IO, React | yes | 7 (57 tests) |
 | [`ai-resume-analyzer`](ai-resume-analyzer) | Resume upload and analysis service with a React client | Express, React | yes | 6 (33 tests) |
 | [`api-monitoring`](api-monitoring) | Uptime and request monitoring for APIs, with a dashboard | Express, Prisma, SQLite, React, Docker | yes | 1 (37 tests) |
 | [`delivery-tracking-app`](delivery-tracking-app) | Delivery orders with live courier location over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 4 (44 tests) |
-| [`gym-management-ai`](gym-management-ai) | Gym management: memberships, sessions, AI coaching plans | Express, Prisma, SQLite, Socket.IO, React | yes | 11 (116 tests) |
-| [`learning-management-system`](learning-management-system) | Courses, lessons, enrolment and progress tracking | Express, Prisma, SQLite, React | yes | 7 (70 tests) |
-| [`job-application-tracker`](job-application-tracker) | Job applications, stages and reminders | Express, Prisma, SQLite, React | yes | 8 (64 tests) |
+| [`gym-management-ai`](gym-management-ai) | Gym management: memberships, sessions, AI coaching plans | Express, Prisma, SQLite, Socket.IO, React | yes | 11 (118 tests) |
+| [`learning-management-system`](learning-management-system) | Courses, lessons, enrolment and progress tracking | Express, Prisma, SQLite, React | yes | 6 (75 tests) |
+| [`job-application-tracker`](job-application-tracker) | Job applications, stages and reminders | Express, Prisma, SQLite, React | yes | 7 (67 tests) |
 | [`realtime-chat`](realtime-chat) | Chat with rooms, presence and message history over sockets, mobile client | Express, Prisma, SQLite, Socket.IO, Expo | yes | 5 (38 tests) |
-| [`campus-companion`](campus-companion) | Campus services API with an Expo mobile client | Express, Prisma, SQLite, Expo | yes | 2 (62 tests) |
+| [`campus-companion`](campus-companion) | Campus services API with an Expo mobile client | Express, Prisma, SQLite, Expo | yes | 2 (64 tests) |
 | [`url-shortener-api`](url-shortener-api) | URL shortener API: slug generation, custom aliases, accounts, redirects, click counts | Express, Prisma, SQLite | yes | 6 (49 tests) |
 | [`project-management-app`](project-management-app) | Kanban-style project board (frontend only) | React, Vite, Tailwind | yes | 5 (40 tests) |
-| [`expense-manager`](expense-manager) | Expense tracking mobile app (frontend only) | React Native, Expo | yes | 5 (44 tests) |
+| [`expense-manager`](expense-manager) | Expense tracking mobile app (frontend only) | React Native, Expo | yes | 5 (45 tests) |
 | [`gadallah-school`](gadallah-school) | School platform: students, parents, teachers and the office, attendance, fees, bus | Express, SQLite, Expo | yes | 3 (17 tests) + 103 smoke checks |
 
 The test column counts the files the project's own `npm test` runs. That command
