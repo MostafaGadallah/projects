@@ -298,10 +298,30 @@ describe('cancellation', () => {
 
 describe('admin statistics', () => {
   it('counts the deliveries and the completed ones', async () => {
-    const res = await api.get('/api/admin/stats').set('Authorization', `Bearer ${adminToken}`);
-    expect(res.status).toBe(200);
-    expect(res.body.data.totalDeliveries).toBe(2);
-    expect(res.body.data.deliveredCount).toBe(1);
+    // The suites share one database, so the count is read as a difference
+    // instead of an absolute: another file's deliveries are not this test's
+    // business, and counting them made the assertion depend on the order the
+    // files happened to run in.
+    const before = await api.get('/api/admin/stats').set('Authorization', `Bearer ${adminToken}`);
+    expect(before.status).toBe(200);
+
+    const created = await api
+      .post('/api/deliveries')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({
+        pickupAddressText: '77 Counting Street, New York, NY',
+        deliveryAddressText: '88 Tally Avenue, Brooklyn, NY',
+        recipientName: 'Count Recipient',
+        recipientPhone: '+15550901',
+        packageDescription: 'One more parcel',
+      });
+    expect(created.status).toBe(201);
+
+    const after = await api.get('/api/admin/stats').set('Authorization', `Bearer ${adminToken}`);
+    expect(after.status).toBe(200);
+    expect(after.body.data.totalDeliveries).toBe(before.body.data.totalDeliveries + 1);
+    expect(after.body.data.deliveredCount).toBe(before.body.data.deliveredCount);
+    expect(after.body.data.deliveredCount).toBeGreaterThanOrEqual(1);
   });
 
   it('blocks a customer from the admin dashboard', async () => {
