@@ -145,6 +145,23 @@ describe('month and category breakdown', () => {
     expect(summaries[0].percentage).toBe(75);
     expect(summaries[1].percentage).toBe(25);
   });
+
+  it('adds a category total the way it adds the grand total', () => {
+    const transactions = [
+      tx({ categoryId: 'food', amount: 10.1 }),
+      tx({ categoryId: 'food', amount: 20.2 }),
+      tx({ categoryId: 'transport', amount: 5 }),
+    ];
+
+    const summaries = calculateCategoryTotals(transactions);
+    const food = summaries.find((summary) => summary.categoryId === 'food')!;
+
+    expect(food.total).toBe(30.3);
+    expect(summaries.reduce((sum, summary) => sum + summary.total, 0)).toBeCloseTo(
+      calculateTotalSpending(transactions),
+      10
+    );
+  });
 });
 
 describe('sorting and extremes', () => {

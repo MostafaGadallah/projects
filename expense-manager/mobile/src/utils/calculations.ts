@@ -161,7 +161,10 @@ export const calculateCategoryTotals = (transactions: Transaction[]): CategorySu
       color: '#8395A7',
       icon: 'ellipsis-horizontal-circle-outline',
     };
-    const total = map[catId].total;
+    // The same two-decimal rule the grand total uses: adding 10.1 and 20.2 in
+    // a category left 30.299999999999997 on the breakdown while the total above
+    // it read 30.3, and the percentages were built on the unrounded number.
+    const total = roundToCents(map[catId].total);
     const percentage = grandTotal > 0 ? (total / grandTotal) * 100 : 0;
 
     return {
