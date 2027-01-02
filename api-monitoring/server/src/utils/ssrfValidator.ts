@@ -1,4 +1,6 @@
 import { URL } from 'url';
+import { isIP } from 'net';
+import { lookup } from 'dns/promises';
 
 // Ranges that only exist inside a machine or a private network. An endpoint
 // monitor that can be pointed at these is a way to reach the host's own
@@ -66,4 +68,55 @@ export const validateUrlSsrf = (urlString: string, allowPrivateIps = false): { i
   } catch {
     return { isValid: false, error: 'Invalid URL format' };
   }
+};
+
+export type HostResolver = (hostname: string) => Promise<string[]>;
+
+const resolveWithDns: HostResolver = async (hostname) => {
+  const records = await lookup(hostname, { all: true, verbatim: true });
+  return records.map((record) => record.address);
+};
+
+export interface HostGuardOptions {
+  allowPrivateIps?: boolean;
+  resolve?: HostResolver;
+}
+
+/**
+ * A name is only as public as the addresses it answers with. A hostname on a
+ * public domain can point at 127.0.0.1 or 169.254.169.254 and walk past the
+ * literal-address check, so the name is resolved and every address it answers
+ * with is judged. A name that does not resolve is left to the request itself,
+ * which reports the DNS failure with the message it always has.
+ */
+export const assertPublicHost = async (
+  urlString: string,
+  { allowPrivateIps = false, resolve = resolveWithDns }: HostGuardOptions = {}
+): Promise<{ isValid: boolean; error?: string }> => {
+  const literalVerdict = validateUrlSsrf(urlString, allowPrivateIps);
+  if (!literalVerdict.isValid || allowPrivateIps) {
+    return literalVerdict;
+  }
+
+  const hostname = new URL(urlString).hostname.replace(/^\[/, '').replace(/\]$/, '');
+  if (isIP(hostname) !== 0) {
+    return literalVerdict;
+  }
+
+  let addresses: string[];
+  try {
+    addresses = await resolve(hostname);
+  } catch {
+    return literalVerdict;
+  }
+
+  const privateAddress = addresses.find((address) => isPrivateOrInternalHost(address));
+  if (privateAddress) {
+    return {
+      isValid: false,
+      error: `${hostname} resolves to ${privateAddress}, which is a private address`,
+    };
+  }
+
+  return { isValid: true };
 };

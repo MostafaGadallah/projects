@@ -8,6 +8,8 @@ import { monitoringService } from '../src/services/monitoring.service';
 import { endpointRepository } from '../src/repositories/endpoint.repository';
 import { alertService, AlertService } from '../src/services/alert.service';
 import { MonitoringWorker } from '../src/workers/monitoring.worker';
+import { EndpointService } from '../src/services/endpoint.service';
+import { assertPublicHost } from '../src/utils/ssrfValidator';
 
 interface TestResult {
   name: string;
@@ -314,6 +316,86 @@ async function main() {
         .send({ interval: 60 });
       assert(res.status === 200, `Expected 200 OK, got ${res.status}`);
       assert(res.body.data.interval === 60, 'Expected interval to be updated to 60');
+    });
+
+    // Test 11b: A PATCH carries only what it sends
+    await runTest('PATCH /api/endpoints/:id leaves the fields it was not sent alone', async () => {
+      const created = await request(server)
+        .post('/api/endpoints')
+        .send({ name: 'Paused Target', url: 'https://paused.example.org/health', interval: 300, isActive: false });
+      assert(created.status === 201, `Expected 201 creating the endpoint, got ${created.status}`);
+      const id = created.body.data.id as string;
+
+      const renamed = await request(server).patch(`/api/endpoints/${id}`).send({ name: 'Renamed Target' });
+      assert(renamed.status === 200, `Expected 200 OK, got ${renamed.status}`);
+      assert(renamed.body.data.name === 'Renamed Target', `Expected the new name, got ${renamed.body.data.name}`);
+      assert(
+        renamed.body.data.interval === 300,
+        `Expected the interval to stay 300, got ${renamed.body.data.interval}`
+      );
+      assert(
+        renamed.body.data.isActive === false,
+        `Expected the endpoint to stay paused, got isActive ${renamed.body.data.isActive}`
+      );
+
+      await request(server).delete(`/api/endpoints/${id}`);
+    });
+
+    // Test 11c: A public name is judged by what it resolves to
+    await runTest('a hostname that answers with a private address is refused (SSRF)', async () => {
+      const privateName = await assertPublicHost('https://rebind.example.org/health', {
+        resolve: async () => ['169.254.169.254'],
+      });
+      assert(privateName.isValid === false, 'Expected a name resolving to link-local to be refused');
+
+      const publicName = await assertPublicHost('https://status.example.org/health', {
+        resolve: async () => ['93.184.216.34'],
+      });
+      assert(publicName.isValid === true, `Expected a public name to pass, got: ${publicName.error}`);
+
+      const unresolvable = await assertPublicHost('https://nothing-here.example.org/health', {
+        resolve: async () => {
+          throw new Error('ENOTFOUND');
+        },
+      });
+      assert(
+        unresolvable.isValid === true,
+        'Expected a name that does not resolve to be left to the request'
+      );
+
+      const literal = await assertPublicHost('http://127.0.0.1:9000/', {
+        resolve: async () => ['93.184.216.34'],
+      });
+      assert(literal.isValid === false, 'Expected a loopback literal to be refused');
+    });
+
+    // Test 11d: The service refuses the same name through its own guard
+    await runTest('POST /api/endpoints refuses a name that resolves into the private network', async () => {
+      const service = new EndpointService(endpointRepository, async () => ({
+        isValid: false,
+        error: 'rebind.example.org resolves to 169.254.169.254, which is a private address',
+      }));
+
+      let thrown: any;
+      try {
+        await service.createEndpoint({
+          name: 'Rebind Probe',
+          url: 'https://rebind.example.org/latest/meta-data/',
+          interval: 60,
+          isActive: true,
+        });
+      } catch (error) {
+        thrown = error;
+      }
+
+      assert(thrown !== undefined, 'Expected the private resolution to be refused');
+      assert(thrown.statusCode === 400, `Expected 400, got ${thrown.statusCode}`);
+      assert(String(thrown.message).includes('SSRF'), `Expected the SSRF message, got: ${thrown.message}`);
+
+      const stored = await prisma.monitoredEndpoint.findFirst({
+        where: { url: 'https://rebind.example.org/latest/meta-data/' },
+      });
+      assert(stored === null, 'Expected nothing to be stored for a refused host');
     });
 
     // Test 12: Delete Endpoint

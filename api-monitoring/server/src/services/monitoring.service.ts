@@ -3,7 +3,9 @@ import { MonitoredEndpoint, MonitoringCheck } from '@prisma/client';
 import { monitoringRepository, MonitoringRepository } from '../repositories/monitoring.repository';
 import { alertService, AlertService } from './alert.service';
 import { env } from '../config/env';
-import { validateUrlSsrf } from '../utils/ssrfValidator';
+import { assertPublicHost } from '../utils/ssrfValidator';
+
+const MAX_REDIRECTS = 5;
 
 export class MonitoringService {
   constructor(
@@ -12,27 +14,51 @@ export class MonitoringService {
   ) {}
 
   private async executeHttpRequest(url: string) {
-    return axios.get(url, {
-      timeout: env.MONITOR_REQUEST_TIMEOUT_MS,
-      validateStatus: () => true,
-      // A redirect is a request to a host the create-time guard never saw: a
-      // public URL that answers 302 to 169.254.169.254 was followed there and
-      // reported healthy, which is the SSRF hole the guard exists to close.
-      beforeRedirect: (options: Record<string, unknown>) => {
-        const protocol = String(options.protocol ?? 'http:');
-        const hostname = String(options.hostname ?? '');
-        const port = options.port ? `:${String(options.port)}` : '';
-        const target = `${protocol}//${hostname}${port}/`;
-        const verdict = validateUrlSsrf(target, process.env.ALLOW_PRIVATE_IPS === 'true');
-        if (!verdict.isValid) {
-          throw new Error(`Refused to follow a redirect to ${hostname}: ${verdict.error}`);
-        }
-      },
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; API-Monitoring-Platform/1.0)',
-        Accept: '*/*',
-      },
-    });
+    const headers = {
+      'User-Agent': 'Mozilla/5.0 (compatible; API-Monitoring-Platform/1.0)',
+      Accept: '*/*',
+    };
+    const allowPrivateIps = process.env.ALLOW_PRIVATE_IPS === 'true';
+
+    // Redirects are followed here rather than inside axios so every hop can be
+    // checked before it is requested. A redirect is a request to a host the
+    // create-time guard never saw: a public URL that answers 302 to
+    // 169.254.169.254 was followed there and reported healthy, which is the
+    // SSRF hole the guard exists to close. The hop is now resolved as well, so
+    // a redirect to a public-looking name that answers with a private address
+    // is refused too.
+    let target = url;
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+      const response = await axios.get(target, {
+        timeout: env.MONITOR_REQUEST_TIMEOUT_MS,
+        validateStatus: () => true,
+        maxRedirects: 0,
+        headers,
+      });
+
+      const locationHeader = response.headers?.location;
+      const location = Array.isArray(locationHeader) ? locationHeader[0] : locationHeader;
+      const isRedirect = response.status >= 300 && response.status < 400;
+      if (!isRedirect || typeof location !== 'string' || location.length === 0) {
+        return response;
+      }
+
+      if (hop === MAX_REDIRECTS) {
+        throw new Error(`Refused to follow more than ${MAX_REDIRECTS} redirects`);
+      }
+
+      const next = new URL(location, target).toString();
+      const verdict = await assertPublicHost(next, { allowPrivateIps });
+      if (!verdict.isValid) {
+        throw new Error(
+          `Refused to follow a redirect to ${new URL(next).hostname}: ${verdict.error}`
+        );
+      }
+
+      target = next;
+    }
+
+    throw new Error(`Refused to follow more than ${MAX_REDIRECTS} redirects`);
   }
 
   async checkEndpoint(endpoint: MonitoredEndpoint): Promise<MonitoringCheck> {
