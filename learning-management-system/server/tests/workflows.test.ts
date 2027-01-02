@@ -191,6 +191,39 @@ describe('quizzes', () => {
   });
 });
 
+describe('a role that changed', () => {
+  it('takes effect on the next request, not on the next token', async () => {
+    const admin = await register('Workflow Admin', 'wf-admin@example.com', 'ADMIN');
+    const me = await request(app).get('/api/auth/me').set(auth(instructor));
+    expect(me.status).toBe(200);
+    const instructorId = body(me).id as string;
+
+    const demoted = await request(app)
+      .patch(`/api/admin/users/${instructorId}/role`)
+      .set(auth(admin))
+      .send({ role: 'STUDENT' });
+    expect(demoted.status).toBe(200);
+
+    // The token was signed when this account was an instructor. Its role is
+    // read from the account now, so the demotion lands immediately.
+    const attempt = await request(app)
+      .post('/api/courses')
+      .set(auth(instructor))
+      .send({
+        title: 'A course after the demotion',
+        description: 'This must not be allowed with a stale token',
+        categoryId,
+      });
+    expect(attempt.status).toBe(403);
+
+    const restored = await request(app)
+      .patch(`/api/admin/users/${instructorId}/role`)
+      .set(auth(admin))
+      .send({ role: 'INSTRUCTOR' });
+    expect(restored.status).toBe(200);
+  });
+});
+
 describe('a partial update', () => {
   it('keeps a published course published when only its title changes', async () => {
     const before = await request(app).get(`/api/courses/${courseId}`).set(auth(instructor));
