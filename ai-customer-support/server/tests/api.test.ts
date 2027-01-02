@@ -97,6 +97,22 @@ describe("AI Customer Support Platform API Test Suite", () => {
       assert.equal(res.body.code, "CONFLICT");
     });
 
+    it("should treat one address in any case as one account", async () => {
+      const duplicate = await request(app).post("/api/auth/register").send({
+        name: "Duplicate In Caps",
+        email: "CUSTOMER.TEST@Example.COM",
+        password: "password123",
+      });
+      assert.equal(duplicate.status, 409);
+
+      const login = await request(app).post("/api/auth/login").send({
+        email: "Customer.Test@Example.com",
+        password: "password123",
+      });
+      assert.equal(login.status, 200);
+      assert.ok(login.body.data.token);
+    });
+
     it("should log in successfully with valid credentials", async () => {
       const res = await request(app).post("/api/auth/login").send({
         email: "customer.test@example.com",
