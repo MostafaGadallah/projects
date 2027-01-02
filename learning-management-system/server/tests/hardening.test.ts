@@ -325,6 +325,52 @@ describe('category deletion', () => {
   });
 });
 
+describe('an instructor\'s course list', () => {
+  let otherInstructorToken = '';
+  let draftTitle = '';
+
+  beforeAll(async () => {
+    const other = await register('Second Instructor', 'second.inst@lms.local', 'INSTRUCTOR');
+    expect(other.status).toBe(201);
+    otherInstructorToken = body(other).token;
+
+    draftTitle = 'Second Instructor Draft';
+    const draft = await request(app)
+      .post('/api/courses')
+      .set('Authorization', `Bearer ${otherInstructorToken}`)
+      .send({
+        title: draftTitle,
+        description: 'An unpublished course that belongs to the second instructor.',
+        categoryId,
+        price: 0,
+      });
+    expect(draft.status).toBe(201);
+  });
+
+  const titles = (res: request.Response) => (body(res).items ?? body(res)).map((c: { title: string }) => c.title);
+
+  it('shows another instructor\'s draft to nobody but its owner and the admin', async () => {
+    const mine = await request(app).get('/api/courses?limit=50').set('Authorization', `Bearer ${instructorToken}`);
+    expect(mine.status).toBe(200);
+    expect(titles(mine)).not.toContain(draftTitle);
+
+    const theirs = await request(app)
+      .get('/api/courses?limit=50')
+      .set('Authorization', `Bearer ${otherInstructorToken}`);
+    expect(theirs.status).toBe(200);
+    expect(titles(theirs)).toContain(draftTitle);
+
+    const admin = await request(app).get('/api/courses?limit=50').set('Authorization', `Bearer ${adminToken}`);
+    expect(admin.status).toBe(200);
+    expect(titles(admin)).toContain(draftTitle);
+  });
+
+  it('keeps the published catalogue in the same list', async () => {
+    const res = await request(app).get('/api/courses?limit=50').set('Authorization', `Bearer ${otherInstructorToken}`);
+    expect(titles(res)).toContain('Hardening Course');
+  });
+});
+
 describe('course progress access', () => {
   let studentToken = '';
 

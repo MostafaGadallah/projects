@@ -9,6 +9,12 @@ export interface CourseFilterOptions {
   categoryId?: string;
   isPublished?: boolean;
   instructorId?: string;
+  /**
+   * Show the published catalogue plus this instructor's own drafts. Another
+   * instructor's unpublished course answers 403 by id, so it must not be
+   * listed either.
+   */
+  publishedOrOwnedBy?: string;
 }
 
 export class CourseRepository {
@@ -38,7 +44,7 @@ export class CourseRepository {
   }
 
   async findMany(options: CourseFilterOptions) {
-    const { page, limit, search, categoryId, isPublished, instructorId } = options;
+    const { page, limit, search, categoryId, isPublished, instructorId, publishedOrOwnedBy } = options;
     const skip = (page - 1) * limit;
 
     const where: Prisma.CourseWhereInput = {};
@@ -53,6 +59,10 @@ export class CourseRepository {
 
     if (instructorId) {
       where.instructorId = instructorId;
+    }
+
+    if (publishedOrOwnedBy) {
+      where.AND = [{ OR: [{ isPublished: true }, { instructorId: publishedOrOwnedBy }] }];
     }
 
     if (search) {

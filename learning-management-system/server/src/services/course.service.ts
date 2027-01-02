@@ -15,16 +15,24 @@ export class CourseService {
   }
 
   async getCourses(options: CourseFilterOptions, currentUser?: AuthenticatedUser) {
-    // If not admin or instructor looking at own courses, default to published only
+    // A student - and anyone not signed in - sees the published catalogue only.
     let isPublishedFilter = options.isPublished;
+    let publishedOrOwnedBy: string | undefined;
 
     if (!currentUser || currentUser.role === 'STUDENT') {
       isPublishedFilter = true;
+    } else if (currentUser.role === 'INSTRUCTOR') {
+      // An instructor sees the catalogue plus their own drafts. The listing used
+      // to apply no filter at all for an instructor, so every other instructor's
+      // unpublished draft appeared in it while the course itself answered 403
+      // by id.
+      publishedOrOwnedBy = currentUser.userId;
     }
 
     return this.courseRepository.findMany({
       ...options,
       isPublished: isPublishedFilter,
+      publishedOrOwnedBy,
     });
   }
 
