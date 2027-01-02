@@ -1,7 +1,12 @@
 import { ConflictError, NotFoundError } from '../../shared/errors/app-error.js';
 import { getPrismaClient } from '../../infrastructure/database/prisma.js';
 import { getEnv } from '../../config/env.js';
-import { localDayWindow, localDayWindowFor } from '../../shared/utils/gym-day.js';
+import {
+  localDateLabel,
+  localDayWindow,
+  localDayWindowFor,
+  localTimeLabel,
+} from '../../shared/utils/gym-day.js';
 import { runInQueue } from '../../shared/utils/queue.js';
 import type { CreateCheckInInput, ListCheckInsQuery } from './checkin.schema.js';
 
@@ -54,7 +59,8 @@ export class CheckInService {
         data: { status: 'EXPIRED' },
       });
       throw new ConflictError(
-        'This membership ended on ' + subscription.endDate.toISOString().slice(0, 10),
+        'This membership ended on ' +
+          localDateLabel(subscription.endDate, getEnv().GYM_TIMEZONE),
         'SUBSCRIPTION_EXPIRED'
       );
     }
@@ -66,7 +72,10 @@ export class CheckInService {
 
     if (alreadyToday) {
       throw new ConflictError(
-        `This member already checked in today at ${alreadyToday.checkedInAt.toISOString().slice(11, 16)}`,
+        `This member already checked in today at ${localTimeLabel(
+          alreadyToday.checkedInAt,
+          getEnv().GYM_TIMEZONE
+        )}`,
         'ALREADY_CHECKED_IN'
       );
     }

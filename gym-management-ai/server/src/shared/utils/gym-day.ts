@@ -69,6 +69,28 @@ export function localDayWindowFor(dateString: string, timeZone: string): { start
   return { start, end: nextLocalMidnight(start, timeZone) };
 }
 
+/** A clock time as the gym reads it: 07:30 UTC is 09:30 in Cairo in winter. */
+export function localTimeLabel(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
+/** The calendar date at the gym, as YYYY-MM-DD. */
+export function localDateLabel(date: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const value = (type: string): string => parts.find((part) => part.type === type)?.value ?? '';
+  return `${value('year')}-${value('month')}-${value('day')}`;
+}
+
 export function daysBefore(date: Date, days: number): Date {
   return new Date(date.getTime() - days * DAY_MS);
 }

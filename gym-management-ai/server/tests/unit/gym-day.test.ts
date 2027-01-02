@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
+  localDateLabel,
   localDayStart,
   localDayWindow,
   localDayWindowFor,
+  localTimeLabel,
   timezoneOffsetMs,
 } from '../../src/shared/utils/gym-day.js';
 
@@ -48,5 +50,15 @@ describe('the gym day', () => {
   it('reports the offset it is using', () => {
     expect(timezoneOffsetMs(new Date('2026-07-01T12:00:00.000Z'), CAIRO)).toBe(3 * 60 * 60 * 1000);
     expect(timezoneOffsetMs(new Date('2026-12-01T12:00:00.000Z'), CAIRO)).toBe(2 * 60 * 60 * 1000);
+  });
+
+  it('tells the time of a check-in on the gym clock, not in UTC', () => {
+    // 07:30 UTC is 09:30 in Cairo in winter.
+    expect(localTimeLabel(new Date('2026-12-12T07:30:00.000Z'), CAIRO)).toBe('09:30');
+  });
+
+  it('names the calendar date at the gym, not in UTC', () => {
+    // 22:30 UTC on 11 December is already 00:30 on the 12th in Cairo.
+    expect(localDateLabel(new Date('2026-12-11T22:30:00.000Z'), CAIRO)).toBe('2026-12-12');
   });
 });
